@@ -20,7 +20,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -29,6 +31,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Rect;
 import android.view.View;
@@ -105,6 +108,8 @@ public class DecorPanelTest extends CarSysuiTestCase {
     private AutoSurfaceTransaction mAutoSurfaceTransaction;
     @Mock
     private PanelUpdatePublisher mPanelUpdatePublisher;
+    @Mock
+    private DecorPanelController mMockDecorPanelController;
 
     // --- Captors ---
     @Captor
@@ -131,6 +136,7 @@ public class DecorPanelTest extends CarSysuiTestCase {
         ));
 
         doReturn(mResources).when(mMockContext).getResources();
+        when(mResources.getConfiguration()).thenReturn(new Configuration());
         when(mPanelControllerInitializer.createDecorPanelController(any(), any()))
                 .thenReturn(mDecorPanelController);
         when(mDecorPanelController.getView()).thenReturn(mMockDecorView);
@@ -232,5 +238,22 @@ public class DecorPanelTest extends CarSysuiTestCase {
         verify(mAutoDecorManager).attachAutoDecorToDisplay(eq(mAutoDecor),
                 eq(TEST_DISPLAY_ID));
         assertEquals(mAutoDecor, mDecorPanel.getAutoDecor());
+    }
+
+    // --- Tests for refreshTheme() ---
+
+    @Test
+    public void refreshTheme_withController_refreshesControllerAndResetsPanel() {
+        doReturn(null).when(mDecorPanel).getRole();
+        when(mPanelControllerInitializer.createDecorPanelController(any(), any()))
+                .thenReturn(mMockDecorPanelController);
+        when(mMockDecorPanelController.getView()).thenReturn(mMockDecorView);
+        mDecorPanel.inflateDecorView();
+        doNothing().when(mDecorPanel).reset();
+
+        mDecorPanel.refreshTheme();
+
+        verify(mMockDecorPanelController).refreshTheme();
+        verify(mDecorPanel, atLeastOnce()).reset();
     }
 }
