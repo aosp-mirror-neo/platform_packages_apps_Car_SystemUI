@@ -45,4 +45,6 @@
     <bool name="root_task_cluster">false</bool>
     <!-- Controls enabling the MagicCue feature. -->
     <bool name="magic_cue">true</bool>
+    <!-- Controls enabling Main Display Configuration. -->
+    <bool name="scalable_ui_main_display_config">false</bool>
 </resources>

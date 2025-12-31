@@ -205,7 +205,9 @@ public abstract class CarWMShellModule {
             DecorPanel.Factory decorPanelFactory,
             SysUIPanel.Factory sysUiPanelFactory,
             PanelConfigReadStateMonitor panelConfigMonitor,
-            FlagManager flagManager
+            FlagManager flagManager,
+            CarWMUserHelper carWMUserHelper,
+            CarMUMDUserUtil carMUMDUserUtil
     ) {
         if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
             return Optional.of(new PanelConfigReader(
@@ -214,7 +216,9 @@ public abstract class CarWMShellModule {
                     decorPanelFactory,
                     sysUiPanelFactory,
                     panelConfigMonitor,
-                    flagManager));
+                    flagManager,
+                    carWMUserHelper,
+                    carMUMDUserUtil));
         }
         return Optional.empty();
     }

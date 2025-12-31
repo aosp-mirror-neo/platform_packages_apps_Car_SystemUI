@@ -211,6 +211,31 @@ public class CarWMUserHelperTest extends CarSysuiTestCase {
         verify(mCarOccupantZoneManager).unregisterOccupantZoneConfigChangeListener(any());
     }
 
+    @Test
+    public void onConnected_notifiesLifecycleListeners() {
+        createUserHelper(/* isMUMDSystem= */ true);
+        CarServiceProvider.CarServiceOnConnectedListener listener = mock(
+                CarServiceProvider.CarServiceOnConnectedListener.class);
+        mUserHelper.addCarServiceLifecycleListener(listener);
+
+        setupAndVerifyCarConnection();
+
+        verify(listener).onConnected(mCar);
+    }
+
+    @Test
+    public void removeCarServiceLifecycleListener_noLongerNotified() {
+        createUserHelper(/* isMUMDSystem= */ true);
+        CarServiceProvider.CarServiceOnConnectedListener listener = mock(
+                CarServiceProvider.CarServiceOnConnectedListener.class);
+        mUserHelper.addCarServiceLifecycleListener(listener);
+        mUserHelper.removeCarServiceLifecycleListener(listener);
+
+        setupAndVerifyCarConnection();
+
+        verify(listener, never()).onConnected(mCar);
+    }
+
     private void createUserHelper(boolean isMUMDSystem) {
         when(mCarMUMDUserUtil.isMUMDSystemUI()).thenReturn(isMUMDSystem);
         mUserHelper = new CarWMUserHelper(mCarServiceProvider, mDisplayManager, mCarMUMDUserUtil);

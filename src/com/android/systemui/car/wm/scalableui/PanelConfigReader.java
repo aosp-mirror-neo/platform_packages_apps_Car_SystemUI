@@ -15,11 +15,18 @@
  */
 package com.android.systemui.car.wm.scalableui;
 
+import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
+import static android.view.Display.DEFAULT_DISPLAY;
+import static android.view.Display.INVALID_DISPLAY;
+
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.os.Build;
+import android.os.UserHandle;
+import android.os.UserManager;
 import android.util.Log;
 
 import com.android.car.internal.dep.Trace;
@@ -32,6 +39,8 @@ import com.android.car.scalableui.panel.PanelPool;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.users.CarMUMDUserUtil;
+import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.panel.DecorPanel;
 import com.android.systemui.car.wm.scalableui.panel.SysUIPanel;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
@@ -39,6 +48,7 @@ import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigRead
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,16 +71,21 @@ public class PanelConfigReader {
     private final SysUIPanel.Factory mSysUiPanelFactory;
     private final FlagManager mFlagManager;
     private final PanelConfigReadStateMonitor mMonitor;
+    private final CarWMUserHelper mCarWMUserHelper;
+    private final boolean mIsMUMDSystemUI;
 
     public PanelConfigReader(Context context, TaskPanel.Factory taskPanelFactory,
             DecorPanel.Factory decorPanelFactory, SysUIPanel.Factory sysUiPanelFactory,
-            PanelConfigReadStateMonitor monitor, FlagManager flagManager) {
+            PanelConfigReadStateMonitor monitor, FlagManager flagManager,
+            CarWMUserHelper carWMUserHelper, CarMUMDUserUtil carMUMDUserUtil) {
         mFlagManager = flagManager;
         mContext = context;
         mTaskPanelFactory = taskPanelFactory;
         mDecorPanelFactory = decorPanelFactory;
         mSysUiPanelFactory = sysUiPanelFactory;
         mMonitor = monitor;
+        mCarWMUserHelper = carWMUserHelper;
+        mIsMUMDSystemUI = carMUMDUserUtil.isMUMDSystemUI();
     }
 
     /**
@@ -158,16 +173,46 @@ public class PanelConfigReader {
     private Map<String, PanelState> loadFromXml() {
         debugLog("Loading panel states from XML" + mContext);
         Resources res = mContext.getResources();
-        Map<String, PanelState> panelStates = new HashMap<>();
+        List<PanelState> panelStates = new ArrayList<>();
+
+        int mainDisplayId = DEFAULT_DISPLAY;
+        int userId = mContext.getUserId();
+        if (mFlagManager.isEnabled(Flag.ScalableUIMainDisplayConfig) && mIsMUMDSystemUI) {
+            int userIdForDisplay = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
+            if (userIdForDisplay != INVALID_USER_ID) {
+                // If a user is assigned to the display, use that user.
+                userId = userIdForDisplay;
+            }
+
+            // For the driver user, mContext.getUserId() might return user 0.
+            // We should use the foreground user instead in this case.
+            if (userId == UserHandle.USER_SYSTEM) {
+                userId = ActivityManager.getCurrentUser();
+            }
+
+            mainDisplayId = mCarWMUserHelper.getMainDisplayIdForUser(userId);
+            if (mainDisplayId == INVALID_DISPLAY) {
+                // If no user is assigned to the current display, fallback to the main display
+                // assigned to the current user.
+                UserManager userManager = mContext.getSystemService(UserManager.class);
+                if (userManager != null) {
+                    mainDisplayId = userManager.getMainDisplayIdAssignedToUser();
+                }
+            }
+
+            if (mainDisplayId == INVALID_DISPLAY) {
+                mainDisplayId = DEFAULT_DISPLAY;
+            }
+        }
         try (TypedArray states = res.obtainTypedArray(R.array.window_states)) {
             debugLog("Found win state length = " + states.length());
             for (int i = 0; i < states.length(); i++) {
                 int xmlResId = states.getResourceId(i, 0);
                 XmlModelLoader loader = new XmlModelLoader(mContext);
-                PanelState panelState = loader.createPanelState(xmlResId);
+                PanelState panelState = loader.createPanelState(xmlResId, mainDisplayId);
                 debugLog("PanelConfig loaded Panel state " + panelState);
                 if (panelState != null) {
-                    panelStates.put(panelState.getId(), panelState);
+                    panelStates.add(panelState);
                 }
             }
         } catch (Resources.NotFoundException e) {
@@ -177,6 +222,43 @@ public class PanelConfigReader {
             Log.e(TAG, "fail to get res for state" + runtimeException);
             throw new RuntimeException("fail to get res for state", runtimeException);
         }
+        return validatePanelStates(panelStates, userId, mainDisplayId);
+    }
+
+    private Map<String, PanelState> validatePanelStates(
+            List<PanelState> allPanelStates, int userId, int mainDisplayId) {
+        Map<String, PanelState> panelStates = new HashMap<>();
+        if (!mFlagManager.isEnabled(Flag.ScalableUIMainDisplayConfig) || !mIsMUMDSystemUI) {
+            for (PanelState panelState : allPanelStates) {
+                panelStates.put(panelState.getId(), panelState);
+            }
+            return panelStates;
+        }
+
+        List<Integer> displayList = new ArrayList<>(mCarWMUserHelper.getDisplayIdsForUser(userId));
+        if (displayList.isEmpty()) {
+            // If no displays are assigned to the user.
+            displayList.add(mainDisplayId);
+        }
+
+        for (PanelState panelState : allPanelStates) {
+            String id = panelState.getId();
+            boolean isMainDisplayConfig = panelState.isMainDisplayConfig();
+
+            // Main display configs act as a fallback - if this is one, only add if not
+            // already present. If it is a specific display config, take precedence and
+            // always add if the display is valid.
+            boolean shouldAddPanel = isMainDisplayConfig
+                    ? !panelStates.containsKey(id)
+                    : displayList.contains(panelState.getDisplayId());
+
+            if (shouldAddPanel) {
+                debugLog("put panel: " + id
+                        + (isMainDisplayConfig ? ", main config" : ", specific match"));
+                panelStates.put(id, panelState);
+            }
+        }
+
         return panelStates;
     }
 
