@@ -103,15 +103,15 @@ public final class DecorPanel extends SysUIPanel {
     }
 
     @Override
-    public void init() {
-        super.init();
+    public void initInternal() {
+        super.initInternal();
         if (mPanelUtils.isUserUnlocked()) {
-            reset();
+            resetInternal();
         }
     }
 
     @Override
-    public void destroy() {
+    public void destroyInternal() {
         getShellMainExecutor().execute(() -> {
             if (mAutoDecor != null) {
                 mAutoDecorManager.removeAutoDecor(mAutoDecor);
@@ -121,12 +121,12 @@ public final class DecorPanel extends SysUIPanel {
         if (mDecorPanelController != null) {
             mDecorPanelController.destroy();
         }
-        super.destroy();
+        super.destroyInternal();
     }
 
     @Override
-    public void reset() {
-        super.reset();
+    public void resetInternal() {
+        super.resetInternal();
         // modify the view on the main thread and AutoDecor on the shell main thread
         getMainExecutor().execute(() -> {
             // View inflation has to be on main thread.
