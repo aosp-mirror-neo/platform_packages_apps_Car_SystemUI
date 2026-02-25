@@ -141,6 +141,12 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
                 Slog.d(TAG, "Adding transition work to bring the embedded " + task.topActivity
                         + " to top");
             }
+            // Enforce multi window windowing mode for the task view task. This is required because
+            // a task view task can be launched in fullscreen mode and may not be in multi window
+            // mode. This can happen when the task is launched from a source activity which is in
+            // fullscreen mode. This source activity windowing mode is then inherited by the task
+            // view task.
+            wct.setWindowingMode(task.token, WindowConfiguration.WINDOWING_MODE_MULTI_WINDOW);
             wct.reorder(task.token, /* onTop= */true);
             reorderedEmbeddedTasks = true;
         }
