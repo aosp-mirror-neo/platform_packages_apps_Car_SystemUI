@@ -86,13 +86,6 @@ flag {
 }
 
 flag {
-    name: "show_media_projection_indicator"
-    namespace: "car_sys_exp"
-    description: "This flag controls enabling an indicator for Media Projection API"
-    bug: "435279151"
-}
-
-flag {
     name: "scalable_ui_no_suw_home"
     namespace: "car_sys_exp"
     description: "This flag controls removing SUW as the home activity and launching through alternative means."

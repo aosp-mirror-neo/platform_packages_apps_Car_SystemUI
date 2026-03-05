@@ -165,14 +165,6 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the Media Projection indicator feature is enabled.
-     */
-    ShowMediaProjectionIndicator(
-        "com.android.systemui.car.Flags.showMediaProjectionIndicator",
-        R.bool.show_media_projection_indicator
-    ),
-
-    /**
      * Checks if the SUW as non-home feature is enabled.
      */
     ScalableUiNoSuwHome(
