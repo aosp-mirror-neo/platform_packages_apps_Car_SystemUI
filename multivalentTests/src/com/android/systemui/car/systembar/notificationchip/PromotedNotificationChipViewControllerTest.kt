@@ -2,7 +2,7 @@
  * Copyright (C) 2026 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use  this file except in compliance with the License.
+ * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
  *      http://www.apache.org/licenses/LICENSE-2.0
@@ -113,7 +113,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
 
         repository.addPromotedNotification(model)
@@ -135,7 +136,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
 
         repository.addPromotedNotification(model)
@@ -159,7 +161,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
         repository.addPromotedNotification(model)
         testScope.testScheduler.advanceUntilIdle()
@@ -183,7 +186,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
         repository.addPromotedNotification(model)
         testScope.testScheduler.advanceUntilIdle()
@@ -213,7 +217,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
         repository.addPromotedNotification(model)
         testScope.testScheduler.advanceUntilIdle()
@@ -249,7 +254,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
 
         repository.addPromotedNotification(model)
@@ -270,7 +276,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
         repository.addPromotedNotification(hunModel)
         testScope.testScheduler.advanceUntilIdle()
@@ -283,7 +290,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Text",
             icon = icon,
-            appName = "App"
+            appName = "App",
+            packageName = "test.package"
         )
         repository.addPromotedNotification(dismissedModel)
         testScope.testScheduler.advanceUntilIdle()
@@ -303,7 +311,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 1000L,
             shortCriticalText = "Old",
             icon = icon,
-            appName = "OldApp"
+            appName = "OldApp",
+            packageName = "old.package"
         )
         repository.addPromotedNotification(oldModel)
         testScope.testScheduler.advanceUntilIdle()
@@ -317,7 +326,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             postTime = 2000L,
             shortCriticalText = "New",
             icon = icon,
-            appName = "NewApp"
+            appName = "NewApp",
+            packageName = "new.package"
         )
         repository.addPromotedNotification(newHunModel)
         testScope.testScheduler.advanceUntilIdle()
@@ -326,5 +336,105 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
         verify(view, Mockito.never()).animateOut()
         // Should NOT animate in again (no change in displayed notification)
         verify(view, Mockito.never()).animateIn()
+    }
+
+    @Test
+    fun onForegroundAppMatchesNotificationApp_hidesChip() {
+        `when`(flagManager.isEnabled(Flag.PromotedNotifications)).thenReturn(true)
+        controller.onViewAttached()
+        Mockito.clearInvocations(view)
+
+        val model = PromotedNotificationModel(
+            key = "key",
+            isHeadsUp = false,
+            postTime = 1000L,
+            shortCriticalText = "Text",
+            icon = icon,
+            appName = "App",
+            packageName = "test.package"
+        )
+        repository.addPromotedNotification(model)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateIn()
+
+        val taskInfo = android.app.ActivityManager.RunningTaskInfo().apply {
+            baseIntent = android.content.Intent().setComponent(
+                android.content.ComponentName("test.package", "test.Class")
+            )
+        }
+        controller.taskStackChangeListener.onTaskMovedToFront(taskInfo)
+        testScope.testScheduler.advanceUntilIdle()
+
+        verify(view).animateOut()
+    }
+
+    @Test
+    fun onForegroundAppDiffersFromNotificationApp_showsChip() {
+        `when`(flagManager.isEnabled(Flag.PromotedNotifications)).thenReturn(true)
+        controller.onViewAttached()
+        Mockito.clearInvocations(view)
+
+        val taskInfo = android.app.ActivityManager.RunningTaskInfo().apply {
+            baseIntent = android.content.Intent().setComponent(
+                android.content.ComponentName("other.package", "other.Class")
+            )
+        }
+        controller.taskStackChangeListener.onTaskMovedToFront(taskInfo)
+
+        val model = PromotedNotificationModel(
+            key = "key",
+            isHeadsUp = false,
+            postTime = 1000L,
+            shortCriticalText = "Text",
+            icon = icon,
+            appName = "App",
+            packageName = "test.package"
+        )
+        repository.addPromotedNotification(model)
+        testScope.testScheduler.advanceUntilIdle()
+
+        verify(view).animateIn()
+    }
+
+    @Test
+    fun onForegroundAppMatchesThenChanges_hidesThenShowsChip() {
+        `when`(flagManager.isEnabled(Flag.PromotedNotifications)).thenReturn(true)
+        controller.onViewAttached()
+        Mockito.clearInvocations(view)
+
+        val model = PromotedNotificationModel(
+            key = "key",
+            isHeadsUp = false,
+            postTime = 1000L,
+            shortCriticalText = "Text",
+            icon = icon,
+            appName = "App",
+            packageName = "test.package"
+        )
+        repository.addPromotedNotification(model)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateIn()
+
+        // Match package -> hide
+        val matchTaskInfo = android.app.ActivityManager.RunningTaskInfo().apply {
+            baseIntent = android.content.Intent().setComponent(
+                android.content.ComponentName("test.package", "test.Class")
+            )
+        }
+        controller.taskStackChangeListener.onTaskMovedToFront(matchTaskInfo)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateOut()
+
+        Mockito.clearInvocations(view)
+
+        // Change package -> show
+        val otherTaskInfo = android.app.ActivityManager.RunningTaskInfo().apply {
+            baseIntent = android.content.Intent().setComponent(
+                android.content.ComponentName("other.package", "other.Class")
+            )
+        }
+        controller.taskStackChangeListener.onTaskMovedToFront(otherTaskInfo)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateIn()
     }
 }
