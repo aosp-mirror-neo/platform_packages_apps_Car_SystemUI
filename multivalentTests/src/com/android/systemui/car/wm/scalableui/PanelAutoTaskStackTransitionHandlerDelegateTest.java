@@ -398,6 +398,30 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
     }
 
     @Test
+    public void canStartAnimation_coordinatorReturnsTrue_returnsTrue() {
+        IBinder mockTransition = mock(IBinder.class);
+        TransitionInfo mockInfo = mock(TransitionInfo.class);
+        when(mPanelTransitionCoordinator.canStartAnimation(mockTransition)).thenReturn(true);
+
+        boolean result = mDelegate.canStartAnimation(mockTransition, mockInfo);
+
+        assertThat(result).isTrue();
+        verify(mPanelTransitionCoordinator).canStartAnimation(mockTransition);
+    }
+
+    @Test
+    public void canStartAnimation_coordinatorReturnsFalse_returnsFalse() {
+        IBinder mockTransition = mock(IBinder.class);
+        TransitionInfo mockInfo = mock(TransitionInfo.class);
+        when(mPanelTransitionCoordinator.canStartAnimation(mockTransition)).thenReturn(false);
+
+        boolean result = mDelegate.canStartAnimation(mockTransition, mockInfo);
+
+        assertThat(result).isFalse();
+        verify(mPanelTransitionCoordinator).canStartAnimation(mockTransition);
+    }
+
+    @Test
     public void calculateEvent_nonCurrentUserTaskWithoutShowForAllUsers_returnsEmptyEvent() {
         // Setup non-current user scenario
         int currentUserId = 10;

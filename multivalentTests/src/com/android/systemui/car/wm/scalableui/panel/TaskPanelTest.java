@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.wm.scalableui.panel;
 
+import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REMAIN_IN_SOURCE_ROOT_TASK;
 
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_DEFAULT;
@@ -44,10 +45,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Binder;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserHandle;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
+import android.testing.TestableLooper;
+import android.testing.TestableLooper.RunWithLooper;
 import android.window.WindowContainerToken;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -63,6 +67,7 @@ import com.android.systemui.ShellSyncExecutor;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer;
@@ -90,10 +95,13 @@ import java.util.Optional;
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
+@RunWithLooper
 @SmallTest
 @SuppressLint("MissingPermission")
 public class TaskPanelTest extends CarSysuiTestCase {
     private static final String TASK_PANEL_ID = "TASK_PANEL_ID";
+    private static final int TEST_DISPLAY_ID = 0;
+    private static final int TEST_USER = 10;
 
     @Rule
     public final CheckFlagsRule mCheckFlagsRule = DeviceFlagsValueProvider.createCheckFlagsRule();
@@ -103,6 +111,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     private ShellExecutor mShellMainThread;
     private ShellExecutor mShellBgExecutor;
     private RootTaskStackListener mRootTaskStackListener;
+    private TestableLooper mTestableLooper;
+    private Handler mMainHandler;
 
     @Mock
     private AutoTaskStackController mAutoTaskStackController;
@@ -148,6 +158,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     private PanelUpdatePublisher mPanelUpdatePublisher;
     @Mock
     private FlagManager mFlagManager;
+    @Mock
+    private CarWMUserHelper mCarWMUserHelper;
 
     @Before
     public void setUp() {
@@ -155,20 +167,22 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mMainExecutor = new ShellSyncExecutor();
         mShellMainThread = new ShellSyncExecutor();
         mShellBgExecutor = new ShellSyncExecutor();
+        mTestableLooper = TestableLooper.get(this);
+        mMainHandler = new Handler(mTestableLooper.getLooper());
         mTaskPanel = spy(
                 new TaskPanel(mAutoTaskStackController, mUserContext, mCarServiceProvider,
                         mAutoTaskStackHelper, mShellTaskOrganizer, mAutoCaptionController,
                         mPanelUtils, mTaskPanelInfoRepository, mAutoDecorManager, mEventDispatcher,
                         mPanelControllerInitializer, mAutoLayoutManager,
-                        mMainExecutor, mShellMainThread, mShellBgExecutor,
+                        mMainExecutor, mShellMainThread, mMainHandler, mShellBgExecutor,
                         mAutoSurfaceTransactionFactory, Optional.of(mPanelUpdatePublisher),
-                        mFlagManager,
+                        mFlagManager, mCarWMUserHelper,
                         TASK_PANEL_ID));
         when(mFactory.create(any())).thenReturn(mTaskPanel);
         when(mAutoSurfaceTransactionFactory.createTransaction(any())).thenReturn(
                 mAutoSurfaceTransaction);
 
-        mTaskPanel.setDisplayId(0);
+        mTaskPanel.setDisplayId(TEST_DISPLAY_ID);
         mTaskPanel.init();
         ArgumentCaptor<CarServiceProvider.CarServiceOnConnectedListener> carServiceConnectCaptor =
                 ArgumentCaptor.forClass(CarServiceProvider.CarServiceOnConnectedListener.class);
@@ -203,6 +217,22 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mTaskPanel.reset();
 
         verify(mAutoTaskStackController).startTransition(any(AutoTaskStackTransaction.class));
+    }
+
+    @Test
+    public void testReset_onSecondarySystemUI_runShellMainHandler() {
+        doReturn(true).when(mTaskPanel).isSecondaryMUMDScalableUIEnabled();
+        mTaskPanel.setVisibility(true);
+        Rect bounds = new Rect(0, 0, 100, 100);
+        mTaskPanel.setBounds(bounds);
+        mTaskPanel.setLayer(1);
+        when(mRootTaskStack.getId()).thenReturn(123);
+
+        mTaskPanel.reset();
+        mTestableLooper.processAllMessages();
+
+        verify(mAutoTaskStackController).startTransition(
+                any(AutoTaskStackTransaction.class));
     }
 
     @Test
@@ -254,10 +284,11 @@ public class TaskPanelTest extends CarSysuiTestCase {
         when(mPanelState.getRestart()).thenReturn(mRestart);
         when(mRestart.getMaxRetry()).thenReturn(1);
         when(mRestart.getPolicy()).thenReturn(RESTART_POLICY_LAST);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(TEST_USER);
 
         mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
 
-        verify(mUserContext).startActivityAsUser(intent, UserHandle.CURRENT);
+        verify(mUserContext).startActivityAsUser(intent, UserHandle.of(TEST_USER));
     }
 
     @Test
@@ -268,10 +299,11 @@ public class TaskPanelTest extends CarSysuiTestCase {
         when(mPanelState.getRestart()).thenReturn(mRestart);
         when(mRestart.getMaxRetry()).thenReturn(1);
         when(mRestart.getPolicy()).thenReturn(RESTART_POLICY_DEFAULT);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(TEST_USER);
 
         mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
 
-        verify(mUserContext).startActivityAsUser(intent, UserHandle.CURRENT);
+        verify(mUserContext).startActivityAsUser(intent, UserHandle.of(TEST_USER));
     }
 
     @Test
@@ -283,6 +315,21 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
 
         verify(mEventDispatcher).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void scheduleRestartAttempt_invalidUser_restartsLastTask() {
+        mTaskPanel.setVisibility(true);
+        Intent intent = new Intent("TEST_ACTION");
+        mRunningTaskInfo.baseIntent = intent;
+        when(mPanelState.getRestart()).thenReturn(mRestart);
+        when(mRestart.getMaxRetry()).thenReturn(1);
+        when(mRestart.getPolicy()).thenReturn(RESTART_POLICY_LAST);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(INVALID_USER_ID);
+
+        mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
+
+        verify(mUserContext).startActivityAsUser(intent, UserHandle.CURRENT);
     }
 
     @Test
