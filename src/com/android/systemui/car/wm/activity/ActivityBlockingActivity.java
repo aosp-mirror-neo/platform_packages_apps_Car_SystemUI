@@ -71,6 +71,7 @@ public class ActivityBlockingActivity extends FragmentActivity {
     // Copy of FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING in androidx
     private static final String FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING =
             "com.android.car.background_audio_while_driving";
+    private static final String EXTRA_SHOW_INCOMING_CALL = "show_incoming_call";
     private static final int EGL_CONTEXT_VERSION = 2;
     private static final int EGL_CONFIG_SIZE = 8;
     private static final int INVALID_TASK_ID = -1;
@@ -177,9 +178,14 @@ public class ActivityBlockingActivity extends FragmentActivity {
             blockerViewModel.getBlockingTypeLiveData().observe(this, blockingType -> {
                 switch (blockingType) {
                     case DIALER -> startBlockingActivity(
-                            getString(R.string.config_dialerBlockingActivity));
+                            getString(R.string.config_dialerBlockingActivity),
+                            /* isRinging= */ false);
+                    case DIALER_RINGING -> startBlockingActivity(
+                            getString(R.string.config_dialerBlockingActivity),
+                            /* isRinging= */ true);
                     case MEDIA -> startBlockingActivity(
-                            getString(R.string.config_mediaBlockingActivity));
+                            getString(R.string.config_mediaBlockingActivity),
+                            /* isRinging= */ false);
                     case NONE -> displayBlockingContent();
                 }
             });
@@ -492,7 +498,7 @@ public class ActivityBlockingActivity extends FragmentActivity {
         }
     }
 
-    private void startBlockingActivity(@Nullable String blockingActivity) {
+    private void startBlockingActivity(@Nullable String blockingActivity, boolean isRinging) {
         if (isFinishing()) {
             return;
         }
@@ -517,6 +523,9 @@ public class ActivityBlockingActivity extends FragmentActivity {
         Intent intent = new Intent();
         intent.setComponent(componentName);
         intent.putExtra(Intent.EXTRA_COMPONENT_NAME, mBlockedActivityName);
+        if (isRinging) {
+            intent.putExtra(EXTRA_SHOW_INCOMING_CALL, true);
+        }
         try {
             startActivityAsUser(intent, UserHandle.of(userOnDisplay));
             finish();

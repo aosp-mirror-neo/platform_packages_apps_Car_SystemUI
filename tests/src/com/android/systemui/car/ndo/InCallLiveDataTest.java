@@ -94,9 +94,13 @@ public class InCallLiveDataTest extends CarSysuiTestCase {
 
     @Test
     public void testOnStateChanged() {
-        when(mMockDetails.getState()).thenReturn(Call.STATE_RINGING);
+        when(mMockDetails.getState()).thenReturn(Call.STATE_DIALING);
         mInCallLiveData.onCallAdded(mMockCall);
         assertThat(mInCallLiveData.getValue()).isNull();
+
+        when(mMockDetails.getState()).thenReturn(Call.STATE_RINGING);
+        mInCallLiveData.onStateChanged(mMockCall, Call.STATE_RINGING);
+        assertThat(mInCallLiveData.getValue()).isEqualTo(mMockCall);
 
         when(mMockDetails.getState()).thenReturn(Call.STATE_ACTIVE);
         mInCallLiveData.onStateChanged(mMockCall, Call.STATE_ACTIVE);
