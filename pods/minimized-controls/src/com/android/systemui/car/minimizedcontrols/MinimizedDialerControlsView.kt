@@ -17,8 +17,8 @@
 package com.android.systemui.car.minimizedcontrols
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
-import android.net.Uri
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -27,8 +27,6 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import com.android.car.telephony.common.TelecomUtils.createLetterTile
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.RequestOptions
 
 /**
  * A custom view to display minimized dialer controls.
@@ -85,22 +83,13 @@ class MinimizedDialerControlsView @JvmOverloads constructor(
         }
     }
 
-    fun updateAvatar(avatarUri: Uri?, initials: String?, identifier: String?) {
+    fun updateAvatar(bitmap: Bitmap?, initials: String?, identifier: String?) {
         val letterTileDrawable = createLetterTile(context, initials, identifier)
-        if (avatarUri == null) {
+        if (bitmap != null) {
+            contactImage.setImageBitmap(bitmap)
+        } else {
             contactImage.setImageDrawable(letterTileDrawable)
-            return
         }
-
-        Glide.with(context.applicationContext)
-            .load(avatarUri)
-            .apply(
-                RequestOptions()
-                .placeholder(letterTileDrawable)
-                .centerCrop()
-                .error(letterTileDrawable)
-            )
-            .into(contactImage)
     }
 
     fun updateDisplay(displayName: String?, connectTimeMillis: Long?) {
