@@ -16,6 +16,9 @@
 
 package com.android.systemui.car.minimizedcontrols
 
+import android.app.ActivityManager
+import android.app.IActivityTaskManager
+import android.app.TaskStackListener
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -26,8 +29,10 @@ import android.telecom.TelecomManager
 import android.util.Log
 import android.view.View
 import androidx.car.app.CarAppService
+import com.android.car.scalableui.manager.StateManager
 import com.android.car.scalableui.model.Event
 import com.android.car.scalableui.model.PanelControllerMetadata
+import com.android.car.scalableui.model.PanelState
 import com.android.car.scalableui.panel.DecorPanelController
 import com.android.car.telephony.calling.InCallServiceManager
 import com.android.car.telephony.common.TelecomUtils
@@ -55,7 +60,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     @ShellMainThread private val shellExecutor: ShellExecutor,
     private val shellController: ShellController,
     private val userContextFactory: UserContextUtils.UserContextFactory,
-    private val eventDispatcher: EventDispatcher
+    private val eventDispatcher: EventDispatcher,
+    private val activityTaskManager: IActivityTaskManager
 ) : BaseMinimizedControlsPanelController<MinimizedDialerControlsView>(
     panelId,
     metadata,
@@ -71,6 +77,33 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     private val myPanelId = panelId
     private var userContext: Context? = null
 
+    private val panelStateObserver = object : StateManager.PanelStateObserver {
+        override fun onBeforePanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+        }
+
+        override fun onPanelStateChanged(
+            changedPanelIds: MutableSet<String>,
+            panelStates: MutableMap<String, PanelState>
+        ) {
+            if (changedPanelIds.contains("app_panel")) {
+                viewModel.primaryCallLiveData?.value?.let { call ->
+                    checkSameDialerSource(call)
+                }
+            }
+        }
+    }
+
+    private val taskStackListener = object : TaskStackListener() {
+        override fun onTaskStackChanged() {
+            viewModel.primaryCallLiveData?.value?.let { call: Call ->
+                checkSameDialerSource(call)
+            }
+        }
+    }
+
     override fun onViewCreated(view: MinimizedDialerControlsView) {
         val baseContext = view.context
         if (baseContext != null) {
@@ -78,12 +111,18 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
             userContext = userContextFactory.create(baseContext, userId)
         }
         setupObservers(view)
+        StateManager.getInstance().addPanelStateObserver(panelStateObserver)
+        shellExecutor.execute {
+            activityTaskManager.registerTaskStackListener(taskStackListener)
+        }
     }
 
     private fun setupObservers(view: MinimizedDialerControlsView) {
         viewModel.primaryCallLiveData?.observe(this) { call ->
             val wasCallActive = isCallActive
-            isCallActive = call != null
+            isCallActive = call != null && call.state != Call.STATE_DISCONNECTED &&
+                    call.state != Call.STATE_DISCONNECTING
+
             if (wasCallActive != isCallActive) {
                 val eventId = if (isCallActive) {
                     MinimizedDialerControlsEventConstants.SYSTEM_CALL_CONNECTED_EVENT_ID
@@ -95,6 +134,7 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
             }
 
             if (call != null) {
+                checkSameDialerSource(call)
                 userContext?.let { context ->
                     java.util.concurrent.CompletableFuture.runAsync {
                         val packageName = getAppPackageName(call, context)
@@ -188,6 +228,12 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     }
 
     override fun destroy() {
+        StateManager.getInstance().removePanelStateObserver(panelStateObserver)
+        try {
+            activityTaskManager.unregisterTaskStackListener(taskStackListener)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to unregister task stack listener", e)
+        }
         viewModel.tearDown()
         super.destroy()
     }
@@ -202,6 +248,35 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
         }
         val telecomManager = context.getSystemService(TelecomManager::class.java)
         return telecomManager?.systemDialerPackage ?: CAR_DIALER_PACKAGE_NAME
+    }
+
+    private fun checkSameDialerSource(call: Call) {
+        val appContext = userContext ?: return
+        shellExecutor.execute {
+            val appPanelState = StateManager.getPanelState("app_panel")
+            val isAppPanelOpen = appPanelState?.currentVariant?.isVisible ?: false
+
+            if (isAppPanelOpen) {
+                val activityManager = appContext.getSystemService(ActivityManager::class.java)
+                val topActivity = activityManager?.getRunningTasks(1)?.firstOrNull()?.topActivity
+                val topPackageName = topActivity?.packageName
+                val callPackageName = getAppPackageName(call, appContext)
+
+                val isCallActive = call.state != Call.STATE_DISCONNECTED &&
+                        call.state != Call.STATE_DISCONNECTING
+                if (!isCallActive) {
+                    return@execute
+                }
+                val isSame = topPackageName != null && topPackageName == callPackageName
+                val eventId = if (isSame) {
+                    MinimizedDialerControlsEventConstants.SAME_DIALER_SOURCE_EVENT_ID
+                } else {
+                    MinimizedDialerControlsEventConstants.NOT_SAME_DIALER_SOURCE_EVENT_ID
+                }
+                val event = Event.Builder(eventId).build()
+                eventDispatcher.executeEvent(event)
+            }
+        }
     }
 
     companion object {

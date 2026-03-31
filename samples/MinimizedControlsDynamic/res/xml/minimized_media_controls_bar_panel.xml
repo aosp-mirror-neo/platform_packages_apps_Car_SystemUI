@@ -63,10 +63,6 @@
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_both"/>
 
-        <!-- Blocker Closes: Widget, Map -->
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=widget_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=widget_panel" fromVariant="@id/media_hidden_by_both" toVariant="@id/media_hidden_by_call"/>
-
         <!-- Unblocker Opens: App, Grid -->
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_both" toVariant="@id/media_hidden_by_call"/>
@@ -84,8 +80,6 @@
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_both"/>
 
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_both" toVariant="@id/media_hidden_by_call"/>
 
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/media_opened" toVariant="@id/drag">
