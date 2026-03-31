@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.qc.profileswitcher;
 
+
 import static android.os.UserManager.SWITCHABILITY_STATUS_OK;
 import static android.provider.Settings.ACTION_ENTERPRISE_PRIVACY_SETTINGS;
 import static android.view.WindowInsets.Type.statusBars;
@@ -71,9 +72,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
-/**
- * Local provider for the profile switcher panel.
- */
+/** Local provider for the profile switcher panel. */
 public class ProfileSwitcher extends BaseLocalQCProvider {
     private static final String TAG = ProfileSwitcher.class.getSimpleName();
     private static final boolean DEBUG = Log.isLoggable(TAG, Log.DEBUG);
@@ -97,13 +96,15 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     private final DevicePolicyManager mDevicePolicyManager;
     public final Handler mHandler;
     private final CarServiceProvider mCarServiceProvider;
-    @Nullable
-    private CarUserManager mCarUserManager;
+    @Nullable private CarUserManager mCarUserManager;
     protected boolean mPendingUserAdd;
 
     @Inject
-    public ProfileSwitcher(Context context, UserTracker userTracker,
-            CarServiceProvider carServiceProvider, @Background Handler handler,
+    public ProfileSwitcher(
+            Context context,
+            UserTracker userTracker,
+            CarServiceProvider carServiceProvider,
+            @Background Handler handler,
             UserIconProvider userIconProvider) {
         super(context);
         mUserTracker = userTracker;
@@ -116,9 +117,14 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     }
 
     @VisibleForTesting
-    ProfileSwitcher(Context context, UserTracker userTracker, UserManager userManager,
-            DevicePolicyManager devicePolicyManager, CarUserManager carUserManager,
-            UserIconProvider userIconProvider, Handler handler) {
+    ProfileSwitcher(
+            Context context,
+            UserTracker userTracker,
+            UserManager userManager,
+            DevicePolicyManager devicePolicyManager,
+            CarUserManager carUserManager,
+            UserIconProvider userIconProvider,
+            Handler handler) {
         super(context);
         mUserTracker = userTracker;
         mUserManager = userManager;
@@ -141,8 +147,9 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
             listBuilder.addRow(createOrganizationOwnedDeviceRow());
         }
 
-        boolean isLogoutEnabled = mDevicePolicyManager.isLogoutEnabled()
-                && mDevicePolicyManager.getLogoutUser() != null;
+        boolean isLogoutEnabled =
+                mDevicePolicyManager.isLogoutEnabled()
+                        && mDevicePolicyManager.getLogoutUser() != null;
 
         int fgUserId = mUserTracker.getUserId();
         UserHandle fgUserHandle = UserHandle.of(fgUserId);
@@ -179,81 +186,97 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     }
 
     private List<UserInfo> getProfileList() {
-        return mUserManager.getAliveUsers()
-                .stream()
-                .filter(userInfo -> userInfo.supportsSwitchTo() && userInfo.isFull()
-                        && !userInfo.isGuest())
+        return mUserManager.getAliveUsers().stream()
+                .filter(
+                        userInfo ->
+                                userInfo.supportsSwitchTo()
+                                        && userInfo.isFull()
+                                        && !userInfo.isGuest())
                 .sorted((u1, u2) -> Long.signum(u1.creationTime - u2.creationTime))
                 .collect(Collectors.toList());
     }
 
     private QCRow createOrganizationOwnedDeviceRow() {
-        Icon icon = Icon.createWithBitmap(
-                drawableToBitmap(mContext.getDrawable(R.drawable.car_ic_managed_device)));
-        QCRow row = new QCRow.Builder()
-                .setIcon(icon)
-                .setSubtitle(mContext.getString(
-                        com.android.systemui.res.R.string.do_disclosure_generic))
-                .build();
-        row.setActionHandler(new QCItem.ActionHandler() {
-            @Override
-            public void onAction(@NonNull QCItem item, @NonNull Context context,
-                    @NonNull Intent intent) {
-                mContext.startActivityAsUser(new Intent(ACTION_ENTERPRISE_PRIVACY_SETTINGS),
-                        mUserTracker.getUserHandle());
-            }
+        Icon icon =
+                Icon.createWithBitmap(
+                        drawableToBitmap(mContext.getDrawable(R.drawable.car_ic_managed_device)));
+        QCRow row =
+                new QCRow.Builder()
+                        .setIcon(icon)
+                        .setSubtitle(
+                                mContext.getString(
+                                        com.android.systemui.res.R.string.do_disclosure_generic))
+                        .build();
+        row.setActionHandler(
+                new QCItem.ActionHandler() {
+                    @Override
+                    public void onAction(
+                            @NonNull QCItem item,
+                            @NonNull Context context,
+                            @NonNull Intent intent) {
+                        mContext.startActivityAsUser(
+                                new Intent(ACTION_ENTERPRISE_PRIVACY_SETTINGS),
+                                mUserTracker.getUserHandle());
+                    }
 
-            @Override
-            public boolean isActivity() {
-                return true;
-            }
-        });
+                    @Override
+                    public boolean isActivity() {
+                        return true;
+                    }
+                });
         return row;
     }
 
     protected QCRow createUserProfileRow(UserInfo userInfo) {
-        QCItem.ActionHandler actionHandler = (item, context, intent) -> {
-            if (mPendingUserAdd) {
-                return;
-            }
-            switchUser(userInfo.id);
-        };
+        QCItem.ActionHandler actionHandler =
+                (item, context, intent) -> {
+                    if (mPendingUserAdd) {
+                        return;
+                    }
+                    switchUser(userInfo.id);
+                };
         boolean isCurrentProfile = userInfo.id == mUserTracker.getUserId();
 
-        return createProfileRow(userInfo.name,
-                mUserIconProvider.getDrawableWithBadge(userInfo.id), actionHandler,
+        return createProfileRow(
+                userInfo.name,
+                mUserIconProvider.getDrawableWithBadge(userInfo.id),
+                actionHandler,
                 isCurrentProfile);
     }
 
     protected QCRow createGuestProfileRow() {
-        QCItem.ActionHandler actionHandler = (item, context, intent) -> {
-            if (mPendingUserAdd) {
-                return;
-            }
-            UserInfo guest = createNewOrFindExistingGuest(mContext);
-            if (guest != null) {
-                switchUser(guest.id);
-            }
-        };
-        boolean isCurrentProfile = mUserTracker.getUserInfo() != null
-                && mUserTracker.getUserInfo().isGuest();
+        QCItem.ActionHandler actionHandler =
+                (item, context, intent) -> {
+                    if (mPendingUserAdd) {
+                        return;
+                    }
+                    UserInfo guest = createNewOrFindExistingGuest(mContext);
+                    if (guest != null) {
+                        switchUser(guest.id);
+                    }
+                };
+        boolean isCurrentProfile =
+                mUserTracker.getUserInfo() != null && mUserTracker.getUserInfo().isGuest();
 
-        return createProfileRow(mContext.getString(com.android.internal.R.string.guest_name),
+        return createProfileRow(
+                mContext.getString(com.android.internal.R.string.guest_name),
                 mUserIconProvider.getRoundedGuestDefaultIcon(),
-                actionHandler, isCurrentProfile);
+                actionHandler,
+                isCurrentProfile);
     }
 
     private QCRow createAddProfileRow() {
-        QCItem.ActionHandler actionHandler = (item, context, intent) -> {
-            if (mPendingUserAdd) {
-                return;
-            }
-            if (!mUserManager.canAddMoreUsers(UserManager.USER_TYPE_FULL_SECONDARY)) {
-                showMaxUserLimitReachedDialog();
-            } else {
-                showConfirmAddUserDialog();
-            }
-        };
+        QCItem.ActionHandler actionHandler =
+                (item, context, intent) -> {
+                    if (mPendingUserAdd) {
+                        return;
+                    }
+                    if (!mUserManager.canAddMoreUsers(UserManager.USER_TYPE_FULL_SECONDARY)) {
+                        showMaxUserLimitReachedDialog();
+                    } else {
+                        showConfirmAddUserDialog();
+                    }
+                };
 
         return createProfileRow(
                 mContext.getString(com.android.systemui.car.shared.R.string.car_add_user),
@@ -262,26 +285,28 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     }
 
     private QCRow createLogOutRow() {
-        QCRow row = new QCRow.Builder()
-                .setIcon(Icon.createWithResource(mContext, R.drawable.car_ic_logout))
-                .setTitle(mContext.getString(R.string.end_session))
-                .build();
+        QCRow row =
+                new QCRow.Builder()
+                        .setIcon(Icon.createWithResource(mContext, R.drawable.car_ic_logout))
+                        .setTitle(mContext.getString(R.string.end_session))
+                        .build();
         row.setActionHandler((item, context, intent) -> logoutUser());
         return row;
     }
 
-    private QCRow createProfileRow(String title, Drawable iconDrawable,
-            QCItem.ActionHandler actionHandler) {
+    private QCRow createProfileRow(
+            String title, Drawable iconDrawable, QCItem.ActionHandler actionHandler) {
         return createProfileRow(title, iconDrawable, actionHandler, /* isCurrentProfile= */ false);
     }
 
-    private QCRow createProfileRow(String title, Drawable iconDrawable,
-            QCItem.ActionHandler actionHandler, boolean isCurrentProfile) {
+    private QCRow createProfileRow(
+            String title,
+            Drawable iconDrawable,
+            QCItem.ActionHandler actionHandler,
+            boolean isCurrentProfile) {
         Icon icon = Icon.createWithBitmap(drawableToBitmap(iconDrawable));
-        QCRow.Builder rowBuilder = new QCRow.Builder()
-                .setIcon(icon)
-                .setIconTintable(false)
-                .setTitle(title);
+        QCRow.Builder rowBuilder =
+                new QCRow.Builder().setIcon(icon).setIconTintable(false).setTitle(title);
         if (isCurrentProfile) {
             rowBuilder.setSubtitle(mContext.getString(R.string.current_profile_subtitle));
         }
@@ -291,18 +316,20 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     }
 
     protected void switchUser(@UserIdInt int userId) {
-        mContext.sendBroadcastAsUser(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
-                mUserTracker.getUserHandle());
+        mContext.sendBroadcastAsUser(
+                new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), mUserTracker.getUserHandle());
         if (mUserTracker.getUserId() == userId) {
             return;
         }
         if (mUserManager.isVisibleBackgroundUsersSupported()) {
-            if (mUserManager.getVisibleUsers().stream().anyMatch(
-                    userHandle -> userHandle.getIdentifier() == userId)) {
+            if (mUserManager.getVisibleUsers().stream()
+                    .anyMatch(userHandle -> userHandle.getIdentifier() == userId)) {
                 // TODO_MD - finalize behavior for non-switchable users
-                Toast.makeText(mContext,
-                        "Cannot switch to user already running on another display.",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(
+                                mContext,
+                                "Cannot switch to user already running on another display.",
+                                Toast.LENGTH_LONG)
+                        .show();
                 return;
             }
             if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
@@ -315,66 +342,90 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
 
     private void switchForegroundUser(@UserIdInt int userId) {
         // Switch user in the background thread to avoid ANR in UI thread.
-        mHandler.post(() -> {
-            UserSwitchResult userSwitchResult = null;
-            try {
-                SyncResultCallback<UserSwitchResult> userSwitchCallback =
-                        new SyncResultCallback<>();
-                mCarUserManager.switchUser(
-                        new UserSwitchRequest.Builder(UserHandle.of(userId)).build(),
-                        Runnable::run, userSwitchCallback);
-                userSwitchResult = userSwitchCallback.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
-            } catch (Exception e) {
-                Log.w(TAG, "Exception while switching to the user " + userId, e);
-            }
-            if (userSwitchResult == null || !userSwitchResult.isSuccess()) {
-                Log.w(TAG, "Could not switch user: " + userSwitchResult);
-            }
-        });
+        mHandler.post(
+                () -> {
+                    UserSwitchResult userSwitchResult = null;
+                    try {
+                        SyncResultCallback<UserSwitchResult> userSwitchCallback =
+                                new SyncResultCallback<>();
+                        mCarUserManager.switchUser(
+                                new UserSwitchRequest.Builder(UserHandle.of(userId)).build(),
+                                Runnable::run,
+                                userSwitchCallback);
+                        userSwitchResult =
+                                userSwitchCallback.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
+                    } catch (Exception e) {
+                        Log.w(TAG, "Exception while switching to the user " + userId, e);
+                    }
+                    if (userSwitchResult == null || !userSwitchResult.isSuccess()) {
+                        Log.w(TAG, "Could not switch user: " + userSwitchResult);
+                    }
+                });
     }
 
     private void switchSecondaryUser(@UserIdInt int userId) {
         // Switch user in the background thread to avoid ANR in UI thread.
-        mHandler.post(() -> {
-            try {
-                SyncResultCallback<UserStopResponse> userStopCallback = new SyncResultCallback<>();
-                mCarUserManager.stopUser(new UserStopRequest.Builder(
-                                mUserTracker.getUserHandle()).setForce().build(),
-                        Runnable::run, userStopCallback);
-                UserStopResponse userStopResponse =
-                        userStopCallback.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
-                if (!userStopResponse.isSuccess()) {
-                    Log.w(TAG, "Could not stop user " + mUserTracker.getUserId() + ". Response: "
-                            + userStopResponse);
-                    return;
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Exception while stopping user " + mUserTracker.getUserId(), e);
-                return;
-            }
+        mHandler.post(
+                () -> {
+                    try {
+                        SyncResultCallback<UserStopResponse> userStopCallback =
+                                new SyncResultCallback<>();
+                        mCarUserManager.stopUser(
+                                new UserStopRequest.Builder(mUserTracker.getUserHandle())
+                                        .setForce()
+                                        .build(),
+                                Runnable::run,
+                                userStopCallback);
+                        UserStopResponse userStopResponse =
+                                userStopCallback.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
+                        if (!userStopResponse.isSuccess()) {
+                            Log.w(
+                                    TAG,
+                                    "Could not stop user "
+                                            + mUserTracker.getUserId()
+                                            + ". Response: "
+                                            + userStopResponse);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        Log.w(TAG, "Exception while stopping user " + mUserTracker.getUserId(), e);
+                        return;
+                    }
 
-            int displayId = mContext.getDisplayId();
-            try {
-                mCarUserManager.startUser(
-                        new UserStartRequest.Builder(UserHandle.of(userId)).setDisplayId(
-                                displayId).build(),
-                        Runnable::run,
-                        response -> {
-                            if (!response.isSuccess()) {
-                                Log.e(TAG, "Could not start user " + userId + " on display "
-                                        + displayId + ". Response: " + response);
-                            }
-                        });
-            } catch (Exception e) {
-                Log.w(TAG, "Exception while starting user " + userId + " on display " + displayId,
-                        e);
-            }
-        });
+                    int displayId = mContext.getDisplayId();
+                    try {
+                        mCarUserManager.startUser(
+                                new UserStartRequest.Builder(UserHandle.of(userId))
+                                        .setDisplayId(displayId)
+                                        .build(),
+                                Runnable::run,
+                                response -> {
+                                    if (!response.isSuccess()) {
+                                        Log.e(
+                                                TAG,
+                                                "Could not start user "
+                                                        + userId
+                                                        + " on display "
+                                                        + displayId
+                                                        + ". Response: "
+                                                        + response);
+                                    }
+                                });
+                    } catch (Exception e) {
+                        Log.w(
+                                TAG,
+                                "Exception while starting user "
+                                        + userId
+                                        + " on display "
+                                        + displayId,
+                                e);
+                    }
+                });
     }
 
     private void logoutUser() {
-        mContext.sendBroadcastAsUser(new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS),
-                mUserTracker.getUserHandle());
+        mContext.sendBroadcastAsUser(
+                new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS), mUserTracker.getUserHandle());
         AsyncFuture<UserSwitchResult> userSwitchResultFuture = mCarUserManager.logoutUser();
         UserSwitchResult userSwitchResult;
         try {
@@ -398,8 +449,9 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
      */
     @Nullable
     protected UserInfo createNewOrFindExistingGuest(Context context) {
-        AsyncFuture<UserCreationResult> future = mCarUserManager.createGuest(
-                context.getString(com.android.internal.R.string.guest_name));
+        AsyncFuture<UserCreationResult> future =
+                mCarUserManager.createGuest(
+                        context.getString(com.android.internal.R.string.guest_name));
         // CreateGuest will return null if a guest already exists.
         UserInfo newGuest = getUserInfo(future);
         if (newGuest != null) {
@@ -440,35 +492,54 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     }
 
     private void showMaxUserLimitReachedDialog() {
-        AlertDialog maxUsersDialog = new AlertDialog.Builder(mContext,
-                com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(com.android.systemui.car.shared.R.string.profile_limit_reached_title)
-                .setMessage(StringUtil.getIcuPluralsString(mContext, getMaxSupportedRealUsers(),
-                        com.android.systemui.car.shared.R.string.profile_limit_reached_message))
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
+        AlertDialog maxUsersDialog =
+                new AlertDialog.Builder(
+                                mContext,
+                                com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(
+                                com.android.systemui.car.shared.R.string
+                                        .profile_limit_reached_title)
+                        .setMessage(
+                                StringUtil.getIcuPluralsString(
+                                        mContext,
+                                        getMaxSupportedRealUsers(),
+                                        com.android.systemui.car.shared.R.string
+                                                .profile_limit_reached_message))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .create();
         // Sets window flags for the SysUI dialog
         applyCarSysUIDialogFlags(maxUsersDialog);
         maxUsersDialog.show();
     }
 
     private void showConfirmAddUserDialog() {
-        String message = mContext.getString(
-                        com.android.systemui.car.shared.R.string.user_add_user_message_setup)
-                .concat(System.getProperty("line.separator"))
-                .concat(System.getProperty("line.separator"))
-                .concat(mContext.getString(
-                        com.android.systemui.car.shared.R.string.user_add_user_message_update));
-        AlertDialog addUserDialog = new AlertDialog.Builder(mContext,
-                com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(com.android.systemui.car.shared.R.string.user_add_profile_title)
-                .setMessage(message)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok,
-                        (dialog, which) -> new AddNewUserTask().execute(
+        String message =
+                mContext.getString(
+                                com.android.systemui.car.shared.R.string
+                                        .user_add_user_message_setup)
+                        .concat(System.getProperty("line.separator"))
+                        .concat(System.getProperty("line.separator"))
+                        .concat(
                                 mContext.getString(
-                                        com.android.systemui.car.shared.R.string.car_new_user)))
-                .create();
+                                        com.android.systemui.car.shared.R.string
+                                                .user_add_user_message_update));
+        AlertDialog addUserDialog =
+                new AlertDialog.Builder(
+                                mContext,
+                                com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(com.android.systemui.car.shared.R.string.user_add_profile_title)
+                        .setMessage(message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(
+                                android.R.string.ok,
+                                (dialog, which) ->
+                                        new AddNewUserTask()
+                                                .execute(
+                                                        mContext.getString(
+                                                                com.android.systemui.car.shared.R
+                                                                        .string
+                                                                        .car_new_user)))
+                        .create();
         // Sets window flags for the SysUI dialog
         applyCarSysUIDialogFlags(addUserDialog);
         addUserDialog.show();
@@ -477,22 +548,23 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     private void applyCarSysUIDialogFlags(AlertDialog dialog) {
         Window window = dialog.getWindow();
         window.setType(WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG);
-        window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
-                | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
-        window.getAttributes().setFitInsetsTypes(
-                window.getAttributes().getFitInsetsTypes() & ~statusBars());
+        window.addFlags(
+                WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                        | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
+        window.getAttributes()
+                .setFitInsetsTypes(window.getAttributes().getFitInsetsTypes() & ~statusBars());
     }
 
     private class AddNewUserTask extends AsyncTask<String, Void, UserInfo> {
         @Override
         protected UserInfo doInBackground(String... userNames) {
-            AsyncFuture<UserCreationResult> future = mCarUserManager.createUser(userNames[0],
-                    /* flags= */ 0);
+            AsyncFuture<UserCreationResult> future =
+                    mCarUserManager.createUser(userNames[0], /* flags= */ 0);
             try {
                 UserInfo user = getUserInfo(future);
                 if (user != null) {
-                    UserHelper.setDefaultNonAdminRestrictions(mContext, user.getUserHandle(),
-                            /* enable= */ true);
+                    UserHelper.setDefaultNonAdminRestrictions(
+                            mContext, user.getUserHandle(), /* enable= */ true);
                     UserHelper.assignDefaultIcon(mContext, user.getUserHandle());
                     return user;
                 } else {

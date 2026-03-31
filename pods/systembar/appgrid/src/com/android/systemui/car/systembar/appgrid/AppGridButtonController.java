@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.appgrid;
 
+
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -41,35 +42,41 @@ import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
-/**
- * A CarSystemBarElementController for handling AppGrid button interactions.
- */
+/** A CarSystemBarElementController for handling AppGrid button interactions. */
 public class AppGridButtonController extends CarSystemBarButtonController {
 
     private final AppGridButton mAppGridButton;
     private final InputManager mInputManager;
     private final ComponentName mRecentsComponentName;
     private final boolean mIsRecentsEntryPointEnabled;
-    @VisibleForTesting
-    TaskStackChangeListener mTaskStackChangeListener;
+    @VisibleForTesting TaskStackChangeListener mTaskStackChangeListener;
     private boolean mIsRecentsActive;
 
     @AssistedInject
-    public AppGridButtonController(@Assisted CarSystemBarButton appGridButton,
+    public AppGridButtonController(
+            @Assisted CarSystemBarButton appGridButton,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
-            UserTracker userTracker, EventDispatcher eventDispatcher,
+            UserTracker userTracker,
+            EventDispatcher eventDispatcher,
             ButtonSelectionStateController buttonSelectionStateController) {
-        super(appGridButton, disableController, stateController, userTracker, eventDispatcher,
+        super(
+                appGridButton,
+                disableController,
+                stateController,
+                userTracker,
+                eventDispatcher,
                 buttonSelectionStateController);
 
         mAppGridButton = (AppGridButton) appGridButton;
         Context context = mAppGridButton.getContext();
         mInputManager = context.getSystemService(InputManager.class);
-        mRecentsComponentName = ComponentName.unflattenFromString(
-                context.getString(com.android.internal.R.string.config_recentsComponentName));
-        mIsRecentsEntryPointEnabled = context.getResources()
-                .getBoolean(R.bool.config_enableRecentsEntryPoint);
+        mRecentsComponentName =
+                ComponentName.unflattenFromString(
+                        context.getString(
+                                com.android.internal.R.string.config_recentsComponentName));
+        mIsRecentsEntryPointEnabled =
+                context.getResources().getBoolean(R.bool.config_enableRecentsEntryPoint);
     }
 
     @Override
@@ -77,50 +84,56 @@ public class AppGridButtonController extends CarSystemBarButtonController {
     protected void onInit() {
         super.onInit();
 
-        mTaskStackChangeListener = new TaskStackChangeListener() {
-            @Override
-            public void onTaskMovedToFront(ActivityManager.RunningTaskInfo taskInfo) {
-                if (mRecentsComponentName == null) {
-                    return;
-                }
-                ComponentName topComponent =
-                        taskInfo.topActivity != null ? taskInfo.topActivity
-                                : taskInfo.baseIntent.getComponent();
-                if (topComponent != null && mRecentsComponentName.getClassName().equals(
-                        topComponent.getClassName())) {
-                    mIsRecentsActive = true;
-                } else {
-                    mIsRecentsActive = false;
-                }
-                mAppGridButton.setIsRecentsActive(mIsRecentsActive);
-            }
-        };
+        mTaskStackChangeListener =
+                new TaskStackChangeListener() {
+                    @Override
+                    public void onTaskMovedToFront(ActivityManager.RunningTaskInfo taskInfo) {
+                        if (mRecentsComponentName == null) {
+                            return;
+                        }
+                        ComponentName topComponent =
+                                taskInfo.topActivity != null
+                                        ? taskInfo.topActivity
+                                        : taskInfo.baseIntent.getComponent();
+                        if (topComponent != null
+                                && mRecentsComponentName
+                                        .getClassName()
+                                        .equals(topComponent.getClassName())) {
+                            mIsRecentsActive = true;
+                        } else {
+                            mIsRecentsActive = false;
+                        }
+                        mAppGridButton.setIsRecentsActive(mIsRecentsActive);
+                    }
+                };
 
         View.OnClickListener defaultClickListener = mAppGridButton.getDefaultButtonClickListener();
-        mAppGridButton.setOnClickListener(v -> {
-            if (mIsRecentsActive) {
-                toggleRecents();
-                return;
-            }
-            if (defaultClickListener != null) {
-                defaultClickListener.onClick(v);
-            }
-        });
+        mAppGridButton.setOnClickListener(
+                v -> {
+                    if (mIsRecentsActive) {
+                        toggleRecents();
+                        return;
+                    }
+                    if (defaultClickListener != null) {
+                        defaultClickListener.onClick(v);
+                    }
+                });
 
-        mAppGridButton.setOnLongClickListener(v -> {
-            if (mIsRecentsActive) {
-                return false;
-            }
-            return toggleRecents();
-        });
+        mAppGridButton.setOnLongClickListener(
+                v -> {
+                    if (mIsRecentsActive) {
+                        return false;
+                    }
+                    return toggleRecents();
+                });
     }
 
     @Override
     protected void onViewAttached() {
         super.onViewAttached();
         if (mTaskStackChangeListener != null) {
-            TaskStackChangeListeners.getInstance().registerTaskStackListener(
-                    mTaskStackChangeListener);
+            TaskStackChangeListeners.getInstance()
+                    .registerTaskStackListener(mTaskStackChangeListener);
         }
     }
 
@@ -128,22 +141,22 @@ public class AppGridButtonController extends CarSystemBarButtonController {
     protected void onViewDetached() {
         super.onViewDetached();
         if (mTaskStackChangeListener != null) {
-            TaskStackChangeListeners.getInstance().unregisterTaskStackListener(
-                    mTaskStackChangeListener);
+            TaskStackChangeListeners.getInstance()
+                    .unregisterTaskStackListener(mTaskStackChangeListener);
         }
         mAppGridButton.setOnClickListener(null);
         mAppGridButton.setOnLongClickListener(null);
     }
 
     protected boolean toggleRecents() {
-        return mIsRecentsEntryPointEnabled && mInputManager.injectInputEvent(
-                new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_APP_SWITCH),
-                InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
+        return mIsRecentsEntryPointEnabled
+                && mInputManager.injectInputEvent(
+                        new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_APP_SWITCH),
+                        InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<CarSystemBarButton,
-                    AppGridButtonController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    CarSystemBarButton, AppGridButtonController> {}
 }

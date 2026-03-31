@@ -19,47 +19,6 @@
     <integer name="config_userSwitchTransitionViewShownTimeoutMs" translatable="false">5000
     </integer>
 
-    <!-- Configure which system bars should be displayed. -->
-    <bool name="config_enableTopSystemBar">true</bool>
-    <bool name="config_enableLeftSystemBar">false</bool>
-    <bool name="config_enableRightSystemBar">false</bool>
-    <bool name="config_enableBottomSystemBar">true</bool>
-
-    <!-- Configure the type of each system bar. -->
-    <!--    STATUS_BAR = 0-->
-    <!--    NAVIGATION_BAR = 1-->
-    <integer name="config_topSystemBarType">0</integer>
-    <integer name="config_leftSystemBarType">0</integer>
-    <integer name="config_rightSystemBarType">1</integer>
-    <integer name="config_bottomSystemBarType">1</integer>
-
-    <!-- Location of the system bar privacy indicator. This value should be consistent with the
-         system  bar where the view for system bar privacy indicator is put. -->
-    <!-- For example the view is put in system bar with the name "status", this value should be
-         status. -->
-    <string name="config_privacyIndicatorLocation">TopCarSystemBar</string>
-
-    <!-- Configure the relative z-order among the system bars. When two system bars overlap (e.g.
-         if both top bar and left bar are enabled, it creates an overlapping space in the upper left
-         corner), the system bar with the higher z-order takes the overlapping space and padding is
-         applied to the other bar.-->
-    <!-- NOTE: If two overlapping system bars have the same z-order, SystemBarConfigs will throw a
-         RuntimeException, since their placing order cannot be determined. Bars that do not overlap
-         are allowed to have the same z-order. -->
-    <!-- NOTE: If the z-order of a bar is 10 or above, it will also appear on top of HUN's.    -->
-    <integer name="config_topSystemBarZOrder">1</integer>
-    <integer name="config_leftSystemBarZOrder">0</integer>
-    <integer name="config_rightSystemBarZOrder">0</integer>
-    <integer name="config_bottomSystemBarZOrder">10</integer>
-
-    <!-- If set to true, the corresponding system bar will be hidden when Keyboard (IME) appears.
-         NOTE: hideBottomSystemBarKeyboard must not be overlaid directly here. To change its value,
-         overlay config_hideNavBarForKeyboard in framework/base/core/res/res. -->
-    <bool name="config_hideTopSystemBarForKeyboard">false</bool>
-    <bool name="config_hideLeftSystemBarForKeyboard">false</bool>
-    <bool name="config_hideRightSystemBarForKeyboard">false</bool>
-    <bool name="config_hideBottomSystemBarForKeyboard">@*android:bool/config_hideNavBarForKeyboard</bool>
-
     <!-- If set to false, requests CarSystemBarViews to not intercept touch events to make it easier
         to touch the buttons without accidentally expanding the notification panel.-->
     <bool name="config_systemBarButtonsDraggable">false</bool>
@@ -67,9 +26,6 @@
     <!-- Whether navigationBar touch events should be consumed before reaching the CarFacetButton \
          when the notification panel is open. -->
     <bool name="config_consumeSystemBarTouchWhenNotificationPanelOpen">false</bool>
-
-    <!-- Whether or not the profile panel should be disabled while driving. -->
-    <bool name="config_profile_panel_disabled_while_driving">true</bool>
 
     <!-- Car System UI's OverlayViewsMediator.
          Whenever a new class is added, make sure to also add that class to OverlayWindowModule. -->
@@ -109,22 +65,10 @@
     </string-array>
 
     <!-- Specifies the component name of the home activity -->
-    <string name="config_homeComponentName" translatable="false">com.android.car.carlauncher/.CarLauncher</string>
 
     <!-- Specifies the panel visibilities that comprise the home scene -->
-    <string name="config_homePanelVisibilities" translatable="false"></string>
-
-    <!-- Specifies the panel visibilities that comprise the app grid open scene -->
-    <string name="config_appGridPanelVisibilities" translatable="false"></string>
-
-    <!-- Specifies the event id to be fired when the app grid is clicked while selected -->
-    <string name="config_appGridSelectedClickEvent" translatable="false"></string>
 
     <!-- Specifies the component name of the app grid activity -->
-    <string name="config_appGridComponentName" translatable="false">com.android.car.carlauncher/.AppGridActivity</string>
-
-    <!-- Specifies the component name of the AAOS Studio activity -->
-    <string name="config_aaosStudioComponentName" translatable="false">com.android.aaos.studio/.TokenActivity</string>
 
     <!-- Determines whether the shell features all run on another thread. -->
     <bool name="config_enableShellMainThread">true</bool>
@@ -146,13 +90,8 @@
 
     <!-- Determines whether the secondary user SystemUI must be overlaid -->
     <bool name="config_enableSecondaryUserRRO">true</bool>
-    <!-- RRO package name of the secondary user SystemUI -->
-    <string name="config_secondaryUserSystemUIRROPackageName">
-        com.android.systemui.md.passenger.car.rro
-    </string>
 
     <!-- App drawer system bar button intent -->
-    <string name="system_bar_app_drawer_intent" translatable="false">intent:#Intent;action=com.android.car.carlauncher.ACTION_APP_GRID;launchFlags=0x24000000;end</string>
     <!-- Determines whether Recents entry point should be shown / should trigger to open Recents -->
 
     <!-- set to false to use the default TaskDisplayArea -->
@@ -195,23 +134,9 @@
     <string name="config_mediaBlockingActivity" translatable="false">com.android.car.media/.MediaBlockingActivity</string>
 
     <!--
-       The devices that certain debug features should be shown on.
-       Emulators are included by default.
-   -->
-    <string-array name="config_debug_support_devices">
-    </string-array>
-    <!--
-        The devices that certain debug features should be shown on, but the builds on real vehicles
-        should be excluded.
-    -->
-    <string-array name="config_debug_support_devices_exclude_car">
-    </string-array>
-
-    <!--
         Enable the clear back stack feature on the CarSystemBarButtons.  This feature should be
         disabled when scalableUi feature is enabled.
     -->
-    <bool name="config_enableClearBackStack">false</bool>
 
     <!-- Enable the ScalableUI feature - this configuration toggle is only valid if the ScalableUI
          feature flag is also enabled. -->
@@ -238,17 +163,6 @@
     </string-array>
 
     <!--
-        List of system bar names that should register HvacPanelOverlayViewController's
-        DragCloseTouchListener
-    -->
-    <string-array name="config_registerHvacDragCloseListener" translatable="false">
-        <item>TopCarSystemBar</item>
-        <item>BottomCarSystemBar</item>
-        <item>LeftCarSystemBar</item>
-        <item>RightCarSystemBar</item>
-    </string-array>
-
-    <!--
         Specifies the default activities associated with different panel IDs.
 
         This string array defines the default activity to launch for panels. Each item in the array
@@ -261,9 +175,6 @@
     <string-array name="config_default_activities" translatable="false">
     </string-array>
 
-    <!-- Enable toolkit for data subscription. -->
-    <bool name="config_enableDataSubscriptionToolkit">true</bool>
-
     <!-- Setup and add safe area and toolbar per display on for Display Compat apps . -->
     <bool name="config_enableSafeAreaAndToolbarPerDisplay">true</bool>
 
@@ -275,4 +186,13 @@
 
     <!-- Settings package name to be used as a default/fallback if no other settings packages are found -->
     <string name="config_defaultSettingsPackage">com.android.car.settings</string>
+
+    <!-- Specifies the component name of the AAOS Studio activity -->
+    <string name="config_aaosStudioComponentName" translatable="false">com.android.aaos.studio/.TokenActivity</string>
+
+    <!-- Location of the system bar privacy indicator. This value should be consistent with the
+         system  bar where the view for system bar privacy indicator is put. -->
+    <!-- For example the view is put in system bar with the name "status", this value should be
+         status. -->
+    <string name="config_privacyIndicatorLocation">TopCarSystemBar</string>
 </resources>

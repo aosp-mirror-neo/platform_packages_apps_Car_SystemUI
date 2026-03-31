@@ -99,7 +99,8 @@ public class PanelViewControllerTest extends CarSysuiTestCase {
                 R.color.car_status_icon_color, mContext.getTheme()));
 
         ViewGroup qcDisplayPanel = (ViewGroup) LayoutInflater.from(getContext()).inflate(
-                R.layout.qc_display_panel, /* root= */ null);
+                com.android.systemui.car.systembar.base.view.R.layout.qc_display_panel,
+                /* root= */ null);
         when(mPanelContentProvider.createPanelContentView(any())).thenReturn(qcDisplayPanel);
         int panelWidth = mContext.getResources().getDimensionPixelSize(
                 com.android.systemui.car.systembar.panel.R.dimen
