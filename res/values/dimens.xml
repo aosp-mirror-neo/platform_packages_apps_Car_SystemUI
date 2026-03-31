@@ -296,10 +296,6 @@
     <dimen name="car_rotary_focus_stroke_width">2dp</dimen>
     <dimen name="car_alert_dialog_padding">32dp</dimen>
     <dimen name="car_alert_dialog_icon_size">48dp</dimen>
-    <dimen name="car_toast_bottom_margin">124dp</dimen>
-    <dimen name="car_toast_margin">24dp</dimen>
-    <dimen name="car_toast_icon_size">44dp</dimen>
-    <dimen name="car_toast_icon_margin">24dp</dimen>
 
     <dimen name="horizontal_bar_button_y_offset">10dp</dimen>
     <dimen name="horizontal_bar_button_x_offset">0dp</dimen>

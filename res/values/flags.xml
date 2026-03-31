@@ -17,8 +17,6 @@
 <resources>
     <!-- Enable the scalableUI feature. -->
     <bool name="scalable_ui">true</bool>
-    <!-- Controls dispatching events when panel animation ends. -->
-    <bool name="enable_animation_end_event">true</bool>
     <!-- Enables the Design Compose-based design for the Scalable UI. -->
     <bool name="scalable_ui_design_compose">true</bool>
     <!-- Controls enabling optional decor on the task panel. -->
