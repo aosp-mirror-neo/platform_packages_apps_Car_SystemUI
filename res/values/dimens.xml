@@ -301,4 +301,13 @@
     <dimen name="horizontal_bar_button_x_offset">0dp</dimen>
     <dimen name="vertical_bar_button_y_offset">@dimen/horizontal_bar_button_x_offset</dimen>
     <dimen name="vertical_bar_button_x_offset">@dimen/horizontal_bar_button_y_offset</dimen>
+
+    <!-- Biometric Auth dimensions -->
+    <dimen name="biometric_dialog_elevation">1dp</dimen>
+    <dimen name="biometric_auth_pattern_view_size">360dp</dimen>
+    <dimen name="credential_input_width">640dp</dimen>
+    <dimen name="credential_input_vertical_padding">64dp</dimen>
+    <dimen name="password_credential_input_vertical_padding">@dimen/car_padding_4</dimen>
+    <dimen name="credential_input_margin_horizontal">116dp</dimen>
+    <dimen name="lock_pattern_dot_size">24dp</dimen>
 </resources>

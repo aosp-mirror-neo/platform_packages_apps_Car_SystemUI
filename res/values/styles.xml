@@ -206,4 +206,32 @@
         <item name="dataSubscriptionPopUpArrowRadius">?oemShapeCornerExtraSmall</item>
         <item name="clearAllButtonRadius">?oemShapeCornerExtraLarge</item>
     </style>
+
+    <style name="LockPattern">
+        <item name="*android:regularColor">?attr/oemColorPrimary</item>
+        <item name="*android:successColor">?attr/oemColorPrimary</item>
+        <item name="*android:errorColor">?attr/oemColorError</item>
+        <item name="*android:dotColor">?attr/oemColorSecondaryContainer</item>
+    </style>
+
+    <style name="Keyguard.Bouncer.PrimaryMessage" parent="@android:style/Widget.DeviceDefault.TextView">
+        <item name="android:textSize">32sp</item>
+        <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+        <item name="android:textColor">?attr/oemColorOnSurface</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:ellipsize">marquee</item>
+    </style>
+
+    <style name="Keyguard.Bouncer.SecondaryMessage" parent="@android:style/Widget.DeviceDefault.TextView">
+        <item name="android:textSize">24sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:lines">2</item>
+        <item name="android:textAlignment">center</item>
+        <item name="android:fontFamily">@*android:string/config_bodyFontFamily</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">?attr/oemColorOnSurface</item>
+    </style>
+
+    <style name="Theme.SystemUI.Dialog" parent="android:Theme.DeviceDefault.Dialog"/>
 </resources>
