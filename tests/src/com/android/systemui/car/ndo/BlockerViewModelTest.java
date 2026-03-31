@@ -127,6 +127,19 @@ public class BlockerViewModelTest extends CarSysuiTestCase {
     }
 
     @Test
+    public void testCallRinging_emitsDialerRinging() {
+        Call call = mock(Call.class);
+        when(call.getState()).thenReturn(Call.STATE_RINGING);
+        when(mInCallLiveData.getValue()).thenReturn(call);
+        initializeViewModel();
+
+        mBlockerViewModel.onUpdate();
+
+        assertThat(mBlockingLiveData.getValue())
+                .isEqualTo(BlockerViewModel.BlockingType.DIALER_RINGING);
+    }
+
+    @Test
     public void testNoMedia_emitsNone() {
         List<MediaController> mediaControllers = new ArrayList<>();
         when(mMediaLiveData.getValue()).thenReturn(mediaControllers);
