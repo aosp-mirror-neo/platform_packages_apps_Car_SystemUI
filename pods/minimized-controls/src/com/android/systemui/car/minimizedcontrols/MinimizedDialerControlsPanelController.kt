@@ -20,6 +20,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.os.UserHandle
 import android.telecom.Call
 import android.telecom.TelecomManager
@@ -37,6 +38,7 @@ import com.android.systemui.dagger.qualifiers.Main
 import com.android.wm.shell.common.ShellExecutor
 import com.android.wm.shell.shared.annotations.ShellMainThread
 import com.android.wm.shell.sysui.ShellController
+import com.bumptech.glide.Glide
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -117,35 +119,51 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                     userContext?.let { uContext ->
                         TelecomUtils.getPhoneNumberInfo(uContext, number)
                             .thenAccept { info ->
-                            val callerDisplayName = call.details?.callerDisplayName
-                            var displayName = if (!callerDisplayName.isNullOrEmpty()) {
-                                callerDisplayName
-                            } else {
-                                info.displayName
-                            }
-                            displayName = resolveEnterpriseName(
-                                uContext,
-                                number,
-                                displayName
-                            ) ?: displayName
+                                val callerDisplayName = call.details?.callerDisplayName
+                                var displayName = if (!callerDisplayName.isNullOrEmpty()) {
+                                    callerDisplayName
+                                } else {
+                                    info.displayName
+                                }
+                                displayName = resolveEnterpriseName(
+                                    uContext,
+                                    number,
+                                    displayName
+                                ) ?: displayName
 
-                        shellExecutor.execute {
-                            val initials = if (info.initials.isNullOrEmpty()) {
-                                TelecomUtils.getInitials(displayName, info.displayNameAlt)
-                            } else {
-                                info.initials
+                                val avatarUri = info.avatarUri
+                                val bitmap: Bitmap? = if (avatarUri != null) {
+                                    try {
+                                        Glide.with(uContext.applicationContext)
+                                            .asBitmap()
+                                            .load(avatarUri)
+                                            .submit()
+                                            .get()
+                                    } catch (e: Exception) {
+                                        Log.w(TAG, "Failed to load avatar from $avatarUri", e)
+                                        null
+                                    }
+                                } else {
+                                    null
+                                }
+
+                                shellExecutor.execute {
+                                    val initials = if (info.initials.isNullOrEmpty()) {
+                                        TelecomUtils.getInitials(displayName, info.displayNameAlt)
+                                    } else {
+                                        info.initials
+                                    }
+                                    val connectTimeMillis = if (
+                                        call.state == android.telecom.Call.STATE_ACTIVE
+                                    ) {
+                                        call.details?.connectTimeMillis
+                                    } else {
+                                        null
+                                    }
+                                    view.updateAvatar(bitmap, initials, displayName)
+                                    view.updateDisplay(displayName, connectTimeMillis)
+                                }
                             }
-                            val connectTimeMillis = if (
-                                call.state == android.telecom.Call.STATE_ACTIVE
-                            ) {
-                                call.details?.connectTimeMillis
-                            } else {
-                                null
-                            }
-                            view.updateAvatar(info.avatarUri, initials, displayName)
-                            view.updateDisplay(displayName, connectTimeMillis)
-                        }
-                        }
                     }
                 } else {
                 shellExecutor.execute {
