@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.base;
 
+
 import android.content.Context;
 import android.os.Handler;
 import android.view.WindowManager;
@@ -27,7 +28,6 @@ import com.android.systemui.car.dagger.CarSysUIDynamicOverride;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
@@ -58,9 +58,7 @@ import dagger.multibindings.Multibinds;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Dagger injection module for System Bar Base.
- */
+/** Dagger injection module for System Bar Base. */
 @Module
 public abstract class CarSystemBarBaseModule {
 
@@ -80,8 +78,9 @@ public abstract class CarSystemBarBaseModule {
 
     @SysUISingleton
     @Provides
-    static ButtonSelectionStateListener provideButtonSelectionStateListener(@CarSysUIDynamicOverride
-            Optional<ButtonSelectionStateListener> overrideButtonSelectionStateListener,
+    static ButtonSelectionStateListener provideButtonSelectionStateListener(
+            @CarSysUIDynamicOverride
+                    Optional<ButtonSelectionStateListener> overrideButtonSelectionStateListener,
             ButtonSelectionStateController controller) {
         if (overrideButtonSelectionStateListener.isPresent()) {
             return overrideButtonSelectionStateListener.get();
@@ -95,7 +94,8 @@ public abstract class CarSystemBarBaseModule {
 
     @SysUISingleton
     @Provides
-    static ButtonSelectionStateController provideButtonSelectionStateController(Context context,
+    static ButtonSelectionStateController provideButtonSelectionStateController(
+            Context context,
             TaskPanelInfoRepository infoRepository,
             @CarSysUIDynamicOverride Optional<ButtonSelectionStateController> controller,
             FlagManager flagManager) {
@@ -145,25 +145,59 @@ public abstract class CarSystemBarBaseModule {
             return carSystemBarController.get();
         }
 
-        boolean isSecondaryMUMDSystemUI = (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
-                || CarSystemUIUserUtil.isMUPANDSystemUI());
-        boolean isSecondaryUserRROsEnabled = context.getResources()
-                .getBoolean(R.bool.config_enableSecondaryUserRRO);
+        boolean isSecondaryMUMDSystemUI =
+                (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
+                        || CarSystemUIUserUtil.isMUPANDSystemUI());
+        boolean isSecondaryUserRROsEnabled =
+                context.getResources()
+                        .getBoolean(
+                                com.android.systemui.car.shared.R.bool
+                                        .config_enableSecondaryUserRRO);
 
         if (isSecondaryMUMDSystemUI && isSecondaryUserRROsEnabled) {
-            return new MDSystemBarsControllerImpl(mainHandler, context, userTracker,
-                    carSystemBarViewFactory, systemBarConfigs, lightBarController,
-                    darkIconDispatcher, windowManager, deviceProvisionedController, commandQueue,
-                    autoHideController, buttonSelectionStateListener, mainExecutor, barService,
-                    keyguardStateControllerLazy, iconPolicyLazy, configurationController,
-                    restartTracker, displayTracker, windowProvider);
+            return new MDSystemBarsControllerImpl(
+                    mainHandler,
+                    context,
+                    userTracker,
+                    carSystemBarViewFactory,
+                    systemBarConfigs,
+                    lightBarController,
+                    darkIconDispatcher,
+                    windowManager,
+                    deviceProvisionedController,
+                    commandQueue,
+                    autoHideController,
+                    buttonSelectionStateListener,
+                    mainExecutor,
+                    barService,
+                    keyguardStateControllerLazy,
+                    iconPolicyLazy,
+                    configurationController,
+                    restartTracker,
+                    displayTracker,
+                    windowProvider);
         } else {
-            return new CarSystemBarControllerImpl(context, userTracker, carSystemBarViewFactory,
-                    systemBarConfigs, lightBarController, darkIconDispatcher, windowManager,
-                    deviceProvisionedController, commandQueue, autoHideController,
-                    buttonSelectionStateListener, mainExecutor, barService,
-                    keyguardStateControllerLazy, iconPolicyLazy, configurationController,
-                    restartTracker, displayTracker, windowProvider, mainHandler);
+            return new CarSystemBarControllerImpl(
+                    context,
+                    userTracker,
+                    carSystemBarViewFactory,
+                    systemBarConfigs,
+                    lightBarController,
+                    darkIconDispatcher,
+                    windowManager,
+                    deviceProvisionedController,
+                    commandQueue,
+                    autoHideController,
+                    buttonSelectionStateListener,
+                    mainExecutor,
+                    barService,
+                    keyguardStateControllerLazy,
+                    iconPolicyLazy,
+                    configurationController,
+                    restartTracker,
+                    displayTracker,
+                    windowProvider,
+                    mainHandler);
         }
     }
 
@@ -171,7 +205,7 @@ public abstract class CarSystemBarBaseModule {
     @SysUISingleton
     @Provides
     static Optional<KeyguardSystemBarPresenter> provideKeyguardSystemBarPresenter(
-             CarSystemBarController controller) {
+            CarSystemBarController controller) {
         if (controller instanceof KeyguardSystemBarPresenter) {
             return Optional.of((KeyguardSystemBarPresenter) controller);
         } else {

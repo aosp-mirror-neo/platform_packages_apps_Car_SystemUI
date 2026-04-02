@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.qc.footer.logout;
 
+
 import static android.os.UserHandle.USER_NULL;
 import static android.view.WindowInsets.Type.statusBars;
 
@@ -42,7 +43,6 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
 import com.android.systemui.car.qc.footer.base.QCFooterViewController;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -51,10 +51,7 @@ import dagger.assisted.AssistedInject;
 
 import java.util.List;
 
-/**
- * One of {@link QCFooterView} for quick control panels, which logs out the user.
- */
-
+/** One of {@link QCFooterView} for quick control panels, which logs out the user. */
 public class QCLogoutButtonController extends QCFooterViewController {
     private static final String TAG = QCLogoutButtonController.class.getSimpleName();
 
@@ -73,20 +70,24 @@ public class QCLogoutButtonController extends QCFooterViewController {
                 mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager.class);
             };
 
-    private final DialogInterface.OnClickListener mOnDialogClickListener = (dialog, which) -> {
-        if (which == DialogInterface.BUTTON_POSITIVE) {
-            dialog.dismiss();
-            logoutUser();
-        } else if (which == DialogInterface.BUTTON_NEGATIVE) {
-            dialog.dismiss();
-        }
-    };
+    private final DialogInterface.OnClickListener mOnDialogClickListener =
+            (dialog, which) -> {
+                if (which == DialogInterface.BUTTON_POSITIVE) {
+                    dialog.dismiss();
+                    logoutUser();
+                } else if (which == DialogInterface.BUTTON_NEGATIVE) {
+                    dialog.dismiss();
+                }
+            };
 
     @AssistedInject
-    protected QCLogoutButtonController(@Assisted QCFooterView view,
+    protected QCLogoutButtonController(
+            @Assisted QCFooterView view,
             CarSystemBarElementStatusBarDisableController disableController,
-            CarSystemBarElementStateController stateController, Context context,
-            UserTracker userTracker, CarServiceProvider carServiceProvider) {
+            CarSystemBarElementStateController stateController,
+            Context context,
+            UserTracker userTracker,
+            CarServiceProvider carServiceProvider) {
         super(view, disableController, stateController, context, userTracker);
         mContext = context;
         mUserTracker = userTracker;
@@ -94,8 +95,8 @@ public class QCLogoutButtonController extends QCFooterViewController {
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<QCFooterView, QCLogoutButtonController> {}
+    public interface Factory
+            extends CarSystemBarElementController.Factory<QCFooterView, QCLogoutButtonController> {}
 
     @Override
     protected void onInit() {
@@ -115,7 +116,6 @@ public class QCLogoutButtonController extends QCFooterViewController {
         mCarServiceProvider.removeListener(mCarServiceLifecycleListener);
     }
 
-
     private void showDialog() {
         Intent intent = new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
         mContext.sendBroadcastAsUser(intent, mUserTracker.getUserHandle());
@@ -128,14 +128,20 @@ public class QCLogoutButtonController extends QCFooterViewController {
 
     @VisibleForTesting
     AlertDialog createDialog() {
-        Context context = getContext().createWindowContext(getContext().getDisplay(),
-                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL, null);
-        return new AlertDialog.Builder(context,
-                com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.user_logout_title)
-                .setMessage(R.string.user_logout_message)
+        Context context =
+                getContext()
+                        .createWindowContext(
+                                getContext().getDisplay(),
+                                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL,
+                                null);
+        return new AlertDialog.Builder(
+                        context, com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(com.android.systemui.car.shared.R.string.user_logout_title)
+                .setMessage(com.android.systemui.car.shared.R.string.user_logout_message)
                 .setNegativeButton(android.R.string.cancel, mOnDialogClickListener)
-                .setPositiveButton(R.string.user_logout, mOnDialogClickListener)
+                .setPositiveButton(
+                        com.android.systemui.car.shared.R.string.user_logout,
+                        mOnDialogClickListener)
                 .create();
     }
 
@@ -143,11 +149,15 @@ public class QCLogoutButtonController extends QCFooterViewController {
         final Window window = dialog.getWindow();
         window.setType(WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
-        window.getAttributes().setFitInsetsTypes(
-                window.getAttributes().getFitInsetsTypes() & ~statusBars());
+        window.getAttributes()
+                .setFitInsetsTypes(window.getAttributes().getFitInsetsTypes() & ~statusBars());
         if (mConfirmLogoutDialogDimValue < 0) {
-            mConfirmLogoutDialogDimValue = getContext().getResources().getFloat(
-                    R.dimen.confirm_logout_dialog_dim);
+            mConfirmLogoutDialogDimValue =
+                    getContext()
+                            .getResources()
+                            .getFloat(
+                                    com.android.systemui.car.qc.footer.logout.R.dimen
+                                            .confirm_logout_dialog_dim);
         }
         window.setDimAmount(mConfirmLogoutDialogDimValue);
     }
@@ -160,10 +170,11 @@ public class QCLogoutButtonController extends QCFooterViewController {
             int userId = mUserTracker.getUserId();
             if (userId != USER_NULL) {
                 int displayId = getContext().getDisplayId();
-                CarOccupantZoneManager.OccupantZoneInfo zoneInfo = getOccupantZoneForDisplayId(
-                        displayId);
+                CarOccupantZoneManager.OccupantZoneInfo zoneInfo =
+                        getOccupantZoneForDisplayId(displayId);
                 if (zoneInfo == null) {
-                    Log.e(TAG,
+                    Log.e(
+                            TAG,
                             "Cannot find occupant zone info associated with display " + displayId);
                     return;
                 }
@@ -172,8 +183,12 @@ public class QCLogoutButtonController extends QCFooterViewController {
                 // TODO(b/253264316): See if we can move it to CarUserService.
                 int result = mCarOccupantZoneManager.unassignOccupantZone(zoneInfo);
                 if (result != android.car.CarOccupantZoneManager.USER_ASSIGNMENT_RESULT_OK) {
-                    Log.e(TAG, "failed to unassign user " + userId + " from occupant zone "
-                            + zoneInfo.zoneId);
+                    Log.e(
+                            TAG,
+                            "failed to unassign user "
+                                    + userId
+                                    + " from occupant zone "
+                                    + zoneInfo.zoneId);
                     return;
                 }
 
@@ -198,8 +213,8 @@ public class QCLogoutButtonController extends QCFooterViewController {
                 mCarOccupantZoneManager.getAllOccupantZones();
         for (int index = 0; index < occupantZoneInfos.size(); index++) {
             CarOccupantZoneManager.OccupantZoneInfo occupantZoneInfo = occupantZoneInfos.get(index);
-            List<Display> displays = mCarOccupantZoneManager.getAllDisplaysForOccupant(
-                    occupantZoneInfo);
+            List<Display> displays =
+                    mCarOccupantZoneManager.getAllDisplaysForOccupant(occupantZoneInfo);
             for (int displayIndex = 0; displayIndex < displays.size(); displayIndex++) {
                 if (displays.get(displayIndex).getDisplayId() == displayId) {
                     return occupantZoneInfo;

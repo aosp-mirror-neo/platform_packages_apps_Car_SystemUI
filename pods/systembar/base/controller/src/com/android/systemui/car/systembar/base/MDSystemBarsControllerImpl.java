@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.base;
 
+
 import android.car.feature.Flags;
 import android.content.Context;
 import android.content.om.OverlayManager;
@@ -28,7 +29,6 @@ import android.view.WindowManager;
 
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.systemui.car.CarDeviceProvisionedController;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.qualifiers.Main;
@@ -46,10 +46,9 @@ import com.android.systemui.util.concurrency.DelayableExecutor;
 import dagger.Lazy;
 
 /**
- * Currently because of Bug:b/260206944, RROs are not applied to the secondary user.
- * This class acts as a Mediator, which toggles the Overlay state of the RRO package,
- * which in turn triggers onConfigurationChange. Only after this change start the
- * CarSystemBar with overlaid resources.
+ * Currently because of Bug:b/260206944, RROs are not applied to the secondary user. This class acts
+ * as a Mediator, which toggles the Overlay state of the RRO package, which in turn triggers
+ * onConfigurationChange. Only after this change start the CarSystemBar with overlaid resources.
  */
 public class MDSystemBarsControllerImpl extends CarSystemBarControllerImpl {
 
@@ -82,7 +81,8 @@ public class MDSystemBarsControllerImpl extends CarSystemBarControllerImpl {
             CarSystemBarRestartTracker restartTracker,
             DisplayTracker displayTracker,
             SystemUiWindowProvider windowProvider) {
-        super(context,
+        super(
+                context,
                 userTracker,
                 carSystemBarViewFactory,
                 systemBarConfigs,
@@ -115,23 +115,27 @@ public class MDSystemBarsControllerImpl extends CarSystemBarControllerImpl {
 
         mInitialized = false;
 
-        String rroPackageName = mContext.getString(
-                R.string.config_secondaryUserSystemUIRROPackageName);
+        String rroPackageName =
+                mContext.getString(
+                        com.android.systemui.car.systembar.base.controller.R.string
+                                .config_secondaryUserSystemUIRROPackageName);
         if (DEBUG) {
             Log.d(TAG, "start(), toggle RRO package:" + rroPackageName);
         }
         // The RRO must be applied to the user that SystemUI is running as.
         // MUPAND SystemUI runs as the system user, not the actual user.
-        UserHandle userHandle = CarSystemUIUserUtil.isMUPANDSystemUI() ? UserHandle.SYSTEM
-                : mUserTracker.getUserHandle();
+        UserHandle userHandle =
+                CarSystemUIUserUtil.isMUPANDSystemUI()
+                        ? UserHandle.SYSTEM
+                        : mUserTracker.getUserHandle();
         try {
-             // TODO(b/260206944): Can remove this after we have a fix for overlaid resources not
-             // applied.
-             //
-             // Currently because of Bug:b/260206944, RROs are not applied to the secondary user.
-             // This class acts as a Mediator, which toggles the Overlay state of the RRO package,
-             // which in turn triggers onConfigurationChange. Only after this change start the
-             // CarSystemBar with overlaid resources.
+            // TODO(b/260206944): Can remove this after we have a fix for overlaid resources not
+            // applied.
+            //
+            // Currently because of Bug:b/260206944, RROs are not applied to the secondary user.
+            // This class acts as a Mediator, which toggles the Overlay state of the RRO package,
+            // which in turn triggers onConfigurationChange. Only after this change start the
+            // CarSystemBar with overlaid resources.
             mOverlayManager.setEnabled(rroPackageName, false, userHandle);
             mOverlayManager.setEnabled(rroPackageName, true, userHandle);
         } catch (IllegalArgumentException ex) {

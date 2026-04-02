@@ -67,14 +67,10 @@ public class MicQcPanelTest extends CarSysuiTestCase {
     private String mMicOffTitleText;
     private Drawable mTestDrawable;
 
-    @Mock
-    private Context mUserContext;
-    @Mock
-    private MicSensorPrivacyInfoProvider mMicSensorInfoProvider;
-    @Mock
-    private PackageManager mPackageManager;
-    @Mock
-    private ApplicationInfo mApplicationInfo;
+    @Mock private Context mUserContext;
+    @Mock private MicSensorPrivacyInfoProvider mMicSensorInfoProvider;
+    @Mock private PackageManager mPackageManager;
+    @Mock private ApplicationInfo mApplicationInfo;
 
     @Before
     public void setUp() throws PackageManager.NameNotFoundException {
@@ -88,12 +84,19 @@ public class MicQcPanelTest extends CarSysuiTestCase {
 
         mMicQcPanel = new MicQcPanel(mContext, mMicSensorInfoProvider);
 
-        mPhoneCallTitle = mContext.getString(
-                com.android.systemui.res.R.string.ongoing_privacy_dialog_phonecall);
-        mMicOnTitleText = mContext.getString(R.string.privacy_chip_use_sensor,
-                mMicQcPanel.getSensorName());
-        mMicOffTitleText = mContext.getString(R.string.privacy_chip_off_content,
-                mMicQcPanel.getSensorNameWithFirstLetterCapitalized());
+        mPhoneCallTitle =
+                mContext.getString(
+                        com.android.systemui.res.R.string.ongoing_privacy_dialog_phonecall);
+        mMicOnTitleText =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_use_sensor,
+                        mMicQcPanel.getSensorName());
+        mMicOffTitleText =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_off_content,
+                        mMicQcPanel.getSensorNameWithFirstLetterCapitalized());
         mTestDrawable = mContext.getDrawable(R.drawable.privacy_chip_active_background_pill);
     }
 
@@ -125,7 +128,7 @@ public class MicQcPanelTest extends CarSysuiTestCase {
     public void testGetQCItem_micEnabled_onlyOneActivePrivacyItem_firstRowMicEnabled() {
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements =
-                List.of(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
+                List.of(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
         when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
@@ -136,11 +139,15 @@ public class MicQcPanelTest extends CarSysuiTestCase {
 
     @Test
     public void testGetQCItem_micEnabled_onlyOneActivePrivacyItem_secondRowActiveApp() {
-        String expectedTitle = mContext.getString(R.string.privacy_chip_app_using_sensor_suffix,
-                APP_LABEL_ACTIVE, mMicQcPanel.getSensorShortName());
+        String expectedTitle =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_app_using_sensor_suffix,
+                        APP_LABEL_ACTIVE,
+                        mMicQcPanel.getSensorShortName());
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements =
-                List.of(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
+                List.of(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
         when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
@@ -153,7 +160,7 @@ public class MicQcPanelTest extends CarSysuiTestCase {
     public void testGetQCItem_micDisabled_onlyOneInactivePhonePrivacyItem_firstRowMicDisabled() {
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(false);
         List<PrivacyDialogDelegate.PrivacyElement> elements =
-                List.of(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
+                List.of(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
         when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
@@ -165,11 +172,14 @@ public class MicQcPanelTest extends CarSysuiTestCase {
     @Test
     public void testGetQCItem_micDisabled_onlyOneInactivePhonePrivacyItem_secondRowInactiveApp() {
         String expectedTitle =
-                mContext.getString(R.string.privacy_chip_app_recently_used_sensor_suffix,
-                        mPhoneCallTitle, mMicQcPanel.getSensorShortName());
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_app_recently_used_sensor_suffix,
+                        mPhoneCallTitle,
+                        mMicQcPanel.getSensorShortName());
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(false);
         List<PrivacyDialogDelegate.PrivacyElement> elements =
-                List.of(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
+                List.of(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
         when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
@@ -182,13 +192,12 @@ public class MicQcPanelTest extends CarSysuiTestCase {
     public void testGetQCItem_micEnabled_multiplePrivacyItems_firstRowMicEnabled() {
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements = new ArrayList<>();
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ true));
-        when(mMicSensorInfoProvider.getPrivacyElements())
-                .thenReturn(elements);
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ true));
+        when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
 
@@ -198,17 +207,20 @@ public class MicQcPanelTest extends CarSysuiTestCase {
 
     @Test
     public void testGetQCItem_micEnabled_multiplePrivacyItems_secondRowActiveApp() {
-        String expectedTitle = mContext.getString(R.string.privacy_chip_app_using_sensor_suffix,
-                APP_LABEL_ACTIVE, mMicQcPanel.getSensorShortName());
+        String expectedTitle =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_app_using_sensor_suffix,
+                        APP_LABEL_ACTIVE,
+                        mMicQcPanel.getSensorShortName());
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements = new ArrayList<>();
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ true));
-        when(mMicSensorInfoProvider.getPrivacyElements())
-                .thenReturn(elements);
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ true));
+        when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
 
@@ -218,17 +230,20 @@ public class MicQcPanelTest extends CarSysuiTestCase {
 
     @Test
     public void testGetQCItem_micEnabled_multiplePrivacyItems_thirdRowActivePhone() {
-        String expectedTitle = mContext.getString(R.string.privacy_chip_app_using_sensor_suffix,
-                mPhoneCallTitle, mMicQcPanel.getSensorShortName());
+        String expectedTitle =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_app_using_sensor_suffix,
+                        mPhoneCallTitle,
+                        mMicQcPanel.getSensorShortName());
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements = new ArrayList<>();
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ true));
-        when(mMicSensorInfoProvider.getPrivacyElements())
-                .thenReturn(elements);
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ true));
+        when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
 
@@ -238,18 +253,21 @@ public class MicQcPanelTest extends CarSysuiTestCase {
 
     @Test
     public void testGetQCItem_micEnabled_multiplePrivacyItems_fourthRowInactiveApps() {
-        String expectedTitle = mContext
-                .getString(R.string.privacy_chip_apps_recently_used_sensor_suffix,
-                        mPhoneCallTitle, 2, mMicQcPanel.getSensorShortName());
+        String expectedTitle =
+                mContext.getString(
+                        com.android.systemui.car.systembar.privacy.base.R.string
+                                .privacy_chip_apps_recently_used_sensor_suffix,
+                        mPhoneCallTitle,
+                        2,
+                        mMicQcPanel.getSensorShortName());
         when(mMicSensorInfoProvider.isSensorEnabled()).thenReturn(true);
         List<PrivacyDialogDelegate.PrivacyElement> elements = new ArrayList<>();
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ true));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ false, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ false));
-        elements.add(getPrivacyElement(/* active=*/ true, /* phoneCall= */ true));
-        when(mMicSensorInfoProvider.getPrivacyElements())
-                .thenReturn(elements);
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ true));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ false, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ false));
+        elements.add(getPrivacyElement(/* active= */ true, /* phoneCall= */ true));
+        when(mMicSensorInfoProvider.getPrivacyElements()).thenReturn(elements);
 
         QCList list = getQCList();
 
@@ -264,8 +282,8 @@ public class MicQcPanelTest extends CarSysuiTestCase {
         return (QCList) item;
     }
 
-    private PrivacyDialogDelegate.PrivacyElement getPrivacyElement(boolean active,
-            boolean phoneCall) {
+    private PrivacyDialogDelegate.PrivacyElement getPrivacyElement(
+            boolean active, boolean phoneCall) {
         PrivacyDialogDelegate.PrivacyElement element =
                 mock(PrivacyDialogDelegate.PrivacyElement.class);
         when(mApplicationInfo.loadSafeLabel(any(), anyFloat(), anyInt()))

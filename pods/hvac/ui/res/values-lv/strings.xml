@@ -19,4 +19,7 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="fan_speed_max" msgid="4181944155856195034">"MAKS."</string>
     <string name="fan_speed_off" msgid="4353572564639757869">"IZSLĒGTS"</string>
+
+    <string name="hvac_decrease_button_label" msgid="5628481079099995286">"Pazemināt temperatūru"</string>
+    <string name="hvac_increase_button_label" msgid="2855688290787396792">"Paaugstināt temperatūru"</string>
 </resources>

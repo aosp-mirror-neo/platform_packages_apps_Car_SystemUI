@@ -61,7 +61,6 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.SysuiTestableContext;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.plugins.DarkIconDispatcher;
 import com.android.systemui.settings.DisplayTracker;
@@ -90,9 +89,7 @@ import org.mockito.MockitoAnnotations;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * TODO(b/362280147): move related tests to CarSystemBarControllerTest.
- */
+/** TODO(b/362280147): move related tests to CarSystemBarControllerTest. */
 @CarSystemUiTest
 @RunWith(AndroidTestingRunner.class)
 @TestableLooper.RunWithLooper
@@ -104,58 +101,32 @@ public class CarSystemBarTest extends CarSysuiTestCase {
     private FakeExecutor mExecutor;
     private CarSystemBarControllerImpl mCarSystemBarController;
 
-    @Mock
-    private UserTracker mUserTracker;
-    @Mock
-    private ActivityManager mActivityManager;
-    @Mock
-    private LightBarController mLightBarController;
-    @Mock
-    private SysuiDarkIconDispatcher mStatusBarIconController;
-    @Mock
-    private LightBarTransitionsController mLightBarTransitionsController;
-    @Mock
-    private WindowManager mWindowManager;
-    @Mock
-    private CarDeviceProvisionedController mDeviceProvisionedController;
-    @Mock
-    private AutoHideController mAutoHideController;
-    @Mock
-    private ButtonSelectionStateListener mButtonSelectionStateListener;
-    @Mock
-    private IStatusBarService mBarService;
-    @Mock
-    private KeyguardStateController mKeyguardStateController;
-    @Mock
-    private PhoneStatusBarPolicy mIconPolicy;
-    @Mock
-    private ConfigurationController mConfigurationController;
-    @Mock
-    private CarSystemBarRestartTracker mCarSystemBarRestartTracker;
-    @Mock
-    private CarSystemBarViewFactory mCarSystemBarViewFactory;
-    @Mock
-    private CarSystemBarViewController mTopBar;
-    @Mock
-    private ViewGroup mTopWindow;
-    @Mock
-    private CarSystemBarViewController mRigthBar;
-    @Mock
-    private ViewGroup mRightWindow;
-    @Mock
-    private CarSystemBarViewController mLeftBar;
-    @Mock
-    private ViewGroup mLeftWindow;
-    @Mock
-    private CarSystemBarViewController mBottomBar;
-    @Mock
-    private ViewGroup mBottomWindow;
-    @Mock
-    private SystemUiWindowProvider mWindowProvider;
-    @Mock
-    private WindowMetrics mWindowMetrics;
-    @Mock
-    private DisplayTracker mDisplayTracker;
+    @Mock private UserTracker mUserTracker;
+    @Mock private ActivityManager mActivityManager;
+    @Mock private LightBarController mLightBarController;
+    @Mock private SysuiDarkIconDispatcher mStatusBarIconController;
+    @Mock private LightBarTransitionsController mLightBarTransitionsController;
+    @Mock private WindowManager mWindowManager;
+    @Mock private CarDeviceProvisionedController mDeviceProvisionedController;
+    @Mock private AutoHideController mAutoHideController;
+    @Mock private ButtonSelectionStateListener mButtonSelectionStateListener;
+    @Mock private IStatusBarService mBarService;
+    @Mock private KeyguardStateController mKeyguardStateController;
+    @Mock private PhoneStatusBarPolicy mIconPolicy;
+    @Mock private ConfigurationController mConfigurationController;
+    @Mock private CarSystemBarRestartTracker mCarSystemBarRestartTracker;
+    @Mock private CarSystemBarViewFactory mCarSystemBarViewFactory;
+    @Mock private CarSystemBarViewController mTopBar;
+    @Mock private ViewGroup mTopWindow;
+    @Mock private CarSystemBarViewController mRigthBar;
+    @Mock private ViewGroup mRightWindow;
+    @Mock private CarSystemBarViewController mLeftBar;
+    @Mock private ViewGroup mLeftWindow;
+    @Mock private CarSystemBarViewController mBottomBar;
+    @Mock private ViewGroup mBottomWindow;
+    @Mock private SystemUiWindowProvider mWindowProvider;
+    @Mock private WindowMetrics mWindowMetrics;
+    @Mock private DisplayTracker mDisplayTracker;
 
     private RegisterStatusBarResult mBarResult;
     private AppearanceRegion[] mAppearanceRegions;
@@ -178,8 +149,8 @@ public class CarSystemBarTest extends CarSysuiTestCase {
         mSpiedContext.addMockSystemService(ActivityManager.class, mActivityManager);
         mSpiedContext.addMockSystemService(WindowManager.class, mWindowManager);
         when(mSpiedContext.createWindowContext(anyInt(), any())).thenReturn(mSpiedContext);
-        when(mStatusBarIconController.getTransitionsController()).thenReturn(
-                mLightBarTransitionsController);
+        when(mStatusBarIconController.getTransitionsController())
+                .thenReturn(mLightBarTransitionsController);
         when(mTopBar.getView()).thenReturn(mock(CarSystemBarView.class));
         when(mCarSystemBarViewFactory.getSystemBarViewController(eq(TOP_BAR_NAME), anyBoolean()))
                 .thenReturn(mTopBar);
@@ -187,37 +158,38 @@ public class CarSystemBarTest extends CarSysuiTestCase {
         when(mRigthBar.getView()).thenReturn(mock(CarSystemBarView.class));
         when(mCarSystemBarViewFactory.getSystemBarViewController(eq(RIGHT_BAR_NAME), anyBoolean()))
                 .thenReturn(mRigthBar);
-        when(mCarSystemBarViewFactory.getSystemBarWindow(eq(RIGHT_BAR_NAME))).thenReturn(
-                mRightWindow);
+        when(mCarSystemBarViewFactory.getSystemBarWindow(eq(RIGHT_BAR_NAME)))
+                .thenReturn(mRightWindow);
         when(mBottomBar.getView()).thenReturn(mock(CarSystemBarView.class));
-        when(mCarSystemBarViewFactory.getSystemBarViewController(eq(BOTTOM_BAR_NAME),
-                anyBoolean()))
+        when(mCarSystemBarViewFactory.getSystemBarViewController(eq(BOTTOM_BAR_NAME), anyBoolean()))
                 .thenReturn(mBottomBar);
-        when(mCarSystemBarViewFactory.getSystemBarWindow(eq(BOTTOM_BAR_NAME))).thenReturn(
-                mBottomWindow);
+        when(mCarSystemBarViewFactory.getSystemBarWindow(eq(BOTTOM_BAR_NAME)))
+                .thenReturn(mBottomWindow);
         when(mLeftBar.getView()).thenReturn(mock(CarSystemBarView.class));
         when(mCarSystemBarViewFactory.getSystemBarViewController(eq(LEFT_BAR_NAME), anyBoolean()))
                 .thenReturn(mLeftBar);
         when(mCarSystemBarViewFactory.getSystemBarWindow(eq(LEFT_BAR_NAME)))
                 .thenReturn(mLeftWindow);
-        mAppearanceRegions = new AppearanceRegion[]{
-                new AppearanceRegion(APPEARANCE_LIGHT_STATUS_BARS, new Rect())
-        };
-        mBarResult = new RegisterStatusBarResult(
-                /* icons= */ new ArrayMap<>(),
-                /* disabledFlags1= */ 0,
-                /* appearance= */ 0,
-                mAppearanceRegions,
-                /* imeWindowVis= */ 0,
-                /* imeBackDisposition= */ 0,
-                /* showImeSwitcher= */ false,
-                /* disabledFlags2= */ 0,
-                /* navbarColorMangedByIme= */ false,
-                BEHAVIOR_DEFAULT,
-                WindowInsets.Type.defaultVisible(),
-                /* packageName= */ null,
-                /* transientBarTypes= */ 0,
-                /* letterboxDetails= */ null);
+        mAppearanceRegions =
+                new AppearanceRegion[] {
+                    new AppearanceRegion(APPEARANCE_LIGHT_STATUS_BARS, new Rect())
+                };
+        mBarResult =
+                new RegisterStatusBarResult(
+                        /* icons= */ new ArrayMap<>(),
+                        /* disabledFlags1= */ 0,
+                        /* appearance= */ 0,
+                        mAppearanceRegions,
+                        /* imeWindowVis= */ 0,
+                        /* imeBackDisposition= */ 0,
+                        /* showImeSwitcher= */ false,
+                        /* disabledFlags2= */ 0,
+                        /* navbarColorMangedByIme= */ false,
+                        BEHAVIOR_DEFAULT,
+                        WindowInsets.Type.defaultVisible(),
+                        /* packageName= */ null,
+                        /* transientBarTypes= */ 0,
+                        /* letterboxDetails= */ null);
         try {
             when(mBarService.registerStatusBar(any())).thenReturn(mBarResult);
         } catch (RemoteException e) {
@@ -236,38 +208,52 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     private void initCarSystemBar() {
         SystemBarConfigs systemBarConfigs =
-                new SystemBarConfigsImpl(mSpiedContext, mTestableResources.getResources(),
-                        mWindowProvider, mViewSupplierMap, mWindowSupplierMap, mDisplayTracker);
+                new SystemBarConfigsImpl(
+                        mSpiedContext,
+                        mTestableResources.getResources(),
+                        mWindowProvider,
+                        mViewSupplierMap,
+                        mWindowSupplierMap,
+                        mDisplayTracker);
         FakeDisplayTracker displayTracker = new FakeDisplayTracker(mContext);
-        mCarSystemBarController = spy(new CarSystemBarControllerImpl(mSpiedContext,
-                mUserTracker,
-                mCarSystemBarViewFactory,
-                systemBarConfigs,
-                mLightBarController,
-                mStatusBarIconController,
-                mWindowManager,
-                mDeviceProvisionedController,
-                new CommandQueue(mContext, displayTracker),
-                mAutoHideController,
-                mButtonSelectionStateListener,
-                mExecutor,
-                mBarService,
-                () -> mKeyguardStateController,
-                () -> mIconPolicy,
-                mConfigurationController,
-                mCarSystemBarRestartTracker,
-                displayTracker,
-                mWindowProvider,
-                mHandler));
+        mCarSystemBarController =
+                spy(
+                        new CarSystemBarControllerImpl(
+                                mSpiedContext,
+                                mUserTracker,
+                                mCarSystemBarViewFactory,
+                                systemBarConfigs,
+                                mLightBarController,
+                                mStatusBarIconController,
+                                mWindowManager,
+                                mDeviceProvisionedController,
+                                new CommandQueue(mContext, displayTracker),
+                                mAutoHideController,
+                                mButtonSelectionStateListener,
+                                mExecutor,
+                                mBarService,
+                                () -> mKeyguardStateController,
+                                () -> mIconPolicy,
+                                mConfigurationController,
+                                mCarSystemBarRestartTracker,
+                                displayTracker,
+                                mWindowProvider,
+                                mHandler));
     }
 
     @Test
     public void restartNavbars_refreshesTaskChanged() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         ArgumentCaptor<CarDeviceProvisionedController.DeviceProvisionedListener>
-                deviceProvisionedCallbackCaptor = ArgumentCaptor.forClass(
-                CarDeviceProvisionedController.DeviceProvisionedListener.class);
+                deviceProvisionedCallbackCaptor =
+                        ArgumentCaptor.forClass(
+                                CarDeviceProvisionedController.DeviceProvisionedListener.class);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         // switching the currentUserSetup value to force restart the navbars.
@@ -282,11 +268,17 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void restartNavBars_newUserNotSetupWithKeyguardShowing_showsKeyguardButtons() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         ArgumentCaptor<CarDeviceProvisionedController.DeviceProvisionedListener>
-                deviceProvisionedCallbackCaptor = ArgumentCaptor.forClass(
-                CarDeviceProvisionedController.DeviceProvisionedListener.class);
+                deviceProvisionedCallbackCaptor =
+                        ArgumentCaptor.forClass(
+                                CarDeviceProvisionedController.DeviceProvisionedListener.class);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         when(mKeyguardStateController.isShowing()).thenReturn(true);
@@ -302,11 +294,17 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void restartNavbars_newUserIsSetupWithKeyguardHidden_showsNavigationButtons() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         ArgumentCaptor<CarDeviceProvisionedController.DeviceProvisionedListener>
-                deviceProvisionedCallbackCaptor = ArgumentCaptor.forClass(
-                CarDeviceProvisionedController.DeviceProvisionedListener.class);
+                deviceProvisionedCallbackCaptor =
+                        ArgumentCaptor.forClass(
+                                CarDeviceProvisionedController.DeviceProvisionedListener.class);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         when(mKeyguardStateController.isShowing()).thenReturn(true);
@@ -330,8 +328,7 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
         mCarSystemBarController.init();
 
-        verify(mLightBarTransitionsController).setIconsDark(
-                /* dark= */ true, /* animate= */ false);
+        verify(mLightBarTransitionsController).setIconsDark(/* dark= */ true, /* animate= */ false);
     }
 
     @Test
@@ -340,14 +337,19 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
         mCarSystemBarController.init();
 
-        verify(mLightBarTransitionsController).setIconsDark(
-                /* dark= */ false, /* animate= */ false);
+        verify(mLightBarTransitionsController)
+                .setIconsDark(/* dark= */ false, /* animate= */ false);
     }
 
     @Test
     public void showTransient_wrongDisplayId_transientModeNotUpdated() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
 
@@ -360,8 +362,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void showTransient_correctDisplayId_noStatusBarInset_transientModeNotUpdated() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
 
@@ -373,8 +380,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void showTransient_correctDisplayId_statusBarInset_transientModeUpdated() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
 
@@ -386,8 +398,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void showTransient_correctDisplayId_noNavBarInset_transientModeNotUpdated() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
 
@@ -399,8 +416,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void showTransient_correctDisplayId_navBarInset_transientModeUpdated() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
 
@@ -412,8 +434,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void abortTransient_wrongDisplayId_transientModeNotCleared() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         mCarSystemBarController.showTransient(
@@ -434,8 +461,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void abortTransient_correctDisplayId_noInsets_transientModeNotCleared() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         mCarSystemBarController.showTransient(
@@ -455,8 +487,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void abortTransient_correctDisplayId_statusBarInset_transientModeCleared() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         mCarSystemBarController.showTransient(
@@ -476,8 +513,13 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void abortTransient_correctDisplayId_navBarInset_transientModeCleared() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         mCarSystemBarController.init();
         mCarSystemBarController.showTransient(
@@ -513,13 +555,24 @@ public class CarSystemBarTest extends CarSysuiTestCase {
 
     @Test
     public void restartSystemBars_newSystemBarConfig_recreatesSystemBars() {
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableLeftSystemBar, false);
-        mTestableResources.addOverride(R.bool.config_enableRightSystemBar, false);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableLeftSystemBar,
+                false);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableRightSystemBar,
+                false);
         when(mCarSystemBarController.getBarWindow(TOP_BAR_NAME)).thenReturn(mock(ViewGroup.class));
-        when(mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME)).thenReturn(
-                mock(ViewGroup.class));
+        when(mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME))
+                .thenReturn(mock(ViewGroup.class));
         when(mCarSystemBarController.getBarWindow(LEFT_BAR_NAME)).thenReturn(null);
         when(mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME)).thenReturn(null);
 
@@ -530,19 +583,34 @@ public class CarSystemBarTest extends CarSysuiTestCase {
         assertThat(mCarSystemBarController.getBarWindow(LEFT_BAR_NAME)).isNull();
         assertThat(mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME)).isNull();
 
-        mTestableResources.addOverride(R.bool.config_enableTopSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableBottomSystemBar, false);
-        mTestableResources.addOverride(R.bool.config_enableLeftSystemBar, true);
-        mTestableResources.addOverride(R.bool.config_enableRightSystemBar, true);
-        mSystemBarConfigs = new SystemBarConfigsImpl(mSpiedContext,
-                mTestableResources.getResources(), mWindowProvider, mViewSupplierMap,
-                mWindowSupplierMap, mDisplayTracker);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableBottomSystemBar,
+                false);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableLeftSystemBar,
+                true);
+        mTestableResources.addOverride(
+                com.android.systemui.car.systembar.base.controller.R.bool
+                        .config_enableRightSystemBar,
+                true);
+        mSystemBarConfigs =
+                new SystemBarConfigsImpl(
+                        mSpiedContext,
+                        mTestableResources.getResources(),
+                        mWindowProvider,
+                        mViewSupplierMap,
+                        mWindowSupplierMap,
+                        mDisplayTracker);
         when(mCarSystemBarController.getBarWindow(TOP_BAR_NAME)).thenReturn(mock(ViewGroup.class));
         when(mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME)).thenReturn(null);
-        when(mCarSystemBarController.getBarWindow(LEFT_BAR_NAME)).thenReturn(
-                mock(ViewGroup.class));
-        when(mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME)).thenReturn(
-                mock(ViewGroup.class));
+        when(mCarSystemBarController.getBarWindow(LEFT_BAR_NAME)).thenReturn(mock(ViewGroup.class));
+        when(mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME))
+                .thenReturn(mock(ViewGroup.class));
         mCarSystemBarController.restartSystemBars();
 
         verify(mCarSystemBarController, times(2)).resetSystemBarConfigs();

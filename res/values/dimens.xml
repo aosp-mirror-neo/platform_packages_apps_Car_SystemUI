@@ -17,13 +17,9 @@
 <resources>
     <dimen name="car_body3_size">26sp</dimen>
     <dimen name="car_body4_size">24sp</dimen>
-    <dimen name="car_padding_1">8dp</dimen>
     <dimen name="car_padding_2">16dp</dimen>
     <dimen name="car_padding_3">24dp</dimen>
     <dimen name="car_padding_4">32dp</dimen>
-
-    <!-- System Bar Panel Offsets -->
-    <dimen name="split_system_bar_padding">16dp</dimen>
 
     <!--
        Note: status bar height and navigation bar heights are defined
@@ -36,17 +32,9 @@
     <dimen name="signal_icon_size">32dp</dimen>
     <!-- Overrides the size of the roaming icon next to the signal icon -->
     <dimen name="signal_icon_size_roaming">17dp</dimen>
-    <!-- Padding of user icon and text -->
-    <dimen name="system_bar_user_icon_padding">8dp</dimen>
-    <!-- User icon size -->
-    <dimen name="system_bar_user_icon_width">23dp</dimen>
-    <dimen name="system_bar_user_icon_height">22dp</dimen>
+
     <dimen name="system_bar_icon_drawing_size">44dp</dimen>
     <dimen name="system_bar_button_size">64dp</dimen>
-    <!-- Margin between the system bar buttons -->
-    <dimen name="system_bar_button_margin">32dp</dimen>
-    <!-- Padding between the system bar button and the icon within it -->
-    <dimen name="system_bar_button_padding">16dp</dimen>
 
     <!-- The amount by which to scale up the status bar icons. -->
     <item name="status_bar_icon_scale_factor" format="float" type="dimen">1.75</item>
@@ -61,23 +49,15 @@
     <dimen name="volume_dialog_panel_width">1920dp</dimen>
 
     <dimen name="volume_dialog_elevation">6dp</dimen>
-    <dimen name="car_keyline_1">24dp</dimen>
 
     <dimen name="device_management_dialog_subtitle_padding">20dp</dimen>
     <!-- Icon size for Privacy chip -->
-    <dimen name="privacy_chip_icon_size">30dp</dimen>
     <!-- Background width for Privacy chip -->
-    <dimen name="privacy_chip_width">56dp</dimen>
-    <!-- Diameter of indicator circle in privacy chip animation -->
-    <dimen name="privacy_chip_indicator_circle_diameter">16dp</dimen>
-    <!-- Width of privacy chip qc panel -->
-    <dimen name="car_sensor_qc_panel_width">800dp</dimen>
+
     <!-- Privacy chip horizontal padding -->
     <dimen name="privacy_chip_horizontal_padding">@dimen/car_padding_3</dimen>
     <!-- Privacy chip vertical padding -->
     <dimen name="privacy_chip_vertical_padding">10dp</dimen>
-    <!-- Outside stroke width for Privacy chip -->
-    <dimen name="privacy_chip_indicator_outside_stroke_width">4dp</dimen>
 
     <!-- Car volume dimens. -->
     <dimen name="car_volume_item_icon_size">@dimen/car_primary_icon_size</dimen>
@@ -91,12 +71,6 @@
     <dimen name="car_volume_item_divider_height">60dp</dimen>
     <dimen name="car_volume_item_divider_width">1dp</dimen>
     <dimen name="car_volume_item_divider_margin_end">@*android:dimen/car_padding_4</dimen>
-
-    <!-- Car notification shade-->
-    <dimen name="notification_shade_handle_bar_frame_padding">10dp</dimen>
-    <dimen name="notification_shade_handle_bar_width">64dp</dimen>
-    <dimen name="notification_shade_handle_bar_height">10dp</dimen>
-    <dimen name="notification_shade_list_padding_bottom">0dp</dimen>
 
     <!-- Height of a small notification in the status bar-->
     <dimen name="notification_min_height">192dp</dimen>
@@ -144,36 +118,10 @@
     <dimen name="car_user_switcher_margin_bottom">@*android:dimen/car_padding_4</dimen>
     <dimen name="car_user_switcher_managed_badge_size">@*android:dimen/car_large_avatar_badge_size</dimen>
     <dimen name="car_user_switcher_managed_badge_margin">1dp</dimen>
-    <dimen name="car_system_bar_button_icon_height">44dp</dimen>
-    <dimen name="car_system_bar_user_name_button_height">56dp</dimen>
-    <dimen name="car_system_bar_user_name_max_width">176dp</dimen>
-    <dimen name="car_left_system_bar_width">96dp</dimen>
-    <dimen name="car_right_system_bar_width">96dp</dimen>
+
     <!-- In order to change the height of the bottom nav bar, overlay system_bar_height in
          frameworks/base/core/res/res instead. -->
     <dimen name="car_bottom_system_bar_height">@*android:dimen/navigation_bar_height</dimen>
-    <!-- In order to change the height of the top nav bar, overlay status_bar_height in
-         frameworks/base/core/res/res instead. -->
-    <dimen name="car_top_system_bar_height">@*android:dimen/status_bar_height</dimen>
-
-    <dimen name="car_top_system_bar_left_padding">0dp</dimen>
-    <dimen name="car_top_system_bar_right_padding">0dp</dimen>
-    <dimen name="car_top_system_bar_top_padding">0dp</dimen>
-    <dimen name="car_top_system_bar_bottom_padding">0dp</dimen>
-    <dimen name="car_bottom_system_bar_left_padding">0dp</dimen>
-    <dimen name="car_bottom_system_bar_right_padding">0dp</dimen>
-    <dimen name="car_bottom_system_bar_top_padding">0dp</dimen>
-    <dimen name="car_bottom_system_bar_bottom_padding">0dp</dimen>
-    <dimen name="car_left_system_bar_left_padding">0dp</dimen>
-    <dimen name="car_left_system_bar_right_padding">0dp</dimen>
-    <dimen name="car_left_system_bar_top_padding">0dp</dimen>
-    <dimen name="car_left_system_bar_bottom_padding">0dp</dimen>
-    <dimen name="car_right_system_bar_left_padding">0dp</dimen>
-    <dimen name="car_right_system_bar_right_padding">0dp</dimen>
-    <dimen name="car_right_system_bar_top_padding">0dp</dimen>
-    <dimen name="car_right_system_bar_bottom_padding">0dp</dimen>
-
-    <dimen name="car_nav_buttons_margin">@*android:dimen/car_padding_3</dimen>
 
     <!-- dimensions for car user switching dialog -->
     <dimen name="car_fullscreen_user_pod_image_avatar_width">96dp</dimen>
@@ -183,20 +131,13 @@
 
     <!-- dimensions for Quick Controls entry points   -->
 
-    <dimen name="car_quick_controls_entry_points_button_width">56dp</dimen>
     <dimen name="car_quick_controls_entry_points_button_margin_top">10dp</dimen>
     <dimen name="car_quick_controls_entry_points_button_margin_bottom">10dp</dimen>
     <dimen name="car_quick_controls_entry_points_button_margin_start">12dp</dimen>
     <dimen name="car_quick_controls_entry_points_button_margin_end">12dp</dimen>
-    <dimen name="car_quick_controls_entry_points_icon_width">30dp</dimen>
 
     <dimen name="car_quick_controls_icon_drawable_width">24dp</dimen>
     <dimen name="car_quick_controls_icon_drawable_height">24dp</dimen>
-
-    <dimen name="car_read_only_status_icon_width">24dp</dimen>
-    <dimen name="car_read_only_status_icon_height">24dp</dimen>
-
-    <dimen name="car_profile_quick_controls_panel_width">550dp</dimen>
 
     <dimen name="car_quick_controls_footer_button_margin_top">22dp</dimen>
     <dimen name="car_quick_controls_footer_button_margin_bottom">0dp</dimen>
@@ -248,8 +189,6 @@
     <!-- Dimensions for quick controls panel -->
     <dimen name="car_quick_controls_panel_footer_button_view_padding">10dp</dimen>
 
-    <dimen name="confirm_logout_dialog_dim" format="float">0.8</dimen>
-
     <!-- Dimensions for Pin pad -->
     <dimen name="confirm_lock_message_vertical_spacing">@*android:dimen/car_padding_2</dimen>
     <dimen name="pin_password_entry_padding_horizontal">@*android:dimen/car_padding_2</dimen>
@@ -257,8 +196,6 @@
     <dimen name="pin_pad_key_height">96dp</dimen>
     <dimen name="pin_pad_key_margin">10dp</dimen>
     <dimen name="pin_pad_icon_size">@*android:dimen/car_primary_icon_size</dimen>
-
-    <dimen name="dock_container_margin">10dp</dimen>
 
     <!-- Dimensions for passenger keyguard -->
     <dimen name="passenger_keyguard_lockpattern_width">350dp</dimen>
@@ -288,9 +225,6 @@
     <dimen name="panel_grip_bar_decor_width">100dp</dimen>
     <dimen name="panel_grip_bar_decor_height">4dp</dimen>
 
-    <dimen name="car_system_bar_clock_elevation">5dp</dimen>
-    <dimen name="car_top_right_system_bar_horizontal_padding">16dp</dimen>
-
     <!-- Dimens restored from car-resource-common -->
     <dimen name="car_rotary_focus_pressed_stroke_width">4dp</dimen>
     <dimen name="car_rotary_focus_stroke_width">2dp</dimen>
@@ -299,8 +233,6 @@
 
     <dimen name="horizontal_bar_button_y_offset">10dp</dimen>
     <dimen name="horizontal_bar_button_x_offset">0dp</dimen>
-    <dimen name="vertical_bar_button_y_offset">@dimen/horizontal_bar_button_x_offset</dimen>
-    <dimen name="vertical_bar_button_x_offset">@dimen/horizontal_bar_button_y_offset</dimen>
 
     <!-- Biometric Auth dimensions -->
     <dimen name="biometric_dialog_elevation">1dp</dimen>
@@ -310,4 +242,5 @@
     <dimen name="password_credential_input_vertical_padding">@dimen/car_padding_4</dimen>
     <dimen name="credential_input_margin_horizontal">116dp</dimen>
     <dimen name="lock_pattern_dot_size">24dp</dimen>
+
 </resources>

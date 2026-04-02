@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.usernamepanel;
 
+
 import android.app.ActivityOptions;
 import android.car.app.CarActivityManager;
 import android.content.Context;
@@ -61,11 +62,14 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
             };
 
     @AssistedInject
-    protected UserNamePanelViewController(@Assisted CarSystemBarPanelButtonView view,
+    protected UserNamePanelViewController(
+            @Assisted CarSystemBarPanelButtonView view,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             Provider<PanelViewController.Factory> statusIconPanelFactoryProvider,
-            Context context, UserTracker userTracker, CarServiceProvider carServiceProvider,
+            Context context,
+            UserTracker userTracker,
+            CarServiceProvider carServiceProvider,
             CarDeviceProvisionedController deviceProvisionedController) {
         super(view, disableController, stateController, statusIconPanelFactoryProvider);
         mContext = context;
@@ -76,10 +80,9 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     }
 
     @AssistedFactory
-    public interface Factory extends
-            CarSystemBarElementController.Factory<CarSystemBarPanelButtonView,
-                    UserNamePanelViewController> {
-    }
+    public interface Factory
+            extends CarSystemBarElementController.Factory<
+                    CarSystemBarPanelButtonView, UserNamePanelViewController> {}
 
     @Override
     protected void onInit() {
@@ -101,19 +104,20 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
                 return;
             }
             Intent finalIntent = intent;
-            mView.setOnLongClickListener(v -> {
-                Intent broadcast = new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-                mContext.sendBroadcastAsUser(broadcast, mUserTracker.getUserHandle());
-                try {
-                    ActivityOptions options = ActivityOptions.makeBasic();
-                    options.setLaunchDisplayId(mContext.getDisplayId());
-                    mContext.startActivityAsUser(finalIntent, options.toBundle(),
-                            mUserTracker.getUserHandle());
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to launch intent", e);
-                }
-                return true;
-            });
+            mView.setOnLongClickListener(
+                    v -> {
+                        Intent broadcast = new Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+                        mContext.sendBroadcastAsUser(broadcast, mUserTracker.getUserHandle());
+                        try {
+                            ActivityOptions options = ActivityOptions.makeBasic();
+                            options.setLaunchDisplayId(mContext.getDisplayId());
+                            mContext.startActivityAsUser(
+                                    finalIntent, options.toBundle(), mUserTracker.getUserHandle());
+                        } catch (Exception e) {
+                            Log.e(TAG, "Failed to launch intent", e);
+                        }
+                        return true;
+                    });
         }
     }
 
@@ -151,11 +155,15 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
             if (mView.isDisabledWhileUnprovisioned() && !isDeviceSetupForUser()) {
                 return;
             }
-            if (mView.isDisabledWhileDriving() && carUxRestrictionsUtil.getCurrentRestrictions()
-                    .isRequiresDistractionOptimization()) {
-                Toast.makeText(mContext,
-                        com.android.car.ui.R.string.car_ui_restricted_while_driving,
-                        Toast.LENGTH_LONG).show();
+            if (mView.isDisabledWhileDriving()
+                    && carUxRestrictionsUtil
+                            .getCurrentRestrictions()
+                            .isRequiresDistractionOptimization()) {
+                Toast.makeText(
+                                mContext,
+                                com.android.car.ui.R.string.car_ui_restricted_while_driving,
+                                Toast.LENGTH_LONG)
+                        .show();
                 return;
             }
             if (mCarActivityManager != null) {

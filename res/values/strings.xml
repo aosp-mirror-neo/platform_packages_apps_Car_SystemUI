@@ -40,21 +40,6 @@
     <!-- Message to inform user that the new user profile is loading with additional information on the previous and the next user. [CHAR LIMIT=100] -->
     <string name="car_loading_profile_developer_message">Loading user (from <xliff:g id="from_user" example="10">%1$d</xliff:g> to <xliff:g id="to_user" example="12">%2$d</xliff:g>)</string>
 
-    <!-- Accessibility content description for microphone/camera off state of privacy chip. [CHAR LIMIT=40]-->
-    <string name="privacy_chip_off_content"><xliff:g id="sensor" example="Microphone">%1$s</xliff:g> is off.</string>
-    <!-- Message displayed near microphone/camera toggle [CHAR LIMIT=50]-->
-    <string name="privacy_chip_use_sensor">Use <xliff:g id="sensor" example="microphone">%1$s</xliff:g></string>
-    <!-- Message Subtext displayed near microphone/camera toggle [CHAR LIMIT=60]-->
-    <string name="privacy_chip_use_sensor_subtext">For apps that have permission</string>
-
-    <!-- Microphone settings button text. [CHAR LIMIT=45]-->
-    <string name="privacy_chip_settings">Privacy settings</string>
-    <!-- App is using microphone suffix [CHAR LIMIT=32]-->
-    <string name="privacy_chip_app_using_sensor_suffix"><xliff:g id="app" example="Assistant">%1$s</xliff:g> is using the <xliff:g id="sensor" example="microphone">%2$s</xliff:g></string>
-    <!-- App was using microphone suffix [CHAR LIMIT=50]-->
-    <string name="privacy_chip_app_recently_used_sensor_suffix"><xliff:g id="app" example="Assistant">%1$s</xliff:g> used the <xliff:g id="sensor" example="microphone">%2$s</xliff:g> recently</string>
-    <!-- Apps were using microphone suffix [CHAR LIMIT=60]-->
-    <string name="privacy_chip_apps_recently_used_sensor_suffix"><xliff:g id="app" example="Assistant">%1$s</xliff:g> and <xliff:g id="additional_app_count" example="2">%2$d</xliff:g> more used the <xliff:g id="sensor" example="microphone">%3$s</xliff:g> recently</string>
     <!--- Title of dialog triggered if the microphone is disabled but an app tried to access it. [CHAR LIMIT=75] -->
     <string name="sensor_privacy_start_use_mic_dialog_title">Turn on vehicle microphone?</string>
     <!--- Content of dialog triggered if the microphone is disabled but an app tried to access it. [CHAR LIMIT=NONE] -->
@@ -65,36 +50,16 @@
     <string name="sensor_privacy_start_use_camera_dialog_content">To continue, turn on the infotainment system camera. This will turn on the camera for all apps that have permission.</string>
 
     <!-- System bar contentDescription for home menu-->
-    <string name="system_bar_home_label">Home Screen</string>
-    <!-- System bar contentDescription for Dialer-->
-    <string name="system_bar_phone_label">Phone</string>
-    <!-- System bar contentDescription for Launcher-->
-    <string name="system_bar_applications_label">Applications</string>
-    <!-- System bar contentDescription for HVAC-->
-    <string name="system_bar_climate_control_label">Climate Control</string>
-    <!-- System bar contentDescription for Notifications-->
-    <string name="system_bar_notifications_label">Notifications</string>
-    <!-- System bar contentDescription for Maps-->
-    <string name="system_bar_maps_label">Maps</string>
-    <!-- System bar contentDescription for Media-->
-    <string name="system_bar_media_label">Media</string>
-    <!-- System bar contentDescription for Control Center-->
-    <string name="system_bar_control_center_label">Control Center</string>
-    <!-- System bar contentDescription for Assistant-->
-    <string name="system_bar_assistant_label">Assistant</string>
-    <string name="system_bar_mic_privacy_chip">Mic Privacy Chip</string>
-    <string name="system_bar_user_avatar">User Avatar</string>
-    <string name="system_bar_user_name_text">User Name Text</string>
 
-    <!-- Adjust temperature view lower temperature label-->
-    <string name="hvac_decrease_button_label">Lower temperature</string>
-    <!-- Adjust temperature view raise temperature label-->
-    <string name="hvac_increase_button_label">Raise temperature</string>
+    <!-- System bar contentDescription for Launcher-->
+
+    <!-- System bar contentDescription for Notifications-->
+
+    <!-- System bar contentDescription for Control Center-->
+    <!-- System bar contentDescription for Assistant-->
 
     <!-- Status icon for display settings in status bar-->
-    <string name="status_icon_display_status">Display Settings</string>
     <!-- Status icon for debug settings in status bar-->
-    <string name="status_icon_debug_status">Debug Settings</string>
 
     <!-- Blocking activity: Message to show to user when a feature of current application is not allowed. [CHAR LIMIT=120] -->
     <string name="activity_blocked_text">You can\u2019t use this feature while driving</string>
@@ -112,10 +77,6 @@
     <string name="qc_footer_display_settings">Display settings</string>
     <!-- Quick Controls: Message to be displayed as the footer button to launch sound settings [CHAR LIMIT=45] -->
     <string name="qc_footer_network_sound_settings">Sound settings</string>
-    <!-- Quick Controls: Message to be displayed as the footer button to launch profiles and accounts settings [CHAR LIMIT=45] -->
-    <string name="qc_footer_profiles_accounts_settings">Profiles &amp; accounts settings</string>
-    <!-- Quick Controls: Message to be displayed as the footer button to launch developer options settings [CHAR LIMIT=45] -->
-    <string name="qc_footer_debug_settings">Developer options</string>
 
     <!-- Message shown when the lock pattern is focused. [CHAR LIMIT=40] -->
     <string name="lockpattern_does_not_support_rotary">Pattern does not support rotary; please use touch</string>
@@ -219,22 +180,8 @@
     <string name="nine" translatable="false">9</string>
     <string name="zero" translatable="false">0</string>
 
-    <!-- Intent action meant to invoke user TOS flow.
-        The intent URI has to be formatted according to Intent.URI_INTENT_SCHEME
-        URI, for example should contain the intent action and any extras if necessary:
-        "intent:#Intent;action=com.android.car.SHOW_USER_TOS_ACTIVITY;B.show_value_prop=true;end"
-   -->
-    <string name="user_tos_activity_intent">intent:#Intent;action=com.android.car.SHOW_USER_TOS_ACTIVITY;B.show_value_prop=false;end</string>
     <!-- DisplayCompat fullscreen button [CHAR LIMIT=30] -->
     <string name="fullscreen">Full Screen</string>
     <string name="display_density_button_description">Display size</string>
-
-    <!-- Minimized Dialer Controls -->
-    <!-- Content description for the Keypad button [CHAR LIMIT=30] -->
-    <string name="minimized_dialer_keypad_description">Keypad</string>
-    <!-- Content description for the End Call button [CHAR LIMIT=30] -->
-    <string name="minimized_dialer_end_call_description">End call</string>
-    <!-- Content description for the Mute button [CHAR LIMIT=30] -->
-    <string name="minimized_dialer_mute_description">Mute</string>
 
 </resources>

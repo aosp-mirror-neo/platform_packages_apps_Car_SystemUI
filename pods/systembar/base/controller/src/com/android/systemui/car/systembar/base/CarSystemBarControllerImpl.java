@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.base;
 
+
 import static android.content.Intent.ACTION_OVERLAY_CHANGED;
 import static android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
 
@@ -90,9 +91,11 @@ import java.util.Set;
 
 /** A single class which controls the system bar views. */
 @SysUISingleton
-public class CarSystemBarControllerImpl implements CarSystemBarController,
-        CommandQueue.Callbacks, ConfigurationController.ConfigurationListener,
-        KeyguardSystemBarPresenter {
+public class CarSystemBarControllerImpl
+        implements CarSystemBarController,
+                CommandQueue.Callbacks,
+                ConfigurationController.ConfigurationListener,
+                KeyguardSystemBarPresenter {
     private static final boolean DEBUG = Build.IS_ENG || Build.IS_USERDEBUG;
 
     private static final String TAG = CarSystemBarController.class.getSimpleName();
@@ -144,14 +147,13 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     private boolean mIsUserSetupInProgress = false;
 
     private AppearanceRegion[] mAppearanceRegions = new AppearanceRegion[0];
-    @BarTransitions.TransitionMode
-    private int mStatusBarMode;
-    @BarTransitions.TransitionMode
-    private int mSystemBarMode;
+    @BarTransitions.TransitionMode private int mStatusBarMode;
+    @BarTransitions.TransitionMode private int mSystemBarMode;
     private boolean mStatusBarTransientShown;
     private boolean mNavBarTransientShown;
 
-    public CarSystemBarControllerImpl(Context context,
+    public CarSystemBarControllerImpl(
+            Context context,
             UserTracker userTracker,
             CarSystemBarViewFactory carSystemBarViewFactory,
             SystemBarConfigs systemBarConfigs,
@@ -193,9 +195,7 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         mWindowReadyListener = () -> mExecutor.execute(this::restartSystemBars);
     }
 
-    /**
-     * Initializes the SystemBars
-     */
+    /** Initializes the SystemBars */
     public void init() {
         mWindowProvider.addReadinessListener(mWindowReadyListener);
 
@@ -204,39 +204,41 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         // Connect into the status bar manager service
         mCommandQueue.addCallback(this);
 
-        mAutoHideController.setStatusBar(new AutoHideUiElement() {
-            @Override
-            public void synchronizeState() {
-                // No op.
-            }
+        mAutoHideController.setStatusBar(
+                new AutoHideUiElement() {
+                    @Override
+                    public void synchronizeState() {
+                        // No op.
+                    }
 
-            @Override
-            public boolean isVisible() {
-                return mStatusBarTransientShown;
-            }
+                    @Override
+                    public boolean isVisible() {
+                        return mStatusBarTransientShown;
+                    }
 
-            @Override
-            public void hide() {
-                clearTransient();
-            }
-        });
+                    @Override
+                    public void hide() {
+                        clearTransient();
+                    }
+                });
 
-        mAutoHideController.setNavigationBar(new AutoHideUiElement() {
-            @Override
-            public void synchronizeState() {
-                // No op.
-            }
+        mAutoHideController.setNavigationBar(
+                new AutoHideUiElement() {
+                    @Override
+                    public void synchronizeState() {
+                        // No op.
+                    }
 
-            @Override
-            public boolean isVisible() {
-                return mNavBarTransientShown;
-            }
+                    @Override
+                    public boolean isVisible() {
+                        return mNavBarTransientShown;
+                    }
 
-            @Override
-            public void hide() {
-                clearTransient();
-            }
-        });
+                    @Override
+                    public void hide() {
+                        clearTransient();
+                    }
+                });
 
         mDeviceIsSetUpForUser = mCarDeviceProvisionedController.isCurrentUserSetup();
         mIsUserSetupInProgress = mCarDeviceProvisionedController.isCurrentUserSetupInProgress();
@@ -263,15 +265,16 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
 
         createSystemBar();
 
-        TaskStackChangeListeners.getInstance().registerTaskStackListener(
-                mButtonSelectionStateListener);
+        TaskStackChangeListeners.getInstance()
+                .registerTaskStackListener(mButtonSelectionStateListener);
 
         // Lastly, call to the icon policy to install/update all the icons.
         // Must be called on the main thread due to the use of observeForever() in
         // mIconPolicy.init().
-        mExecutor.execute(() -> {
-            mIconPolicyLazy.get().init();
-        });
+        mExecutor.execute(
+                () -> {
+                    mIconPolicyLazy.get().init();
+                });
     }
 
     /**
@@ -280,8 +283,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
      * {@code com.android.internal.R.bool.config_hideNavBarForKeyboard}.
      */
     @Override
-    public void setImeWindowStatus(int displayId, int visibility, int backDisposition,
-            boolean showImeSwitcherButton) {
+    public void setImeWindowStatus(
+            int displayId, int visibility, int backDisposition, boolean showImeSwitcherButton) {
         if (mContext.getDisplayId() != displayId) {
             return;
         }
@@ -304,8 +307,9 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         if (displayId != mDisplayId) {
             return;
         }
-        boolean barModeChanged = updateStatusBarMode(
-                mStatusBarTransientShown ? MODE_SEMI_TRANSPARENT : MODE_TRANSPARENT);
+        boolean barModeChanged =
+                updateStatusBarMode(
+                        mStatusBarTransientShown ? MODE_SEMI_TRANSPARENT : MODE_TRANSPARENT);
         int numStacks = appearanceRegions.length;
         boolean stackAppearancesChanged = mAppearanceRegions.length != numStacks;
         for (int i = 0; i < numStacks && !stackAppearancesChanged; i++) {
@@ -318,8 +322,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     }
 
     @Override
-    public void disable(int displayId, @DisableFlags int state1, @Disable2Flags int state2,
-            boolean animate) {
+    public void disable(
+            int displayId, @DisableFlags int state1, @Disable2Flags int state2, boolean animate) {
         if (displayId != mDisplayId) {
             return;
         }
@@ -366,30 +370,39 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     }
 
     private Map<String, Bundle> cacheSystemBarCurrentState() {
-        Map<String, Bundle> savedStates = mSystemBarConfigs.getSystemBarNamesByZOrder().stream()
-                .collect(HashMap::new,
-                        (map, name) -> {
-                            Bundle bundle = new Bundle();
-                            getBarViewController(name, isDeviceSetupForUser())
-                                    .onSaveInstanceState(bundle);
-                            map.put(name, bundle);
-                        },
-                        HashMap::putAll);
+        Map<String, Bundle> savedStates =
+                mSystemBarConfigs.getSystemBarNamesByZOrder().stream()
+                        .collect(
+                                HashMap::new,
+                                (map, name) -> {
+                                    Bundle bundle = new Bundle();
+                                    getBarViewController(name, isDeviceSetupForUser())
+                                            .onSaveInstanceState(bundle);
+                                    map.put(name, bundle);
+                                },
+                                HashMap::putAll);
         return savedStates;
     }
 
     private void restoreSystemBarSavedState(Map<String, Bundle> savedStates) {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            getBarViewController(name, isDeviceSetupForUser())
-                    .onRestoreInstanceState(savedStates.get(name));
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            getBarViewController(name, isDeviceSetupForUser())
+                                    .onRestoreInstanceState(savedStates.get(name));
+                        });
     }
 
     private void readConfigs() {
         mSystemBarEnabledMap.clear();
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            mSystemBarEnabledMap.put(name, mSystemBarConfigs.getEnabledStatusByName(name));
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            mSystemBarEnabledMap.put(
+                                    name, mSystemBarConfigs.getEnabledStatusByName(name));
+                        });
     }
 
     /** Toggles the right nav bar visibility. */
@@ -409,10 +422,10 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
 
     /**
      * Sets the system bar states - {@code StatusBarManager.DisableFlags},
-     * {@code StatusBarManager.Disable2Flags}, lock task mode. When there is a change in state,
-     * and refreshes the system bars.
+     * {@code StatusBarManager.Disable2Flags}, lock task mode. When there is a change in state, and
+     * refreshes the system bars.
      *
-     * @param state  {@code StatusBarManager.DisableFlags}
+     * @param state {@code StatusBarManager.DisableFlags}
      * @param state2 {@code StatusBarManager.Disable2Flags}
      */
     @VisibleForTesting
@@ -421,8 +434,14 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         int lockTaskMode = getLockTaskModeState();
         if (diff == 0 && mLockTaskMode == lockTaskMode) {
             if (DEBUG) {
-                Log.d(TAG, "setSystemBarStates(): status bar states unchanged: state: "
-                        + state + " state2: " + state2 + " lockTaskMode: " + mLockTaskMode);
+                Log.d(
+                        TAG,
+                        "setSystemBarStates(): status bar states unchanged: state: "
+                                + state
+                                + " state2: "
+                                + state2
+                                + " lockTaskMode: "
+                                + mLockTaskMode);
             }
             return;
         }
@@ -449,15 +468,16 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         // TODO(b/205891123): launch AdminSupportDetailsDialog after moving
         // AdminSupportDetailsDialog out of CarSettings since CarSettings is not and should not
         // be allowlisted for lock task mode.
-        Toast.makeText(mContext, "This action is unavailable for your profile",
-                Toast.LENGTH_LONG).show();
+        Toast.makeText(mContext, "This action is unavailable for your profile", Toast.LENGTH_LONG)
+                .show();
     }
 
     @VisibleForTesting
     @Nullable
     ViewGroup getBarWindow(String name) {
         Boolean enabled = mSystemBarEnabledMap.get(name);
-        return (enabled != null && enabled) ? mCarSystemBarViewFactory.getSystemBarWindow(name)
+        return (enabled != null && enabled)
+                ? mCarSystemBarViewFactory.getSystemBarWindow(name)
                 : null;
     }
 
@@ -468,8 +488,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
             return null;
         }
 
-        CarSystemBarViewController viewController = mCarSystemBarViewFactory
-                .getSystemBarViewController(name, isSetUp);
+        CarSystemBarViewController viewController =
+                mCarSystemBarViewFactory.getSystemBarViewController(name, isSetUp);
         Set<View.OnTouchListener> statusBarTouchListeners = mBarTouchListenersMap.get(name);
         viewController.setSystemBarTouchListeners(
                 statusBarTouchListeners != null ? statusBarTouchListeners : new ArraySet<>());
@@ -485,7 +505,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         }
         boolean setModified = mBarTouchListenersMap.get(name).add(listener);
         if (setModified && mSystemBarViewControllerMap.get(name) != null) {
-            mSystemBarViewControllerMap.get(name)
+            mSystemBarViewControllerMap
+                    .get(name)
                     .setSystemBarTouchListeners(mBarTouchListenersMap.get(name));
         }
     }
@@ -505,9 +526,7 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         return mSystemBarConfigs.getSystemBarNamesByZOrder();
     }
 
-    /**
-     * Shows all of the navigation buttons on the valid instances of {@link CarSystemBarView}.
-     */
+    /** Shows all of the navigation buttons on the valid instances of {@link CarSystemBarView}. */
     @Override
     public void showAllNavigationButtons() {
         showAllNavigationButtons(isDeviceSetupForUser());
@@ -517,12 +536,16 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     @VisibleForTesting
     void showAllNavigationButtons(boolean isSetup) {
         checkAllBars(isSetup);
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            if (mSystemBarViewControllerMap.get(name) != null) {
-                mSystemBarViewControllerMap.get(name)
-                        .showButtonsOfType(BUTTON_TYPE_NAVIGATION);
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            if (mSystemBarViewControllerMap.get(name) != null) {
+                                mSystemBarViewControllerMap
+                                        .get(name)
+                                        .showButtonsOfType(BUTTON_TYPE_NAVIGATION);
+                            }
+                        });
     }
 
     /**
@@ -538,17 +561,20 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     @VisibleForTesting
     void showAllKeyguardButtons(boolean isSetUp) {
         checkAllBars(isSetUp);
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            if (mSystemBarViewControllerMap.get(name) != null) {
-                mSystemBarViewControllerMap.get(name)
-                        .showButtonsOfType(BUTTON_TYPE_KEYGUARD);
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            if (mSystemBarViewControllerMap.get(name) != null) {
+                                mSystemBarViewControllerMap
+                                        .get(name)
+                                        .showButtonsOfType(BUTTON_TYPE_KEYGUARD);
+                            }
+                        });
     }
 
     /**
-     * Shows all of the occlusion state buttons on the valid instances of
-     * {@link CarSystemBarView}.
+     * Shows all of the occlusion state buttons on the valid instances of {@link CarSystemBarView}.
      */
     @Override
     public void showAllOcclusionButtons() {
@@ -559,24 +585,32 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     @VisibleForTesting
     void showAllOcclusionButtons(boolean isSetUp) {
         checkAllBars(isSetUp);
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            if (mSystemBarViewControllerMap.get(name) != null) {
-                mSystemBarViewControllerMap.get(name)
-                        .showButtonsOfType(BUTTON_TYPE_OCCLUSION);
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            if (mSystemBarViewControllerMap.get(name) != null) {
+                                mSystemBarViewControllerMap
+                                        .get(name)
+                                        .showButtonsOfType(BUTTON_TYPE_OCCLUSION);
+                            }
+                        });
     }
 
     private void checkAllBars(boolean isSetUp) {
         mSystemBarViewControllerMap.clear();
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            mSystemBarViewControllerMap.put(name, getBarViewController(name, isSetUp));
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            mSystemBarViewControllerMap.put(
+                                    name, getBarViewController(name, isSetUp));
+                        });
     }
 
     /**
-     * Invalidate SystemBarConfigs and fetch again from Resources.
-     * TODO(): b/260206944, Can remove this after we have a fix for overlaid resources not applied.
+     * Invalidate SystemBarConfigs and fetch again from Resources. TODO(): b/260206944, Can remove
+     * this after we have a fix for overlaid resources not applied.
      */
     @VisibleForTesting
     void resetSystemBarConfigs() {
@@ -587,18 +621,21 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     }
 
     protected void updateKeyboardVisibility(boolean isKeyboardVisible) {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            if (mSystemBarConfigs.getHideForKeyboardByName(name)) {
-                SystemUiWindow window = mSystemBarConfigs.getWindowForName(name);
-                if (window != null) {
-                    if (isKeyboardVisible) {
-                        window.hide();
-                    } else {
-                        window.show();
-                    }
-                }
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            if (mSystemBarConfigs.getHideForKeyboardByName(name)) {
+                                SystemUiWindow window = mSystemBarConfigs.getWindowForName(name);
+                                if (window != null) {
+                                    if (isKeyboardVisible) {
+                                        window.hide();
+                                    } else {
+                                        window.show();
+                                    }
+                                }
+                            }
+                        });
     }
 
     protected void createSystemBar() {
@@ -607,12 +644,20 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
             // Register only for Primary User.
             result = mBarService.registerStatusBar(mCommandQueue);
 
-            onSystemBarAttributesChanged(mDisplayId, result.mAppearance, result.mAppearanceRegions,
-                    result.mNavbarColorManagedByIme, result.mBehavior,
+            onSystemBarAttributesChanged(
+                    mDisplayId,
+                    result.mAppearance,
+                    result.mAppearanceRegions,
+                    result.mNavbarColorManagedByIme,
+                    result.mBehavior,
                     result.mRequestedVisibleTypes,
-                    result.mPackageName, result.mLetterboxDetails);
+                    result.mPackageName,
+                    result.mLetterboxDetails);
 
-            setImeWindowStatus(mDisplayId, result.mImeWindowVis, result.mImeBackDisposition,
+            setImeWindowStatus(
+                    mDisplayId,
+                    result.mImeWindowVis,
+                    result.mImeBackDisposition,
                     result.mShowImeSwitcherButton);
 
             // Set up the initial icon state
@@ -626,8 +671,11 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
 
         // Try setting up the initial state of the nav bar if applicable.
         if (result != null) {
-            setImeWindowStatus(mDisplayTracker.getDefaultDisplayId(), result.mImeWindowVis,
-                    result.mImeBackDisposition, result.mShowImeSwitcherButton);
+            setImeWindowStatus(
+                    mDisplayTracker.getDefaultDisplayId(),
+                    result.mImeWindowVis,
+                    result.mImeBackDisposition,
+                    result.mShowImeSwitcherButton);
         }
 
         createNavBar();
@@ -640,67 +688,83 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     }
 
     private void buildNavBarWindows() {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            mSystemBarWindowMap.put(name, getBarWindow(name));
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            mSystemBarWindowMap.put(name, getBarWindow(name));
+                        });
     }
 
     private void buildNavBarContent() {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            CarSystemBarViewController viewController = getBarViewController(name,
-                    isDeviceSetupForUser());
-            ViewGroup systemBarWindow = mSystemBarWindowMap.get(name);
-            if (viewController != null && systemBarWindow != null) {
-                systemBarWindow.addView(viewController.getView());
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            CarSystemBarViewController viewController =
+                                    getBarViewController(name, isDeviceSetupForUser());
+                            ViewGroup systemBarWindow = mSystemBarWindowMap.get(name);
+                            if (viewController != null && systemBarWindow != null) {
+                                systemBarWindow.addView(viewController.getView());
+                            }
+                        });
     }
 
     private void attachNavBarWindows() {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            ViewGroup barWindow = mSystemBarWindowMap.get(name);
-            boolean isBarAttached = mSystemBarAttachedMap.get(name) != null
-                    && mSystemBarAttachedMap.get(name);
-            boolean isBarEnabled = mSystemBarConfigs.getEnabledStatusByName(name);
-            if (DEBUG) {
-                Log.d(TAG, "Name = " + name
-                        + ", SystemBarWindow = " + barWindow
-                        + ", SystemBarAttached=" + isBarAttached
-                        + ", enabled=" + isBarEnabled);
-            }
-            if (barWindow != null && !isBarAttached && isBarEnabled) {
-                SystemUiWindow window = mSystemBarConfigs.getWindowForName(name);
-                if (window != null) {
-                    WindowManager.LayoutParams lp = window.getLayoutParams();
-                    window.setRootView(barWindow, lp);
-                    mSystemBarAttachedMap.put(name, true);
-                }
-
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            ViewGroup barWindow = mSystemBarWindowMap.get(name);
+                            boolean isBarAttached =
+                                    mSystemBarAttachedMap.get(name) != null
+                                            && mSystemBarAttachedMap.get(name);
+                            boolean isBarEnabled = mSystemBarConfigs.getEnabledStatusByName(name);
+                            if (DEBUG) {
+                                Log.d(
+                                        TAG,
+                                        "Name = "
+                                                + name
+                                                + ", SystemBarWindow = "
+                                                + barWindow
+                                                + ", SystemBarAttached="
+                                                + isBarAttached
+                                                + ", enabled="
+                                                + isBarEnabled);
+                            }
+                            if (barWindow != null && !isBarAttached && isBarEnabled) {
+                                SystemUiWindow window = mSystemBarConfigs.getWindowForName(name);
+                                if (window != null) {
+                                    WindowManager.LayoutParams lp = window.getLayoutParams();
+                                    window.setRootView(barWindow, lp);
+                                    mSystemBarAttachedMap.put(name, true);
+                                }
+                            }
+                        });
     }
 
     private void registerOverlayChangeBroadcastReceiver() {
         IntentFilter overlayFilter = new IntentFilter(ACTION_OVERLAY_CHANGED);
         overlayFilter.addDataScheme(OVERLAY_FILTER_DATA_SCHEME);
-        overlayFilter.addDataSchemeSpecificPart(mContext.getPackageName(),
-                PatternMatcher.PATTERN_LITERAL);
-        BroadcastReceiver receiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                if (mSystemBarAttachedMap.containsValue(true)) {
-                    restartSystemBars();
-                }
-            }
-        };
-        mContext.registerReceiver(receiver, overlayFilter, /* broadcastPermission= */
-                null, /* handler= */ null);
+        overlayFilter.addDataSchemeSpecificPart(
+                mContext.getPackageName(), PatternMatcher.PATTERN_LITERAL);
+        BroadcastReceiver receiver =
+                new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        if (mSystemBarAttachedMap.containsValue(true)) {
+                            restartSystemBars();
+                        }
+                    }
+                };
+        mContext.registerReceiver(
+                receiver, overlayFilter, /* broadcastPermission= */ null, /* handler= */ null);
     }
 
     private void resetSystemBarContentIfNecessary() {
         boolean currentUserSetup = mCarDeviceProvisionedController.isCurrentUserSetup();
-        boolean currentUserSetupInProgress = mCarDeviceProvisionedController
-                .isCurrentUserSetupInProgress();
+        boolean currentUserSetupInProgress =
+                mCarDeviceProvisionedController.isCurrentUserSetupInProgress();
         if (mIsUserSetupInProgress != currentUserSetupInProgress
                 || mDeviceIsSetUpForUser != currentUserSetup) {
             mDeviceIsSetUpForUser = currentUserSetup;
@@ -710,12 +774,12 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
     }
 
     /**
-     * Remove all content from navbars and rebuild them. Used to allow for different nav bars
-     * before and after the device is provisioned. . Also for change of density and font size.
+     * Remove all content from navbars and rebuild them. Used to allow for different nav bars before
+     * and after the device is provisioned. . Also for change of density and font size.
      */
     private void resetSystemBarContentForProvisionStateChange() {
-        mCarSystemBarRestartTracker.notifyPendingRestart(/* recreateWindows= */ false,
-                /* provisionedStateChange= */ true);
+        mCarSystemBarRestartTracker.notifyPendingRestart(
+                /* willRecreateWindows= */ false, /* provisionedStateChanged= */ true);
 
         clearSystemBarWindow(/* removeUnusedWindow= */ false);
 
@@ -732,8 +796,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         // selection state that reflects the current task stack.
         mButtonSelectionStateListener.onTaskStackChanged();
 
-        mCarSystemBarRestartTracker.notifyRestartComplete(/* windowRecreated= */ false,
-                /* provisionedStateChange= */ true);
+        mCarSystemBarRestartTracker.notifyRestartComplete(
+                /* windowsRecreated= */ false, /* provisionedStateChanged= */ true);
     }
 
     private boolean isDeviceSetupForUser() {
@@ -754,17 +818,20 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         // If all stacks are light, all icons become dark.
         if (lightBarBounds.size() == numStacks) {
             mStatusBarIconController.setIconsDarkArea(null);
-            mStatusBarIconController.getTransitionsController().setIconsDark(
-                    /* dark= */ true, /* animate= */ false);
+            mStatusBarIconController
+                    .getTransitionsController()
+                    .setIconsDark(/* dark= */ true, /* animate= */ false);
         } else if (lightBarBounds.isEmpty()) {
             // If no one is light, all icons become white.
-            mStatusBarIconController.getTransitionsController().setIconsDark(
-                    /* dark= */ false, /* animate= */ false);
+            mStatusBarIconController
+                    .getTransitionsController()
+                    .setIconsDark(/* dark= */ false, /* animate= */ false);
         } else {
             // Not the same for every stack, update icons in area only.
             mStatusBarIconController.setIconsDarkArea(lightBarBounds);
-            mStatusBarIconController.getTransitionsController().setIconsDark(
-                    /* dark= */ true, /* animate= */ false);
+            mStatusBarIconController
+                    .getTransitionsController()
+                    .setIconsDark(/* dark= */ true, /* animate= */ false);
         }
     }
 
@@ -799,8 +866,8 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
 
     @VisibleForTesting
     void restartSystemBars() {
-        mCarSystemBarRestartTracker.notifyPendingRestart(/* recreateWindows= */ true,
-                /* provisionedStateChanged= */ false);
+        mCarSystemBarRestartTracker.notifyPendingRestart(
+                /* willRecreateWindows= */ true, /* provisionedStateChanged= */ false);
 
         clearSystemBarWindow(/* removeUnusedWindow= */ true);
         resetSystemBarConfigs();
@@ -808,25 +875,29 @@ public class CarSystemBarControllerImpl implements CarSystemBarController,
         buildNavBarContent();
         attachNavBarWindows();
 
-        mCarSystemBarRestartTracker.notifyRestartComplete(/* windowRecreated= */ true,
-                /* provisionedStateChanged= */ false);
+        mCarSystemBarRestartTracker.notifyRestartComplete(
+                /* windowsRecreated= */ true, /* provisionedStateChanged= */ false);
     }
 
     private void clearSystemBarWindow(boolean removeUnusedWindow) {
-        mSystemBarConfigs.getSystemBarNamesByZOrder().forEach(name -> {
-            ViewGroup barWindow = getBarWindow(name);
-            if (barWindow != null) {
-                barWindow.removeAllViews();
-                if (removeUnusedWindow) {
-                    SystemUiWindow window = mSystemBarConfigs.getWindowForName(name);
-                    if (window != null) {
-                        window.removeRootViewImmediate();
-                    }
-                    mSystemBarAttachedMap.put(name, false);
-                }
-                mSystemBarViewControllerMap.remove(name);
-            }
-        });
+        mSystemBarConfigs
+                .getSystemBarNamesByZOrder()
+                .forEach(
+                        name -> {
+                            ViewGroup barWindow = getBarWindow(name);
+                            if (barWindow != null) {
+                                barWindow.removeAllViews();
+                                if (removeUnusedWindow) {
+                                    SystemUiWindow window =
+                                            mSystemBarConfigs.getWindowForName(name);
+                                    if (window != null) {
+                                        window.removeRootViewImmediate();
+                                    }
+                                    mSystemBarAttachedMap.put(name, false);
+                                }
+                                mSystemBarViewControllerMap.remove(name);
+                            }
+                        });
     }
 
     private void clearTransient() {

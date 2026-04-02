@@ -19,4 +19,7 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="fan_speed_max" msgid="4181944155856195034">"උපරිම"</string>
     <string name="fan_speed_off" msgid="4353572564639757869">"අක්‍රියයි"</string>
+
+    <string name="hvac_decrease_button_label" msgid="5628481079099995286">"උෂ්ණත්වය අවම කරන්න"</string>
+    <string name="hvac_increase_button_label" msgid="2855688290787396792">"උෂ්ණත්වය ඉහළ නංවන්න"</string>
 </resources>

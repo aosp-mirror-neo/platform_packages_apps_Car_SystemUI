@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.notification;
 
+
 import static com.android.systemui.car.notification.NotificationConstants.OVERLAY_TYPE_NOTIFICATION_PANEL;
 
 import com.android.systemui.car.window.OverlayViewController;

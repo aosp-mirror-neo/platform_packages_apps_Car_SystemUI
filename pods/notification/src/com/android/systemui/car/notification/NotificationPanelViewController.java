@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.notification;
 
+
 import static com.android.systemui.car.notification.NotificationConstants.OVERLAY_TYPE_NOTIFICATION_PANEL;
 
 import android.app.ActivityManager;
@@ -131,10 +132,13 @@ public class NotificationPanelViewController extends OverlayPanelViewController
 
             /* Things that need to be replaced */
             StatusBarStateController statusBarStateController,
-            CarDeviceProvisionedController carDeviceProvisionedController
-    ) {
-        super(context, resources, overlayViewGlobalStateController,
-                flingAnimationUtilsBuilder, carDeviceProvisionedController);
+            CarDeviceProvisionedController carDeviceProvisionedController) {
+        super(
+                context,
+                resources,
+                overlayViewGlobalStateController,
+                flingAnimationUtilsBuilder,
+                carDeviceProvisionedController);
         mContext = context;
         mResources = resources;
         mBarService = barService;
@@ -150,17 +154,21 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         mCommandQueue.addCallback(this);
 
         // Notification background setup.
-        mInitialBackgroundAlpha = (float) mResources.getInteger(
-                R.integer.config_initialNotificationBackgroundAlpha) / 100;
+        mInitialBackgroundAlpha =
+                (float) mResources.getInteger(R.integer.config_initialNotificationBackgroundAlpha)
+                        / 100;
         if (mInitialBackgroundAlpha < 0 || mInitialBackgroundAlpha > 100) {
             throw new RuntimeException(
                     "Unable to setup notification bar due to incorrect initial background alpha"
                             + " percentage");
         }
-        float finalBackgroundAlpha = Math.max(
-                mInitialBackgroundAlpha,
-                (float) mResources.getInteger(
-                        R.integer.config_finalNotificationBackgroundAlpha) / 100);
+        float finalBackgroundAlpha =
+                Math.max(
+                        mInitialBackgroundAlpha,
+                        (float)
+                                        mResources.getInteger(
+                                                R.integer.config_finalNotificationBackgroundAlpha)
+                                / 100);
         if (finalBackgroundAlpha < 0 || finalBackgroundAlpha > 100) {
             throw new RuntimeException(
                     "Unable to setup notification bar due to incorrect final background alpha"
@@ -168,17 +176,18 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         }
         mBackgroundAlphaDiff = finalBackgroundAlpha - mInitialBackgroundAlpha;
 
-        mEnableHeadsUpNotificationWhenNotificationPanelOpen = mResources.getBoolean(
-                R.bool.config_enableHeadsUpNotificationWhenNotificationPanelOpen);
+        mEnableHeadsUpNotificationWhenNotificationPanelOpen =
+                mResources.getBoolean(
+                        R.bool.config_enableHeadsUpNotificationWhenNotificationPanelOpen);
 
-        mFitTopSystemBarInset = mResources.getBoolean(
-                R.bool.config_notif_panel_inset_by_top_systembar);
-        mFitBottomSystemBarInset = mResources.getBoolean(
-                R.bool.config_notif_panel_inset_by_bottom_systembar);
-        mFitLeftSystemBarInset = mResources.getBoolean(
-                R.bool.config_notif_panel_inset_by_left_systembar);
-        mFitRightSystemBarInset = mResources.getBoolean(
-                R.bool.config_notif_panel_inset_by_right_systembar);
+        mFitTopSystemBarInset =
+                mResources.getBoolean(R.bool.config_notif_panel_inset_by_top_systembar);
+        mFitBottomSystemBarInset =
+                mResources.getBoolean(R.bool.config_notif_panel_inset_by_bottom_systembar);
+        mFitLeftSystemBarInset =
+                mResources.getBoolean(R.bool.config_notif_panel_inset_by_left_systembar);
+        mFitRightSystemBarInset =
+                mResources.getBoolean(R.bool.config_notif_panel_inset_by_right_systembar);
     }
 
     // CommandQueue.Callbacks
@@ -198,8 +207,8 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     }
 
     @Override
-    public void setImeWindowStatus(int displayId, int vis, int backDisposition,
-            boolean showImeSwitcher) {
+    public void setImeWindowStatus(
+            int displayId, int vis, int backDisposition, boolean showImeSwitcher) {
         if (mContext.getDisplayId() != displayId) {
             return;
         }
@@ -218,8 +227,11 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         if (isInflated()) return mLayout;
 
         LayoutInflater inflater = LayoutInflater.from(mContext);
-        mLayout = inflater.inflate(R.layout.notification_panel_container, /* root= */ null,
-                /* attachToRoot= */ false);
+        mLayout =
+                inflater.inflate(
+                        R.layout.notification_panel_container,
+                        /* root= */ null,
+                        /* attachToRoot= */ false);
         reinflate();
         return mLayout;
     }
@@ -313,9 +325,13 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         ViewGroup container = (ViewGroup) getLayout();
         container.removeView(mNotificationView);
 
-        mNotificationView = (CarNotificationView) LayoutInflater.from(mContext).inflate(
-                R.layout.notification_center_activity, container,
-                /* attachToRoot= */ false);
+        mNotificationView =
+                (CarNotificationView)
+                        LayoutInflater.from(mContext)
+                                .inflate(
+                                        R.layout.notification_center_activity,
+                                        container,
+                                        /* attachToRoot= */ false);
         mNotificationView.setKeyEventHandler(
                 event -> {
                     if (event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
@@ -341,124 +357,137 @@ public class NotificationPanelViewController extends OverlayPanelViewController
 
         mNotificationClickHandlerFactory.registerClickListener(mOnNotificationClickListener);
 
-        mNotificationDataManager.setOnUnseenCountUpdateListener(() -> {
-            if (mUnseenCountUpdateListener != null) {
-                // Don't show unseen markers for <= LOW importance notifications to be consistent
-                // with how these notifications are handled on phones
-                int unseenCount =
-                        mNotificationDataManager.getNonLowImportanceUnseenNotificationCount(
-                                mCarNotificationListener.getCurrentRanking());
-                mUnseenCountUpdateListener.onUnseenCountUpdate(unseenCount);
-            }
-            if (isPanelExpanded()) {
-                // only report the seen notifications when the panel is expanded
-                mCarNotificationListener.setNotificationsShown(
-                        mNotificationDataManager.getSeenNotifications());
-            }
-            // This logs both when the notification panel is expanded and when the notification
-            // panel is scrolled.
-            mNotificationVisibilityLogger.log(isPanelExpanded());
-        });
+        mNotificationDataManager.setOnUnseenCountUpdateListener(
+                () -> {
+                    if (mUnseenCountUpdateListener != null) {
+                        // Don't show unseen markers for <= LOW importance notifications to be
+                        // consistent
+                        // with how these notifications are handled on phones
+                        int unseenCount =
+                                mNotificationDataManager.getNonLowImportanceUnseenNotificationCount(
+                                        mCarNotificationListener.getCurrentRanking());
+                        mUnseenCountUpdateListener.onUnseenCountUpdate(unseenCount);
+                    }
+                    if (isPanelExpanded()) {
+                        // only report the seen notifications when the panel is expanded
+                        mCarNotificationListener.setNotificationsShown(
+                                mNotificationDataManager.getSeenNotifications());
+                    }
+                    // This logs both when the notification panel is expanded and when the
+                    // notification
+                    // panel is scrolled.
+                    mNotificationVisibilityLogger.log(isPanelExpanded());
+                });
 
         mNotificationView.setClickHandlerFactory(mNotificationClickHandlerFactory);
-        mNotificationViewController = new NotificationViewController(
-                mNotificationView,
-                PreprocessingManager.getInstance(mContext),
-                mCarNotificationListener,
-                mCarUxRestrictionManagerWrapper);
+        mNotificationViewController =
+                new NotificationViewController(
+                        mNotificationView,
+                        PreprocessingManager.getInstance(mContext),
+                        mCarNotificationListener,
+                        mCarUxRestrictionManagerWrapper);
         mNotificationViewController.enable();
     }
 
     private void setupNotificationPanel() {
         View glassPane = mNotificationView.findViewById(R.id.glass_pane);
         mNotificationList = mNotificationView.findViewById(R.id.notifications);
-        GestureDetector closeGestureDetector = new GestureDetector(mContext,
-                new CloseGestureListener() {
-                    @Override
-                    protected void close() {
-                        if (isPanelExpanded()) {
-                            animateCollapsePanel();
-                        }
-                    }
-                });
+        GestureDetector closeGestureDetector =
+                new GestureDetector(
+                        mContext,
+                        new CloseGestureListener() {
+                            @Override
+                            protected void close() {
+                                if (isPanelExpanded()) {
+                                    animateCollapsePanel();
+                                }
+                            }
+                        });
 
         // The glass pane is used to view touch events before passed to the notification list.
         // This allows us to initialize gesture listeners and detect when to close the notifications
-        glassPane.setOnTouchListener((v, event) -> {
-            if (isClosingAction(event)) {
-                mNotificationListAtEndAtTimeOfTouch = false;
-            }
-            if (isOpeningAction(event)) {
-                mFirstTouchDownOnGlassPane = event.getRawX();
-                mNotificationListAtEndAtTimeOfTouch = mNotificationListAtEnd;
-                // Reset the tracker when there is a touch down on the glass pane.
-                setIsTracking(false);
-                // Pass the down event to gesture detector so that it knows where the touch event
-                // started.
-                closeGestureDetector.onTouchEvent(event);
-            }
-            return false;
-        });
+        glassPane.setOnTouchListener(
+                (v, event) -> {
+                    if (isClosingAction(event)) {
+                        mNotificationListAtEndAtTimeOfTouch = false;
+                    }
+                    if (isOpeningAction(event)) {
+                        mFirstTouchDownOnGlassPane = event.getRawX();
+                        mNotificationListAtEndAtTimeOfTouch = mNotificationListAtEnd;
+                        // Reset the tracker when there is a touch down on the glass pane.
+                        setIsTracking(false);
+                        // Pass the down event to gesture detector so that it knows where the touch
+                        // event
+                        // started.
+                        closeGestureDetector.onTouchEvent(event);
+                    }
+                    return false;
+                });
 
-        mNotificationList.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
-                super.onScrolled(recyclerView, dx, dy);
-                // Check if we can scroll vertically in the animation direction.
-                if (!mNotificationList.canScrollVertically(mAnimateDirection)) {
-                    mNotificationListAtEnd = true;
-                    return;
-                }
-                mNotificationListAtEnd = false;
-                mIsSwipingVerticallyToClose = false;
-                mNotificationListAtEndAtTimeOfTouch = false;
-            }
-        });
+        mNotificationList.addOnScrollListener(
+                new RecyclerView.OnScrollListener() {
+                    @Override
+                    public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                        super.onScrolled(recyclerView, dx, dy);
+                        // Check if we can scroll vertically in the animation direction.
+                        if (!mNotificationList.canScrollVertically(mAnimateDirection)) {
+                            mNotificationListAtEnd = true;
+                            return;
+                        }
+                        mNotificationListAtEnd = false;
+                        mIsSwipingVerticallyToClose = false;
+                        mNotificationListAtEndAtTimeOfTouch = false;
+                    }
+                });
 
-        mNotificationList.setOnTouchListener((v, event) -> {
-            mIsNotificationCardSwiping = Math.abs(mFirstTouchDownOnGlassPane - event.getRawX())
-                    > SWIPE_MAX_OFF_PATH;
-            if (mNotificationListAtEndAtTimeOfTouch && mNotificationListAtEnd) {
-                // We need to save the state here as if notification card is swiping we will
-                // change the mNotificationListAtEndAtTimeOfTouch. This is to protect
-                // closing the notification shade while the notification card is being swiped.
-                mIsSwipingVerticallyToClose = true;
-            }
+        mNotificationList.setOnTouchListener(
+                (v, event) -> {
+                    mIsNotificationCardSwiping =
+                            Math.abs(mFirstTouchDownOnGlassPane - event.getRawX())
+                                    > SWIPE_MAX_OFF_PATH;
+                    if (mNotificationListAtEndAtTimeOfTouch && mNotificationListAtEnd) {
+                        // We need to save the state here as if notification card is swiping we will
+                        // change the mNotificationListAtEndAtTimeOfTouch. This is to protect
+                        // closing the notification shade while the notification card is being
+                        // swiped.
+                        mIsSwipingVerticallyToClose = true;
+                    }
 
-            // If the card is swiping we should not allow the notification shade to close.
-            // Hence setting mNotificationListAtEndAtTimeOfTouch to false will stop that
-            // for us. We are also checking for isTracking() because while swiping the
-            // notification shade to close if the user goes a bit horizontal while swiping
-            // upwards then also this should close.
-            if (mIsNotificationCardSwiping && !isTracking()) {
-                mNotificationListAtEndAtTimeOfTouch = false;
-            }
+                    // If the card is swiping we should not allow the notification shade to close.
+                    // Hence setting mNotificationListAtEndAtTimeOfTouch to false will stop that
+                    // for us. We are also checking for isTracking() because while swiping the
+                    // notification shade to close if the user goes a bit horizontal while swiping
+                    // upwards then also this should close.
+                    if (mIsNotificationCardSwiping && !isTracking()) {
+                        mNotificationListAtEndAtTimeOfTouch = false;
+                    }
 
-            boolean handled = closeGestureDetector.onTouchEvent(event);
-            boolean isTracking = isTracking();
-            Rect rect = getLayout().getClipBounds();
-            float clippedHeight = 0;
-            if (rect != null) {
-                clippedHeight = rect.bottom;
-            }
-            if (!handled && isClosingAction(event) && mIsSwipingVerticallyToClose) {
-                if (getSettleClosePercentage() < getPercentageFromEndingEdge() && isTracking) {
-                    animatePanel(DEFAULT_FLING_VELOCITY, false);
-                } else if (clippedHeight != getLayout().getHeight() && isTracking) {
-                    // this can be caused when user is at the end of the list and trying to
-                    // fling to top of the list by scrolling down.
-                    animatePanel(DEFAULT_FLING_VELOCITY, true);
-                }
-            }
+                    boolean handled = closeGestureDetector.onTouchEvent(event);
+                    boolean isTracking = isTracking();
+                    Rect rect = getLayout().getClipBounds();
+                    float clippedHeight = 0;
+                    if (rect != null) {
+                        clippedHeight = rect.bottom;
+                    }
+                    if (!handled && isClosingAction(event) && mIsSwipingVerticallyToClose) {
+                        if (getSettleClosePercentage() < getPercentageFromEndingEdge()
+                                && isTracking) {
+                            animatePanel(DEFAULT_FLING_VELOCITY, false);
+                        } else if (clippedHeight != getLayout().getHeight() && isTracking) {
+                            // this can be caused when user is at the end of the list and trying to
+                            // fling to top of the list by scrolling down.
+                            animatePanel(DEFAULT_FLING_VELOCITY, true);
+                        }
+                    }
 
-            // Updating the mNotificationListAtEndAtTimeOfTouch state has to be done after
-            // the event has been passed to the closeGestureDetector above, such that the
-            // closeGestureDetector sees the up event before the state has changed.
-            if (isClosingAction(event)) {
-                mNotificationListAtEndAtTimeOfTouch = false;
-            }
-            return handled || isTracking;
-        });
+                    // Updating the mNotificationListAtEndAtTimeOfTouch state has to be done after
+                    // the event has been passed to the closeGestureDetector above, such that the
+                    // closeGestureDetector sees the up event before the state has changed.
+                    if (isClosingAction(event)) {
+                        mNotificationListAtEndAtTimeOfTouch = false;
+                    }
+                    return handled || isTracking;
+                });
     }
 
     /** Called when the car power state is changed to ON. */
@@ -470,9 +499,8 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     }
 
     /**
-     * Forwards the call to clear all Notification cache.
-     * Note: This is a blocking call so should not execute any long-running or time-consuming tasks
-     * like storing cache.
+     * Forwards the call to clear all Notification cache. Note: This is a blocking call so should
+     * not execute any long-running or time-consuming tasks like storing cache.
      */
     public void clearCache() {
         mCarNotificationListener.clearCache();
@@ -525,25 +553,29 @@ public class NotificationPanelViewController extends OverlayPanelViewController
             return;
         }
 
-        mUiBgExecutor.execute(() -> {
-            try {
-                if (visible) {
-                    // When notification panel is open even just a bit, we want to clear
-                    // notification effects.
-                    boolean clearNotificationEffects =
-                            mStatusBarStateController.getState() != StatusBarState.KEYGUARD;
-                    mBarService.onPanelRevealed(clearNotificationEffects,
-                            mNotificationDataManager.getVisibleNotifications().size());
-                } else {
-                    mBarService.onPanelHidden();
-                }
-            } catch (RemoteException ex) {
-                // Won't fail unless the world has ended.
-                Log.e(TAG, String.format(
-                        "Unable to notify StatusBarService of panel visibility: %s", visible));
-            }
-        });
-
+        mUiBgExecutor.execute(
+                () -> {
+                    try {
+                        if (visible) {
+                            // When notification panel is open even just a bit, we want to clear
+                            // notification effects.
+                            boolean clearNotificationEffects =
+                                    mStatusBarStateController.getState() != StatusBarState.KEYGUARD;
+                            mBarService.onPanelRevealed(
+                                    clearNotificationEffects,
+                                    mNotificationDataManager.getVisibleNotifications().size());
+                        } else {
+                            mBarService.onPanelHidden();
+                        }
+                    } catch (RemoteException ex) {
+                        // Won't fail unless the world has ended.
+                        Log.e(
+                                TAG,
+                                String.format(
+                                        "Unable to notify StatusBarService of panel visibility: %s",
+                                        visible));
+                    }
+                });
     }
 
     @Override
@@ -561,9 +593,7 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         }
     }
 
-    /**
-     * Clear Buzz/Beep/Blink.
-     */
+    /** Clear Buzz/Beep/Blink. */
     private void clearNotificationEffects() {
         if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
             // TODO: b/341604160 - Supports visible background users properly.
@@ -607,9 +637,9 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     }
 
     /**
-     * Calculates the alpha value for the background based on how much of the notification
-     * shade is visible to the user. When the notification shade is completely open then
-     * alpha value will be 1.
+     * Calculates the alpha value for the background based on how much of the notification shade is
+     * visible to the user. When the notification shade is completely open then alpha value will be
+     * 1.
      */
     private float getBackgroundAlpha(int y) {
         float fractionCovered =
