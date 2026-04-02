@@ -190,9 +190,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                 launchInCallUi(showDialpad = false)
             }
 
-            view.setOnDialpadClickListener { v ->
-                v.isSelected = !v.isSelected
-                launchInCallUi(showDialpad = v.isSelected)
+            view.setOnDialpadClickListener { _ ->
+                launchInCallUi(showDialpad = true)
             }
 
             view.setOnMuteClickListener {
