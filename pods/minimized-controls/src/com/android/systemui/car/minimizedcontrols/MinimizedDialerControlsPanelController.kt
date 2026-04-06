@@ -187,6 +187,12 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                                     null
                                 }
 
+                                val callStateStr = if (call.state == Call.STATE_ACTIVE) {
+                                    null
+                                } else {
+                                    TelecomUtils.callStateToUiString(uContext, call.state)
+                                }
+
                                 shellExecutor.execute {
                                     val initials = if (info.initials.isNullOrEmpty()) {
                                         TelecomUtils.getInitials(displayName, info.displayNameAlt)
@@ -202,9 +208,10 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                                     }
                                     view.updateAvatar(bitmap, initials, displayName)
                                     view.updateDisplay(displayName, connectTimeMillis)
+                                    view.updateCallState(callStateStr)
                                 }
                             }
-                    }
+                        }
                 } else {
                 shellExecutor.execute {
                     view.updateAvatar(null, null, null)
@@ -216,7 +223,21 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                     view.updateAppIcon(null)
                     view.updateAvatar(null, null, null)
                     view.updateDisplay(null, null)
+                    view.updateCallState(null)
                 }
+            }
+        }
+        viewModel.ongoingCallsLiveData.observe(this) { ongoingCalls ->
+            val nonPrimaryCall = ongoingCalls.getOrNull(1)
+            val uCtx = userContext ?: view.context
+            val secondaryStateStr = if (nonPrimaryCall != null) {
+                TelecomUtils.callStateToUiString(uCtx, nonPrimaryCall.state)
+            } else {
+                null
+            }
+            shellExecutor.execute {
+                view.updateSecondaryCallState(secondaryStateStr)
+                view.updateSeparatorVisibility(nonPrimaryCall != null)
             }
         }
         viewModel.isMutedLiveData?.observe(this) { isMuted ->

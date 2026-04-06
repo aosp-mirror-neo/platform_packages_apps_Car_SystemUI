@@ -45,6 +45,9 @@ class MinimizedDialerControlsView @JvmOverloads constructor(
     private lateinit var appIcon: ImageView
     private var displayNameText: android.widget.TextView? = null
     private var durationText: android.widget.Chronometer? = null
+    private var callStateText: android.widget.TextView? = null
+    private var secondaryCallStateText: android.widget.TextView? = null
+    private var callSeparatorText: android.widget.TextView? = null
 
     init {
         LayoutInflater.from(context).inflate(R.layout.minimized_dialer_controls_view, this, true)
@@ -59,6 +62,9 @@ class MinimizedDialerControlsView @JvmOverloads constructor(
 
         displayNameText = findViewById(R.id.dialer_display_name)
         durationText = findViewById(R.id.dialer_duration)
+        callStateText = findViewById(R.id.dialer_call_state)
+        secondaryCallStateText = findViewById(R.id.dialer_secondary_call_state)
+        callSeparatorText = findViewById(R.id.dialer_call_separator)
     }
 
     fun setOnMuteClickListener(listener: OnClickListener) {
@@ -102,6 +108,20 @@ class MinimizedDialerControlsView @JvmOverloads constructor(
             durationText?.stop()
             durationText?.text = ""
         }
+    }
+
+    fun updateCallState(state: String?) {
+        callStateText?.text = state ?: ""
+        callStateText?.visibility = if (state.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    fun updateSecondaryCallState(state: String?) {
+        secondaryCallStateText?.text = state ?: ""
+        secondaryCallStateText?.visibility = if (state.isNullOrEmpty()) View.GONE else View.VISIBLE
+    }
+
+    fun updateSeparatorVisibility(visible: Boolean) {
+        callSeparatorText?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     fun updateAudioState(isMuted: Boolean) {

@@ -101,18 +101,56 @@
 
         <Chronometer
             android:id="@+id/dialer_duration"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/minimized_controls_button_padding"
-            android:layout_marginEnd="@dimen/minimized_controls_button_padding"
             android:singleLine="true"
             android:ellipsize="end"
             android:textAppearance="?oemTextAppearanceTitleMedium"
             app:layout_constraintStart_toEndOf="@id/dialer_profile_container"
             app:layout_constraintTop_toBottomOf="@id/dialer_display_name"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/dialer_mute_container"
+            app:layout_constraintEnd_toStartOf="@+id/dialer_call_state"
+            app:layout_constraintHorizontal_chainStyle="packed"
             app:layout_constraintHorizontal_bias="0.0"/>
+
+        <TextView
+            android:id="@+id/dialer_call_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/minimized_controls_button_padding"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textAppearance="?oemTextAppearanceTitleMedium"
+            app:layout_constraintStart_toEndOf="@id/dialer_duration"
+            app:layout_constraintTop_toTopOf="@id/dialer_duration"
+            app:layout_constraintBottom_toBottomOf="@id/dialer_duration"
+            app:layout_constraintEnd_toStartOf="@+id/dialer_call_separator" />
+
+        <TextView
+            android:id="@+id/dialer_call_separator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/minimized_controls_button_padding"
+            android:text="@string/minimized_dialer_call_separator"
+            android:textAppearance="?oemTextAppearanceTitleMedium"
+            app:layout_constraintStart_toEndOf="@id/dialer_call_state"
+            app:layout_constraintTop_toTopOf="@id/dialer_duration"
+            app:layout_constraintBottom_toBottomOf="@id/dialer_duration"
+            app:layout_constraintEnd_toStartOf="@+id/dialer_secondary_call_state" />
+
+        <TextView
+            android:id="@+id/dialer_secondary_call_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/minimized_controls_button_padding"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textAppearance="?oemTextAppearanceTitleMedium"
+            app:layout_constraintStart_toEndOf="@id/dialer_call_separator"
+            app:layout_constraintTop_toTopOf="@id/dialer_duration"
+            app:layout_constraintBottom_toBottomOf="@id/dialer_duration"
+            app:layout_constraintEnd_toStartOf="@id/dialer_mute_container" />
 
         <!-- Section 3: Rightmost buttons -->
         <!-- Keypad Button (Rightmost) -->

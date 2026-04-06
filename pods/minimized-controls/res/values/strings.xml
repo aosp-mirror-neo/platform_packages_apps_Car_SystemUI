@@ -21,4 +21,5 @@
     <string name="minimized_dialer_mute_description">Mute</string>
     <string name="minimized_dialer_end_call_description">End Call</string>
     <string name="minimized_dialer_keypad_description">Keypad</string>
+    <string name="minimized_dialer_call_separator">•</string>
 </resources>
