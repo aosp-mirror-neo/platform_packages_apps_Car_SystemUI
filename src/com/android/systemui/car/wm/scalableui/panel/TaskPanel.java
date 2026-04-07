@@ -113,6 +113,8 @@ public final class TaskPanel extends SysUIPanel {
     // TODO(b/440364117): remove once task ordering is consistent
     private boolean mWasRootTaskPreviouslyNonEmpty = false;
 
+    private boolean mIsRootTaskEmptyReported = false;
+
     private static final boolean DEBUG = Build.isDebuggable();
 
     @NonNull
@@ -257,6 +259,9 @@ public final class TaskPanel extends SysUIPanel {
                     @Override
                     public void onRootTaskStackInfoChanged(@NonNull RootTaskStack rootTaskStack) {
                         mRootTaskStack = rootTaskStack;
+                        if (!isRootTaskEmpty()) {
+                            mIsRootTaskEmptyReported = false;
+                        }
                         // TODO(b/440364117): move to onTaskVanished once ordering is consistent
                         if (isRootTaskEmpty() && mWasRootTaskPreviouslyNonEmpty) {
                             ActivityManager.RunningTaskInfo lastTask =
@@ -284,6 +289,7 @@ public final class TaskPanel extends SysUIPanel {
                             SurfaceControl leash) {
 
                         logIfDebuggable("onTaskAppeared: " + taskInfo.taskId);
+                        mIsRootTaskEmptyReported = false;
                         mTopTaskPackageName = mPanelUtils.getTaskPackageName(taskInfo);
                         if (mTopTaskPackageName == null) {
                             Log.e(TAG, "onTaskAppeared: Failed to get package name for task "
@@ -316,6 +322,8 @@ public final class TaskPanel extends SysUIPanel {
                         // TODO(b/464035997): Remove this once we have a Sink root task in
                         //  car-wm-shell that will be a placeholder that contains all the
                         //  intermediate/transient app-tasks.
+                        // TODO(b/500484908): Introduce a scalableUI event with back, rather than
+                        //  using SYSTEM_TASK_PANEL_EMPTY_EVENT_ID.
                         logIfDebuggable("moveRootTaskToBack: " + taskInfo.taskId);
                         reportTaskPanelEmpty(taskInfo);
                     }
@@ -333,6 +341,10 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     private void reportTaskPanelEmpty(ActivityManager.RunningTaskInfo taskInfo) {
+        if (mIsRootTaskEmptyReported) {
+            return;
+        }
+        mIsRootTaskEmptyReported = true;
         logIfDebuggable(
                 "reportTaskPanelEmpty for TaskPanel" + getPanelId() + ",  forTask " + taskInfo);
         mEventDispatcher.executeEvent(new Event.Builder(
@@ -961,6 +973,20 @@ public final class TaskPanel extends SysUIPanel {
     public boolean isRootTaskEmpty() {
         return mRootTaskStack != null
                 && mRootTaskStack.getRootTaskInfo().numActivities == 0;
+    }
+
+    /**
+     * Checks if the empty state of this panel should be reported. Returns true only if the panel
+     * is currently empty and has not already reported its empty state since it last had a task.
+     * This method "consumes" the unreported state, so subsequent calls will return false until
+     * a new task is added.
+     */
+    public boolean consumeUnreportedEmptyState() {
+        if (isRootTaskEmpty() && !mIsRootTaskEmptyReported) {
+            mIsRootTaskEmptyReported = true;
+            return true;
+        }
+        return false;
     }
 
     @VisibleForTesting
