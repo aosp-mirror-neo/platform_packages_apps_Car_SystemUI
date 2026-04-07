@@ -122,8 +122,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
     private fun setupObservers(view: MinimizedDialerControlsView) {
         viewModel.primaryCallLiveData?.observe(this) { call ->
             val wasCallActive = isCallActive
-            isCallActive = call != null && call.state != Call.STATE_DISCONNECTED &&
-                    call.state != Call.STATE_DISCONNECTING
+            isCallActive = call != null && call.details?.state != Call.STATE_DISCONNECTED &&
+                    call.details?.state != Call.STATE_DISCONNECTING
 
             if (wasCallActive != isCallActive) {
                 val eventId = if (isCallActive) {
@@ -187,11 +187,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                                     null
                                 }
 
-                                val callStateStr = if (call.state == Call.STATE_ACTIVE) {
-                                    null
-                                } else {
-                                    TelecomUtils.callStateToUiString(uContext, call.state)
-                                }
+                                val callStateStr =
+                                    getCallStateStr(uContext, call, ignoreActive = true)
 
                                 shellExecutor.execute {
                                     val initials = if (info.initials.isNullOrEmpty()) {
@@ -200,7 +197,7 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                                         info.initials
                                     }
                                     val connectTimeMillis = if (
-                                        call.state == android.telecom.Call.STATE_ACTIVE
+                                        call.details?.state == android.telecom.Call.STATE_ACTIVE
                                     ) {
                                         call.details?.connectTimeMillis
                                     } else {
@@ -230,11 +227,7 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
         viewModel.ongoingCallsLiveData.observe(this) { ongoingCalls ->
             val nonPrimaryCall = ongoingCalls.getOrNull(1)
             val uCtx = userContext ?: view.context
-            val secondaryStateStr = if (nonPrimaryCall != null) {
-                TelecomUtils.callStateToUiString(uCtx, nonPrimaryCall.state)
-            } else {
-                null
-            }
+            val secondaryStateStr = nonPrimaryCall?.let { getCallStateStr(uCtx, it) }
             shellExecutor.execute {
                 view.updateSecondaryCallState(secondaryStateStr)
                 view.updateSeparatorVisibility(nonPrimaryCall != null)
@@ -288,6 +281,24 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
         return telecomManager?.systemDialerPackage ?: CAR_DIALER_PACKAGE_NAME
     }
 
+    private fun getCallStateStr(
+        context: Context,
+        call: Call,
+        ignoreActive: Boolean = false
+    ): String? {
+        val state = call.details?.state ?: return null
+        return try {
+            if (ignoreActive && state == Call.STATE_ACTIVE) {
+                null
+            } else {
+                TelecomUtils.callStateToUiString(context, state)
+            }
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Encountered unsupported call state: $state", e)
+            null
+        }
+    }
+
     private fun checkSameDialerSource(call: Call) {
         val appContext = userContext ?: return
         shellExecutor.execute {
@@ -300,8 +311,8 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
                 val topPackageName = topActivity?.packageName
                 val callPackageName = getAppPackageName(call, appContext)
 
-                val isCallActive = call.state != Call.STATE_DISCONNECTED &&
-                        call.state != Call.STATE_DISCONNECTING
+                val isCallActive = call.details?.state != Call.STATE_DISCONNECTED &&
+                        call.details?.state != Call.STATE_DISCONNECTING
                 if (!isCallActive) {
                     return@execute
                 }
