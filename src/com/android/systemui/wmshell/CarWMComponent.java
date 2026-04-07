@@ -29,7 +29,7 @@ import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.automotive.AutoDecorManager;
 import com.android.wm.shell.automotive.AutoLayoutManager;
 import com.android.wm.shell.automotive.AutoTaskStackController;
-import com.android.wm.shell.dagger.WMComponent;
+import com.android.wm.shell.dagger.BaseWMComponent;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import dagger.Subcomponent;
@@ -41,13 +41,14 @@ import java.util.Optional;
  */
 @WMSingleton
 @Subcomponent(modules = {CarWMShellModule.class})
-public interface CarWMComponent extends WMComponent {
+public interface CarWMComponent extends BaseWMComponent {
 
     /**
      * Builder for a SysUIComponent.
      */
     @Subcomponent.Builder
-    interface Builder extends WMComponent.Builder {
+    interface Builder extends BaseWMComponent.Builder {
+        @Override
         CarWMComponent build();
     }
 

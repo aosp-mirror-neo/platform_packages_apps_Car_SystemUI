@@ -25,7 +25,6 @@ import android.os.UserHandle;
 import com.android.systemui.dagger.GlobalRootComponent;
 import com.android.systemui.dagger.SysUIComponent;
 import com.android.systemui.wmshell.CarWMComponent;
-import com.android.wm.shell.dagger.WMComponent;
 
 import java.util.Optional;
 
@@ -44,8 +43,8 @@ public class CarSystemUIInitializer extends SystemUIInitializer {
 
     @Override
     protected SysUIComponent.Builder prepareSysUIComponentBuilder(
-            SysUIComponent.Builder sysUIBuilder, WMComponent wm) {
-        CarWMComponent carWm = (CarWMComponent) wm;
+            SysUIComponent.Builder sysUIBuilder) {
+        CarWMComponent carWm = (CarWMComponent) getBaseWMComponent();
         initWmComponents(carWm);
         boolean isSystemUser = UserHandle.myUserId() == UserHandle.USER_SYSTEM;
         return ((CarSysUIComponent.Builder) sysUIBuilder).setRootTaskDisplayAreaOrganizer(
