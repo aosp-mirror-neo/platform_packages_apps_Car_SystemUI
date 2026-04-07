@@ -106,6 +106,19 @@ public class AppGridButtonController extends CarSystemBarButtonController {
                         mAppGridButton.setIsRecentsActive(mIsRecentsActive);
                     }
                 };
+    }
+
+    @Override
+    protected void onViewAttached() {
+        super.onViewAttached();
+        registerListeners();
+    }
+
+    private void registerListeners() {
+        if (mTaskStackChangeListener != null) {
+            TaskStackChangeListeners.getInstance()
+                    .registerTaskStackListener(mTaskStackChangeListener);
+        }
 
         View.OnClickListener defaultClickListener = mAppGridButton.getDefaultButtonClickListener();
         mAppGridButton.setOnClickListener(
@@ -126,15 +139,6 @@ public class AppGridButtonController extends CarSystemBarButtonController {
                     }
                     return toggleRecents();
                 });
-    }
-
-    @Override
-    protected void onViewAttached() {
-        super.onViewAttached();
-        if (mTaskStackChangeListener != null) {
-            TaskStackChangeListeners.getInstance()
-                    .registerTaskStackListener(mTaskStackChangeListener);
-        }
     }
 
     @Override
