@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,13 +13,15 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
--->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="privacy_chip_app_recently_used_sensor_suffix" msgid="4632772067170022529">"<xliff:g id="APP">%1$s</xliff:g> દ્વારા તાજેતરમાં જ <xliff:g id="SENSOR">%2$s</xliff:g>નો ઉપયોગ કરવામાં આવ્યો"</string>
-    <string name="privacy_chip_app_using_sensor_suffix" msgid="7921315376271490004">"<xliff:g id="APP">%1$s</xliff:g>, <xliff:g id="SENSOR">%2$s</xliff:g>નો ઉપયોગ કરી રહ્યું છે"</string>
-    <string name="privacy_chip_apps_recently_used_sensor_suffix" msgid="2715537466314464047">"<xliff:g id="APP_0">%1$s</xliff:g> અને અન્ય <xliff:g id="ADDITIONAL_APP_COUNT">%2$d</xliff:g> ઍપ દ્વારા તાજેતરમાં <xliff:g id="SENSOR">%3$s</xliff:g>નો ઉપયોગ કરવામાં આવ્યો"</string>
-    <string name="privacy_chip_off_content" msgid="8406415098507955316">"<xliff:g id="SENSOR">%1$s</xliff:g> બંધ છે."</string>
-    <string name="privacy_chip_use_sensor" msgid="7688230720803089653">"<xliff:g id="SENSOR">%1$s</xliff:g>નો ઉપયોગ કરો"</string>
-    <string name="privacy_chip_use_sensor_subtext" msgid="5655148288310815742">"પરવાનગી ધરાવતી ઍપ માટે"</string>
-    <string name="privacy_chip_settings" msgid="8028897999244574288">"પ્રાઇવસી સેટિંગ"</string>
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="privacy_chip_app_recently_used_sensor_suffix" msgid="4373225773987497596">"<xliff:g id="APP">%1$s</xliff:g> દ્વારા તાજેતરમાં જ <xliff:g id="SENSOR">%2$s</xliff:g>નો ઉપયોગ કરવામાં આવ્યો"</string>
+    <string name="privacy_chip_app_using_sensor_suffix" msgid="3509864989785004490">"<xliff:g id="APP">%1$s</xliff:g>, <xliff:g id="SENSOR">%2$s</xliff:g>નો ઉપયોગ કરી રહ્યું છે"</string>
+    <string name="privacy_chip_apps_recently_used_sensor_suffix" msgid="2721724903844979036">"<xliff:g id="APP_0">%1$s</xliff:g> અને અન્ય <xliff:g id="ADDITIONAL_APP_COUNT">%2$d</xliff:g> ઍપ દ્વારા તાજેતરમાં <xliff:g id="SENSOR">%3$s</xliff:g>નો ઉપયોગ કરવામાં આવ્યો"</string>
+    <string name="privacy_chip_off_content" msgid="5482753927608235329">"<xliff:g id="SENSOR">%1$s</xliff:g> બંધ છે."</string>
+    <string name="privacy_chip_use_sensor" msgid="8152126996047649139">"<xliff:g id="SENSOR">%1$s</xliff:g>નો ઉપયોગ કરો"</string>
+    <string name="privacy_chip_use_sensor_subtext" msgid="7953388194637402156">"પરવાનગી ધરાવતી ઍપ માટે"</string>
+    <string name="privacy_chip_settings" msgid="6740198004499537085">"પ્રાઇવસી સેટિંગ"</string>
 </resources>
