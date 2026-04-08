@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.systembar.privacy.cast
 
-import android.platform.test.annotations.EnableFlags
-import android.platform.test.flag.junit.SetFlagsRule
 import android.testing.AndroidTestingRunner
 import android.testing.TestableLooper.RunWithLooper
 import android.view.LayoutInflater
@@ -25,7 +23,6 @@ import androidx.test.filters.SmallTest
 import com.android.internal.logging.InstanceId
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.CarSystemUiTest
-import com.android.systemui.car.Flags.FLAG_SHOW_MEDIA_PROJECTION_INDICATOR
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController
 import com.android.systemui.car.systembar.privacy.cast.R as CastR
@@ -39,7 +36,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -54,12 +50,9 @@ import org.mockito.kotlin.verify
 @CarSystemUiTest
 @RunWith(AndroidTestingRunner::class)
 @OptIn(ExperimentalCoroutinesApi::class)
-@EnableFlags(FLAG_SHOW_MEDIA_PROJECTION_INDICATOR)
 @RunWithLooper
 @SmallTest
 class CastToOtherDevicePrivacyChipViewControllerTest : CarSysuiTestCase() {
-
-    @get:Rule val setFlagsRule = SetFlagsRule()
 
     private val testScope = TestScope()
     private val runnableArgumentCaptor = argumentCaptor<Runnable>()
