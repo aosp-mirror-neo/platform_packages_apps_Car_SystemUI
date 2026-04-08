@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.car.test.mocks.AndroidMockitoHelper;
@@ -37,6 +38,7 @@ import android.car.user.UserCreationResult;
 import android.content.pm.UserInfo;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.Display;
 import android.view.View;
 
 import androidx.test.filters.SmallTest;
@@ -131,7 +133,9 @@ public class UserPickerControllerTest extends UserPickerTestCase {
         doReturn(INVALID_USER_ID).when(mMockCarServiceMediator)
                 .getUserForDisplay(REAR_PASSENGER_DISPLAY_ID);
 
-        doReturn(displayId).when(mContext).getDisplayId();
+        Display mockDisplay = mock(Display.class);
+        when(mockDisplay.getDisplayId()).thenReturn(displayId);
+        mContext.setDisplay(mockDisplay);
         doReturn(MAIN_DISPLAY_ID).when(mMockDisplayTracker).getDefaultDisplayId();
 
         mSnackbarManager = new SnackbarManager();

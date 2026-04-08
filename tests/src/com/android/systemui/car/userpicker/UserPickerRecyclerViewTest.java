@@ -22,10 +22,14 @@ import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import android.content.pm.UserInfo;
 import android.os.UserManager;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -87,7 +91,9 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         doReturn(mFrontUserInfo).when(mMockUserManager).getUserInfo(USER_ID_FRONT);
         doReturn(mRearUserInfo).when(mMockUserManager).getUserInfo(USER_ID_REAR);
         mContext.addMockSystemService(UserManager.class, mMockUserManager);
-        doReturn(FRONT_PASSENGER_DISPLAY_ID).when(mContext).getDisplayId();
+        Display mockDisplay = mock(Display.class);
+        when(mockDisplay.getDisplayId()).thenReturn(FRONT_PASSENGER_DISPLAY_ID);
+        mContext.setDisplay(mockDisplay);
 
         mDriver = UserRecord.create(mDriverUserInfo, /* mName= */ mDriverUserInfo.name,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ false,

@@ -24,6 +24,7 @@ import android.view.Gravity;
 import androidx.annotation.GuardedBy;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
@@ -62,7 +63,16 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
      * Handler associated with the main application thread (UI thread).
      * Used to ensure that {@link PanelUpdateCallback} methods are invoked on the main thread.
      */
-    private final Handler mMainThreadHandler = new Handler(Looper.getMainLooper());
+    private final Handler mMainThreadHandler;
+
+    public ScalableUIPanelUpdateImpl() {
+        this(new Handler(Looper.getMainLooper()));
+    }
+
+    @VisibleForTesting
+    ScalableUIPanelUpdateImpl(Handler mainHandler) {
+        mMainThreadHandler = mainHandler;
+    }
 
     @Override
     @GuardedBy("mPanelUpdateListenersPerPanelMap")
