@@ -19,7 +19,6 @@ import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_INVISIBL
 
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.mock;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
 
 import static com.google.common.truth.Truth.assertThat;
@@ -30,8 +29,9 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 
-import android.app.ActivityManager;
 import android.car.SyncResultCallback;
 import android.car.user.CarUserManager;
 import android.car.user.CarUserManager.UserLifecycleEvent;
@@ -43,6 +43,7 @@ import android.content.Intent;
 import android.os.UserManager;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.Display;
 
 import androidx.test.filters.SmallTest;
 
@@ -72,8 +73,6 @@ public class UserEventManagerTest extends UserPickerTestCase {
     @Mock
     private UserManager mMockUserManager;
     @Mock
-    private ActivityManager mMockActivityManager;
-    @Mock
     private CarUserManager mMockCarUserManager;
     @Mock
     private AsyncFuture<UserCreationResult> mCreateResultFuture;
@@ -84,15 +83,15 @@ public class UserEventManagerTest extends UserPickerTestCase {
     public void setUp() {
         MockitoAnnotations.initMocks(this);
 
-        doReturn(MAIN_DISPLAY_ID).when(mContext).getDisplayId();
+        Display mockDisplay = mock(Display.class);
+        when(mockDisplay.getDisplayId()).thenReturn(MAIN_DISPLAY_ID);
+        mContext.setDisplay(mockDisplay);
         doReturn(mMockCarUserManager).when(mMockCarServiceMediator).getCarUserManager();
 
-        mUserEventManager =
-                new UserEventManager(mContext, mMockCarServiceMediator, mMockUserPickerSharedState,
-                        mMockUserManager);
+        mUserEventManager = spy(new UserEventManager(mContext, mMockCarServiceMediator,
+                mMockUserPickerSharedState, mMockUserManager));
         mUserEventManager.registerOnUpdateUsersListener(mMockOnUpdateUsersListener,
                 MAIN_DISPLAY_ID);
-        spyOn(mUserEventManager);
     }
 
     @After
