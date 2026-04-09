@@ -27,7 +27,7 @@
 
   <!-- Right Panels -->
   <dimen name="car_bottom_right_system_bar_width">250px</dimen>
-  <dimen name="car_top_right_system_bar_width">350px</dimen>
+  <dimen name="car_top_right_system_bar_width">450px</dimen>
 
   <dimen name="status_bar_height">104px</dimen>
   <dimen name="navigation_bar_height">144px</dimen>
