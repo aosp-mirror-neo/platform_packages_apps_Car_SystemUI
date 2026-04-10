@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,10 +13,12 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
--->
-<resources>
-    <string name="system_bar_climate_control_label" msgid="4091187805919276017">"የአየር ንብረት መቆጣጠሪያ"</string>
-    <string name="system_bar_maps_label" msgid="7883864993280235380">"ካርታዎች"</string>
-    <string name="system_bar_media_label" msgid="6156112139796274847">"ሚዲያ"</string>
-    <string name="system_bar_phone_label" msgid="5664288201806823777">"ስልክ"</string>
+ -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="system_bar_climate_control_label" msgid="6307083224038048304">"የአየር ንብረት መቆጣጠሪያ"</string>
+    <string name="system_bar_maps_label" msgid="8552533771087719724">"ካርታዎች"</string>
+    <string name="system_bar_media_label" msgid="8075481968092833518">"ሚዲያ"</string>
+    <string name="system_bar_phone_label" msgid="1486676886280583468">"ስልክ"</string>
 </resources>

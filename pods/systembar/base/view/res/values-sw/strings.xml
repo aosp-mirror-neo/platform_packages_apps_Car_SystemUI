@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,15 +13,16 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
--->
-<resources>
+ -->
 
-    <string name="system_bar_applications_label" msgid="7081862804211786227">"Programu"</string>
-    <string name="system_bar_assistant_label" msgid="7312821609046711200">"Programu ya Mratibu"</string>
-    <string name="system_bar_control_center_label" msgid="5269256399167811590">"Kituo cha Kudhibiti"</string>
-    <string name="system_bar_home_label" msgid="8413273833405495948">"Skrini ya Kwanza"</string>
-    <string name="system_bar_mic_privacy_chip" msgid="2494035034004728597">"Chipu ya Faragha ya Maikrofoni"</string>
-    <string name="system_bar_notifications_label" msgid="6039158514903928210">"Arifa"</string>
-    <string name="status_icon_debug_status" msgid="2503944482699701492">"Mipangilio ya Utatuzi"</string>
-    <string name="status_icon_display_status" msgid="2970020923181359144">"Mipangilio ya Skrini"</string>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="system_bar_applications_label" msgid="3267023073073366117">"Programu"</string>
+    <string name="system_bar_assistant_label" msgid="3265920514011419205">"Kiratibu"</string>
+    <string name="system_bar_control_center_label" msgid="5522559460364722481">"Kituo cha Kudhibiti"</string>
+    <string name="system_bar_home_label" msgid="8016303830563215117">"Skrini ya Kwanza"</string>
+    <string name="system_bar_mic_privacy_chip" msgid="4393582685513527889">"Chipu ya Faragha ya Maikrofoni"</string>
+    <string name="system_bar_notifications_label" msgid="1220245420498743167">"Arifa"</string>
+    <string name="status_icon_debug_status" msgid="365556012196659054">"Mipangilio ya Kutatua"</string>
+    <string name="status_icon_display_status" msgid="4368937728549662108">"Mipangilio ya Skrini"</string>
 </resources>
