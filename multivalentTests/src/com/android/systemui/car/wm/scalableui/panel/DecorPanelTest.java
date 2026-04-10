@@ -24,6 +24,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -173,8 +174,8 @@ public class DecorPanelTest extends CarSysuiTestCase {
 
         mDecorPanel.init();
 
-        verify(mDecorPanel).reset();
-        verify(mShellMainExecutor).execute(any(Runnable.class));
+        verify(mDecorPanel).resetInternal();
+        verify(mShellMainExecutor, times(2)).execute(any(Runnable.class));
     }
 
     @Test
@@ -183,8 +184,8 @@ public class DecorPanelTest extends CarSysuiTestCase {
 
         mDecorPanel.init();
 
-        verify(mDecorPanel, never()).reset();
-        verify(mShellMainExecutor, never()).execute(any(Runnable.class));
+        verify(mDecorPanel, never()).resetInternal();
+        verify(mShellMainExecutor).execute(any(Runnable.class));
     }
 
     // --- Tests for reset() ---
@@ -197,7 +198,7 @@ public class DecorPanelTest extends CarSysuiTestCase {
 
         mDecorPanel.reset();
 
-        verify(mShellMainExecutor).execute(mRunnableArgumentCaptor.capture());
+        verify(mShellMainExecutor, times(2)).execute(any(Runnable.class));
         verify(mAutoDecorManager, never()).removeAutoDecor(any());
         verify(mDecorPanel).inflateDecorView();
         verify(mAutoDecorManager).createAutoDecor(
@@ -219,7 +220,7 @@ public class DecorPanelTest extends CarSysuiTestCase {
 
         mDecorPanel.reset();
 
-        verify(mShellMainExecutor).execute(mRunnableArgumentCaptor.capture());
+        verify(mShellMainExecutor, times(2)).execute(any(Runnable.class));
         verify(mAutoDecorManager).removeAutoDecor(mMockExistingAutoDecor);
         verify(mDecorPanel).inflateDecorView();
         verify(mAutoDecorManager).createAutoDecor(eq(mMockDecorView), eq(TEST_LAYER),

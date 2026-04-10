@@ -115,12 +115,35 @@ open class SysUIPanel @AssistedInject constructor(
         return isVisible == true
     }
 
-    override fun reset() {
-        logIfDebuggable("Reset panel $panelId")
+    final override fun reset() {
+        shellMainExecutor.execute {
+            resetInternal()
+            logIfDebuggable("Reset panel $panelId")
+        }
     }
 
-    override fun init() {
-        logIfDebuggable("Init panel $panelId")
+    final override fun init() {
+        shellMainExecutor.execute {
+            initInternal()
+            logIfDebuggable("Init panel $panelId")
+        }
+    }
+
+    final override fun destroy() {
+        shellMainExecutor.execute {
+            destroyInternal()
+            logIfDebuggable("Panel destroyed $this")
+        }
+    }
+
+    protected open fun initInternal() {
+        logIfDebuggable("initInternal $panelId")
+    }
+    protected open fun resetInternal() {
+        logIfDebuggable("resetInternal $panelId")
+    }
+    protected open fun destroyInternal() {
+        logIfDebuggable("destroyInternal $panelId")
     }
 
     override fun setVisibility(isVisible: Boolean) {
@@ -301,10 +324,6 @@ open class SysUIPanel @AssistedInject constructor(
     @ExternalMainThread
     override fun refreshTheme() {
         logIfDebuggable("$panelId refreshTheme")
-    }
-
-    override fun destroy() {
-        logIfDebuggable("Panel destroyed $this")
     }
 
     override fun dump(pw: PrintWriter) {

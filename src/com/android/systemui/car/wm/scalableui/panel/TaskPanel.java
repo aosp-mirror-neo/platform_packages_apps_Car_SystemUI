@@ -216,8 +216,8 @@ public final class TaskPanel extends SysUIPanel {
      * set.
      */
     @Override
-    public void init() {
-        super.init();
+    public void initInternal() {
+        super.initInternal();
         mCarServiceProvider.addListener(
                 car -> {
                     logIfDebuggable("On car connected:" + this);
@@ -250,7 +250,7 @@ public final class TaskPanel extends SysUIPanel {
                         setLeash(mRootTaskStack.getLeash());
 
                         if (mPanelUtils.isUserUnlocked()) {
-                            reset();
+                            resetInternal();
                         }
                     }
 
@@ -395,19 +395,19 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     @Override
-    public void destroy() {
+    public void destroyInternal() {
         if (mRootTaskStack != null) {
             mAutoTaskStackController.destroyTaskStack(mRootTaskStack.getId());
         }
         if (mTaskPanelController != null) {
             mTaskPanelController.destroy();
         }
-        super.destroy();
+        super.destroyInternal();
     }
 
     @Override
-    public void reset() {
-        super.reset();
+    public void resetInternal() {
+        super.resetInternal();
         if (getRootStack() == null) {
             Log.e(TAG, "Cannot reset when root stack is null for panel" + getPanelId());
             return;
@@ -867,8 +867,10 @@ public final class TaskPanel extends SysUIPanel {
     @Override
     public void setPanelControllerMetadata(
             @Nullable PanelControllerMetadata panelControllerMetadata) {
-        if (Objects.equals(getPanelControllerMetadata(), panelControllerMetadata)) {
-            logIfDebuggable(getPanelId() + ": PanelControllerMetadata unchanged.");
+        if (Objects.equals(getPanelControllerMetadata(), panelControllerMetadata)
+                && mTaskPanelController != null) {
+            logIfDebuggable(getPanelId() + ": PanelControllerMetadata unchanged."
+                    + panelControllerMetadata);
             return;
         }
         super.setPanelControllerMetadata(panelControllerMetadata);
