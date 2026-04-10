@@ -16,23 +16,23 @@
 
 package com.android.systemui.car.statusicon.mediavolume;
 
+import static android.car.CarOccupantZoneManager.OCCUPANT_TYPE_DRIVER;
+import static android.car.VehicleAreaSeat.SEAT_ROW_1_LEFT;
 import static android.media.AudioAttributes.USAGE_MEDIA;
-
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
 
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
 import android.car.media.CarAudioManager;
 import android.graphics.drawable.Drawable;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
@@ -43,17 +43,15 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.statusicon.base.StatusIconView;
 import com.android.systemui.settings.UserTracker;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper(setAsMainLooper = true)
 @SmallTest
 public class MediaVolumeStatusIconControllerTest extends CarSysuiTestCase {
@@ -61,8 +59,6 @@ public class MediaVolumeStatusIconControllerTest extends CarSysuiTestCase {
     Car mCar;
     @Mock
     CarOccupantZoneManager mCarOccupantZoneManager;
-    @Mock
-    CarOccupantZoneManager.OccupantZoneInfo mInfo;
     @Mock
     CarAudioManager mCarAudioManager;
     @Mock
@@ -76,7 +72,6 @@ public class MediaVolumeStatusIconControllerTest extends CarSysuiTestCase {
 
     private StatusIconView mView;
     private MediaVolumeStatusIconController mMediaVolumeStatusIconController;
-    private MockitoSession mMockingSession;
     private CarAudioManager.CarVolumeCallback mVolumeChangeCallback;
 
     private final int mInitZoneId = 100;
@@ -86,23 +81,12 @@ public class MediaVolumeStatusIconControllerTest extends CarSysuiTestCase {
 
     @Before
     public void setUp() {
-        mMockingSession = mockitoSession()
-                .initMocks(this)
-                .spyStatic(Car.class)
-                .strictness(Strictness.WARN)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
 
         mView = new StatusIconView(mContext);
         mMediaVolumeStatusIconController =
                 new MediaVolumeStatusIconController(mView, mDisableController, mStateController,
                         mContext, mUserTracker, mContext.getResources(), mCarServiceProvider);
-    }
-
-    @After
-    public void tearDown() {
-        if (mMockingSession != null) {
-            mMockingSession.finishMocking();
-        }
     }
 
     @Test
@@ -215,9 +199,12 @@ public class MediaVolumeStatusIconControllerTest extends CarSysuiTestCase {
         verify(mCarServiceProvider).addListener(listenerCaptor.capture());
 
         doReturn(mCarOccupantZoneManager).when(mCar).getCarManager(Car.CAR_OCCUPANT_ZONE_SERVICE);
-        mInfo.zoneId = mInitZoneId;
-        doReturn(mInfo).when(mCarOccupantZoneManager).getMyOccupantZone();
-        doReturn(mInitZoneId).when(mCarOccupantZoneManager).getAudioZoneIdForOccupant(mInfo);
+        CarOccupantZoneManager.OccupantZoneInfo info =
+                new CarOccupantZoneManager.OccupantZoneInfo(/* zoneId= */ mInitZoneId,
+                        /* occupantType= */ OCCUPANT_TYPE_DRIVER,
+                        /* seat= */ SEAT_ROW_1_LEFT);
+        doReturn(info).when(mCarOccupantZoneManager).getMyOccupantZone();
+        doReturn(mInitZoneId).when(mCarOccupantZoneManager).getAudioZoneIdForOccupant(info);
         doReturn(mCarAudioManager).when(mCar).getCarManager(Car.AUDIO_SERVICE);
         doReturn(mInitGroupId).when(mCarAudioManager)
                 .getVolumeGroupIdForUsage(mInitZoneId, USAGE_MEDIA);

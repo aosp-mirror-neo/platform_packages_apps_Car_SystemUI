@@ -31,13 +31,13 @@ import android.widget.TextView;
 
 import androidx.annotation.CallSuper;
 
-import com.android.internal.widget.LockPatternChecker;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.internal.widget.LockscreenCredential;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.util.ViewController;
+import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
 import java.time.Duration;
 
@@ -47,6 +47,7 @@ import java.time.Duration;
 public abstract class PassengerKeyguardCredentialViewController extends ViewController<View> {
     private static final String TAG = PassengerKeyguardCredentialViewController.class.getName();
     private final LockPatternUtils mLockPatternUtils;
+    private final LockPatternCheckerWrapper mLockPatternChecker;
     private final UserTracker mUserTracker;
     private final TrustManager mTrustManager;
     private final Handler mMainHandler;
@@ -68,11 +69,12 @@ public abstract class PassengerKeyguardCredentialViewController extends ViewCont
             };
 
     protected PassengerKeyguardCredentialViewController(View view,
-            LockPatternUtils lockPatternUtils, UserTracker userTracker, TrustManager trustManager,
-            Handler mainHandler, CarServiceProvider carServiceProvider,
-            PassengerKeyguardLockoutHelper lockoutHelper) {
+            LockPatternUtils lockPatternUtils, LockPatternCheckerWrapper lockPatternChecker,
+            UserTracker userTracker, TrustManager trustManager, Handler mainHandler,
+            CarServiceProvider carServiceProvider, PassengerKeyguardLockoutHelper lockoutHelper) {
         super(view);
         mLockPatternUtils = lockPatternUtils;
+        mLockPatternChecker = lockPatternChecker;
         mUserTracker = userTracker;
         mTrustManager = trustManager;
         mMainHandler = mainHandler;
@@ -125,7 +127,7 @@ public abstract class PassengerKeyguardCredentialViewController extends ViewCont
             Log.e(TAG, "Expected to verify real credential but got none");
             return;
         }
-        LockPatternChecker.verifyCredential(mLockPatternUtils, mEnteredPassword,
+        mLockPatternChecker.verifyCredential(mLockPatternUtils, mEnteredPassword,
                 mUserTracker.getUserId(), /* flags= */ 0,
                 response -> {
                     final Duration throttleTimeout = response.getTimeout();

@@ -20,17 +20,18 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
-import android.testing.AndroidTestingRunner
 import android.testing.TestableLooper
 import android.util.DisplayMetrics
 import android.view.Display
 import android.view.Gravity
+import android.view.WindowManager
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.car.scalableui.loader.xml.parser.HunPanelParser
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.wm.scalableui.EventDispatcher
 import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelUpdateConsumer
-import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,7 +40,7 @@ import org.mockito.MockitoAnnotations
 import org.mockito.kotlin.whenever
 
 @SmallTest
-@RunWith(AndroidTestingRunner::class)
+@RunWith(AndroidJUnit4::class)
 @TestableLooper.RunWithLooper
 class HunWindowTest : CarSysuiTestCase() {
 
@@ -49,6 +50,8 @@ class HunWindowTest : CarSysuiTestCase() {
     private lateinit var context: Context
     @Mock
     private lateinit var displayManager: DisplayManager
+    @Mock
+    private lateinit var windowManager: WindowManager
     @Mock
     private lateinit var consumer: PanelUpdateConsumer
     @Mock
@@ -68,6 +71,9 @@ class HunWindowTest : CarSysuiTestCase() {
         MockitoAnnotations.initMocks(this)
         whenever(displayManager.getDisplay(displayId)).thenReturn(display)
         whenever(context.createDisplayContext(display)).thenReturn(displayContext)
+        whenever(
+            displayContext.getSystemService(WindowManager::class.java)
+        ).thenReturn(windowManager)
         whenever(displayContext.resources).thenReturn(resources)
         whenever(resources.displayMetrics).thenReturn(displayMetrics)
         displayMetrics.widthPixels = 1000
@@ -78,33 +84,33 @@ class HunWindowTest : CarSysuiTestCase() {
     @Test
     fun getLayoutParams_boundsExist_layoutParamsAreReturned() {
         val bounds = Rect(100, 100, 900, 200)
-        whenever(consumer.getBounds(HunPanelParser.HUN_PANEL_ID)).thenReturn(bounds)
-        whenever(consumer.getGravity(HunPanelParser.HUN_PANEL_ID)).thenReturn(Gravity.TOP)
+        whenever(consumer.getBounds(HunPanelParser.Companion.HUN_PANEL_ID)).thenReturn(bounds)
+        whenever(consumer.getGravity(HunPanelParser.Companion.HUN_PANEL_ID)).thenReturn(Gravity.TOP)
 
         val layoutParams = hunWindow.getLayoutParams()
 
-        assertThat(layoutParams).isNotNull()
-        assertThat(layoutParams?.width).isEqualTo(bounds.width())
-        assertThat(layoutParams?.title).isEqualTo(HunWindow.WINDOW_TITLE)
-        assertThat(layoutParams?.gravity).isEqualTo(Gravity.TOP)
+        Truth.assertThat(layoutParams).isNotNull()
+        Truth.assertThat(layoutParams?.width).isEqualTo(bounds.width())
+        Truth.assertThat(layoutParams?.title).isEqualTo(HunWindow.WINDOW_TITLE)
+        Truth.assertThat(layoutParams?.gravity).isEqualTo(Gravity.TOP)
     }
 
     @Test
     fun getLayoutParams_boundsDontExist_nullIsReturned() {
-        whenever(consumer.getBounds(HunPanelParser.HUN_PANEL_ID)).thenReturn(null)
+        whenever(consumer.getBounds(HunPanelParser.Companion.HUN_PANEL_ID)).thenReturn(null)
 
         val layoutParams = hunWindow.getLayoutParams()
 
-        assertThat(layoutParams).isNull()
+        Truth.assertThat(layoutParams).isNull()
     }
 
     @Test
     fun getGravity_returnsGravityFromConsumer() {
-        whenever(consumer.getGravity(HunPanelParser.HUN_PANEL_ID))
+        whenever(consumer.getGravity(HunPanelParser.Companion.HUN_PANEL_ID))
                 .thenReturn(Gravity.BOTTOM)
 
         val gravity = hunWindow.gravity
 
-        assertThat(gravity).isEqualTo(Gravity.BOTTOM)
+        Truth.assertThat(gravity).isEqualTo(Gravity.BOTTOM)
     }
 }

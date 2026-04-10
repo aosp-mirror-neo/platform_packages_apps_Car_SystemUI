@@ -20,7 +20,6 @@ package com.android.systemui.car.qc.footer.logout;
 import static android.os.UserHandle.USER_NULL;
 import static android.view.WindowInsets.Type.statusBars;
 
-import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.IActivityManager;
 import android.car.CarOccupantZoneManager;
@@ -58,6 +57,7 @@ public class QCLogoutButtonController extends QCFooterViewController {
     private final Context mContext;
     private final UserTracker mUserTracker;
     private final CarServiceProvider mCarServiceProvider;
+    private final IActivityManager mIActivityManager;
 
     private CarActivityManager mCarActivityManager;
     private CarOccupantZoneManager mCarOccupantZoneManager;
@@ -87,11 +87,13 @@ public class QCLogoutButtonController extends QCFooterViewController {
             CarSystemBarElementStateController stateController,
             Context context,
             UserTracker userTracker,
-            CarServiceProvider carServiceProvider) {
+            CarServiceProvider carServiceProvider,
+            IActivityManager iActivityManager) {
         super(view, disableController, stateController, context, userTracker);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;
+        mIActivityManager = iActivityManager;
     }
 
     @AssistedFactory
@@ -192,11 +194,10 @@ public class QCLogoutButtonController extends QCFooterViewController {
                     return;
                 }
 
-                IActivityManager am = ActivityManager.getService();
                 try {
                     // Use stopUserWithDelayedLocking instead of stopUser
                     // to make the call more efficient.
-                    am.stopUserWithDelayedLocking(userId, /* callback= */ null);
+                    mIActivityManager.stopUserWithDelayedLocking(userId, /* callback= */ null);
                 } catch (RemoteException e) {
                     Log.e(TAG, "Cannot stop user " + userId);
                     return;
