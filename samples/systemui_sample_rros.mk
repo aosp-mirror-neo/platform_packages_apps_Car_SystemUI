@@ -33,6 +33,7 @@ PRODUCT_PACKAGES += \
     DewdPortAospRRO \
     DewdDynamicAospRRO \
     DewdSplitAospRRO \
+    DewdSplitTwoWayAospRRO \
     MinimizedControlsDynamicRRO \
 
 PRODUCT_PRODUCT_PROPERTIES += \
