@@ -26,9 +26,8 @@ import com.android.systemui.car.wm.scalableui.view.AppStyledViewController;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim;
 import com.android.systemui.car.wm.scalableui.view.GripBarViewController;
 import com.android.systemui.car.wm.scalableui.view.HorizontalGripBar;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlay;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlayController;
 import com.android.systemui.car.wm.scalableui.view.VerticalGripBar;
+import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayModule;
 
 import dagger.Binds;
 import dagger.Module;
@@ -39,7 +38,7 @@ import dagger.multibindings.IntoMap;
 /**
  * Module to inject instance related to panel controllers.
  */
-@Module(includes = { MinimizedControlsPanelModule.class })
+@Module(includes = { MinimizedControlsPanelModule.class, PanelOverlayModule.class })
 public abstract class PanelControllerModule {
     /** Binds MapsPanelController.Factory. */
     @Binds
@@ -76,14 +75,6 @@ public abstract class PanelControllerModule {
     public abstract DecorPanelController.Factory<?> bindAppStyledViewControllerFactory(
             AppStyledViewController.Factory factory);
 
-    /** Binds PanelOverlayController.Factory. */
-    @Binds
-    @IntoMap
-    @ClassKey(PanelOverlayController.class)
-    public abstract DecorPanelController.Factory<?> bindPanelOverlayControllerFactory(
-            PanelOverlayController.Factory factory);
-
-
     /** Binds TaskToolBarController.Factory. */
     @Binds
     @IntoMap
@@ -118,15 +109,4 @@ public abstract class PanelControllerModule {
     static View bindAppStyledScrimView(Context context) {
         return new AppStyledViewScrim(context);
     }
-
-
-    /** Binds {@link PanelOverlay} as a decor panel view. */
-    @Provides
-    @IntoMap
-    @ClassKey(PanelOverlay.class)
-    @DecorPanelViewMap
-    static View bindPanelOverlayView(Context context) {
-        return new PanelOverlay(context);
-    }
-
 }

@@ -34,7 +34,4 @@
 
     <!-- Immersive privacy indicator animation duration. -->
     <integer name="privacy_indicator_animation_duration">500</integer>
-
-    <integer name="overlay_panel_blur_corner_radius">20</integer>
-    <integer name="overlay_panel_blur_radius">20</integer>
 </resources>

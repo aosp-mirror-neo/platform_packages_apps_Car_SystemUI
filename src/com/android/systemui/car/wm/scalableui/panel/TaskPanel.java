@@ -300,6 +300,9 @@ public final class TaskPanel extends SysUIPanel {
 
                     @Override
                     public void onTaskInfoChanged(ActivityManager.RunningTaskInfo taskInfo) {
+                        if (taskInfo.isVisible) {
+                            mTopTaskPackageName = mPanelUtils.getTaskPackageName(taskInfo);
+                        }
                         mTaskPanelInfoRepository.onTaskChangedOnPanel(getPanelId(), taskInfo);
                     }
 
