@@ -17,10 +17,6 @@ package com.android.systemui.car.userpicker;
 
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_INVISIBLE;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.mock;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -29,7 +25,9 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.car.SyncResultCallback;
@@ -41,10 +39,9 @@ import android.car.user.UserStopResponse;
 import android.car.util.concurrent.AsyncFuture;
 import android.content.Intent;
 import android.os.UserManager;
-import android.testing.AndroidTestingRunner;
-import android.testing.TestableLooper;
 import android.view.Display;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
@@ -58,8 +55,7 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
-@TestableLooper.RunWithLooper
+@RunWith(AndroidJUnit4.class)
 @SmallTest
 public class UserEventManagerTest extends UserPickerTestCase {
     private UserEventManager mUserEventManager;
@@ -88,8 +84,8 @@ public class UserEventManagerTest extends UserPickerTestCase {
         mContext.setDisplay(mockDisplay);
         doReturn(mMockCarUserManager).when(mMockCarServiceMediator).getCarUserManager();
 
-        mUserEventManager = spy(new UserEventManager(mContext, mMockCarServiceMediator,
-                mMockUserPickerSharedState, mMockUserManager));
+        mUserEventManager = new UserEventManager(mContext, mMockCarServiceMediator,
+                mMockUserPickerSharedState, mMockUserManager);
         mUserEventManager.registerOnUpdateUsersListener(mMockOnUpdateUsersListener,
                 MAIN_DISPLAY_ID);
     }
@@ -101,15 +97,17 @@ public class UserEventManagerTest extends UserPickerTestCase {
 
     @Test
     public void onUserLifecycleEvent_sendEvents_updateUsers() {
-        UserLifecycleEvent event = mock(UserLifecycleEvent.class);
-        doReturn(CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED,
-                CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPING,
-                CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPED).when(event).getEventType();
-        doReturn(USER_ID_DRIVER).when(event).getUserId();
+        UserLifecycleEvent unlockedEvent = new UserLifecycleEvent(
+                CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED, USER_ID_DRIVER);
+        UserLifecycleEvent stoppingEvent = new UserLifecycleEvent(
+                CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPING, USER_ID_DRIVER);
+        UserLifecycleEvent stoppedEvent = new UserLifecycleEvent(
+                CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPED, USER_ID_DRIVER);
 
-        mUserEventManager.mUserLifecycleListener.onEvent(event);
-        mUserEventManager.mUserLifecycleListener.onEvent(event);
-        mUserEventManager.mUserLifecycleListener.onEvent(event);
+        mUserEventManager.mUserLifecycleListener.onEvent(unlockedEvent);
+        mUserEventManager.mUserLifecycleListener.onEvent(stoppingEvent);
+        mUserEventManager.mUserLifecycleListener.onEvent(stoppedEvent);
+        waitForIdleSync();
 
         verify(mMockOnUpdateUsersListener, after(IDLE_TIMEOUT).times(3))
                 .onUpdateUsers(anyInt(), anyInt());
@@ -118,7 +116,9 @@ public class UserEventManagerTest extends UserPickerTestCase {
     @Test
     public void checkActionUserInfoChanged_sendBroadcast_updateUsers() {
         Intent sendIntent = new Intent(Intent.ACTION_USER_INFO_CHANGED);
+
         mContext.sendBroadcast(sendIntent);
+        waitForIdleSync();
 
         verify(mMockOnUpdateUsersListener, after(IDLE_TIMEOUT)).onUpdateUsers(anyInt(), anyInt());
     }

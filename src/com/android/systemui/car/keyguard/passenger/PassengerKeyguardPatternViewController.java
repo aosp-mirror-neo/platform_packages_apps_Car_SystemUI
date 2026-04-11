@@ -26,6 +26,7 @@ import com.android.internal.widget.LockscreenCredential;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
 import java.util.List;
 
@@ -52,12 +53,13 @@ public class PassengerKeyguardPatternViewController extends
 
     protected PassengerKeyguardPatternViewController(View view,
             LockPatternUtils lockPatternUtils,
+            LockPatternCheckerWrapper lockPatternChecker,
             UserTracker userTracker,
             TrustManager trustManager, Handler mainHandler,
             CarServiceProvider carServiceProvider,
             PassengerKeyguardLockoutHelper lockoutHelper) {
-        super(view, lockPatternUtils, userTracker, trustManager, mainHandler, carServiceProvider,
-                lockoutHelper);
+        super(view, lockPatternUtils, lockPatternChecker, userTracker, trustManager, mainHandler,
+                carServiceProvider, lockoutHelper);
         mLockPatternUtils = lockPatternUtils;
         mUserTracker = userTracker;
     }

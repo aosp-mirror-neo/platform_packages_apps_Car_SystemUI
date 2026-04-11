@@ -18,20 +18,16 @@ package com.android.systemui.car.qc.footer.logout;
 
 import static android.os.UserHandle.USER_NULL;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doNothing;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.IActivityManager;
 import android.car.Car;
@@ -41,10 +37,10 @@ import android.car.app.CarActivityManager;
 import android.content.DialogInterface;
 import android.os.RemoteException;
 import android.os.UserHandle;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 import android.view.Display;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
@@ -54,6 +50,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.util.TestableAlertDialog;
 
 import org.junit.After;
 import org.junit.Before;
@@ -61,15 +58,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
 @SmallTest
 public class QCLogoutButtonControllerTest extends CarSysuiTestCase {
@@ -96,26 +92,20 @@ public class QCLogoutButtonControllerTest extends CarSysuiTestCase {
 
     private QCFooterView mView;
     private QCLogoutButtonController mController;
-    private MockitoSession mMockingSession;
 
     @Before
     public void setUp() {
-        mMockingSession = mockitoSession()
-                .initMocks(this)
-                .spyStatic(ActivityManager.class)
-                .strictness(Strictness.WARN)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
 
-        doReturn(mIAm).when(ActivityManager::getService);
         mContext = spy(mContext);
         UserHandle userHandle = UserHandle.of(1000);
         when(mUserTracker.getUserHandle()).thenReturn(userHandle);
         when(mCar.getCarManager(CarOccupantZoneManager.class)).thenReturn(mCarOccupantZoneManager);
         when(mCar.getCarManager(CarActivityManager.class)).thenReturn(mCarActivityManager);
 
-        mView = spy(new QCFooterView(mContext));
+        mView = new QCFooterView(mContext);
         mController = spy(new QCLogoutButtonController(mView, mDisableController,
-                mStateController, mContext, mUserTracker, mCarServiceProvider));
+                mStateController, mContext, mUserTracker, mCarServiceProvider, mIAm));
         mController.init();
         attachCarService();
     }
@@ -123,22 +113,16 @@ public class QCLogoutButtonControllerTest extends CarSysuiTestCase {
     @After
     public void tearDown() {
         mController.onViewDetached();
-        if (mMockingSession != null) {
-            mMockingSession.finishMocking();
-            mMockingSession = null;
-        }
     }
 
     @Test
     public void onLogoutButtonClicked_showLogoutDialog() {
-        AlertDialog alertDialog = mController.createDialog();
+        TestableAlertDialog alertDialog = new TestableAlertDialog(mContext);
         doReturn(alertDialog).when(mController).createDialog();
-        spyOn(alertDialog);
-        doNothing().when(alertDialog).show();
 
         mView.callOnClick();
 
-        verify(alertDialog).show();
+        assertThat(alertDialog.isShowing()).isTrue();
     }
 
     @Test

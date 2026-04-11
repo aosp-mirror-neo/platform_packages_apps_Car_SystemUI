@@ -24,12 +24,11 @@ import static org.mockito.Mockito.verify;
 
 import android.app.trust.TrustManager;
 import android.os.Handler;
-import android.testing.AndroidTestingRunner;
 import android.view.View;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.internal.widget.LockPatternChecker;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.internal.widget.LockscreenCredential;
@@ -38,28 +37,28 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.util.wrapper.LockPatternCheckerWrapper;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.time.Duration;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @SmallTest
 public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestCase {
 
     private TestPassengerKeyguardCredentialViewController mController;
-    private MockitoSession mSession;
 
     @Mock
     private LockPatternUtils mLockPatternUtils;
+    @Mock
+    private LockPatternCheckerWrapper mLockPatternChecker;
     @Mock
     private UserTracker mUserTracker;
     @Mock
@@ -75,23 +74,12 @@ public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestC
 
     @Before
     public void setUp() {
-        mSession = ExtendedMockito.mockitoSession()
-                .initMocks(this)
-                .mockStatic(LockPatternChecker.class)
-                .strictness(Strictness.LENIENT)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
         View view = new View(mContext);
         mController = new TestPassengerKeyguardCredentialViewController(view, mLockPatternUtils,
-                mUserTracker, mTrustManager, mMainHandler, mCarServiceProvider, mLockoutHelper);
+                mLockPatternChecker, mUserTracker, mTrustManager, mMainHandler,
+                mCarServiceProvider, mLockoutHelper);
         mController.setAuthSucceededCallback(mCallback);
-    }
-
-    @After
-    public void tearDown() {
-        if (mSession != null) {
-            mSession.finishMocking();
-            mSession = null;
-        }
     }
 
     @Test
@@ -102,8 +90,8 @@ public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestC
 
         mController.verifyCredential(failureRunnable);
 
-        ExtendedMockito.verify(() -> LockPatternChecker.verifyCredential(any(), any(), anyInt(),
-                anyInt(), captor.capture()));
+        verify(mLockPatternChecker).verifyCredential(any(), any(), anyInt(), anyInt(),
+                captor.capture());
         captor.getValue().onVerified(VerifyCredentialResponse.credIncorrect());
         verify(mMainHandler).post(failureRunnable);
     }
@@ -117,8 +105,8 @@ public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestC
 
         mController.verifyCredential(failureRunnable);
 
-        ExtendedMockito.verify(() -> LockPatternChecker.verifyCredential(any(), any(), anyInt(),
-                anyInt(), captor.capture()));
+        verify(mLockPatternChecker).verifyCredential(any(), any(), anyInt(), anyInt(),
+                captor.capture());
         captor.getValue().onVerified(VerifyCredentialResponse.credIncorrect(throttleTimeout));
         ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
         verify(mMainHandler).post(runnableCaptor.capture());
@@ -134,8 +122,8 @@ public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestC
 
         mController.verifyCredential(failureRunnable);
 
-        ExtendedMockito.verify(() -> LockPatternChecker.verifyCredential(any(), any(), anyInt(),
-                anyInt(), captor.capture()));
+        verify(mLockPatternChecker).verifyCredential(any(), any(), anyInt(), anyInt(),
+                captor.capture());
         captor.getValue().onVerified(VerifyCredentialResponse.OK);
         verify(mMainHandler, never()).post(failureRunnable);
         verify(mTrustManager).reportEnabledTrustAgentsChanged(anyInt());
@@ -147,12 +135,13 @@ public class PassengerKeyguardCredentialViewControllerTest extends CarSysuiTestC
 
         TestPassengerKeyguardCredentialViewController(View view,
                 LockPatternUtils lockPatternUtils,
+                LockPatternCheckerWrapper lockPatternChecker,
                 UserTracker userTracker,
                 TrustManager trustManager, Handler mainHandler,
                 CarServiceProvider carServiceProvider,
                 PassengerKeyguardLockoutHelper lockoutHelper) {
-            super(view, lockPatternUtils, userTracker, trustManager, mainHandler,
-                    carServiceProvider, lockoutHelper);
+            super(view, lockPatternUtils, lockPatternChecker, userTracker, trustManager,
+                    mainHandler, carServiceProvider, lockoutHelper);
         }
 
         @Override

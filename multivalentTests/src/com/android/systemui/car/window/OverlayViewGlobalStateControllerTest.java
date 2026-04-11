@@ -33,6 +33,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
@@ -40,6 +41,7 @@ import com.android.systemui.car.CarSystemUiTest;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -47,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 @CarSystemUiTest
+@RunWith(AndroidJUnit4.class)
 @SmallTest
 public class OverlayViewGlobalStateControllerTest extends CarSysuiTestCase {
 
