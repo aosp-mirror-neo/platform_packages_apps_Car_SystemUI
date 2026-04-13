@@ -84,8 +84,9 @@ public class MediaSessionHelperTest extends CarSysuiTestCase {
         when(mContext.getSystemService(MediaSessionManager.class)).thenReturn(mMediaSessionManager);
 
         StatusBarNotification[] statusBarNotifications = { mStatusBarNotification };
-        when(mINotificationManager.getActiveNotificationsWithAttribution(
-                eq(mContext.getPackageName()), isNull())).thenReturn(statusBarNotifications);
+        when(mINotificationManager.getActiveNotificationsWithAttributionForUser(
+                eq(mContext.getPackageName()), isNull(), eq(mUserHandle.getIdentifier())))
+                .thenReturn(statusBarNotifications);
         when(mStatusBarNotification.getNotification()).thenReturn(mNotification);
         mNotification.extras = new Bundle();
 
