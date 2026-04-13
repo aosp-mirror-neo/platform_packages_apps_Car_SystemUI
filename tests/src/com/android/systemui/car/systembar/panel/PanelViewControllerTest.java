@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.systembar.panel;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -51,6 +49,7 @@ import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitializer;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 
@@ -81,6 +80,8 @@ public class PanelViewControllerTest extends CarSysuiTestCase {
     @Mock
     private CarSystemBarElementInitializer mCarSystemBarElementInitializer;
     @Mock
+    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
+    @Mock
     private PanelContentProvider mPanelContentProvider;
 
     @Before
@@ -91,7 +92,7 @@ public class PanelViewControllerTest extends CarSysuiTestCase {
         mUserHandle = UserHandle.of(1000);
         when(mUserTracker.getUserHandle()).thenReturn(mUserHandle);
 
-        mAnchorView = spy(new ImageView(mContext));
+        mAnchorView = new ImageView(mContext);
         mAnchorView.setImageDrawable(mContext.getResources().getDrawable(
                 com.android.systemui.car.statusicon.bluetooth.R.drawable.ic_bluetooth_status_off,
                 mContext.getTheme()));
@@ -110,9 +111,8 @@ public class PanelViewControllerTest extends CarSysuiTestCase {
 
         mViewController = new PanelViewController(mContext, mUserTracker,
                 mBroadcastDispatcher, mConfigurationController, mDeviceProvisionedController,
-                mCarSystemBarElementInitializer, mAnchorView, mPanelContentProvider);
-        spyOn(mViewController);
-        reset(mAnchorView);
+                mCarSystemBarElementInitializer, mCarUxRestrictionsUtil, mAnchorView,
+                mPanelContentProvider);
         mViewController.init();
     }
 

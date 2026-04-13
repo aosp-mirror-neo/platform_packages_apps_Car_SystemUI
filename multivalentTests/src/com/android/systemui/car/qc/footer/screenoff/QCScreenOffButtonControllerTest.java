@@ -36,6 +36,7 @@ import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import org.junit.Before;
@@ -65,6 +66,8 @@ public class QCScreenOffButtonControllerTest extends CarSysuiTestCase {
     private CarSystemBarElementStatusBarDisableController mDisableController;
     @Mock
     private CarSystemBarElementStateController mStateController;
+    @Mock
+    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
 
     @Before
     public void setUp() {
@@ -74,7 +77,8 @@ public class QCScreenOffButtonControllerTest extends CarSysuiTestCase {
         mView = new QCFooterView(mContext);
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(1000));
         mController = new QCScreenOffButtonController(mView, mDisableController,
-                mStateController, mContext, mUserTracker, mCarServiceProvider);
+                mStateController, mContext, mUserTracker, mCarServiceProvider,
+                mCarUxRestrictionsUtil);
         mController.init();
 
         when(mCar.getCarManager(CarPowerManager.class)).thenReturn(mCarPowerManager);

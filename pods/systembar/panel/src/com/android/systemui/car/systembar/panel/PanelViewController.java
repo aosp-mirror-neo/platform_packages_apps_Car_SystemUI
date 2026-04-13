@@ -44,12 +44,12 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.qc.QCItem;
 import com.android.car.qc.view.QCView;
 import com.android.car.ui.FocusParkingView;
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.qc.base.SystemUIQCViewController;
 import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitializer;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.util.ViewController;
@@ -69,6 +69,7 @@ public class PanelViewController extends ViewController<View> {
     private final ConfigurationController mConfigurationController;
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
     private final CarSystemBarElementInitializer mCarSystemBarElementInitializer;
+    private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private final String mIdentifier;
     private final PanelContentProvider mPanelContentProvider;
     private final boolean mIsDisabledWhileDriving;
@@ -77,7 +78,6 @@ public class PanelViewController extends ViewController<View> {
 
     private PopupWindow mPanel;
     private ViewGroup mPanelContent;
-    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private float mDimValue = -1.0f;
     private View.OnClickListener mOnClickListener;
 
@@ -186,6 +186,7 @@ public class PanelViewController extends ViewController<View> {
             ConfigurationController configurationController,
             CarDeviceProvisionedController deviceProvisionedController,
             CarSystemBarElementInitializer elementInitializer,
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
             @Assisted View anchorView,
             @Assisted PanelContentProvider panelContentProvider) {
         super(anchorView);
@@ -197,6 +198,7 @@ public class PanelViewController extends ViewController<View> {
         mConfigurationController = configurationController;
         mCarDeviceProvisionedController = deviceProvisionedController;
         mCarSystemBarElementInitializer = elementInitializer;
+        mCarUxRestrictionsUtil = carUxRestrictionsUtil;
         mPanelContentProvider = panelContentProvider;
         mIsDisabledWhileDriving = mPanelContentProvider.isDisabledWhileDriving();
         mIsDisabledWhileUnprovisioned = mPanelContentProvider.isDisabledWhileUnprovisioned();
@@ -276,7 +278,6 @@ public class PanelViewController extends ViewController<View> {
         mConfigurationController.addCallback(mConfigurationListener);
 
         if (mIsDisabledWhileDriving) {
-            mCarUxRestrictionsUtil = CarUxRestrictionsUtil.getInstance(mContext);
             mCarUxRestrictionsUtil.register(mUxRestrictionsChangedListener);
         }
     }
@@ -284,7 +285,7 @@ public class PanelViewController extends ViewController<View> {
     @Override
     protected void onViewDetached() {
         reset();
-        if (mCarUxRestrictionsUtil != null) {
+        if (mIsDisabledWhileDriving) {
             mCarUxRestrictionsUtil.unregister(mUxRestrictionsChangedListener);
         }
         mConfigurationController.removeCallback(mConfigurationListener);

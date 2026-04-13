@@ -49,6 +49,7 @@ import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.util.TestableAlertDialog;
 
@@ -89,6 +90,8 @@ public class QCLogoutButtonControllerTest extends CarSysuiTestCase {
     private CarSystemBarElementStatusBarDisableController mDisableController;
     @Mock
     private CarSystemBarElementStateController mStateController;
+    @Mock
+    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
 
     private QCFooterView mView;
     private QCLogoutButtonController mController;
@@ -105,7 +108,8 @@ public class QCLogoutButtonControllerTest extends CarSysuiTestCase {
 
         mView = new QCFooterView(mContext);
         mController = spy(new QCLogoutButtonController(mView, mDisableController,
-                mStateController, mContext, mUserTracker, mCarServiceProvider, mIAm));
+                mStateController, mContext, mUserTracker, mCarServiceProvider,
+                mCarUxRestrictionsUtil, mIAm));
         mController.init();
         attachCarService();
     }

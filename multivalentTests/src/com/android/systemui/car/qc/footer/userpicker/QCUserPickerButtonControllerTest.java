@@ -37,6 +37,7 @@ import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import org.junit.Before;
@@ -63,6 +64,8 @@ public class QCUserPickerButtonControllerTest extends CarSysuiTestCase {
     private CarSystemBarElementStatusBarDisableController mDisableController;
     @Mock
     private CarSystemBarElementStateController mStateController;
+    @Mock
+    private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
 
     private UserHandle mUserHandle;
     private QCFooterView mView;
@@ -79,7 +82,8 @@ public class QCUserPickerButtonControllerTest extends CarSysuiTestCase {
 
         mView = new QCFooterView(mContext);
         mController = new QCUserPickerButtonController(mView, mDisableController,
-                mStateController, mContext, mUserTracker, mCarServiceProvider);
+                mStateController, mContext, mUserTracker, mCarServiceProvider,
+                mCarUxRestrictionsUtil);
         mController.init();
 
         attachCarService();
