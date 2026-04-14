@@ -28,7 +28,6 @@ import com.android.systemui.car.dagger.CarSysUIDynamicOverride;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUISingleton;
@@ -145,60 +144,28 @@ public abstract class CarSystemBarBaseModule {
             return carSystemBarController.get();
         }
 
-        boolean isSecondaryMUMDSystemUI =
-                (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
-                        || CarSystemUIUserUtil.isMUPANDSystemUI());
-        boolean isSecondaryUserRROsEnabled =
-                context.getResources()
-                        .getBoolean(
-                                com.android.systemui.car.shared.R.bool
-                                        .config_enableSecondaryUserRRO);
+        return new CarSystemBarControllerImpl(
+                context,
+                userTracker,
+                carSystemBarViewFactory,
+                systemBarConfigs,
+                lightBarController,
+                darkIconDispatcher,
+                windowManager,
+                deviceProvisionedController,
+                commandQueue,
+                autoHideController,
+                buttonSelectionStateListener,
+                mainExecutor,
+                barService,
+                keyguardStateControllerLazy,
+                iconPolicyLazy,
+                configurationController,
+                restartTracker,
+                displayTracker,
+                windowProvider,
+                mainHandler);
 
-        if (isSecondaryMUMDSystemUI && isSecondaryUserRROsEnabled) {
-            return new MDSystemBarsControllerImpl(
-                    mainHandler,
-                    context,
-                    userTracker,
-                    carSystemBarViewFactory,
-                    systemBarConfigs,
-                    lightBarController,
-                    darkIconDispatcher,
-                    windowManager,
-                    deviceProvisionedController,
-                    commandQueue,
-                    autoHideController,
-                    buttonSelectionStateListener,
-                    mainExecutor,
-                    barService,
-                    keyguardStateControllerLazy,
-                    iconPolicyLazy,
-                    configurationController,
-                    restartTracker,
-                    displayTracker,
-                    windowProvider);
-        } else {
-            return new CarSystemBarControllerImpl(
-                    context,
-                    userTracker,
-                    carSystemBarViewFactory,
-                    systemBarConfigs,
-                    lightBarController,
-                    darkIconDispatcher,
-                    windowManager,
-                    deviceProvisionedController,
-                    commandQueue,
-                    autoHideController,
-                    buttonSelectionStateListener,
-                    mainExecutor,
-                    barService,
-                    keyguardStateControllerLazy,
-                    iconPolicyLazy,
-                    configurationController,
-                    restartTracker,
-                    displayTracker,
-                    windowProvider,
-                    mainHandler);
-        }
     }
 
     /** Injects KeyguardSystemBarPresenter */

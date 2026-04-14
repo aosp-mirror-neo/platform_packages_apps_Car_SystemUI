@@ -62,6 +62,7 @@ import com.android.internal.view.AppearanceRegion;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarDeviceProvisionedListener;
 import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
+import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUISingleton;
@@ -639,43 +640,45 @@ public class CarSystemBarControllerImpl
     }
 
     protected void createSystemBar() {
-        RegisterStatusBarResult result = null;
-        try {
-            // Register only for Primary User.
-            result = mBarService.registerStatusBar(mCommandQueue);
+        if (!CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+            RegisterStatusBarResult result = null;
+            try {
+                // Register only for Primary User.
+                result = mBarService.registerStatusBar(mCommandQueue);
 
-            onSystemBarAttributesChanged(
-                    mDisplayId,
-                    result.mAppearance,
-                    result.mAppearanceRegions,
-                    result.mNavbarColorManagedByIme,
-                    result.mBehavior,
-                    result.mRequestedVisibleTypes,
-                    result.mPackageName,
-                    result.mLetterboxDetails);
+                onSystemBarAttributesChanged(
+                        mDisplayId,
+                        result.mAppearance,
+                        result.mAppearanceRegions,
+                        result.mNavbarColorManagedByIme,
+                        result.mBehavior,
+                        result.mRequestedVisibleTypes,
+                        result.mPackageName,
+                        result.mLetterboxDetails);
 
-            setImeWindowStatus(
-                    mDisplayId,
-                    result.mImeWindowVis,
-                    result.mImeBackDisposition,
-                    result.mShowImeSwitcherButton);
+                setImeWindowStatus(
+                        mDisplayId,
+                        result.mImeWindowVis,
+                        result.mImeBackDisposition,
+                        result.mShowImeSwitcherButton);
 
-            // Set up the initial icon state
-            int numIcons = result.mIcons.size();
-            for (int i = 0; i < numIcons; i++) {
-                mCommandQueue.setIcon(result.mIcons.keyAt(i), result.mIcons.valueAt(i));
+                // Set up the initial icon state
+                int numIcons = result.mIcons.size();
+                for (int i = 0; i < numIcons; i++) {
+                    mCommandQueue.setIcon(result.mIcons.keyAt(i), result.mIcons.valueAt(i));
+                }
+            } catch (RemoteException ex) {
+                ex.rethrowFromSystemServer();
             }
-        } catch (RemoteException ex) {
-            ex.rethrowFromSystemServer();
-        }
 
-        // Try setting up the initial state of the nav bar if applicable.
-        if (result != null) {
-            setImeWindowStatus(
-                    mDisplayTracker.getDefaultDisplayId(),
-                    result.mImeWindowVis,
-                    result.mImeBackDisposition,
-                    result.mShowImeSwitcherButton);
+            // Try setting up the initial state of the nav bar if applicable.
+            if (result != null) {
+                setImeWindowStatus(
+                        mDisplayTracker.getDefaultDisplayId(),
+                        result.mImeWindowVis,
+                        result.mImeBackDisposition,
+                        result.mShowImeSwitcherButton);
+            }
         }
 
         createNavBar();

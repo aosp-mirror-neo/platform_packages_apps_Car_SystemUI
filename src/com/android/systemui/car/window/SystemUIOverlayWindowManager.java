@@ -16,17 +16,13 @@
 
 package com.android.systemui.car.window;
 
-import android.car.feature.Flags;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.os.Build;
 import android.util.Log;
 
 import com.android.systemui.CoreStartable;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.dagger.SysUISingleton;
-import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 
 import java.lang.reflect.Constructor;
@@ -49,15 +45,12 @@ public class SystemUIOverlayWindowManager implements CoreStartable,
     private final Map<Class<?>, Provider<OverlayViewMediator>>
             mContentMediatorCreators;
     private final OverlayViewGlobalStateController mOverlayViewGlobalStateController;
-    private boolean mSystemUiOverlayViewsMediatorsStarted = false;
 
     @Inject
     public SystemUIOverlayWindowManager(
             Context context,
             Map<Class<?>, Provider<OverlayViewMediator>> contentMediatorCreators,
-            OverlayViewGlobalStateController overlayViewGlobalStateController,
-            UserTracker userTracker
-    ) {
+            OverlayViewGlobalStateController overlayViewGlobalStateController) {
         mContext = context;
         mContentMediatorCreators = contentMediatorCreators;
         mOverlayViewGlobalStateController = overlayViewGlobalStateController;
@@ -65,19 +58,10 @@ public class SystemUIOverlayWindowManager implements CoreStartable,
 
     @Override
     public void start() {
-        // TODO(b/282070679): ideally resources should be ready in start(), so no need to wait for
-        //  config change.
-        if (!hasPendingConfigChangeForSecondaryUser()) {
-            startInternal();
-        }
-    }
-
-    private void startInternal() {
         mOverlayViewGlobalStateController.init();
         String[] names = mContext.getResources().getStringArray(
                 R.array.config_carSystemUIOverlayViewsMediators);
         startServices(names);
-        mSystemUiOverlayViewsMediatorsStarted = true;
     }
 
     private void startServices(String[] services) {
@@ -121,22 +105,5 @@ public class SystemUIOverlayWindowManager implements CoreStartable,
         } catch (ClassNotFoundException e) {
             return null;
         }
-    }
-
-    @Override
-    public void onConfigChanged(Configuration newConfig) {
-        if (DEBUG) {
-            Log.d(TAG, "onConfigChanged for user: " + mContext.getUserId());
-        }
-        if (!mSystemUiOverlayViewsMediatorsStarted) {
-            startInternal();
-        }
-    }
-
-    private boolean hasPendingConfigChangeForSecondaryUser() {
-        return !Flags.rrosPerOccupantZone()
-                && mContext.getResources().getBoolean(R.bool.config_enableSecondaryUserRRO) && (
-                CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
-                        || CarSystemUIUserUtil.isMUPANDSystemUI());
     }
 }
