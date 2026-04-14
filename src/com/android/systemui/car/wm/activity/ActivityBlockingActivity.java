@@ -179,13 +179,17 @@ public class ActivityBlockingActivity extends FragmentActivity {
                 switch (blockingType) {
                     case DIALER -> startBlockingActivity(
                             getString(R.string.config_dialerBlockingActivity),
-                            /* isRinging= */ false);
-                    case DIALER_RINGING -> startBlockingActivity(
-                            getString(R.string.config_dialerBlockingActivity),
-                            /* isRinging= */ true);
+                            /* extras= */ null);
+                    case DIALER_RINGING -> {
+                        Bundle extras = new Bundle();
+                        extras.putBoolean(EXTRA_SHOW_INCOMING_CALL, true);
+                        startBlockingActivity(
+                                getString(R.string.config_dialerBlockingActivity),
+                                extras);
+                    }
                     case MEDIA -> startBlockingActivity(
                             getString(R.string.config_mediaBlockingActivity),
-                            /* isRinging= */ false);
+                            /* extras= */ null);
                     case NONE -> displayBlockingContent();
                 }
             });
@@ -498,7 +502,7 @@ public class ActivityBlockingActivity extends FragmentActivity {
         }
     }
 
-    private void startBlockingActivity(@Nullable String blockingActivity, boolean isRinging) {
+    private void startBlockingActivity(@Nullable String blockingActivity, @Nullable Bundle extras) {
         if (isFinishing()) {
             return;
         }
@@ -523,8 +527,8 @@ public class ActivityBlockingActivity extends FragmentActivity {
         Intent intent = new Intent();
         intent.setComponent(componentName);
         intent.putExtra(Intent.EXTRA_COMPONENT_NAME, mBlockedActivityName);
-        if (isRinging) {
-            intent.putExtra(EXTRA_SHOW_INCOMING_CALL, true);
+        if (extras != null) {
+            intent.putExtras(extras);
         }
         try {
             startActivityAsUser(intent, UserHandle.of(userOnDisplay));
