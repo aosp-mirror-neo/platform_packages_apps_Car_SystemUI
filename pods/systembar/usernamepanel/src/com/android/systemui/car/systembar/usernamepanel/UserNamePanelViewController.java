@@ -27,7 +27,6 @@ import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
@@ -37,6 +36,7 @@ import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView;
 import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonViewController;
 import com.android.systemui.car.systembar.panel.PanelViewController;
 import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -53,6 +53,7 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     private final UserTracker mUserTracker;
     private final CarServiceProvider mCarServiceProvider;
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
+    private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     private final boolean mIsMUMDSystemUI;
     private CarActivityManager mCarActivityManager;
 
@@ -70,12 +71,14 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
             Context context,
             UserTracker userTracker,
             CarServiceProvider carServiceProvider,
-            CarDeviceProvisionedController deviceProvisionedController) {
+            CarDeviceProvisionedController deviceProvisionedController,
+            CarUxRestrictionsUtil carUxRestrictionsUtil) {
         super(view, disableController, stateController, statusIconPanelFactoryProvider);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;
         mCarDeviceProvisionedController = deviceProvisionedController;
+        mCarUxRestrictionsUtil = carUxRestrictionsUtil;
         mIsMUMDSystemUI = CarSystemUIUserUtil.isMUMDSystemUI();
     }
 
@@ -145,18 +148,12 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     }
 
     private View.OnClickListener getMUMDUserPickerClickListener() {
-        CarUxRestrictionsUtil carUxRestrictionsUtil;
-        if (mView.isDisabledWhileDriving()) {
-            carUxRestrictionsUtil = CarUxRestrictionsUtil.getInstance(mContext);
-        } else {
-            carUxRestrictionsUtil = null;
-        }
         return v -> {
             if (mView.isDisabledWhileUnprovisioned() && !isDeviceSetupForUser()) {
                 return;
             }
             if (mView.isDisabledWhileDriving()
-                    && carUxRestrictionsUtil
+                    && mCarUxRestrictionsUtil
                             .getCurrentRestrictions()
                             .isRequiresDistractionOptimization()) {
                 Toast.makeText(

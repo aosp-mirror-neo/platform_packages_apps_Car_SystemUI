@@ -16,9 +16,6 @@
 
 package com.android.systemui.car.qc.footer.base;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
@@ -31,29 +28,28 @@ import static org.mockito.Mockito.when;
 import android.car.drivingstate.CarUxRestrictions;
 import android.content.Intent;
 import android.os.UserHandle;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.View;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
 @SmallTest
 public class QCFooterViewControllerTest extends CarSysuiTestCase {
@@ -66,18 +62,13 @@ public class QCFooterViewControllerTest extends CarSysuiTestCase {
     @Mock
     private CarSystemBarElementStateController mStateController;
 
-    private MockitoSession mMockingSession;
     private QCFooterView mView;
     private QCFooterViewController mController;
     private Intent mIntent;
 
     @Before
     public void setUp() {
-        mMockingSession = mockitoSession()
-                .initMocks(this)
-                .mockStatic(CarUxRestrictionsUtil.class)
-                .strictness(Strictness.WARN)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
 
         mContext = spy(mContext);
         mView = spy(new QCFooterView(mContext));
@@ -85,21 +76,17 @@ public class QCFooterViewControllerTest extends CarSysuiTestCase {
         mIntent = new Intent();
         when(mView.getOnClickIntent()).thenReturn(mIntent);
         mController = new QCFooterViewController(mView, mDisableController, mStateController,
-                mContext, mUserTracker);
+                mContext, mUserTracker, mCarUxRestrictionsUtil);
         mController.init();
-        doReturn(mCarUxRestrictionsUtil).when(() -> CarUxRestrictionsUtil.getInstance(any()));
-    }
-
-    @After
-    public void tearDown() {
-        if (mMockingSession != null) {
-            mMockingSession.finishMocking();
-        }
     }
 
     @Test
     public void onButtonClicked_launchesIntent() {
-        mView.callOnClick();
+        ArgumentCaptor<View.OnClickListener> clickCaptor =
+                ArgumentCaptor.forClass(View.OnClickListener.class);
+        verify(mView).setOnClickListener(clickCaptor.capture());
+
+        clickCaptor.getValue().onClick(mView);
 
         verify(mContext).startActivityAsUser(eq(mIntent), any(), any());
     }

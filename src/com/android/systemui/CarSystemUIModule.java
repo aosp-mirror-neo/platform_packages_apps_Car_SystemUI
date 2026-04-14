@@ -25,7 +25,6 @@ import android.view.InsetsFrameProvider;
 import android.window.DisplayAreaOrganizer;
 
 import com.android.car.datasubscription.DataSubscriptionMessageCreator;
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.keyguard.KeyguardViewController;
 import com.android.systemui.accessibility.AccessibilityModule;
 import com.android.systemui.accessibility.data.repository.AccessibilityRepositoryModule;
@@ -258,12 +257,6 @@ abstract class CarSystemUIModule {
     @SysUISingleton
     static FlagManager provideFlagManager(Context context) {
         return new FlagManager(context);
-    }
-
-    @Provides
-    @SysUISingleton
-    static CarUxRestrictionsUtil provideCarUxRestrictionsUtil(Context context) {
-        return CarUxRestrictionsUtil.getInstance(context);
     }
 
     @Provides

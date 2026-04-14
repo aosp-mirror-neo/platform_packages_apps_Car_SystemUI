@@ -42,6 +42,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
 import com.android.systemui.car.qc.footer.base.QCFooterView;
 import com.android.systemui.car.qc.footer.base.QCFooterViewController;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
 import dagger.assisted.Assisted;
@@ -88,8 +89,10 @@ public class QCLogoutButtonController extends QCFooterViewController {
             Context context,
             UserTracker userTracker,
             CarServiceProvider carServiceProvider,
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
             IActivityManager iActivityManager) {
-        super(view, disableController, stateController, context, userTracker);
+        super(view, disableController, stateController, context, userTracker,
+                carUxRestrictionsUtil);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;

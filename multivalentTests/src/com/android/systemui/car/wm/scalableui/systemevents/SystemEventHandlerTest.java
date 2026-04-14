@@ -37,7 +37,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.scalableui.model.Event;
-import com.android.car.ui.utils.CarUxRestrictionsUtil;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarDeviceProvisionedListener;
@@ -47,6 +46,7 @@ import com.android.systemui.car.display.DisplayStateHelper;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.UserTracker;
