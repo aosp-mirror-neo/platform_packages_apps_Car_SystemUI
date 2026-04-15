@@ -19,12 +19,6 @@
     <!-- Full screen user switcher column number -->
     <integer name="user_fullscreen_switcher_num_col">3</integer>
 
-    <!-- Timeout values in milliseconds for displaying volume dialog-->
-    <integer name="car_volume_dialog_display_normal_timeout">3000</integer>
-    <integer name="car_volume_dialog_display_hovering_timeout">16000</integer>
-    <integer name="car_volume_dialog_display_expanded_normal_timeout">6000</integer>
-    <integer name="car_volume_dialog_display_expanded_hovering_timeout">32000</integer>
-
     <!-- Toast on Keyguard show duration -->
     <integer name="car_keyguard_toast_show_duration_millisecond">2000</integer>
 

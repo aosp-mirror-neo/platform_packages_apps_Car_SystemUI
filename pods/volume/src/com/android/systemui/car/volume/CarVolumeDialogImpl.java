@@ -75,7 +75,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.plugins.VolumeDialog;
 import com.android.systemui.plugins.VolumeDialogController;
 import com.android.systemui.settings.UserTracker;
@@ -553,16 +552,20 @@ public class CarVolumeDialogImpl
                 }
                 if (XML_TAG_VOLUME_ITEM.equals(parser.getName())) {
                     TypedArray item = mContext.getResources().obtainAttributes(
-                            attrs, R.styleable.carVolumeItems_item);
-                    int usage = item.getInt(R.styleable.carVolumeItems_item_usage,
+                            attrs,
+                            R.styleable.carVolumeItems_item);
+                    int usage = item.getInt(
+                            R.styleable.carVolumeItems_item_usage,
                             /* defValue= */ -1);
                     if (usage >= 0) {
                         VolumeItem volumeItem = new VolumeItem();
                         volumeItem.mRank = rank;
                         volumeItem.mIcon = item.getResourceId(
-                                R.styleable.carVolumeItems_item_icon, /* defValue= */ 0);
+                                R.styleable.carVolumeItems_item_icon,
+                                /* defValue= */ 0);
                         volumeItem.mMuteIcon = item.getResourceId(
-                                R.styleable.carVolumeItems_item_mute_icon, /* defValue= */ 0);
+                                R.styleable.carVolumeItems_item_mute_icon,
+                                /* defValue= */ 0);
                         mVolumeItems.put(usage, volumeItem);
                         rank++;
                     }

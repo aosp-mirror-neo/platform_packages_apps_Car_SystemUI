@@ -23,8 +23,6 @@ import android.view.ViewGroup;
 
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.android.systemui.car.shared.R;
-
 import java.util.List;
 
 /** The {@link RecyclerView.Adapter} to show the volume items in the sysUI volume dialog. */
