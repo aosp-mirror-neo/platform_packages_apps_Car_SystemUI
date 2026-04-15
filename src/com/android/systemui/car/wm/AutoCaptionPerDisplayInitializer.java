@@ -17,7 +17,6 @@
 package com.android.systemui.car.wm;
 
 import static com.android.systemui.car.Flags.displayCompatibilityAutoDecorSafeRegion;
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isSecondaryMUMDSystemUI;
 
 import android.content.Context;
 import android.graphics.Rect;
@@ -26,6 +25,7 @@ import android.util.SparseArray;
 import android.window.DisplayAreaInfo;
 
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.automotive.AutoCaptionController;
@@ -47,6 +47,7 @@ public class AutoCaptionPerDisplayInitializer implements
     private final SparseArray<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener>
             mDisplayIdToListenerMap = new SparseArray<>();
     private final AutoLayoutManager mAutoLayoutManager;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     public AutoCaptionPerDisplayInitializer(
             Context context,
@@ -54,10 +55,12 @@ public class AutoCaptionPerDisplayInitializer implements
             AutoCaptionController autoCaptionController,
             DisplayController displayController,
             RootTaskDisplayAreaOrganizer rootTaskDisplayAreaOrganizer,
-            AutoLayoutManager autoLayoutManager) {
+            AutoLayoutManager autoLayoutManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mAutoCaptionController = autoCaptionController;
         mAutoCaptionBarViewControllerImpl =
                 new AutoCaptionBarViewControllerImpl(context, shellTaskOrganizer);
+        mCarMUMDUserUtil = carMUMDUserUtil;
         // TODO(b/443340830): enable safe region for mumd
         mEnableSafeAreaAndToolbarPerDisplay = context.getResources().getBoolean(
                 R.bool.config_enableSafeAreaAndToolbarPerDisplay)
@@ -79,7 +82,7 @@ public class AutoCaptionPerDisplayInitializer implements
         if (!displayCompatibilityAutoDecorSafeRegion() || !mEnableSafeAreaAndToolbarPerDisplay) {
             return;
         }
-        if (!isSecondaryMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             displayController.addDisplayWindowListener(this);
         }
     }

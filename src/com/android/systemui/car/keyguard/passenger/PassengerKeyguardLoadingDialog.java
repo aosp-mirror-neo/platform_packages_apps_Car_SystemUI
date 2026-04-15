@@ -47,7 +47,7 @@ import com.android.internal.widget.LockPatternUtils;
 import com.android.systemui.CoreStartable;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.dagger.qualifiers.Background;
 import com.android.systemui.dagger.qualifiers.Main;
 
@@ -71,6 +71,7 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
     private final LockPatternUtils mLockPatternUtils;
     private final UserManager mUserManager;
     private final DisplayManager mDisplayManager;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     /** UserId -> Presentation mapping*/
     @VisibleForTesting
     final Map<Integer, LoadingPresentation> mPresentations = new HashMap<>();
@@ -126,13 +127,15 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
     @Inject
     public PassengerKeyguardLoadingDialog(Context context, CarServiceProvider carServiceProvider,
             @Background Executor bgExecutor, @Main Handler mainHandler,
-            @Background Handler bgHandler, LockPatternUtils lockPatternUtils) {
+            @Background Handler bgHandler, LockPatternUtils lockPatternUtils,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mContext = context;
         mCarServiceProvider = carServiceProvider;
         mBackgroundExecutor = bgExecutor;
         mMainHandler = mainHandler;
         mBackgroundHandler = bgHandler;
         mLockPatternUtils = lockPatternUtils;
+        mCarMUMDUserUtil = carMUMDUserUtil;
         mUserManager = mContext.getSystemService(UserManager.class);
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
     }
@@ -143,7 +146,7 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
             return;
         }
 
-        if (!CarSystemUIUserUtil.isDriverMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isDriverMUMDSystemUI()) {
             // only start for user 0 SysUI on MUMD system
             return;
         }

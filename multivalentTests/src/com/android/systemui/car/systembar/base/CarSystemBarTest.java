@@ -40,7 +40,6 @@ import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.graphics.Rect;
-import android.os.Handler;
 import android.os.RemoteException;
 import android.testing.TestableLooper;
 import android.testing.TestableResources;
@@ -61,6 +60,7 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.SysuiTestableContext;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.plugins.DarkIconDispatcher;
 import com.android.systemui.settings.DisplayTracker;
@@ -77,7 +77,6 @@ import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
 import com.android.systemui.util.concurrency.FakeExecutor;
 import com.android.systemui.util.time.FakeSystemClock;
-import com.android.systemui.utils.os.FakeHandler;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -127,12 +126,11 @@ public class CarSystemBarTest extends CarSysuiTestCase {
     @Mock private SystemUiWindowProvider mWindowProvider;
     @Mock private WindowMetrics mWindowMetrics;
     @Mock private DisplayTracker mDisplayTracker;
+    @Mock private CarMUMDUserUtil mCarMUMDUserUtil;
 
     private RegisterStatusBarResult mBarResult;
     private AppearanceRegion[] mAppearanceRegions;
-    private FakeExecutor mUiBgExecutor;
     private SystemBarConfigs mSystemBarConfigs;
-    private Handler mHandler;
     private Map<String, CarSystemBarViewSupplier> mViewSupplierMap;
     private Map<String, CarSystemBarWindowSupplier> mWindowSupplierMap;
 
@@ -143,8 +141,6 @@ public class CarSystemBarTest extends CarSysuiTestCase {
         mWindowSupplierMap = new HashMap<>();
         mTestableResources = mContext.getOrCreateTestableResources();
         mExecutor = new FakeExecutor(new FakeSystemClock());
-        mUiBgExecutor = new FakeExecutor(new FakeSystemClock());
-        mHandler = new FakeHandler(TestableLooper.get(this).getLooper());
         mSpiedContext = spy(mContext);
         mSpiedContext.addMockSystemService(ActivityManager.class, mActivityManager);
         mSpiedContext.addMockSystemService(WindowManager.class, mWindowManager);
@@ -238,7 +234,7 @@ public class CarSystemBarTest extends CarSysuiTestCase {
                                 mCarSystemBarRestartTracker,
                                 displayTracker,
                                 mWindowProvider,
-                                mHandler));
+                                mCarMUMDUserUtil));
     }
 
     @Test

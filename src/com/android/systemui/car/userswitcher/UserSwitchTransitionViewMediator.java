@@ -33,7 +33,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.settings.UserTracker;
@@ -63,6 +63,7 @@ public class UserSwitchTransitionViewMediator implements OverlayViewMediator,
     private final KeyguardManager mKeyguardManager;
     private final KeyguardStateController mKeyguardStateController;
     private final UserSwitchTransitionViewController mUserSwitchTransitionViewController;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     // Lock for keyguard-related operations to prevent possible timing issues
     private final Object mKeyguardLock = new Object();
@@ -125,7 +126,8 @@ public class UserSwitchTransitionViewMediator implements OverlayViewMediator,
             UserManager userManager,
             IWindowManager windowManagerService,
             KeyguardStateController keyguardStateController,
-            UserSwitchTransitionViewController userSwitchTransitionViewController) {
+            UserSwitchTransitionViewController userSwitchTransitionViewController,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mMainExecutor = delayableExecutor;
         mCarServiceProvider = carServiceProvider;
         mUserTracker = userTracker;
@@ -134,6 +136,7 @@ public class UserSwitchTransitionViewMediator implements OverlayViewMediator,
         mKeyguardManager = context.getSystemService(KeyguardManager.class);
         mKeyguardStateController = keyguardStateController;
         mUserSwitchTransitionViewController = userSwitchTransitionViewController;
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @Override
@@ -142,7 +145,7 @@ public class UserSwitchTransitionViewMediator implements OverlayViewMediator,
             CarUserManager carUserManager = car.getCarManager(CarUserManager.class);
 
             if (carUserManager != null) {
-                if (!CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+                if (!mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
                     // TODO(b/335664913): allow for callback from non-system user (and per user).
                     carUserManager.setUserSwitchUiCallback(mMainExecutor, this);
                 }

@@ -41,6 +41,7 @@ import androidx.test.filters.SmallTest;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -70,6 +71,8 @@ public class CarWMUserHelperTest extends CarSysuiTestCase {
     private Car mCar;
     @Mock
     private CarOccupantZoneManager mCarOccupantZoneManager;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     private CarWMUserHelper mUserHelper;
 
@@ -177,7 +180,8 @@ public class CarWMUserHelperTest extends CarSysuiTestCase {
     }
 
     private void createUserHelper(boolean isMUMDSystem) {
-        mUserHelper = new CarWMUserHelper(mCarServiceProvider, mDisplayManager, isMUMDSystem);
+        when(mCarMUMDUserUtil.isMUMDSystemUI()).thenReturn(isMUMDSystem);
+        mUserHelper = new CarWMUserHelper(mCarServiceProvider, mDisplayManager, mCarMUMDUserUtil);
     }
 
     private void setupAndVerifyCarConnection() {

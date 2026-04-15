@@ -38,7 +38,6 @@ import android.graphics.Rect;
 import android.inputmethodservice.InputMethodService;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
 import android.os.PatternMatcher;
 import android.os.RemoteException;
 import android.util.ArraySet;
@@ -62,7 +61,7 @@ import com.android.internal.view.AppearanceRegion;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarDeviceProvisionedListener;
 import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUISingleton;
@@ -123,6 +122,7 @@ public class CarSystemBarControllerImpl
     protected final UserTracker mUserTracker;
     private final SystemUiWindowProvider mWindowProvider;
     private final SystemUiWindowProvider.WindowReadyListener mWindowReadyListener;
+    private final CarMUMDUserUtil mMUMDUserUtil;
 
     // Saved StatusBarManager.DisableFlags
     private int mStatusBarState;
@@ -174,7 +174,7 @@ public class CarSystemBarControllerImpl
             CarSystemBarRestartTracker restartTracker,
             DisplayTracker displayTracker,
             SystemUiWindowProvider windowProvider,
-            @Main Handler handler) {
+            CarMUMDUserUtil mumdUserUtil) {
         mContext = context;
         mUserTracker = userTracker;
         mCarSystemBarViewFactory = carSystemBarViewFactory;
@@ -193,6 +193,7 @@ public class CarSystemBarControllerImpl
         mConfigurationController = configurationController;
         mCarSystemBarRestartTracker = restartTracker;
         mWindowProvider = windowProvider;
+        mMUMDUserUtil = mumdUserUtil;
         mWindowReadyListener = () -> mExecutor.execute(this::restartSystemBars);
     }
 
@@ -640,7 +641,7 @@ public class CarSystemBarControllerImpl
     }
 
     protected void createSystemBar() {
-        if (!CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (!mMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             RegisterStatusBarResult result = null;
             try {
                 // Register only for Primary User.

@@ -20,8 +20,6 @@ import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STARTING
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPED;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +31,7 @@ import static org.mockito.Mockito.when;
 import android.annotation.Nullable;
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
+import android.car.VehicleAreaSeat;
 import android.car.feature.Flags;
 import android.car.user.CarUserManager;
 import android.content.Context;
@@ -42,35 +41,32 @@ import android.os.UserHandle;
 import android.os.UserManager;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 import android.view.Display;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.utils.os.FakeHandler;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Set;
 import java.util.concurrent.Executor;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
 @SmallTest
 @EnableFlags(Flags.FLAG_SUPPORTS_SECURE_PASSENGER_USERS)
@@ -80,7 +76,6 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
     private static final int TEST_PASSENGER_DISPLAY_ID = 101;
 
     private PassengerKeyguardLoadingDialog mLoadingDialog;
-    private MockitoSession mSession;
     private FakeHandler mMainHandler;
 
     @Nullable
@@ -108,33 +103,23 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
     private CarUserManager mCarUserManager;
     @Mock
     private CarOccupantZoneManager mCarOccupantZoneManager;
-
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Before
     public void setUp() {
-        mSession = ExtendedMockito.mockitoSession()
-                .initMocks(this)
-                .spyStatic(CarSystemUIUserUtil.class)
-                .strictness(Strictness.LENIENT)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
         mMainHandler = new FakeHandler(TestableLooper.get(this).getLooper());
         mContext.addMockSystemService(UserManager.class, mUserManager);
         mContext.addMockSystemService(DisplayManager.class, mDisplayManager);
         mLoadingDialog = new TestPassengerKeyguardLoadingDialog(mContext, mCarServiceProvider,
-                mBackgroundExecutor, mMainHandler, mBackgroundHandler, mLockPatternUtils);
-    }
-
-    @After
-    public void tearDown() {
-        if (mSession != null) {
-            mSession.finishMocking();
-            mSession = null;
-        }
+                mBackgroundExecutor, mMainHandler, mBackgroundHandler, mLockPatternUtils,
+                mCarMUMDUserUtil);
     }
 
     @Test
     public void onStart_notDriverMUMDSysUI_notInitialized() {
-        doReturn(false).when(() -> CarSystemUIUserUtil.isDriverMUMDSystemUI());
+        when(mCarMUMDUserUtil.isDriverMUMDSystemUI()).thenReturn(false);
 
         mLoadingDialog.start();
 
@@ -144,7 +129,7 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
 
     @Test
     public void onStart_driverMUMDSysUI_initialized() {
-        doReturn(true).when(() -> CarSystemUIUserUtil.isDriverMUMDSystemUI());
+        when(mCarMUMDUserUtil.isDriverMUMDSystemUI()).thenReturn(true);
 
         mLoadingDialog.start();
 
@@ -252,15 +237,19 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
      * Start the CoreStartable and setup mocks related to the CarService and DisplayManager
      */
     private void startAndRegisterMocks() {
-        doReturn(true).when(() -> CarSystemUIUserUtil.isDriverMUMDSystemUI());
+        int testZoneId = 1000;
+        when(mCarMUMDUserUtil.isDriverMUMDSystemUI()).thenReturn(true);
         Car mockCar = mock(Car.class);
         when(mockCar.getCarManager(CarUserManager.class)).thenReturn(mCarUserManager);
         when(mockCar.getCarManager(CarOccupantZoneManager.class)).thenReturn(
                 mCarOccupantZoneManager);
         when(mCarOccupantZoneManager.getDisplayIdForDriver(
                 CarOccupantZoneManager.DISPLAY_TYPE_MAIN)).thenReturn(TEST_DRIVER_DISPLAY_ID);
-        CarOccupantZoneManager.OccupantZoneInfo passengerZoneInfo = mock(
-                CarOccupantZoneManager.OccupantZoneInfo.class);
+        CarOccupantZoneManager.OccupantZoneInfo passengerZoneInfo =
+                new CarOccupantZoneManager.OccupantZoneInfo(
+                        testZoneId,
+                        CarOccupantZoneManager.OCCUPANT_TYPE_FRONT_PASSENGER,
+                        VehicleAreaSeat.SEAT_ROW_1_RIGHT);
         Display passengerDisplay = mock(Display.class);
         when(passengerDisplay.getDisplayId()).thenReturn(TEST_PASSENGER_DISPLAY_ID);
         when(mCarOccupantZoneManager.getOccupantZoneForUser(
@@ -292,9 +281,9 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
         TestPassengerKeyguardLoadingDialog(Context context,
                 CarServiceProvider carServiceProvider,
                 Executor bgExecutor, Handler mainHandler, Handler bgHandler,
-                LockPatternUtils lockPatternUtils) {
+                LockPatternUtils lockPatternUtils, CarMUMDUserUtil carMUMDUserUtil) {
             super(context, carServiceProvider, bgExecutor, mainHandler, bgHandler,
-                    lockPatternUtils);
+                    lockPatternUtils, carMUMDUserUtil);
         }
 
         // Use mock for loading presentation to not depend on real display

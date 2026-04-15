@@ -35,7 +35,7 @@ import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.Transition;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.PanelPool;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.util.HashSet;
@@ -52,11 +52,13 @@ import javax.inject.Inject;
 public class PanelUtils {
     private static final String TAG = PanelUtils.class.getSimpleName();
     private final Context mContext;
+    private final CarMUMDUserUtil mMUMDUserUtil;
     private final UserManager mUserManager;
 
     @Inject
-    public PanelUtils(Context context) {
+    public PanelUtils(Context context, CarMUMDUserUtil mumdUserUtil) {
         mContext = context;
+        mMUMDUserUtil = mumdUserUtil;
         mUserManager = mContext.getSystemService(UserManager.class);
     }
 
@@ -122,7 +124,7 @@ public class PanelUtils {
      * Checks if the user is unlocked.
      */
     public boolean isUserUnlocked() {
-        int userId = CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
+        int userId = mMUMDUserUtil.isSecondaryMUMDSystemUI()
                 ? mContext.getUserId()
                 : ActivityManager.getCurrentUser();
 

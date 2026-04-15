@@ -23,7 +23,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.systembar.base.ButtonSelectionStateController;
 import com.android.systemui.car.systembar.base.CarSystemBarButton;
 import com.android.systemui.car.systembar.base.CarSystemBarButtonController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
 
@@ -35,18 +35,21 @@ import dagger.assisted.AssistedInject;
  * A CarSystemBarElementController for handling ControlCenter button interactions.
  */
 public class ControlCenterButtonController extends CarSystemBarButtonController {
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     @AssistedInject
     public ControlCenterButtonController(@Assisted CarSystemBarButton ccButton,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             UserTracker userTracker, EventDispatcher eventDispatcher,
-            ButtonSelectionStateController buttonSelectionStateController) {
+            ButtonSelectionStateController buttonSelectionStateController,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(ccButton, disableController, stateController, userTracker, eventDispatcher,
                 buttonSelectionStateController);
+        mCarMUMDUserUtil = carMUMDUserUtil;
 
         ccButton.setVisibility(
-                CarSystemUIUserUtil.isMUMDSystemUI() ? View.VISIBLE : View.GONE);
+                mCarMUMDUserUtil.isMUMDSystemUI() ? View.VISIBLE : View.GONE);
     }
 
     @AssistedFactory
@@ -57,6 +60,6 @@ public class ControlCenterButtonController extends CarSystemBarButtonController 
 
     @Override
     protected boolean shouldBeVisible() {
-        return CarSystemUIUserUtil.isMUMDSystemUI();
+        return mCarMUMDUserUtil.isMUMDSystemUI();
     }
 }

@@ -23,7 +23,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.systembar.base.ButtonSelectionStateController;
 import com.android.systemui.car.systembar.base.CarSystemBarButton;
 import com.android.systemui.car.systembar.base.CarSystemBarButtonController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
 
@@ -35,18 +35,21 @@ import dagger.assisted.AssistedInject;
  * A CarSystemBarElementController for handling Home button interactions.
  */
 public class HomeButtonController extends CarSystemBarButtonController  {
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     @AssistedInject
     public HomeButtonController(@Assisted CarSystemBarButton homeButton,
             CarSystemBarElementStatusBarDisableController disableController,
             CarSystemBarElementStateController stateController,
             UserTracker userTracker, EventDispatcher eventDispatcher,
-            ButtonSelectionStateController buttonSelectionStateController) {
+            ButtonSelectionStateController buttonSelectionStateController,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(homeButton, disableController, stateController, userTracker, eventDispatcher,
                 buttonSelectionStateController);
+        mCarMUMDUserUtil = carMUMDUserUtil;
 
         homeButton.setVisibility(
-                CarSystemUIUserUtil.isSecondaryMUMDSystemUI() ? View.GONE : View.VISIBLE);
+                mCarMUMDUserUtil.isSecondaryMUMDSystemUI() ? View.GONE : View.VISIBLE);
     }
 
     @AssistedFactory
@@ -57,6 +60,6 @@ public class HomeButtonController extends CarSystemBarButtonController  {
 
     @Override
     protected boolean shouldBeVisible() {
-        return !CarSystemUIUserUtil.isSecondaryMUMDSystemUI();
+        return !mCarMUMDUserUtil.isSecondaryMUMDSystemUI();
     }
 }

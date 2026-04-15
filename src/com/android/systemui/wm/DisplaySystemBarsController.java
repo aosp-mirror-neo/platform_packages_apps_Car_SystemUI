@@ -37,7 +37,6 @@ import static com.android.systemui.car.systembar.SystemBarConstants.SYSTEM_BAR_S
 import static com.android.systemui.car.systembar.SystemBarConstants.SYSTEM_BAR_SUW_PERSISTENCY_CONFIG_IMMERSIVE_WITH_NAV;
 import static com.android.systemui.car.systembar.SystemBarConstants.SYSTEM_BAR_SUW_PERSISTENCY_CONFIG_IMMERSIVE_WITH_STATUS;
 import static com.android.systemui.car.systembar.SystemBarConstants.VISIBLE_BAR_VISIBILITIES_TYPES_INDEX;
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isSecondaryMUMDSystemUI;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HIDE_PANEL_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_SHOW_PANEL_EVENT_ID;
 
@@ -78,6 +77,7 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.scalableui.model.Event;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemBarWindow;
@@ -119,6 +119,7 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
     protected final Handler mHandler;
     protected final CarWMUserHelper mUserHelper;
     protected final ContentObserver mSuwSettingsObserver;
+    protected final CarMUMDUserUtil mCarMUMDUserUtil;
 
     private final int[] mDefaultVisibilities =
             new int[]{WindowInsets.Type.systemBars(), 0};
@@ -162,7 +163,8 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
             CarWMUserHelper carWMUserHelper,
             ShellController shellController,
             SystemUiWindowProvider windowProvider,
-            EventDispatcher eventDispatcher) {
+            EventDispatcher eventDispatcher,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mContext = context;
         mUserManager = userManager;
         mCarServiceProvider = carServiceProvider;
@@ -170,6 +172,7 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
         mDisplayInsetsController = displayInsetsController;
         mHandler = mainHandler;
         mUserHelper = carWMUserHelper;
+        mCarMUMDUserUtil = carMUMDUserUtil;
         mBehavior = mContext.getResources().getInteger(
                 R.integer.config_systemBarPersistency);
         mSuwBehavior = mContext.getResources().getInteger(
@@ -193,7 +196,7 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
             }
         });
 
-        if (!isSecondaryMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // This WM controller should only be initialized once for the primary SystemUI, as it
             // will affect insets on all displays.
             // TODO(b/262773276): support per-user remote inset controllers

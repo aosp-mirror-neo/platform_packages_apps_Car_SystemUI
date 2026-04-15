@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.users;
 
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isMUMDSystemUI;
-
 import android.app.ActivityManager;
 import android.app.IActivityManager;
 import android.content.Context;
@@ -81,9 +79,10 @@ public abstract class CarMultiUserUtilsModule {
             @Background CoroutineDispatcher backgroundDispatcher,
             @Background Handler handler,
             CarServiceProvider carServiceProvider,
-            InitController initController
+            InitController initController,
+            CarMUMDUserUtil carMUMDUserUtil
     ) {
-        if (CarSystemUIUserUtil.isMUPANDSystemUI()) {
+        if (carMUMDUserUtil.isMUPANDSystemUI()) {
             CarMUPANDUserTrackerImpl mupandTracker = new CarMUPANDUserTrackerImpl(context,
                     featureFlagsProvider, userManager, iActivityManager, dumpManager, appScope,
                     backgroundDispatcher, handler, carServiceProvider, initController);
@@ -91,8 +90,7 @@ public abstract class CarMultiUserUtilsModule {
             return mupandTracker;
         }
         UserHandle processUser = Process.myUserHandle();
-        boolean isSecondaryUserSystemUI =
-                CarSystemUIUserUtil.isSecondaryMUMDSystemUI();
+        boolean isSecondaryUserSystemUI = carMUMDUserUtil.isSecondaryMUMDSystemUI();
         CarUserTrackerImpl tracker = new CarUserTrackerImpl(context, featureFlagsProvider,
                 userManager, iActivityManager, dumpManager, appScope, backgroundDispatcher,
                 handler, isSecondaryUserSystemUI);
@@ -109,12 +107,14 @@ public abstract class CarMultiUserUtilsModule {
             Context context,
             UserTracker userTracker,
             CarServiceProvider carServiceProvider,
-            @Background Handler handler
+            @Background Handler handler,
+            CarMUMDUserUtil carMUMDUserUtil
     ) {
-        if (!isMUMDSystemUI()) {
+        if (!carMUMDUserUtil.isMUMDSystemUI()) {
             return defaultImpl.get();
         }
-        return new CarMUMDDisplayTrackerImpl(context, userTracker, carServiceProvider, handler);
+        return new CarMUMDDisplayTrackerImpl(context, userTracker, carServiceProvider, handler,
+                carMUMDUserUtil);
     }
 
     @SysUISingleton

@@ -25,9 +25,8 @@ import android.util.ArraySet;
 import android.view.Display;
 
 import com.android.internal.annotations.GuardedBy;
-import com.android.internal.annotations.VisibleForTesting;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.util.ArrayList;
@@ -60,16 +59,11 @@ public class CarWMUserHelper {
             };
 
     @Inject
-    public CarWMUserHelper(CarServiceProvider carServiceProvider, DisplayManager displayManager) {
-        this(carServiceProvider, displayManager, CarSystemUIUserUtil.isMUMDSystemUI());
-    }
-
-    @VisibleForTesting
-    CarWMUserHelper(CarServiceProvider carServiceProvider, DisplayManager displayManager,
-            boolean isMUMDSystem) {
+    public CarWMUserHelper(CarServiceProvider carServiceProvider, DisplayManager displayManager,
+            CarMUMDUserUtil mumdUserUtil) {
         mCarServiceProvider = carServiceProvider;
         mDisplayManager = displayManager;
-        mIsMUMDSystem = isMUMDSystem;
+        mIsMUMDSystem = mumdUserUtil.isMUMDSystemUI();
         mCarServiceLifecycleListener = car -> {
             mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager.class);
             synchronized (mListeners) {

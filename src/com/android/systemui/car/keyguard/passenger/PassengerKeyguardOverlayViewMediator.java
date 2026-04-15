@@ -20,7 +20,7 @@ import android.app.trust.TrustManager;
 import android.car.feature.Flags;
 
 import com.android.internal.widget.LockPatternUtils;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.settings.UserTracker;
@@ -36,15 +36,18 @@ public class PassengerKeyguardOverlayViewMediator implements OverlayViewMediator
     private final UserTracker mUserTracker;
     private final LockPatternUtils mLockPatternUtils;
     private final TrustManager mTrustManager;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Inject
     public PassengerKeyguardOverlayViewMediator(
             PassengerKeyguardOverlayViewController viewController, UserTracker userTracker,
-            LockPatternUtils lockPatternUtils, TrustManager trustManager) {
+            LockPatternUtils lockPatternUtils, TrustManager trustManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mViewController = viewController;
         mUserTracker = userTracker;
         mLockPatternUtils = lockPatternUtils;
         mTrustManager = trustManager;
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @Override
@@ -54,7 +57,7 @@ public class PassengerKeyguardOverlayViewMediator implements OverlayViewMediator
 
     @Override
     public void setUpOverlayContentViewControllers() {
-        if (!CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             return;
         }
         if (!mLockPatternUtils.isSecure(mUserTracker.getUserId())) {

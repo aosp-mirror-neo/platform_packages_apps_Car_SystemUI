@@ -21,8 +21,6 @@ import static android.car.user.UserSwitchResult.STATUS_SUCCESSFUL;
 import static android.os.UserManager.SWITCHABILITY_STATUS_OK;
 import static android.os.UserManager.SWITCHABILITY_STATUS_USER_SWITCH_DISALLOWED;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -51,30 +49,27 @@ import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.UserHandle;
 import android.os.UserManager;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.qc.QCItem;
 import com.android.car.qc.QCList;
 import com.android.car.qc.QCRow;
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.userswitcher.UserIconProvider;
 import com.android.systemui.settings.UserTracker;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,14 +77,13 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper(setAsMainLooper = true)
 @SmallTest
 public class ProfileSwitcherTest extends CarSysuiTestCase {
     private static final int TEST_USER_ID_1 = 1000;
     private static final int TEST_USER_ID_2 = 1001;
 
-    private MockitoSession mSession;
     private ProfileSwitcher mProfileSwitcher;
     private List<UserInfo> mAliveUsers = new ArrayList<>();
 
@@ -103,14 +97,12 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
     private CarUserManager mCarUserManager;
     @Mock
     private UserIconProvider mUserIconProvider;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Before
     public void setUp() throws ExecutionException, InterruptedException, TimeoutException {
-        mSession = ExtendedMockito.mockitoSession()
-                .initMocks(this)
-                .spyStatic(CarSystemUIUserUtil.class)
-                .strictness(Strictness.LENIENT)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
 
         when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID_1);
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(TEST_USER_ID_1));
@@ -120,7 +112,7 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
         mockUmGetVisibleUsers(mUserManager, TEST_USER_ID_1);
         when(mDevicePolicyManager.isDeviceManaged()).thenReturn(false);
         when(mDevicePolicyManager.isOrganizationOwnedDeviceWithManagedProfile()).thenReturn(false);
-        doReturn(false).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(false);
         Drawable testDrawable = mContext.getDrawable(android.R.drawable.sym_def_app_icon);
         when(mUserIconProvider.getDrawableWithBadge(anyInt())).thenReturn(testDrawable);
         when(mUserIconProvider.getDrawableWithBadge(any(Drawable.class))).thenReturn(testDrawable);
@@ -134,15 +126,8 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
         when(mCarUserManager.switchUser(anyInt())).thenReturn(switchResultFuture);
 
         mProfileSwitcher = new ProfileSwitcher(mContext, mUserTracker, mUserManager,
-                mDevicePolicyManager, mCarUserManager, mUserIconProvider, new Handler());
-    }
-
-    @After
-    public void tearDown() {
-        if (mSession != null) {
-            mSession.finishMocking();
-            mSession = null;
-        }
+                mDevicePolicyManager, mCarUserManager, mUserIconProvider, new Handler(),
+                mCarMUMDUserUtil);
     }
 
     private void setUpLogout() {
@@ -426,7 +411,7 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
         int currentUserId = TEST_USER_ID_1;
         int secondaryUserId = TEST_USER_ID_2;
         int newUserId = 1002;
-        doReturn(true).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
         when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
         when(mUserTracker.getUserId()).thenReturn(secondaryUserId);
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(secondaryUserId));

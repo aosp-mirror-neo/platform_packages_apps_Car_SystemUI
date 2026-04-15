@@ -61,7 +61,7 @@ import com.android.car.qc.QCRow;
 import com.android.car.qc.provider.BaseLocalQCProvider;
 import com.android.settingslib.utils.StringUtil;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.userswitcher.UserIconProvider;
 import com.android.systemui.dagger.qualifiers.Background;
 import com.android.systemui.settings.UserTracker;
@@ -96,6 +96,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
     private final DevicePolicyManager mDevicePolicyManager;
     public final Handler mHandler;
     private final CarServiceProvider mCarServiceProvider;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     @Nullable private CarUserManager mCarUserManager;
     protected boolean mPendingUserAdd;
 
@@ -105,7 +106,8 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
             UserTracker userTracker,
             CarServiceProvider carServiceProvider,
             @Background Handler handler,
-            UserIconProvider userIconProvider) {
+            UserIconProvider userIconProvider,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(context);
         mUserTracker = userTracker;
         mUserManager = context.getSystemService(UserManager.class);
@@ -114,6 +116,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
         mHandler = handler;
         mCarServiceProvider = carServiceProvider;
         mCarServiceProvider.addListener(mCarServiceOnConnectedListener);
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @VisibleForTesting
@@ -124,7 +127,8 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
             DevicePolicyManager devicePolicyManager,
             CarUserManager carUserManager,
             UserIconProvider userIconProvider,
-            Handler handler) {
+            Handler handler,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(context);
         mUserTracker = userTracker;
         mUserManager = userManager;
@@ -133,6 +137,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
         mCarUserManager = carUserManager;
         mCarServiceProvider = null;
         mHandler = handler;
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @Override
@@ -332,7 +337,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
                         .show();
                 return;
             }
-            if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+            if (mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
                 switchSecondaryUser(userId);
                 return;
             }

@@ -36,7 +36,7 @@ import com.android.keyguard.KeyguardViewController;
 import com.android.keyguard.mediator.ScreenOnCoordinator;
 import com.android.systemui.animation.ActivityTransitionAnimator;
 import com.android.systemui.broadcast.BroadcastDispatcher;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
 import com.android.systemui.communal.domain.interactor.CommunalSceneInteractor;
 import com.android.systemui.communal.domain.interactor.CommunalSettingsInteractor;
@@ -81,8 +81,8 @@ import dagger.Lazy;
 
 import kotlinx.coroutines.CoroutineScope;
 
-import java.util.concurrent.Executor;
 import java.util.Optional;
+import java.util.concurrent.Executor;
 
 /**
  * Car customizations on top of {@link KeyguardViewMediator}. Please refer to that class for
@@ -93,6 +93,7 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
     private final Context mContext;
     private final TrustManager mTrustManager;
     private final UserTracker mUserTracker;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private final Object mOcclusionLock = new Object();
     private final IRemoteAnimationRunner mOccludeAnimationRunner =
             new CarOcclusionAnimationRunner(/* occlude= */ true);
@@ -153,7 +154,8 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
             Lazy<CommunalSceneInteractor> communalSceneInteractor,
             Lazy<CommunalSettingsInteractor> communalSettingsInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
-            Lazy<SceneInteractor> sceneInteractor) {
+            Lazy<SceneInteractor> sceneInteractor,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(context, uiEventLogger, sessionTracker,
                 userTracker, falsingCollector, lockPatternUtils, broadcastDispatcher,
                 statusBarKeyguardViewManagerLazy, dismissCallbackRegistry, keyguardUpdateMonitor,
@@ -188,11 +190,12 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
         mContext = context;
         mTrustManager = trustManager;
         mUserTracker = userTracker;
+        mCarMUMDUserUtil = carMUMDUserUtil;
     }
 
     @Override
     public void start() {
-        if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // Currently keyguard is not functional for the secondary users in a MUMD configuration
             // TODO_MD: make keyguard functional for secondary users
 

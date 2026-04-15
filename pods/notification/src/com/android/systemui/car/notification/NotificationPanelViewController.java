@@ -47,7 +47,7 @@ import com.android.car.notification.NotificationViewController;
 import com.android.car.notification.PreprocessingManager;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.systemui.car.CarDeviceProvisionedController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayPanelViewController;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
@@ -83,6 +83,7 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     private final StatusBarStateController mStatusBarStateController;
     private final boolean mEnableHeadsUpNotificationWhenNotificationPanelOpen;
     private final NotificationVisibilityLogger mNotificationVisibilityLogger;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     private final boolean mFitTopSystemBarInset;
     private final boolean mFitBottomSystemBarInset;
@@ -132,7 +133,8 @@ public class NotificationPanelViewController extends OverlayPanelViewController
 
             /* Things that need to be replaced */
             StatusBarStateController statusBarStateController,
-            CarDeviceProvisionedController carDeviceProvisionedController) {
+            CarDeviceProvisionedController carDeviceProvisionedController,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(
                 context,
                 resources,
@@ -150,6 +152,7 @@ public class NotificationPanelViewController extends OverlayPanelViewController
         mNotificationClickHandlerFactory = notificationClickHandlerFactory;
         mStatusBarStateController = statusBarStateController;
         mNotificationVisibilityLogger = notificationVisibilityLogger;
+        mCarMUMDUserUtil = carMUMDUserUtil;
 
         mCommandQueue.addCallback(this);
 
@@ -547,7 +550,7 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     @Override
     protected void onPanelVisible(boolean visible) {
         super.onPanelVisible(visible);
-        if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // TODO: b/341604160 - Supports visible background users properly.
             Log.d(TAG, "Status bar manager is disabled for visible background users");
             return;
@@ -595,7 +598,7 @@ public class NotificationPanelViewController extends OverlayPanelViewController
 
     /** Clear Buzz/Beep/Blink. */
     private void clearNotificationEffects() {
-        if (CarSystemUIUserUtil.isSecondaryMUMDSystemUI()) {
+        if (mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // TODO: b/341604160 - Supports visible background users properly.
             Log.d(TAG, "Status bar manager is disabled for visible background users");
             return;
