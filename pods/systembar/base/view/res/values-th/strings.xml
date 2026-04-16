@@ -18,7 +18,7 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="system_bar_applications_label" msgid="3267023073073366117">"แอปพลิเคชัน"</string>
-    <string name="system_bar_assistant_label" msgid="3265920514011419205">"Assistant"</string>
+    <string name="system_bar_assistant_label" msgid="3265920514011419205">"ผู้ช่วย"</string>
     <string name="system_bar_control_center_label" msgid="5522559460364722481">"ศูนย์ควบคุม"</string>
     <string name="system_bar_home_label" msgid="8016303830563215117">"หน้าจอหลัก"</string>
     <string name="system_bar_mic_privacy_chip" msgid="4393582685513527889">"ชิปความเป็นส่วนตัวของไมค์"</string>
