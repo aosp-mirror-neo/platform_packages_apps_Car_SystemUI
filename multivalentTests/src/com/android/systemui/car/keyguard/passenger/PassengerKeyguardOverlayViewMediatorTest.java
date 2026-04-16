@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.keyguard.passenger;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -27,35 +25,31 @@ import android.app.trust.TrustManager;
 import android.car.feature.Flags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
-import android.testing.AndroidTestingRunner;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.settings.UserTracker;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @SmallTest
 @EnableFlags(Flags.FLAG_SUPPORTS_SECURE_PASSENGER_USERS)
 public class PassengerKeyguardOverlayViewMediatorTest extends CarSysuiTestCase {
     private static final int TEST_USER_ID = 1000;
 
     private PassengerKeyguardOverlayViewMediator mMediator;
-    private MockitoSession mSession;
 
     @Rule
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
@@ -68,31 +62,21 @@ public class PassengerKeyguardOverlayViewMediatorTest extends CarSysuiTestCase {
     private LockPatternUtils mLockPatternUtils;
     @Mock
     private TrustManager mTrustManager;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Before
     public void setUp() {
-        mSession = ExtendedMockito.mockitoSession()
-                .initMocks(this)
-                .spyStatic(CarSystemUIUserUtil.class)
-                .strictness(Strictness.LENIENT)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
         when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
         when(mLockPatternUtils.isSecure(TEST_USER_ID)).thenReturn(false);
         mMediator = new PassengerKeyguardOverlayViewMediator(mViewController, mUserTracker,
-                mLockPatternUtils, mTrustManager);
-    }
-
-    @After
-    public void tearDown() {
-        if (mSession != null) {
-            mSession.finishMocking();
-            mSession = null;
-        }
+                mLockPatternUtils, mTrustManager, mCarMUMDUserUtil);
     }
 
     @Test
     public void setupController_nonSecondaryMUMDSysUI_controllerNotInitialized() {
-        doReturn(false).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(false);
 
         mMediator.setUpOverlayContentViewControllers();
 
@@ -102,7 +86,7 @@ public class PassengerKeyguardOverlayViewMediatorTest extends CarSysuiTestCase {
 
     @Test
     public void setupController_nonSecureUser_controllerNotInitialized() {
-        doReturn(true).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
 
         mMediator.setUpOverlayContentViewControllers();
 
@@ -112,7 +96,7 @@ public class PassengerKeyguardOverlayViewMediatorTest extends CarSysuiTestCase {
 
     @Test
     public void setupController_secureUser_controllerInitialized() {
-        doReturn(true).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
         when(mLockPatternUtils.isSecure(TEST_USER_ID)).thenReturn(true);
 
         mMediator.setUpOverlayContentViewControllers();

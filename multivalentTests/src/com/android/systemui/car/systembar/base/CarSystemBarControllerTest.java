@@ -19,7 +19,6 @@ package com.android.systemui.car.systembar.base;
 import static android.app.StatusBarManager.DISABLE2_QUICK_SETTINGS;
 import static android.app.StatusBarManager.DISABLE_HOME;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
 import static com.android.systemui.car.systembar.SystemBarConstants.BOTTOM_BAR_NAME;
 import static com.android.systemui.car.systembar.SystemBarConstants.LEFT_BAR_NAME;
 import static com.android.systemui.car.systembar.SystemBarConstants.RIGHT_BAR_NAME;
@@ -29,7 +28,6 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -38,10 +36,6 @@ import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.graphics.Rect;
-import android.os.Handler;
-import android.os.HandlerThread;
-import android.testing.AndroidTestingRunner;
-import android.testing.TestableLooper;
 import android.testing.TestableResources;
 import android.util.ArrayMap;
 import android.util.ArraySet;
@@ -51,16 +45,15 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.ui.FocusParkingView;
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.LetterboxDetails;
 import com.android.internal.statusbar.RegisterStatusBarResult;
 import com.android.internal.view.AppearanceRegion;
 import com.android.systemui.CarSysuiTestCase;
-import com.android.systemui.SysuiTestableContext;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
@@ -70,7 +63,7 @@ import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitia
 import com.android.systemui.car.systembar.home.HomeButtonController;
 import com.android.systemui.car.systembar.passengerhome.PassengerHomeButtonController;
 import com.android.systemui.car.tests.baselib.R;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayVisibilityMediator;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
@@ -89,14 +82,12 @@ import com.android.systemui.statusbar.policy.KeyguardStateController;
 import com.android.systemui.util.concurrency.FakeExecutor;
 import com.android.systemui.util.time.FakeSystemClock;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.util.HashMap;
 import java.util.List;
@@ -106,8 +97,7 @@ import java.util.Set;
 import javax.inject.Provider;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
-@TestableLooper.RunWithLooper
+@RunWith(AndroidJUnit4.class)
 @SmallTest
 public class CarSystemBarControllerTest extends CarSysuiTestCase {
     private static final String TOP_NOTIFICATION_PANEL =
@@ -117,8 +107,6 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
     private CarSystemBarControllerImpl mCarSystemBarController;
     private CarSystemBarViewFactory mCarSystemBarViewFactory;
     private TestableResources mTestableResources;
-    private SysuiTestableContext mSpiedContext;
-    private MockitoSession mSession;
     private Map<String, CarSystemBarViewSupplier> mViewSupplierMap;
     private Map<String, CarSystemBarWindowSupplier> mWindowSupplierMap;
 
@@ -140,25 +128,18 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
     @Mock private SystemUiWindowProvider mWindowProvider;
     @Mock private DisplayTracker mDisplayTracker;
     @Mock private WindowMetrics mWindowMetrics;
+    @Mock private CarMUMDUserUtil mCarMUMDUserUtil;
 
     private RegisterStatusBarResult mRegisterStatusBarResult;
     private SystemBarConfigs mSystemBarConfigs;
-    private HandlerThread mThread;
-    private Handler mHandler;
 
     @Before
     public void setUp() throws Exception {
+        MockitoAnnotations.initMocks(this);
         mViewSupplierMap = new HashMap<>();
         mWindowSupplierMap = new HashMap<>();
-        mSession =
-                ExtendedMockito.mockitoSession()
-                        .initMocks(this)
-                        .spyStatic(CarSystemUIUserUtil.class)
-                        .strictness(Strictness.LENIENT)
-                        .startMocking();
         mTestableResources = mContext.getOrCreateTestableResources();
-        mSpiedContext = spy(mContext);
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         CarSystemBarViewSupplier viewSupplier =
                 (ctx, isSetUp) -> (ViewGroup) inflater.inflate(R.layout.car_top_system_bar, null);
         CarSystemBarWindowSupplier windowSupplier =
@@ -185,9 +166,8 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mWindowSupplierMap.put(LEFT_BAR_NAME, windowSupplier);
         mViewSupplierMap.put(RIGHT_BAR_NAME, viewSupplier);
         mWindowSupplierMap.put(RIGHT_BAR_NAME, windowSupplier);
-        mSpiedContext.addMockSystemService(ActivityManager.class, mActivityManager);
-        mSpiedContext.addMockSystemService(WindowManager.class, mWindowManager);
-        when(mSpiedContext.createWindowContext(anyInt(), any())).thenReturn(mSpiedContext);
+        mContext.addMockSystemService(ActivityManager.class, mActivityManager);
+        mContext.addMockSystemService(WindowManager.class, mWindowManager);
         when(mDeviceProvisionedController.isCurrentUserSetup()).thenReturn(true);
         when(mDeviceProvisionedController.isCurrentUserSetupInProgress()).thenReturn(false);
         Map<Class<?>, Provider<CarSystemBarElementController.Factory>> controllerFactoryMap =
@@ -203,7 +183,8 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                         mock(CarSystemBarElementStateController.class),
                                         mUserTracker,
                                         mock(EventDispatcher.class),
-                                        mock(ButtonSelectionStateController.class));
+                                        mock(ButtonSelectionStateController.class),
+                                        mCarMUMDUserUtil);
                             }
                         };
         controllerFactoryMap.put(HomeButtonController.class, homeButtonControllerProvider);
@@ -218,7 +199,8 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                         mock(CarSystemBarElementStateController.class),
                                         mUserTracker,
                                         mock(EventDispatcher.class),
-                                        mock(ButtonSelectionStateController.class));
+                                        mock(ButtonSelectionStateController.class),
+                                        mCarMUMDUserUtil);
                             }
                         };
         controllerFactoryMap.put(
@@ -232,22 +214,19 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         when(mWindowMetrics.getBounds()).thenReturn(new Rect(0, 0, 1920, 1080));
         mSystemBarConfigs =
                 new SystemBarConfigsImpl(
-                        mSpiedContext,
+                        mContext,
                         mTestableResources.getResources(),
                         mWindowProvider,
                         mViewSupplierMap,
                         mWindowSupplierMap,
                         mDisplayTracker);
-        mThread = new HandlerThread("TestThread");
-        mThread.start();
-        mHandler = Handler.createAsync(mThread.getLooper());
         CarSystemBarViewControllerFactory carSystemBarViewControllerFactory =
                 new CarSystemBarViewControllerImpl.Factory() {
                     @Override
                     public CarSystemBarViewControllerImpl create(String name, ViewGroup view) {
                         return spy(
                                 new CarSystemBarViewControllerImpl(
-                                        mSpiedContext,
+                                        mContext,
                                         mUserTracker,
                                         carSystemBarElementInitializer,
                                         mSystemBarConfigs,
@@ -289,23 +268,13 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         initCarSystemBar();
     }
 
-    @After
-    public void tearDown() throws Exception {
-        if (mSession != null) {
-            mSession.finishMocking();
-        }
-        if (mThread != null) {
-            mThread.quit();
-        }
-    }
-
     private void initCarSystemBar() {
-        FakeDisplayTracker displayTracker = new FakeDisplayTracker(mSpiedContext);
+        FakeDisplayTracker displayTracker = new FakeDisplayTracker(mContext);
         FakeExecutor executor = new FakeExecutor(new FakeSystemClock());
 
         mCarSystemBarController =
                 new CarSystemBarControllerImpl(
-                        mSpiedContext,
+                        mContext,
                         mUserTracker,
                         mCarSystemBarViewFactory,
                         mSystemBarConfigs,
@@ -313,7 +282,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         mStatusBarIconController,
                         mWindowManager,
                         mDeviceProvisionedController,
-                        new CommandQueue(mSpiedContext, displayTracker),
+                        new CommandQueue(mContext, displayTracker),
                         mAutoHideController,
                         mButtonSelectionStateListener,
                         executor,
@@ -324,7 +293,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         mCarSystemBarRestartTracker,
                         displayTracker,
                         mWindowProvider,
-                        mHandler);
+                        mCarMUMDUserUtil);
     }
 
     @Test
@@ -341,7 +310,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.notification.R.string.config_notificationPanelViewMediator,
                 BOTTOM_NOTIFICATION_PANEL);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
 
@@ -353,7 +322,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
 
@@ -365,7 +334,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window1 = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
         ViewGroup window2 = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
@@ -387,7 +356,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.notification.R.string.config_notificationPanelViewMediator,
                 TOP_NOTIFICATION_PANEL);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
 
@@ -400,7 +369,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
 
@@ -413,7 +382,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window1 = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
         ViewGroup window2 = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
@@ -427,7 +396,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableLeftSystemBar,
                 false);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         ViewGroup window = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
         assertThat(window).isNull();
     }
@@ -438,7 +407,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableLeftSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
 
@@ -451,7 +420,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableLeftSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window1 = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
         ViewGroup window2 = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
@@ -465,7 +434,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 false);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
 
@@ -478,7 +447,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
 
@@ -491,7 +460,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window1 = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
         ViewGroup window2 = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
@@ -504,10 +473,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.VISIBLE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.VISIBLE));
 
         assertThat(window.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -517,10 +487,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool.config_enableTopSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(TOP_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.GONE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.GONE));
 
         assertThat(window.getVisibility()).isEqualTo(View.GONE);
     }
@@ -531,10 +502,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.VISIBLE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.VISIBLE));
 
         assertThat(window.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -545,10 +517,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.GONE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.GONE));
 
         assertThat(window.getVisibility()).isEqualTo(View.GONE);
     }
@@ -559,10 +532,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableLeftSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.VISIBLE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.VISIBLE));
 
         assertThat(window.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -573,10 +547,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableLeftSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(LEFT_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.GONE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.GONE));
 
         assertThat(window.getVisibility()).isEqualTo(View.GONE);
     }
@@ -587,10 +562,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.VISIBLE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.VISIBLE));
 
         assertThat(window.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -601,10 +577,11 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         ViewGroup window = mCarSystemBarController.getBarWindow(RIGHT_BAR_NAME);
-        mCarSystemBarController.setWindowVisibility(window, View.GONE);
+        runOnMainThreadAndWaitForIdle(
+                () -> mCarSystemBarController.setWindowVisibility(window, View.GONE));
 
         assertThat(window.getVisibility()).isEqualTo(View.GONE);
     }
@@ -615,7 +592,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
@@ -630,7 +607,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         verify(bottomBar, times(3)).setSystemBarTouchListeners(captor.capture());
 
         List<Set<View.OnTouchListener>> allValues = captor.getAllValues();
-        assertThat(allValues.contains(listeners));
+        assertThat(allValues.contains(listeners)).isTrue();
     }
 
     @Test
@@ -639,7 +616,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         View.OnTouchListener mockOnTouchListener = mock(View.OnTouchListener.class);
         Set<View.OnTouchListener> listeners = new ArraySet<>();
@@ -654,7 +631,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
         verify(bottomBar, times(3)).setSystemBarTouchListeners(captor.capture());
 
         List<Set<View.OnTouchListener>> allValues = captor.getAllValues();
-        assertThat(allValues.contains(listeners));
+        assertThat(allValues.contains(listeners)).isTrue();
     }
 
     @Test
@@ -663,7 +640,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View bottomNavButtons =
@@ -684,7 +661,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View bottomKeyguardButtons =
@@ -705,7 +682,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View occlusionButtons =
@@ -726,7 +703,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View bottomKeyguardButtons =
@@ -736,7 +713,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .lock_screen_nav_buttons);
 
-        mCarSystemBarController.showAllKeyguardButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllKeyguardButtons());
 
         assertThat(bottomKeyguardButtons.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -747,7 +724,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View bottomNavButtons =
@@ -757,7 +734,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .nav_buttons);
 
-        mCarSystemBarController.showAllKeyguardButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllKeyguardButtons());
 
         assertThat(bottomNavButtons.getVisibility()).isEqualTo(View.GONE);
     }
@@ -768,7 +745,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View occlusionButtons =
@@ -778,7 +755,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .occlusion_buttons);
 
-        mCarSystemBarController.showAllKeyguardButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllKeyguardButtons());
 
         assertThat(occlusionButtons.getVisibility()).isEqualTo(View.GONE);
     }
@@ -789,7 +766,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View occlusionButtons =
@@ -799,7 +776,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .occlusion_buttons);
 
-        mCarSystemBarController.showAllOcclusionButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllOcclusionButtons());
 
         assertThat(occlusionButtons.getVisibility()).isEqualTo(View.VISIBLE);
     }
@@ -810,7 +787,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View bottomNavButtons =
@@ -820,7 +797,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .nav_buttons);
 
-        mCarSystemBarController.showAllOcclusionButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllOcclusionButtons());
 
         assertThat(bottomNavButtons.getVisibility()).isEqualTo(View.GONE);
     }
@@ -831,7 +808,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
         View keyguardButtons =
@@ -841,7 +818,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 com.android.systemui.car.systembar.base.controller.R.id
                                         .lock_screen_nav_buttons);
 
-        mCarSystemBarController.showAllOcclusionButtons();
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.showAllOcclusionButtons());
 
         assertThat(keyguardButtons.getVisibility()).isEqualTo(View.GONE);
     }
@@ -852,7 +829,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         clearSystemBarStates();
 
         mCarSystemBarController.setSystemBarStates(DISABLE_HOME, /* state2= */ 0);
@@ -866,7 +843,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         clearSystemBarStates();
 
         mCarSystemBarController.setSystemBarStates(0, DISABLE2_QUICK_SETTINGS);
@@ -876,7 +853,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void cacheAndHideFocus_doesntCallHideFocus_if_focusParkingViewIsFocused() {
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
         View mockFocusParkingView = mock(FocusParkingView.class);
         View mockContainerView = mock(View.class);
         when(mockContainerView.findFocus()).thenReturn(mockFocusParkingView);
@@ -889,12 +866,12 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testDriverHomeOnDriverSystemUI_isVisible() {
-        doReturn(false).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(false);
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 /* value= */ true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
@@ -911,12 +888,12 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testPassengerHomeOnSecondarySystemUI_isVisible() {
-        doReturn(true).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
         mTestableResources.addOverride(
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableBottomSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         CarSystemBarViewController bottomBar =
                 mCarSystemBarController.getBarViewController(BOTTOM_BAR_NAME, /* isSetUp= */ true);
@@ -948,7 +925,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                 com.android.systemui.car.systembar.base.controller.R.bool
                         .config_enableRightSystemBar,
                 true);
-        mCarSystemBarController.init();
+        initCarSystemBarControllerOnMainThread();
 
         assertThat(mCarSystemBarController.getBarWindow(TOP_BAR_NAME)).isNotNull();
         assertThat(mCarSystemBarController.getBarWindow(BOTTOM_BAR_NAME)).isNotNull();
@@ -958,7 +935,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testTopLeftPanel_inflatesSuccessfully_andHasRequiredElements() {
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         View topLeftPanel =
                 inflater.inflate(
                         com.android.systemui.car.systembar.split.R.layout.car_top_left_system_bar,
@@ -971,7 +948,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testTopRightPanel_inflatesSuccessfully_andHasRequiredElements() {
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         View topRightPanel =
                 inflater.inflate(
                         com.android.systemui.car.systembar.split.R.layout.car_top_right_system_bar,
@@ -992,7 +969,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testBottomLeftPanel_inflatesSuccessfully_andHasRequiredElements() {
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         View bottomLeftPanel =
                 inflater.inflate(
                         com.android.systemui.car.systembar.split.R.layout
@@ -1005,7 +982,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testBottomCenterPanel_inflatesSuccessfully_andHasRequiredElements() {
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         View bottomCenterPanel =
                 inflater.inflate(
                         com.android.systemui.car.systembar.split.R.layout
@@ -1022,7 +999,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
     @Test
     public void testBottomRightPanel_inflatesSuccessfully_andHasRequiredElements() {
-        LayoutInflater inflater = LayoutInflater.from(mSpiedContext);
+        LayoutInflater inflater = LayoutInflater.from(mContext);
         View bottomRightPanel =
                 inflater.inflate(
                         com.android.systemui.car.systembar.split.R.layout
@@ -1048,5 +1025,14 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 ? ActivityManager.LOCK_TASK_MODE_LOCKED
                                 : ActivityManager.LOCK_TASK_MODE_NONE);
         mCarSystemBarController.setSystemBarStates(/* state= */ 0, /* state2= */ 0);
+    }
+
+    private void initCarSystemBarControllerOnMainThread() {
+        runOnMainThreadAndWaitForIdle(() -> mCarSystemBarController.init());
+    }
+
+    private void runOnMainThreadAndWaitForIdle(Runnable r) {
+        mContext.getMainExecutor().execute(r);
+        waitForIdleSync();
     }
 }

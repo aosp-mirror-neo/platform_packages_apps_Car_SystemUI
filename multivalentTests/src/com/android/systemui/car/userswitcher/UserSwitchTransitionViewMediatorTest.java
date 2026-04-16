@@ -38,6 +38,7 @@ import androidx.test.filters.SmallTest;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
 import com.android.systemui.util.concurrency.FakeExecutor;
@@ -76,6 +77,8 @@ public class UserSwitchTransitionViewMediatorTest extends CarSysuiTestCase {
     private KeyguardStateController mKeyguardStateController;
     @Mock
     private UserSwitchTransitionViewController mUserSwitchTransitionViewController;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     private final List<KeyguardStateController.Callback> mKeyguardCallbacks = new ArrayList<>();
 
@@ -93,7 +96,7 @@ public class UserSwitchTransitionViewMediatorTest extends CarSysuiTestCase {
         mUserSwitchTransitionViewMediator = new UserSwitchTransitionViewMediator(mContext,
                 mFakeExecutor, mCarServiceProvider, mUserTracker, mUserManager,
                 mWindowManagerService, mKeyguardStateController,
-                mUserSwitchTransitionViewController);
+                mUserSwitchTransitionViewController, mCarMUMDUserUtil);
     }
 
     @Test

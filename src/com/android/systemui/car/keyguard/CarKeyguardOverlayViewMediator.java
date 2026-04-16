@@ -21,7 +21,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.userswitcher.FullScreenUserSwitcherViewController;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.SysUISingleton;
@@ -39,6 +39,7 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
     private final Context mContext;
     private final CarKeyguardViewController mCarKeyguardViewController;
     private final FullScreenUserSwitcherViewController mFullScreenUserSwitcherViewController;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private CarActivityManager mCarActivityManager;
 
     @Inject
@@ -46,11 +47,13 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
             Context context,
             CarKeyguardViewController carKeyguardViewController,
             FullScreenUserSwitcherViewController fullScreenUserSwitcherViewController,
-            CarServiceProvider carServiceProvider
+            CarServiceProvider carServiceProvider,
+            CarMUMDUserUtil carMUMDUserUtil
     ) {
         mContext = context;
         mCarKeyguardViewController = carKeyguardViewController;
         mFullScreenUserSwitcherViewController = fullScreenUserSwitcherViewController;
+        mCarMUMDUserUtil = carMUMDUserUtil;
         carServiceProvider.addListener(
                 car -> mCarActivityManager = car.getCarManager(CarActivityManager.class));
     }
@@ -58,7 +61,7 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
     @Override
     public void registerListeners() {
         // TODO(b/269490856): consider removal of UserPicker carve-outs
-        if (CarSystemUIUserUtil.isMUMDSystemUI()) {
+        if (mCarMUMDUserUtil.isMUMDSystemUI()) {
             // TODO(b/258238612): update logic to stop passenger users
             mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(
                     () -> {

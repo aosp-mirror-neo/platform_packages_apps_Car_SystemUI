@@ -36,7 +36,7 @@ import com.android.systemui.CoreStartable;
 import com.android.systemui.animation.ActivityTransitionAnimator;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardLoadingDialog;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
 import com.android.systemui.classifier.FalsingModule;
 import com.android.systemui.communal.domain.interactor.CommunalSceneInteractor;
@@ -181,7 +181,8 @@ public interface CarKeyguardModule {
             Lazy<CommunalSceneInteractor> communalSceneInteractor,
             Lazy<CommunalSettingsInteractor> communalSettingsInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
-            Lazy<SceneInteractor> sceneInteractor) {
+            Lazy<SceneInteractor> sceneInteractor,
+            CarMUMDUserUtil carMUMDUserUtil) {
         return new CarKeyguardViewMediator(
                 context,
                 uiEventLogger,
@@ -235,7 +236,8 @@ public interface CarKeyguardModule {
                 communalSceneInteractor,
                 communalSettingsInteractor,
                 wmOcclusionManager,
-                sceneInteractor);
+                sceneInteractor,
+                carMUMDUserUtil);
     }
 
     /** */
@@ -260,9 +262,10 @@ public interface CarKeyguardModule {
             Provider<ShadeDisplaysRepository> shadeDisplaysRepositoryProvider,
             @Application CoroutineScope appScope,
             @WallpaperPresentationEnabled boolean isWallpaperPresentationEnabled,
-            DisplayRepository displayRepository) {
+            DisplayRepository displayRepository,
+            CarMUMDUserUtil carMUMDUserUtil) {
         DisplayTracker finalDisplayTracker =
-                CarSystemUIUserUtil.isDriverMUMDSystemUI() ? displayTrackerImpl.get()
+                carMUMDUserUtil.isDriverMUMDSystemUI() ? displayTrackerImpl.get()
                         : defaultDisplayTracker;
         return new CarKeyguardDisplayManager(context, navigationBarControllerLazy,
                 finalDisplayTracker, mainExecutor, uiBgExecutor, deviceStateHelper,

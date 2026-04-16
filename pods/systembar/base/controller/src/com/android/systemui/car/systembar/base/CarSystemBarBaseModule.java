@@ -18,7 +18,6 @@ package com.android.systemui.car.systembar.base;
 
 
 import android.content.Context;
-import android.os.Handler;
 import android.view.WindowManager;
 
 import com.android.internal.statusbar.IStatusBarService;
@@ -28,6 +27,7 @@ import com.android.systemui.car.dagger.CarSysUIDynamicOverride;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUISingleton;
@@ -117,7 +117,6 @@ public abstract class CarSystemBarBaseModule {
     @SysUISingleton
     @Provides
     static CarSystemBarController provideCarSystemBarController(
-            @Main Handler mainHandler,
             @CarSysUIDynamicOverride Optional<CarSystemBarController> carSystemBarController,
             Context context,
             UserTracker userTracker,
@@ -138,7 +137,8 @@ public abstract class CarSystemBarBaseModule {
             ConfigurationController configurationController,
             CarSystemBarRestartTracker restartTracker,
             DisplayTracker displayTracker,
-            SystemUiWindowProvider windowProvider) {
+            SystemUiWindowProvider windowProvider,
+            CarMUMDUserUtil mumdUserUtil) {
 
         if (carSystemBarController.isPresent()) {
             return carSystemBarController.get();
@@ -164,8 +164,7 @@ public abstract class CarSystemBarBaseModule {
                 restartTracker,
                 displayTracker,
                 windowProvider,
-                mainHandler);
-
+                mumdUserUtil);
     }
 
     /** Injects KeyguardSystemBarPresenter */

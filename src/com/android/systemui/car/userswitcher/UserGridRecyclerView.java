@@ -23,8 +23,6 @@ import static android.os.UserManager.SWITCHABILITY_STATUS_OK;
 import static android.view.WindowInsets.Type.statusBars;
 import static android.view.WindowManager.LayoutParams.TYPE_KEYGUARD_DIALOG;
 
-import static com.android.systemui.car.users.CarSystemUIUserUtil.getCurrentUserHandle;
-
 import android.annotation.IntDef;
 import android.annotation.Nullable;
 import android.annotation.UserIdInt;
@@ -69,6 +67,7 @@ import com.android.systemui.settings.UserTracker;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -87,11 +86,13 @@ public class UserGridRecyclerView extends RecyclerView {
 
     @Nullable
     private UserTracker mUserTracker;
+    @Nullable
     private UserSelectionListener mUserSelectionListener;
     private UserAdapter mAdapter;
     private CarUserManager mCarUserManager;
     private UserManager mUserManager;
     private Context mContext;
+    @Nullable
     private UserIconProvider mUserIconProvider;
 
     private final BroadcastReceiver mUserUpdateReceiver = new BroadcastReceiver() {
@@ -130,9 +131,13 @@ public class UserGridRecyclerView extends RecyclerView {
     }
 
     /**
-     * Initializes the adapter that populates the grid layout
+     * Initializes the adapter that populates the grid layout with necessary dependencies.
      */
-    public void buildAdapter() {
+    public void buildAdapter(UserTracker userTracker, UserIconProvider userIconProvider,
+            UserSelectionListener userSelectionListener) {
+        mUserTracker = userTracker;
+        mUserIconProvider = userIconProvider;
+        mUserSelectionListener = userSelectionListener;
         List<UserRecord> userRecords = createUserRecords(getUsersForUserGrid());
         mAdapter = new UserAdapter(mContext, userRecords);
         super.setAdapter(mAdapter);
@@ -147,13 +152,17 @@ public class UserGridRecyclerView extends RecyclerView {
     }
 
     private List<UserRecord> createUserRecords(List<UserInfo> userInfoList) {
-        int fgUserId = getCurrentUserId();
+        if (mUserTracker == null) {
+            Log.e(TAG, "Cannot create user records without UserTracker");
+            return Collections.emptyList();
+        }
+        int fgUserId = mUserTracker.getUserId();
         UserHandle fgUserHandle = UserHandle.of(fgUserId);
         List<UserRecord> userRecords = new ArrayList<>();
 
         // If the foreground user CANNOT switch to other users, only display the foreground user.
         if (mUserManager.getUserSwitchability(fgUserHandle) != SWITCHABILITY_STATUS_OK) {
-            userRecords.add(createForegroundUserRecord());
+            userRecords.add(createForegroundUserRecord(fgUserId));
             return userRecords;
         }
 
@@ -180,8 +189,8 @@ public class UserGridRecyclerView extends RecyclerView {
         return userRecords;
     }
 
-    private UserRecord createForegroundUserRecord() {
-        return new UserRecord(mUserManager.getUserInfo(getCurrentUserId()),
+    private UserRecord createForegroundUserRecord(int fgUserId) {
+        return new UserRecord(mUserManager.getUserInfo(fgUserId),
                 UserRecord.FOREGROUND_USER);
     }
 
@@ -199,25 +208,9 @@ public class UserGridRecyclerView extends RecyclerView {
         return new UserRecord(null /* userInfo */, UserRecord.ADD_USER);
     }
 
-    public void setUserTracker(UserTracker userTracker) {
-        mUserTracker = userTracker;
-    }
-
-    public void setUserIconProvider(UserIconProvider userIconProvider) {
-        mUserIconProvider = userIconProvider;
-    }
-
-    public void setUserSelectionListener(UserSelectionListener userSelectionListener) {
-        mUserSelectionListener = userSelectionListener;
-    }
-
     /** Sets a {@link CarUserManager}. */
     public void setCarUserManager(CarUserManager carUserManager) {
         mCarUserManager = carUserManager;
-    }
-
-    private int getCurrentUserId() {
-        return getCurrentUserHandle(mContext, mUserTracker).getIdentifier();
     }
 
     private void onUsersUpdate() {

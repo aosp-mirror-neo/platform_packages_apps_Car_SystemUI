@@ -22,7 +22,6 @@ import static android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT;
 
 import static com.android.systemui.car.userpicker.HeaderState.HEADER_STATE_CHANGE_USER;
 import static com.android.systemui.car.userpicker.HeaderState.HEADER_STATE_LOGOUT;
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isMUPANDSystemUI;
 
 import android.app.Activity;
 import android.content.Context;
@@ -51,6 +50,7 @@ import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.systembar.base.element.CarSystemBarElementInitializer;
 import com.android.systemui.car.userpicker.UserPickerController.Callbacks;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.userswitcher.UserIconProvider;
 import com.android.systemui.dump.DumpManager;
 import com.android.systemui.settings.DisplayTracker;
@@ -79,6 +79,8 @@ public class UserPickerActivity extends Activity implements Dumpable {
     DisplayTracker mDisplayTracker;
     @Inject
     DumpManager mDumpManager;
+    @Inject
+    CarMUMDUserUtil mMUMDUserUtil;
 
     @VisibleForTesting
     UserPickerController mController;
@@ -277,7 +279,8 @@ public class UserPickerActivity extends Activity implements Dumpable {
 
     @VisibleForTesting
     boolean getIsDriver() {
-        return !isMUPANDSystemUI() && getDisplayId() == mDisplayTracker.getDefaultDisplayId();
+        return !mMUMDUserUtil.isMUPANDSystemUI()
+                && getDisplayId() == mDisplayTracker.getDefaultDisplayId();
     }
 
     @Override

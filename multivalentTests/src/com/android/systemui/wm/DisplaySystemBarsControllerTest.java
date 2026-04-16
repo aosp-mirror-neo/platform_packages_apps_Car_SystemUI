@@ -38,6 +38,7 @@ import androidx.test.filters.SmallTest;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
@@ -85,6 +86,8 @@ public class DisplaySystemBarsControllerTest extends CarSysuiTestCase {
     private SystemUiWindowProvider mWindowProvider;
     @Mock
     private EventDispatcher mEventDispatcher;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Before
     public void setUp() {
@@ -103,7 +106,8 @@ public class DisplaySystemBarsControllerTest extends CarSysuiTestCase {
                 mUserHelper,
                 mShellController,
                 mWindowProvider,
-                mEventDispatcher
+                mEventDispatcher,
+                mCarMUMDUserUtil
         );
 
         verify(mWindowProvider).addReadinessListener(mController);

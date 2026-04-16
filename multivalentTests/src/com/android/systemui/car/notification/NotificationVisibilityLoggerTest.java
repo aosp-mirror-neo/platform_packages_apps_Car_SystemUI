@@ -16,8 +16,6 @@
 
 package com.android.systemui.car.notification;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -30,35 +28,32 @@ import android.app.Notification;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.service.notification.StatusBarNotification;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.notification.AlertEntry;
 import com.android.car.notification.NotificationDataManager;
-import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.NotificationVisibility;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.util.concurrency.FakeExecutor;
 import com.android.systemui.util.time.FakeSystemClock;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 import java.util.Collections;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
 @SmallTest
 public class NotificationVisibilityLoggerTest extends CarSysuiTestCase {
@@ -79,19 +74,16 @@ public class NotificationVisibilityLoggerTest extends CarSysuiTestCase {
     private IStatusBarService mBarService;
     @Mock
     private NotificationDataManager mNotificationDataManager;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
-    private MockitoSession mSession;
     private NotificationVisibilityLogger mNotificationVisibilityLogger;
     private FakeExecutor mUiBgExecutor;
     private AlertEntry mMessageNotification;
 
     @Before
     public void setUp() {
-        mSession = ExtendedMockito.mockitoSession()
-                .initMocks(this)
-                .spyStatic(CarSystemUIUserUtil.class)
-                .strictness(Strictness.LENIENT)
-                .startMocking();
+        MockitoAnnotations.initMocks(this);
 
         mUiBgExecutor = new FakeExecutor(new FakeSystemClock());
         Notification.Builder mNotificationBuilder1 = new Notification.Builder(mContext, CHANNEL_ID)
@@ -102,18 +94,10 @@ public class NotificationVisibilityLoggerTest extends CarSysuiTestCase {
 
         when(mNotificationDataManager.getVisibleNotifications()).thenReturn(
                 Collections.singletonList(mMessageNotification));
-        doReturn(false).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(false);
 
         mNotificationVisibilityLogger = new NotificationVisibilityLogger(
-                mUiBgExecutor, mBarService, mNotificationDataManager);
-    }
-
-    @After
-    public void tearDown() {
-        if (mSession != null) {
-            mSession.finishMocking();
-            mSession = null;
-        }
+                mUiBgExecutor, mBarService, mNotificationDataManager, mCarMUMDUserUtil);
     }
 
     @Test
@@ -128,7 +112,7 @@ public class NotificationVisibilityLoggerTest extends CarSysuiTestCase {
     @Test
     public void log_visibleBackgroundUser_doesNotNotifyStatusBarService() throws RemoteException {
         // TODO: b/341604160 - support visible background users properly.
-        doReturn(true).when(() -> CarSystemUIUserUtil.isSecondaryMUMDSystemUI());
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
 
         mNotificationVisibilityLogger.log(/* isVisible= */ true);
         mUiBgExecutor.runNextReady();

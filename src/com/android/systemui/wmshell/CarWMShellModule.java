@@ -33,6 +33,7 @@ import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.minimizedcontrols.MinimizedControlsModule;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.AutoCaptionPerDisplayInitializer;
 import com.android.systemui.car.wm.AutoDisplayCompatWindowDecorViewModel;
 import com.android.systemui.car.wm.CarFullscreenTaskMonitorListener;
@@ -107,10 +108,10 @@ public abstract class CarWMShellModule {
             DisplayInsetsController displayInsetsController,
             @Main Handler mainHandler, CarWMUserHelper userHelper,
             ShellController shellController, SystemUiWindowProvider windowProvider,
-            EventDispatcher dispatcher) {
+            EventDispatcher dispatcher, CarMUMDUserUtil carMUMDUserUtil) {
         return new DisplaySystemBarsController(context, userManager, carServiceProvider, wmService,
                 displayController, displayInsetsController, mainHandler, userHelper,
-                shellController, windowProvider, dispatcher);
+                shellController, windowProvider, dispatcher, carMUMDUserUtil);
     }
 
     @WMSingleton
@@ -121,11 +122,12 @@ public abstract class CarWMShellModule {
             AutoCaptionController autoCaptionController,
             DisplayController displayController,
             RootTaskDisplayAreaOrganizer rootTaskDisplayAreaOrganizer,
-            AutoLayoutManager autoLayoutManager) {
+            AutoLayoutManager autoLayoutManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         return Optional.of(
                 new AutoCaptionPerDisplayInitializer(context, shellTaskOrganizer,
                         autoCaptionController, displayController, rootTaskDisplayAreaOrganizer,
-                        autoLayoutManager));
+                        autoLayoutManager, carMUMDUserUtil));
     }
 
     @BindsOptionalOf

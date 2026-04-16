@@ -166,11 +166,8 @@ public class FullScreenUserSwitcherViewController extends OverlayViewController
         GridLayoutManager layoutManager = new GridLayoutManager(mContext,
                 mResources.getInteger(R.integer.user_fullscreen_switcher_num_col));
         mUserGridView.setLayoutManager(layoutManager);
-        mUserGridView.setUserTracker(mUserTracker);
-        mUserGridView.setUserIconProvider(mUserIconProvider);
-        mUserGridView.buildAdapter();
-        mUserGridView.setUserSelectionListener(mUserSelectionListener);
         registerCarUserManagerIfPossible();
+        mUserGridView.buildAdapter(mUserTracker, mUserIconProvider, mUserSelectionListener);
     }
 
     private void fadeOut() {

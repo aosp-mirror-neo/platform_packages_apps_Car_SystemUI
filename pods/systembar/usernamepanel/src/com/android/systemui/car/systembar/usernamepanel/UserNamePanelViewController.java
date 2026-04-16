@@ -35,7 +35,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView;
 import com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonViewController;
 import com.android.systemui.car.systembar.panel.PanelViewController;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.settings.UserTracker;
 
@@ -54,6 +54,7 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     private final CarServiceProvider mCarServiceProvider;
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
     private final CarUxRestrictionsUtil mCarUxRestrictionsUtil;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private final boolean mIsMUMDSystemUI;
     private CarActivityManager mCarActivityManager;
 
@@ -72,14 +73,16 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
             UserTracker userTracker,
             CarServiceProvider carServiceProvider,
             CarDeviceProvisionedController deviceProvisionedController,
-            CarUxRestrictionsUtil carUxRestrictionsUtil) {
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(view, disableController, stateController, statusIconPanelFactoryProvider);
         mContext = context;
         mUserTracker = userTracker;
         mCarServiceProvider = carServiceProvider;
         mCarDeviceProvisionedController = deviceProvisionedController;
         mCarUxRestrictionsUtil = carUxRestrictionsUtil;
-        mIsMUMDSystemUI = CarSystemUIUserUtil.isMUMDSystemUI();
+        mCarMUMDUserUtil = carMUMDUserUtil;
+        mIsMUMDSystemUI = mCarMUMDUserUtil.isMUMDSystemUI();
     }
 
     @AssistedFactory
@@ -144,7 +147,7 @@ public class UserNamePanelViewController extends CarSystemBarPanelButtonViewCont
     @Override
     protected boolean shouldRestoreState() {
         // TODO(b/269490856): consider removal of UserPicker carve-outs
-        return !CarSystemUIUserUtil.isMUMDSystemUI();
+        return !mCarMUMDUserUtil.isMUMDSystemUI();
     }
 
     private View.OnClickListener getMUMDUserPickerClickListener() {
