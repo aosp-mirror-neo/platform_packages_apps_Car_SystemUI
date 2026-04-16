@@ -18,7 +18,6 @@ package com.android.systemui.car.wm.scalableui;
 import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.view.WindowManager.TRANSIT_FLAG_AVOID_MOVE_TO_FRONT;
 
-import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.EMPTY_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HOME_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_CLOSE_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_OPEN_EVENT_ID;
@@ -51,12 +50,13 @@ import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
-import com.android.wm.shell.automotive.AutoLayoutManager;
 import com.android.wm.shell.automotive.AutoTaskStackController;
 import com.android.wm.shell.automotive.AutoTaskStackTransaction;
 import com.android.wm.shell.automotive.AutoTaskStackTransitionHandlerDelegate;
 import com.android.wm.shell.automotive.TaskStackStateChange;
 import com.android.wm.shell.shared.TransitionUtil;
+import com.android.wm.shell.sysui.KeyguardChangeListener;
+import com.android.wm.shell.sysui.ShellController;
 import com.android.wm.shell.transition.Transitions;
 
 import java.util.List;
@@ -68,11 +68,10 @@ import javax.inject.Inject;
  * Delegate implementation for handling auto task stack transitions using {@link Panel}.
  */
 public class PanelAutoTaskStackTransitionHandlerDelegate implements
-        AutoTaskStackTransitionHandlerDelegate {
+        AutoTaskStackTransitionHandlerDelegate, KeyguardChangeListener {
     private static final String TAG =
             PanelAutoTaskStackTransitionHandlerDelegate.class.getSimpleName();
 
-    private static final Event EMPTY_EVENT = new Event.Builder(EMPTY_EVENT_ID).build();
     private static final boolean DEBUG = Build.IS_DEBUGGABLE;
 
     private final AutoTaskStackController mAutoTaskStackController;
@@ -81,9 +80,10 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
     private final RoleManager mRoleManager;
     private final PanelUtils mPanelUtils;
     private final CarWMUserHelper mUserHelper;
-    private final AutoLayoutManager mAutoLayoutManager;
     private final FlagManager mFlagManager;
+    private final ShellController mShellController;
     private final Set<ComponentName> mIgnoredActivities = new ArraySet<>();
+    private boolean mIsKeyguardShowing;
 
     @Inject
     public PanelAutoTaskStackTransitionHandlerDelegate(
@@ -93,8 +93,8 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
             PanelTransitionCoordinator panelTransitionCoordinator,
             PanelUtils panelUtils,
             CarWMUserHelper userHelper,
-            AutoLayoutManager autoLayoutManager,
-            FlagManager flagManager
+            FlagManager flagManager,
+            ShellController shellController
     ) {
         mAutoTaskStackController = autoTaskStackController;
         mPanelTransitionCoordinator = panelTransitionCoordinator;
@@ -102,8 +102,8 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         mRoleManager = roleManager;
         mPanelUtils = panelUtils;
         mUserHelper = userHelper;
-        mAutoLayoutManager = autoLayoutManager;
         mFlagManager = flagManager;
+        mShellController = shellController;
 
         String[] componentNameStrings = mContext.getResources().getStringArray(
                 R.array.config_ignoredEventActivities);
@@ -120,6 +120,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
             Log.i(TAG, "ScalableUI is enabled");
             mAutoTaskStackController.setAutoTransitionHandlerDelegate(this);
+            mShellController.addKeyguardChangeListener(this);
         }
     }
 
@@ -133,7 +134,16 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         }
 
         Event event = calculateEvent(request);
-        PanelTransaction panelTransaction = EventDispatcher.getTransaction(event);
+        PanelTransaction panelTransaction;
+        if (event != null) {
+            panelTransaction = EventDispatcher.getTransaction(event);
+        } else {
+            if (DEBUG) {
+                Log.d(TAG, "no event found for request");
+            }
+            panelTransaction = new PanelTransaction.Builder().build();
+        }
+
         AutoTaskStackTransaction wct =
                 mPanelTransitionCoordinator.createAutoTaskStackTransaction(transition,
                         panelTransaction);
@@ -171,8 +181,10 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
                     + ", finishTransaction=" + finishTransaction.getId());
         }
 
-        mPanelTransitionCoordinator.reconcileAutoTaskStackState(transition, changedTaskStacks,
-                preferNotToUse);
+        if (!mIsKeyguardShowing) {
+            mPanelTransitionCoordinator.reconcileAutoTaskStackState(transition, changedTaskStacks,
+                    preferNotToUse);
+        }
         Trace.beginSection(TAG + "#startAnimation");
 
         mPanelTransitionCoordinator.calculateStartTransaction(startTransaction, changedTaskStacks);
@@ -184,6 +196,12 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
                 finishCallback, finishTransaction, changedTaskStacks);
         Trace.endSection();
         return animationStarted;
+    }
+
+    @Override
+    public void onKeyguardVisibilityChanged(boolean visible, boolean occluded,
+            boolean animatingDismiss) {
+        mIsKeyguardShowing = visible;
     }
 
     private boolean shouldIgnoreNonCurrentUserTaskWithoutShowForAllUsers(
@@ -220,13 +238,14 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
     }
 
     @VisibleForTesting
+    @Nullable
     Event calculateEvent(TransitionRequestInfo request) {
         if (!shouldHandleByPanels(request)) {
-            return EMPTY_EVENT;
+            return null;
         }
 
         if (shouldIgnoreNonCurrentUserTaskWithoutShowForAllUsers(request)) {
-            return EMPTY_EVENT;
+            return null;
         }
 
         if (isHomeActivityIntent(request.getTriggerTask())) {
@@ -245,13 +264,13 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
             if (DEBUG) {
                 Log.d(TAG, "Launching activity to the background, no panel action needed.");
             }
-            return EMPTY_EVENT;
+            return null;
         }
 
         if (!TransitionUtil.isClosingType(request.getType())
                 && !TransitionUtil.isOpeningType(request.getType())) {
             Log.e(TAG, "Unknown transition type " + request.getType());
-            return EMPTY_EVENT;
+            return null;
         }
 
         ComponentName component = mPanelUtils.getTaskComponentName(request.getTriggerTask());
@@ -269,7 +288,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
             // There is no panel ready to handle this event
             // TODO(b/392694590): determine if/how this case should be handled
             Log.e(TAG, "No panel present to handle component " + component);
-            return EMPTY_EVENT;
+            return null;
         }
         String panelId = panel.getPanelId();
         String eventName = TransitionUtil.isClosingType(request.getType())
@@ -312,8 +331,10 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         Trace.beginSection(TAG + "#onTransitionConsumed");
         boolean stopped = mPanelTransitionCoordinator.stopRunningAnimation(transition);
         if (!stopped && aborted) {
-            mPanelTransitionCoordinator.reconcileAutoTaskStackState(transition, changedTaskStacks,
-                    /* transitionInfo= */ null);
+            if (!mIsKeyguardShowing) {
+                mPanelTransitionCoordinator.reconcileAutoTaskStackState(transition,
+                        changedTaskStacks, /* transitionInfo= */ null);
+            }
             // If the transition was aborted and the animation was never run, this transition likely
             // had no shell-related changes. Run the animations now to apply non-shell changes.
             mPanelTransitionCoordinator.playPendingAnimations(transition);

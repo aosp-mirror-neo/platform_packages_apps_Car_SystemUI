@@ -308,13 +308,6 @@ public class PanelTransitionCoordinator {
         reconciliationEvents.addAll(getTriggerTaskPanelEmptyEvents(panelsBecomingEmpty));
         List<Event> postAppliedEvents = getPostAppliedEvents(transition);
         if (!postAppliedEvents.isEmpty()) {
-            PanelTransaction transaction = getPendingPanelTransaction(transition);
-            if (transaction != null) {
-                // Add our current transaction events to the start of the reconciliationEvents such
-                // that the from variants of the transitions are corrected to what the state
-                // actually is after this transition.
-                reconciliationEvents.addAll(0, transaction.getTransactionEvents());
-            }
             reconciliationEvents.addAll(postAppliedEvents);
             shouldForceEvents = true;
         }

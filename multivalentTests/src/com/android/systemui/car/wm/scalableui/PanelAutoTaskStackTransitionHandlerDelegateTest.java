@@ -19,7 +19,6 @@ import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.view.WindowManager.TRANSIT_CLOSE;
 import static android.view.WindowManager.TRANSIT_OPEN;
 
-import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.EMPTY_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HOME_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_CLOSE_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_OPEN_EVENT_ID;
@@ -54,10 +53,10 @@ import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
-import com.android.wm.shell.automotive.AutoLayoutManager;
 import com.android.wm.shell.automotive.AutoTaskStackController;
 import com.android.wm.shell.automotive.AutoTaskStackTransaction;
 import com.android.wm.shell.automotive.TaskStackStateChange;
+import com.android.wm.shell.sysui.ShellController;
 import com.android.wm.shell.transition.Transitions;
 
 import org.junit.Before;
@@ -94,11 +93,11 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
     @Mock
     private PanelUtils mPanelUtils;
     @Mock
-    private AutoLayoutManager mAutoLayoutManager;
-    @Mock
     private FlagManager mFlagManager;
     @Mock
     private CarWMUserHelper mCarWMUserHelper;
+    @Mock
+    private ShellController mShellController;
 
     @Before
     public void setUp() {
@@ -109,7 +108,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
         when(mRoleManager.getRoleHoldersAsUser(any(), any())).thenReturn(Collections.emptyList());
         mDelegate = new PanelAutoTaskStackTransitionHandlerDelegate(mContext, mRoleManager,
                 mAutoTaskStackController, mPanelTransitionCoordinator, mPanelUtils,
-                mCarWMUserHelper, mAutoLayoutManager, mFlagManager);
+                mCarWMUserHelper, mFlagManager, mShellController);
     }
 
     @Test
@@ -209,8 +208,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -273,8 +271,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -333,8 +330,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -349,8 +345,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -375,8 +370,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -400,8 +394,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
 
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -428,11 +421,10 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
         ComponentName componentName = ComponentName.unflattenFromString(TEST_COMPONENT_NAME);
         when(mPanelUtils.getTaskComponentName(taskInfo)).thenReturn(componentName);
 
-        // Verify that the event is ignored (EMPTY_EVENT)
+        // Verify that the event is ignored
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 
     @Test
@@ -525,10 +517,9 @@ public class PanelAutoTaskStackTransitionHandlerDelegateTest extends CarSysuiTes
         ComponentName componentName = ComponentName.unflattenFromString(TEST_COMPONENT_NAME);
         when(mPanelUtils.getTaskComponentName(taskInfo)).thenReturn(componentName);
 
-        // Verify that the event is ignored (EMPTY_EVENT)
+        // Verify that the event is ignored
         Event event = mDelegate.calculateEvent(request);
 
-        assertThat(event.getId()).isEqualTo(EMPTY_EVENT_ID);
-        assertThat(event.getTokens()).isEmpty();
+        assertThat(event).isNull();
     }
 }
