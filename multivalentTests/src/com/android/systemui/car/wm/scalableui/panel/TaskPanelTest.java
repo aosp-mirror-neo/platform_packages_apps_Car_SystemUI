@@ -356,4 +356,59 @@ public class TaskPanelTest extends CarSysuiTestCase {
         assertThat(capturedEvent.getId()).isEqualTo(SYSTEM_TASK_PANEL_EMPTY_EVENT_ID);
         assertThat(capturedEvent.getPanelId()).isEqualTo(TASK_PANEL_ID);
     }
+
+    @Test
+    public void moveRootTaskToBack_redundantCall_reportsOnlyOnce() {
+        // GIVEN a mock task info
+        ActivityManager.RunningTaskInfo taskInfo = mock(ActivityManager.RunningTaskInfo.class);
+
+        // WHEN the moveRootTaskToBack callback is invoked twice
+        mRootTaskStackListener.moveRootTaskToBack(taskInfo);
+        mRootTaskStackListener.moveRootTaskToBack(taskInfo);
+
+        // THEN an event is dispatched only once
+        verify(mEventDispatcher, times(1)).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void testConsumeUnreportedEmptyState_ReturnsTrueOnlyOnce() {
+        // GIVEN the panel is empty
+        doReturn(true).when(mTaskPanel).isRootTaskEmpty();
+
+        // WHEN consumeUnreportedEmptyState is called the first time
+        // THEN it returns true
+        assertThat(mTaskPanel.consumeUnreportedEmptyState()).isTrue();
+
+        // WHEN consumeUnreportedEmptyState is called a second time
+        // THEN it returns false
+        assertThat(mTaskPanel.consumeUnreportedEmptyState()).isFalse();
+    }
+
+    @Test
+    public void testConsumeUnreportedEmptyState_ResetsAfterTaskAppeared() {
+        // GIVEN the panel reported empty
+        doReturn(true).when(mTaskPanel).isRootTaskEmpty();
+        mTaskPanel.consumeUnreportedEmptyState();
+
+        // WHEN a task appears
+        mRootTaskStackListener.onTaskAppeared(mRunningTaskInfo, null);
+
+        // THEN consumeUnreportedEmptyState returns true again when the panel becomes empty
+        assertThat(mTaskPanel.consumeUnreportedEmptyState()).isTrue();
+    }
+
+    @Test
+    public void testConsumeUnreportedEmptyState_ResetsAfterNonEmptyStateChange() {
+        // GIVEN the panel reported empty
+        doReturn(true).when(mTaskPanel).isRootTaskEmpty();
+        mTaskPanel.consumeUnreportedEmptyState();
+
+        // WHEN the root task state changes to non-empty
+        doReturn(false).when(mTaskPanel).isRootTaskEmpty();
+        mRootTaskStackListener.onRootTaskStackInfoChanged(mRootTaskStack);
+
+        // THEN consumeUnreportedEmptyState returns true again once the panel is empty again
+        doReturn(true).when(mTaskPanel).isRootTaskEmpty();
+        assertThat(mTaskPanel.consumeUnreportedEmptyState()).isTrue();
+    }
 }

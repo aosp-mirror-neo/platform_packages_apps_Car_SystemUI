@@ -575,7 +575,7 @@ public class PanelTransitionCoordinator {
             if (taskPanel == null) {
                 continue;
             }
-            if (taskPanel.isRootTaskEmpty()) {
+            if (taskPanel.consumeUnreportedEmptyState()) {
                 taskPanelIds.add(taskPanel.getPanelId());
             }
         }
@@ -593,7 +593,7 @@ public class PanelTransitionCoordinator {
             if (taskPanel == null) {
                 continue;
             }
-            if (taskPanel.isRootTaskEmpty()) {
+            if (taskPanel.consumeUnreportedEmptyState()) {
                 // Because these changes are less-known in order, assume they came earlier than
                 // the known ones.
                 taskPanelIds.addFirst(taskPanel.getPanelId());
