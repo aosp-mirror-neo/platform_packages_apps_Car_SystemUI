@@ -39,8 +39,6 @@ import com.android.systemui.car.keyguard.passenger.PassengerKeyguardLoadingDialo
 import com.android.systemui.car.users.CarSystemUIUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
 import com.android.systemui.classifier.FalsingModule;
-import com.android.systemui.communal.domain.interactor.CommunalSceneInteractor;
-import com.android.systemui.communal.domain.interactor.CommunalSettingsInteractor;
 import com.android.systemui.communal.ui.viewmodel.CommunalTransitionViewModel;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Application;
@@ -178,8 +176,6 @@ public interface CarKeyguardModule {
             SelectedUserInteractor selectedUserInteractor,
             KeyguardInteractor keyguardInteractor,
             KeyguardTransitionBootInteractor transitionBootInteractor,
-            Lazy<CommunalSceneInteractor> communalSceneInteractor,
-            Lazy<CommunalSettingsInteractor> communalSettingsInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
             Lazy<SceneInteractor> sceneInteractor) {
         return new CarKeyguardViewMediator(
@@ -232,8 +228,6 @@ public interface CarKeyguardModule {
                 selectedUserInteractor,
                 keyguardInteractor,
                 transitionBootInteractor,
-                communalSceneInteractor,
-                communalSettingsInteractor,
                 wmOcclusionManager,
                 sceneInteractor);
     }
