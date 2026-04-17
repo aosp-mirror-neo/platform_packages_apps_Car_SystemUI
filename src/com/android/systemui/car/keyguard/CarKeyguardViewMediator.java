@@ -38,8 +38,6 @@ import com.android.systemui.animation.ActivityTransitionAnimator;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
-import com.android.systemui.communal.domain.interactor.CommunalSceneInteractor;
-import com.android.systemui.communal.domain.interactor.CommunalSettingsInteractor;
 import com.android.systemui.communal.ui.viewmodel.CommunalTransitionViewModel;
 import com.android.systemui.dagger.qualifiers.Application;
 import com.android.systemui.dreams.DreamOverlayStateController;
@@ -151,8 +149,6 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
             SelectedUserInteractor selectedUserInteractor,
             KeyguardInteractor keyguardInteractor,
             KeyguardTransitionBootInteractor transitionBootInteractor,
-            Lazy<CommunalSceneInteractor> communalSceneInteractor,
-            Lazy<CommunalSettingsInteractor> communalSettingsInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
             Lazy<SceneInteractor> sceneInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
@@ -182,8 +178,6 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
                 selectedUserInteractor,
                 keyguardInteractor,
                 transitionBootInteractor,
-                communalSceneInteractor,
-                communalSettingsInteractor,
                 wmOcclusionManager,
                 /* uiLatencyStatsManager= */ Optional.empty(),
                 sceneInteractor);
