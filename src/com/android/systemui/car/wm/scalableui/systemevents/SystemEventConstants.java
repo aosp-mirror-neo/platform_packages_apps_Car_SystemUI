@@ -17,7 +17,6 @@ package com.android.systemui.car.wm.scalableui.systemevents;
 
 public class SystemEventConstants {
     /** Event IDs */
-    public static final String EMPTY_EVENT_ID = "empty_event";
     public static final String SYSTEM_HOME_EVENT_ID = "_System_OnHomeEvent";
     public static final String SYSTEM_TASK_OPEN_EVENT_ID = "_System_TaskOpenEvent";
     public static final String SYSTEM_TASK_CLOSE_EVENT_ID = "_System_TaskCloseEvent";
