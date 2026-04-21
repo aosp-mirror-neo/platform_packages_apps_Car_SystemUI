@@ -68,7 +68,6 @@ import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.ConfigurationController;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
-import com.android.window.flags.Flags;
 
 import dagger.Lazy;
 
@@ -323,14 +322,6 @@ public class SystemEventHandler implements CoreStartable,
 
         if (shouldResetPanels()) {
             logIfDebuggable("Resetting panels during user unlock");
-            if (!Flags.homeActivityAlwaysPresent()) {
-                Intent homeIntent = new Intent(Intent.ACTION_MAIN);
-                homeIntent.addCategory(Intent.CATEGORY_HOME);
-                homeIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                ActivityOptions options = ActivityOptions.makeBasic();
-                options.setAvoidMoveToFront();
-                mContext.startActivityAsUser(homeIntent, options.toBundle(), userHandle);
-            }
             StateManager.handlePanelReset();
             addUserFlag(userId, USER_FLAG_RESET);
         } else {
