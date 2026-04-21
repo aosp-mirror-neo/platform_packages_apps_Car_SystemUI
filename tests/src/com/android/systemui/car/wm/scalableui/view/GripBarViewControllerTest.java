@@ -18,7 +18,7 @@ package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
-import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHREADHOLD_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
 import static com.android.systemui.car.wm.scalableui.view.GripBarViewController.DRAG_DECREASE;
@@ -97,7 +97,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
         when(mMetadata.getBreakPoints()).thenReturn(breakPoints);
         when(mMetadata.getStringConfiguration(EVENT_ID_TAG)).thenReturn(DRAG_EVENT_ID);
         when(mMetadata.getStringConfiguration(ORIENTATION_TAG)).thenReturn("0");
-        when(mMetadata.getStringConfiguration(SNAPTHREADHOLD_TAG)).thenReturn("5");
+        when(mMetadata.getStringConfiguration(SNAPTHRESHOLD_TAG)).thenReturn("5");
 
         when(mMetadata.getStringConfiguration(VIEW_TAG))
                 .thenReturn("com.android.systemui.car.wm.scalableui.view.HorizontalGripBar");

@@ -18,7 +18,7 @@
     <View>com.android.systemui.car.wm.scalableui.view.VerticalGripBar</View>
     <EventId>_Drag_PanelDragEvent</EventId>
     <Orientation>1</Orientation>
-    <SnapThreadhold>20</SnapThreadhold>
+    <SnapThreshold>20</SnapThreshold>
     <BreakPoints orientation="1">
         <BreakPoint point="33%" eventId="_Drag_PanelBreakpoint1Event" />
         <BreakPoint point="66%" eventId="_Drag_PanelBreakpoint2Event" />
