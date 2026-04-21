@@ -27,6 +27,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.Corner;
+import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.Panel;
@@ -46,6 +47,7 @@ import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
 import java.io.PrintWriter;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -66,6 +68,8 @@ public final class DecorPanel extends SysUIPanel {
     private View mDecorView;
     @Nullable
     DecorPanelController mDecorPanelController;
+    @Nullable
+    private PanelControllerMetadata mCurrentMetadata;
 
     @AssistedInject
     public DecorPanel(
@@ -89,17 +93,33 @@ public final class DecorPanel extends SysUIPanel {
     }
 
     @VisibleForTesting
-    @Nullable
+    @NonNull
     View inflateDecorView() {
-        View view = getRole() != null ? getRole().getView(getContext()) : null;
-        return view != null ? view : initFromController();
-    }
+        PanelControllerMetadata newMetadata = getPanelControllerMetadata();
+        if (mDecorPanelController != null && Objects.equals(mCurrentMetadata, newMetadata)) {
+            View view = mDecorPanelController.getView();
+            if (view == null) {
+                throw new IllegalStateException("View is null for panel: " + getPanelId()
+                        + " with metadata: " + newMetadata);
+            }
+            return view;
+        }
 
-    @Nullable
-    private View initFromController() {
         mDecorPanelController = mPanelControllerInitializer.createDecorPanelController(
-                getPanelId(), getPanelControllerMetadata());
-        return mDecorPanelController == null ? null : mDecorPanelController.getView();
+                getPanelId(), newMetadata);
+        if (mDecorPanelController == null) {
+            throw new IllegalStateException(
+                    "DecorPanelController is null for panel: " + getPanelId()
+                            + " with metadata: " + newMetadata);
+        }
+        View view = mDecorPanelController.getView();
+        if (view == null) {
+            throw new IllegalStateException(
+                    "DecorPanelController view is null for panel: " + getPanelId()
+                            + " with metadata: " + newMetadata);
+        }
+        mCurrentMetadata = newMetadata;
+        return view;
     }
 
     @Override
@@ -248,7 +268,6 @@ public final class DecorPanel extends SysUIPanel {
                 + "mId='" + getPanelId() + '\''
                 + ", mBounds=" + getBounds()
                 + ", mLayer=" + getLayer()
-                + ", mRole=" + getRole()
                 + ", mIsVisible=" + isVisible()
                 + ", mAlpha=" + getAlpha()
                 + ", mDisplayId=" + getDisplayId()

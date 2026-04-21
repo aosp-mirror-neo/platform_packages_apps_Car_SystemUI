@@ -103,8 +103,9 @@ class DecorPanelUnitTest : CarSysuiTestCase() {
         )
 
         doReturn(resources).`when`(context).getResources()
-        doReturn(mockDecorView).`when`(role).getView(any())
-        doReturn(role).`when`(decorPanel).role
+        `when`(panelControllerInitializer.createDecorPanelController(any(), any()))
+            .thenReturn(decorPanelController)
+        `when`(decorPanelController.getView()).thenReturn(mockDecorView)
 
         `when`(autoSurfaceTransactionFactory.createTransaction(any())).thenReturn(
             autoSurfaceTransaction

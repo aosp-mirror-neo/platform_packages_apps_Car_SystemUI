@@ -37,6 +37,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.scalableui.model.Role;
+import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
@@ -97,6 +98,8 @@ public class DecorPanelTest extends CarSysuiTestCase {
     @Mock
     private Role mRole;
     @Mock
+    private DecorPanelController mDecorPanelController;
+    @Mock
     private AutoSurfaceTransactionFactory mAutoSurfaceTransactionFactory;
     @Mock
     private AutoSurfaceTransaction mAutoSurfaceTransaction;
@@ -128,8 +131,9 @@ public class DecorPanelTest extends CarSysuiTestCase {
         ));
 
         doReturn(mResources).when(mMockContext).getResources();
-        doReturn(mMockDecorView).when(mRole).getView(any());
-        doReturn(mRole).when(mDecorPanel).getRole();
+        when(mPanelControllerInitializer.createDecorPanelController(any(), any()))
+                .thenReturn(mDecorPanelController);
+        when(mDecorPanelController.getView()).thenReturn(mMockDecorView);
 
         // --- Handle Executor ---
         doAnswer(invocation -> {
