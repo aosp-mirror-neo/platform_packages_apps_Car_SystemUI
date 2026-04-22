@@ -17,7 +17,7 @@ package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
-import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHREADHOLD_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
 
 import android.annotation.SuppressLint;
@@ -128,7 +128,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
         mIsHorizontal = Integer.parseInt(
                 metadata.getStringConfiguration(ORIENTATION_TAG)) == 1;
         mSnapThreshold = Integer.parseInt(
-                metadata.getStringConfiguration(SNAPTHREADHOLD_TAG));
+                metadata.getStringConfiguration(SNAPTHRESHOLD_TAG));
         mBreakPoints.clear();
         mBreakPoints.addAll(metadata.getBreakPoints());
         if (mBreakPoints.size() < 2) {
