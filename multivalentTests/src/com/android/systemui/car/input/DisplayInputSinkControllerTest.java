@@ -18,63 +18,59 @@ package com.android.systemui.car.input;
 
 import static android.view.DisplayAdjustments.DEFAULT_DISPLAY_ADJUSTMENTS;
 
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doAnswer;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.doReturn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.spyOn;
-import static com.android.dx.mockito.inline.extended.ExtendedMockito.verify;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
 import android.car.hardware.power.CarPowerManager;
 import android.car.settings.CarSettings;
-import android.content.ContentResolver;
+import android.content.Context;
 import android.database.ContentObserver;
 import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.os.UserHandle;
 import android.os.UserManager;
-import android.provider.Settings;
-import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
 import android.util.ArraySet;
 import android.util.Log;
 import android.util.SparseArray;
 import android.view.Display;
 import android.view.DisplayAdjustments;
-import android.view.InputDevice;
 import android.view.InputEvent;
+import android.view.InputEventReceiver;
 import android.view.MotionEvent;
 
 import androidx.annotation.NonNull;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarServiceProvider.CarServiceOnConnectedListener;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.process.ProcessWrapper;
+import com.android.systemui.user.domain.interactor.HeadlessSystemUserMode;
+import com.android.systemui.util.settings.GlobalSettings;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
+import org.mockito.MockitoAnnotations;
 
 @CarSystemUiTest
-@RunWith(AndroidTestingRunner.class)
+@RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper(setAsMainLooper = true)
 @SmallTest
 public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
@@ -84,6 +80,14 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Mock
     private DisplayManager mDisplayManager;
+    @Mock
+    private UserManager mUserManager;
+    @Mock
+    private ProcessWrapper mProcessWrapper;
+    @Mock
+    private HeadlessSystemUserMode mHeadlessSystemUserMode;
+    @Mock
+    private GlobalSettings mGlobalSettings;
     @Mock
     private DisplayInputSink.OnInputEventListener mCallback;
     @Mock
@@ -95,10 +99,8 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     @Mock
     private CarOccupantZoneManager mCarOccupantZoneManager;
 
-    private MockitoSession mMockingSession;
     private DisplayInputSinkController mDisplayInputSinkController;
     private Handler mHandler;
-    private ContentResolver mContentResolver;
     private final SparseArray<DisplayInputSink> mDisplayInputSinks = new SparseArray<>();
     private final ArraySet<Integer> mDisplayInputLockWindows = new ArraySet<>();
     private final ArraySet<String> mDisplayInputLockSetting = new ArraySet<>();
@@ -114,22 +116,15 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Before
     public void setUp() {
-        mMockingSession = mockitoSession()
-                .initMocks(this)
-                .spyStatic(UserHandle.class)
-                .spyStatic(UserManager.class)
-                .strictness(Strictness.WARN)
-                .startMocking();
-        mContentResolver = mContext.getContentResolver();
-        spyOn(mContentResolver);
+        MockitoAnnotations.initMocks(this);
         mHandler = new Handler(Looper.getMainLooper());
         mContext.addMockSystemService(DisplayManager.class, mDisplayManager);
         mDisplayInputSinkController =
-                new DisplayInputSinkController(mContext, mHandler, mCarServiceProvider,
+                new TestDisplayInputSinkController(mContext, mHandler, mCarServiceProvider,
+                        mUserManager, mProcessWrapper, mHeadlessSystemUserMode, mGlobalSettings,
                         mDisplayInputSinks, mDisplayInputLockWindows, mDisplayInputLockSetting,
                         mPassengerDisplays);
-        spyOn(mDisplayInputSinkController);
-        writeDisplayInputLockSetting(mContentResolver, EMPTY_SETTING_VALUE);
+        writeDisplayInputLockSetting(EMPTY_SETTING_VALUE);
         doAnswer(invocation -> {
             CarServiceOnConnectedListener listener = invocation.getArgument(0);
             listener.onConnected(mCar);
@@ -137,27 +132,22 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         }).when(mCarServiceProvider).addListener(any(CarServiceOnConnectedListener.class));
         doReturn(mCarPowerManager).when(mCar).getCarManager(CarPowerManager.class);
         doReturn(mCarOccupantZoneManager).when(mCar).getCarManager(CarOccupantZoneManager.class);
-        doReturn(true).when(() -> UserManager.isVisibleBackgroundUsersEnabled());
+        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
         // Initialize two displays as passenger displays.
         setUpDisplay(mPassengerDisplay1, mPassengerDisplayId1, mPassengerDisplayUniqueId1);
         setUpDisplay(mPassengerDisplay2, mPassengerDisplayId2, mPassengerDisplayUniqueId2);
     }
 
-    @After
-    public void tearDown() {
-        mMockingSession.finishMocking();
-    }
-
     @Test
     public void start_nonMUMDSystem_controllerNotStarted() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
-        doReturn(true).when(() -> UserManager.isHeadlessSystemUserMode());
-        doReturn(false).when(() -> UserManager.isVisibleBackgroundUsersEnabled());
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
+        when(mHeadlessSystemUserMode.isHeadlessSystemUserMode()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(false);
 
         mDisplayInputSinkController.start();
 
-        verify(mContentResolver, never())
-                .registerContentObserver(any(Uri.class), anyBoolean(), any(ContentObserver.class));
+        verify(mGlobalSettings, never())
+                .registerContentObserverAsync(any(Uri.class), any(ContentObserver.class));
         verify(mDisplayManager, never()).registerDisplayListener(
                 any(DisplayManager.DisplayListener.class),
                 any());
@@ -165,13 +155,13 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void start_nonSystemUser_controllerNotStarted() {
-        doReturn(UserHandle.USER_NULL).when(() -> UserHandle.myUserId());
-        doReturn(true).when(() -> UserManager.isHeadlessSystemUserMode());
+        when(mProcessWrapper.isSystemUser()).thenReturn(false);
+        when(mHeadlessSystemUserMode.isHeadlessSystemUserMode()).thenReturn(true);
 
         mDisplayInputSinkController.start();
 
-        verify(mContentResolver, never())
-                .registerContentObserver(any(Uri.class), anyBoolean(), any(ContentObserver.class));
+        verify(mGlobalSettings, never())
+                .registerContentObserverAsync(any(Uri.class), any(ContentObserver.class));
         verify(mDisplayManager, never()).registerDisplayListener(
                 any(DisplayManager.DisplayListener.class),
                 any());
@@ -179,13 +169,13 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void start_systemUser_controllerStarted() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
-        doReturn(true).when(() -> UserManager.isHeadlessSystemUserMode());
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
+        when(mHeadlessSystemUserMode.isHeadlessSystemUserMode()).thenReturn(true);
 
         mDisplayInputSinkController.start();
 
-        verify(mContentResolver, times(1))
-                .registerContentObserver(any(Uri.class), anyBoolean(), any(ContentObserver.class));
+        verify(mGlobalSettings, times(1))
+                .registerContentObserverAsync(any(Uri.class), any(ContentObserver.class));
         verify(mDisplayManager, times(1)).registerDisplayListener(
                 any(DisplayManager.DisplayListener.class),
                 any());
@@ -234,9 +224,9 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void onDisplayAdded_withValidDisplay_callsStartDisplayInputLock() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
         mDisplayInputSinkController.start();
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId2);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId2);
         mDisplayInputLockSetting.add(mPassengerDisplayUniqueId2);
 
         mDisplayInputSinkController.mDisplayListener.onDisplayAdded(mPassengerDisplayId2);
@@ -264,7 +254,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         // Initially display 2 is not locked.
         assertThat(isInputLockStarted(mPassengerDisplayId2)).isFalse();
         // In the settings, display 2 is set to be locked.
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId2);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId2);
 
         // onDisplayAdded() updates display input locking from the current settings value.
         mDisplayInputSinkController.mDisplayListener.onDisplayAdded(mPassengerDisplayId2);
@@ -274,7 +264,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void onDisplayRemoved_inputLockStarted_callsStopDisplayInputLock() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
         mDisplayInputSinkController.start();
         addDisplayInputLock(mPassengerDisplay1);
         assertThat(isInputLockStarted(mPassengerDisplayId1)).isTrue();
@@ -335,7 +325,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void refreshDisplayInputLock_withValidSettingValue_callsStartDisplayInputLock() {
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId1);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId1);
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
 
@@ -346,7 +336,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     @Test
     public void refreshDisplayInputLock_withInvalidSettingValue_doesNotCallStartDisplayInputLock() {
         String settingUniqueId = "invalidUniqueId";
-        writeDisplayInputLockSetting(mContentResolver, settingUniqueId);
+        writeDisplayInputLockSetting(settingUniqueId);
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
 
@@ -358,7 +348,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void refreshDisplayInputLock_duplicateEntriesInSettingValue_onlyOneEntryIsValid() {
-        writeDisplayInputLockSetting(mContentResolver,
+        writeDisplayInputLockSetting(
                 mPassengerDisplayUniqueId1 + "," + mPassengerDisplayUniqueId1);
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
@@ -370,7 +360,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     @Test
     public void refreshDisplayInputLock_inputLockAlreadyStarted_doesNotCallStartDisplayInputLock() {
         addDisplayInputLock(mPassengerDisplay1);
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId1);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId1);
         assertThat(isInputLockStarted(mPassengerDisplayId1)).isTrue();
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
@@ -382,7 +372,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     @Test
     public void refreshDisplayInputLock_settingValueReplaced_stopsExistingLockAndStartsNewLock() {
         addDisplayInputLock(mPassengerDisplay1);
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId2);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId2);
         assertThat(isInputLockStarted(mPassengerDisplayId1)).isTrue();
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
@@ -395,7 +385,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
 
     @Test
     public void refreshDisplayInputLock_multiEntriesInSettingValue_startsDisplayInputLockForEach() {
-        writeDisplayInputLockSetting(mContentResolver,
+        writeDisplayInputLockSetting(
                 mPassengerDisplayUniqueId1 + "," + mPassengerDisplayUniqueId2);
 
         mDisplayInputSinkController.refreshDisplayInputLockSetting();
@@ -410,7 +400,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     public void refreshDisplayInputLock_settingValueRemoved_stopsDisplayInputLockForEach() {
         addDisplayInputLock(mPassengerDisplay1);
         addDisplayInputLock(mPassengerDisplay2);
-        writeDisplayInputLockSetting(mContentResolver, EMPTY_SETTING_VALUE);
+        writeDisplayInputLockSetting(EMPTY_SETTING_VALUE);
         assertThat(isInputLockStarted(mPassengerDisplayId1)).isTrue();
         assertThat(isInputLockStarted(mPassengerDisplayId2)).isTrue();
 
@@ -425,16 +415,16 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     @Test
     public void onInputEvent_inputEventReceived_callbackOnInputEvent() {
         DisplayInputSink displayInputSinks =
-                new DisplayInputSink(mPassengerDisplay1, mCallback);
+                createMockDisplayInputSink(mCallback);
 
-        displayInputSinks.mInputEventReceiver.onInputEvent(mock(InputEvent.class));
+        displayInputSinks.getInputEventReceiver().onInputEvent(mock(InputEvent.class));
 
         verify(mCallback).onInputEvent(any(InputEvent.class));
     }
 
     @Test
     public void displayInputMonitorCallback_triggers_notifyUserActivity() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
         mDisplayInputSinkController.start();  // To setup CarPowerManager
 
         doReturn(Display.STATE_OFF).when(mPassengerDisplay1).getState();
@@ -444,15 +434,15 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         assertThat(inputSink).isNotNull();
 
         MotionEvent event = obtainMotionEvent(MotionEvent.ACTION_DOWN, 0, 0, mPassengerDisplayId1);
-        inputSink.mInputEventReceiver.onInputEvent(event);
+        inputSink.getInputEventReceiver().onInputEvent(event);
 
         verify(mCarPowerManager, times(1)).notifyUserActivity(mPassengerDisplayId1);
     }
 
     @Test
     public void displayInputLockCallback_triggers_notifyUserActivity() {
-        doReturn(UserHandle.USER_SYSTEM).when(() -> UserHandle.myUserId());
-        writeDisplayInputLockSetting(mContentResolver, mPassengerDisplayUniqueId2);
+        when(mProcessWrapper.isSystemUser()).thenReturn(true);
+        writeDisplayInputLockSetting(mPassengerDisplayUniqueId2);
         mDisplayInputSinkController.start();  // To setup CarPowerManager and start the input lock.
 
         assertThat(isInputLockStarted(mPassengerDisplayId2)).isTrue();
@@ -460,24 +450,25 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         assertThat(inputSink).isNotNull();
 
         MotionEvent event = obtainMotionEvent(MotionEvent.ACTION_DOWN, 0, 0, mPassengerDisplayId2);
-        inputSink.mInputEventReceiver.onInputEvent(event);
+        inputSink.getInputEventReceiver().onInputEvent(event);
 
         verify(mCarPowerManager, times(1)).notifyUserActivity(mPassengerDisplayId2);
     }
 
     private MotionEvent obtainMotionEvent(int action, int x, int y, int displayId) {
         long eventTime = SystemClock.uptimeMillis();
-        return MotionEvent.obtain(eventTime, eventTime, action, x, y,
-                /* pressure= */ 1.0f, /* size= */ 1.0f, /* metaState= */ 0,
-                /* xPrecision= */ 1.0f, /* yPrecision= */ 1.0f,
-                /* deviceId= */ 0, /* edgeFlags= */ 0, InputDevice.SOURCE_CLASS_POINTER, displayId);
+        MotionEvent event = mock(MotionEvent.class);
+        when(event.getAction()).thenReturn(action);
+        when(event.getX()).thenReturn((float) x);
+        when(event.getY()).thenReturn((float) y);
+        when(event.getDisplayId()).thenReturn(displayId);
+        when(event.getEventTime()).thenReturn(eventTime);
+        return event;
     }
 
-    private void writeDisplayInputLockSetting(@NonNull ContentResolver resolver,
-            @NonNull String value) {
-        Settings.Global.putString(resolver, CarSettings.Global.DISPLAY_INPUT_LOCK, value);
+    private void writeDisplayInputLockSetting(@NonNull String value) {
+        when(mGlobalSettings.getString(CarSettings.Global.DISPLAY_INPUT_LOCK)).thenReturn(value);
     }
-
 
     private void setUpDisplay(Display display, int displayId, String uniqueId) {
         DisplayAdjustments daj = DEFAULT_DISPLAY_ADJUSTMENTS;
@@ -516,13 +507,48 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         mDisplayInputLockSetting.add(display.getUniqueId());
         int displayId = display.getDisplayId();
         mDisplayInputLockWindows.add(displayId);
-        DisplayInputSink displayInputSinks = new DisplayInputSink(display, mCallback);
+        DisplayInputSink displayInputSinks = createMockDisplayInputSink(mCallback);
         mDisplayInputSinks.put(displayId, displayInputSinks);
     }
 
     private void addDisplayInputMonitor(Display display) {
         int displayId = display.getDisplayId();
-        DisplayInputSink displayInputSinks = new DisplayInputSink(display, mCallback);
+        DisplayInputSink displayInputSinks = createMockDisplayInputSink(mCallback);
         mDisplayInputSinks.put(displayId, displayInputSinks);
+    }
+
+    private static DisplayInputSink createMockDisplayInputSink(
+            DisplayInputSink.OnInputEventListener callback) {
+        DisplayInputSink sink = mock(DisplayInputSink.class);
+        InputEventReceiver receiver = mock(InputEventReceiver.class);
+        doAnswer(invocation -> {
+            callback.onInputEvent(invocation.getArgument(0));
+            return null;
+        }).when(receiver).onInputEvent(any());
+        when(sink.getInputEventReceiver()).thenReturn(receiver);
+        return sink;
+    }
+
+    private static class TestDisplayInputSinkController extends DisplayInputSinkController {
+
+        TestDisplayInputSinkController(Context context, Handler handler,
+                CarServiceProvider carServiceProvider, UserManager userManager,
+                ProcessWrapper processWrapper, HeadlessSystemUserMode headlessSystemUserMode,
+                GlobalSettings globalSettings, SparseArray<DisplayInputSink> displayInputSinks,
+                ArraySet<Integer> displayInputLockedDisplays,
+                ArraySet<String> displayInputLockSetting,
+                SparseArray<Display> passengerDisplays) {
+            super(context, handler, carServiceProvider, userManager, processWrapper,
+                    headlessSystemUserMode,
+                    globalSettings, displayInputSinks, displayInputLockedDisplays,
+                    displayInputLockSetting,
+                    passengerDisplays);
+        }
+
+        @Override
+        DisplayInputSink createDisplayInputSink(Display display,
+                DisplayInputSink.OnInputEventListener callback) {
+            return createMockDisplayInputSink(callback);
+        }
     }
 }
