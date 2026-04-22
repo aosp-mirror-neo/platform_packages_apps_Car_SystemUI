@@ -93,8 +93,24 @@ adb shell pkill -TERM -f com.android.systemui
 ### Static Reference Overlays (`DewdLand`, `DewdPort`, `DewdDynamic`, `SmallLand`, `LargeLand`, `LargePort`, `Dynamic`)
 Activated statically via system properties:
 ```xml
-android:requiredSystemPropertyName="car.dewd.config"
+android:requiredSystemPropertyName="ro.boot.car.dewd.config"
 android:requiredSystemPropertyValue="[land|port|dynamic|smallland|largeland|largeport|maindynamic]"
+```
+
+### Change RRO on boot time for Emulator Targets (Goldfish and Cuttlefish)
+For Cuttlefish targets, you can pass extra arguments to set the property during creation:
+```bash
+acloud create \
+  --branch git_main \
+  --build-target cf_x86_64_auto-trunk_staging-userdebug \
+  --build-id <build_id> \
+  --launch-args "--extra_bootconfig_args \"androidboot.car.dewd.config=split2\""
+```
+This sets `ro.boot.car.dewd.config` to the given value. Note that boot config arguments like `androidboot.*` translate to `ro.boot.*` at runtime.
+
+For Goldfish targets, a similar result can be achieved via the emulator command line flag:
+```bash
+emulator -append-userspace-opt "androidboot.car.dewd.config=split2"
 ```
 
 ### Dynamic / Custom Configurations

@@ -44,4 +44,4 @@ PRODUCT_PACKAGES += \
     CarReferenceDynamicRRO
 
 PRODUCT_PRODUCT_PROPERTIES += \
-    car.dewd.config=dynamic
+    ro.boot.car.dewd.config=dynamic
