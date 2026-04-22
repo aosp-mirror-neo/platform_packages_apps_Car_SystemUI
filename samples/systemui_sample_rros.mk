@@ -36,5 +36,12 @@ PRODUCT_PACKAGES += \
     DewdSplitTwoWayAospRRO \
     MinimizedControlsDynamicRRO \
 
+# Reference sample RROs
+PRODUCT_PACKAGES += \
+    CarReferenceLargePortRRO \
+    CarReferenceLargeLandRRO \
+    CarReferenceSmallLandRRO \
+    CarReferenceDynamicRRO
+
 PRODUCT_PRODUCT_PROPERTIES += \
     car.dewd.config=dynamic
