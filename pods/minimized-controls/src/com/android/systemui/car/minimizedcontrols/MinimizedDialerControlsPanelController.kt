@@ -137,6 +137,10 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
 
             if (call != null) {
                 checkSameDialerSource(call)
+                val isOnHold = call.details?.state == android.telecom.Call.STATE_HOLDING
+                shellExecutor.execute {
+                    view.setMuteButtonEnabled(!isOnHold)
+                }
                 userContext?.let { context ->
                     java.util.concurrent.CompletableFuture.runAsync {
                         val packageName = getAppPackageName(call, context)
