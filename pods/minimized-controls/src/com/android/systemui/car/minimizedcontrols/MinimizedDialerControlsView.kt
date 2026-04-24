@@ -128,6 +128,11 @@ class MinimizedDialerControlsView @JvmOverloads constructor(
         muteButton.isSelected = isMuted
     }
 
+    fun setMuteButtonEnabled(enabled: Boolean) {
+        muteButton.isEnabled = enabled
+        muteButton.alpha = if (enabled) 1.0f else 0.5f
+    }
+
     private var primaryActionClickListener: OnClickListener? = null
 
     fun setPrimaryActionClickListener(listener: OnClickListener) {
