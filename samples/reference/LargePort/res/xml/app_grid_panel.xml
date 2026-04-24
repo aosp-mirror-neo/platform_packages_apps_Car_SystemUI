@@ -16,16 +16,17 @@
   <TaskPanel id="panel_app_grid" defaultVariant="@id/closed" controller="@xml/app_grid_panel_controller" displayId="0">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grid_panel_layer"/>
+        <Corner radius="@dimen/app_panel_corners" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
-        <Bounds left="0" bottom="100%" width="100%" height="@dimen/app_height" bottomOffset="@dimen/app_bottom_offset"/>
+        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_grid_height" bottomOffset="@dimen/app_grid_bottom_offset"/>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" width="100%" height="@dimen/app_height"/>
+        <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_grid_height"/>
     </Variant>
 
     <KeyFrameVariant id="@+id/drag" parent="@id/base">

@@ -25,7 +25,7 @@
             bottom="100%"
             right="100%"
             height="@dimen/contextual_bar_height"
-            bottomOffset="@dimen/navigation_bar_height_plus_contextual_bar_gap"
+            bottomOffset="@dimen/bottom_system_bar_height_plus_contextual_bar_gap"
             rightOffset="@dimen/contextual_bar_gap"/>
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
@@ -44,6 +44,11 @@
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent" toVariant="@id/opened"/>
         <Transition onEvent="_System_OnHomeEvent" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/userswitch"/>
         <Transition onEvent="_System_UserSwitchComplete" fromVariant="@id/userswitch" toVariant="@id/opened"/>
         <Transition onEvent="_System_EnterImmersiveMode" toVariant="@id/closed"/>

@@ -21,6 +21,6 @@
     <SnapThreadhold>5</SnapThreadhold>
     <BreakPoints>
         <BreakPoint point="@dimen/app_top" eventId="_Drag_PanelOpenEvent" />
-        <BreakPoint point="@dimen/screen_height" eventId="_Drag_PanelCloseEvent" />
+        <BreakPoint point="100%" eventId="_Drag_PanelCloseEvent" />
     </BreakPoints>
 </Controller>

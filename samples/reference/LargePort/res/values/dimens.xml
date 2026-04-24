@@ -15,34 +15,35 @@
   ~ limitations under the License.
   -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PxUsage">
-    <dimen name="screen_height">1920px</dimen>
-    <dimen name="status_bar_height">80px</dimen>
-    <dimen name="navigation_bar_height">140px</dimen>
-    <dimen name="panel_rounded_corner">42px</dimen>
-    <dimen name="contextual_bar_gap">20px</dimen>
-    <dimen name="contextual_bar_height">360px</dimen>
-    <dimen name="contextual_bar_height_plus_gaps">400px</dimen>
-    <dimen name="navigation_bar_height_plus_contextual_bar_gap">160px</dimen>
-
-    <dimen name="app_plus_grip_height">891px</dimen>
+    <dimen name="contextual_bar_gap">24dp</dimen>
+    <dimen name="contextual_bar_height">396dp</dimen>
+    <dimen name="contextual_bar_height_plus_system_bar_plus_gaps">572dp</dimen>
+    <dimen name="bottom_system_bar_height_plus_contextual_bar_gap">160dp</dimen>
 
     <!-- TODO(418260617) remove. Currently needed because of grip bar controller -->
-    <dimen name="app_top">931px</dimen>
-    <dimen name="app_height">849px</dimen>
-    <dimen name="app_bottom_offset">@dimen/navigation_bar_height</dimen>
+    <dimen name="app_top">918dp</dimen>
+    <dimen name="app_height">941dp</dimen>
+    <!-- bottom_system_bar_height + minimized controls height + 16dp padding -->
+    <dimen name="app_bottom_offset">320dp</dimen>
+    <dimen name="app_plus_grip_height">983dp</dimen>
 
-    <dimen name="app_height_safe">773px</dimen>
-    <dimen name="app_safe_top_offset">76px</dimen>
-    <dimen name="app_toolbar_height">76px</dimen>
-    <dimen name="app_safe_bottom_offset">923px</dimen>
-    <dimen name="app_safe_fullscreen_top_offset">156px</dimen>
+    <dimen name="app_height_safe">865dp</dimen>
+    <dimen name="app_safe_top_offset">76dp</dimen>
+    <dimen name="app_toolbar_height">76dp</dimen>
+    <dimen name="app_safe_toolbar_bottom_offset">1183dp</dimen>
+    <dimen name="app_safe_fullscreen_top_offset">@dimen/top_system_bar_height</dimen>
 
-    <dimen name="map_top_inset">@dimen/status_bar_height</dimen>
-    <dimen name="map_bottom_inset">@dimen/contextual_bar_height_plus_gaps</dimen>
-    <dimen name="map_bottom_inset_large">@dimen/app_plus_grip_height</dimen>
-    <dimen name="map_bottom_offset">@dimen/navigation_bar_height</dimen>
+    <!-- bottom_system_bar_height + 16dp padding -->
+    <dimen name="app_grid_bottom_offset">160dp</dimen>
+    <dimen name="app_grid_height">1085dp</dimen>
+    <dimen name="app_grid_plus_grip_height">1127dp</dimen>
 
-    <!-- Extending grip bar to go all the way behind the app panel to cover the missing corners at the bottom -->
-    <dimen name="grip_bar_height">@dimen/app_plus_grip_height</dimen>
-    <dimen name="grip_bar_top_offset">-35px</dimen>
+    <dimen name="app_panel_padding">16dp</dimen>
+
+    <dimen name="map_bottom_inset">@dimen/contextual_bar_height_plus_system_bar_plus_gaps</dimen>
+    <!-- app_plus_grip_height + bottom system bar + paddings -->
+    <dimen name="map_bottom_inset_large">1310dp</dimen>
+    <dimen name="map_bottom_offset">@dimen/bottom_system_bar_height</dimen>
+
+    <dimen name="grip_bar_top_offset">-35dp</dimen>
 </resources>
