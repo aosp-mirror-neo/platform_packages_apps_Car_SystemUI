@@ -260,8 +260,7 @@ public abstract class CarWMShellModule {
     @Provides
     static Optional<ScalableUIPanelUpdateImpl> provideScalableUIPanelUpdateImpl(Context context,
             FlagManager flagManager) {
-        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager) && flagManager.isEnabled(
-                Flag.EnableExtPanelUpdates)) {
+        if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)) {
             return Optional.of(new ScalableUIPanelUpdateImpl());
         }
         return Optional.empty();

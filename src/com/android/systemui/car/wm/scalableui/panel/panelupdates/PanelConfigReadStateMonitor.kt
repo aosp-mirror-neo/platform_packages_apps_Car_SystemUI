@@ -14,9 +14,6 @@
  * limitations under the License.
  */
 package com.android.systemui.car.wm.scalableui.panel.panelupdates
-
-import com.android.systemui.car.flags.Flag
-import com.android.systemui.car.flags.FlagManager
 import com.android.wm.shell.dagger.WMSingleton
 import javax.inject.Inject
 
@@ -30,16 +27,14 @@ import javax.inject.Inject
  * Components can add a [Listener] to be notified when the configuration is ready.
  */
 @WMSingleton
-class PanelConfigReadStateMonitor @Inject constructor(
-    private val flagManager: FlagManager
-) {
+class PanelConfigReadStateMonitor @Inject constructor() {
     private var state = false
     private val listeners: MutableSet<Listener> = mutableSetOf()
 
     /**
      * Returns `true` if the panel configuration has been successfully read, `false` otherwise.
      */
-    fun isReady(): Boolean = !flagManager.isEnabled(Flag.EnableExtPanelUpdates) || state
+    fun isReady(): Boolean = state
 
     /**
      * Sets the readiness state of the panel configuration.
@@ -50,7 +45,7 @@ class PanelConfigReadStateMonitor @Inject constructor(
      * @param newState The new readiness state.
      */
     fun setReady(newState: Boolean) {
-        if (newState == state || !flagManager.isEnabled(Flag.EnableExtPanelUpdates)) {
+        if (newState == state) {
             return
         }
         state = newState

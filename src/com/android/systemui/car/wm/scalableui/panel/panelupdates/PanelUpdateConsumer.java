@@ -15,14 +15,13 @@
  */
 package com.android.systemui.car.wm.scalableui.panel.panelupdates;
 
-import android.annotation.FlaggedApi;
+
 import android.graphics.Insets;
 import android.graphics.Rect;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.android.car.scalableui.Flags;
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
 
@@ -38,7 +37,6 @@ public interface PanelUpdateConsumer {
      * @param panelId  The ID of the panel to register for.
      * @param callback The callback to be notified of future updates.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void registerCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback);
 
     /**
@@ -46,7 +44,6 @@ public interface PanelUpdateConsumer {
      *
      * @param callback The callback to remove.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void unregisterCallback(@NonNull PanelUpdateCallback callback);
 
     /**
@@ -55,7 +52,6 @@ public interface PanelUpdateConsumer {
      * @param panelId  The ID of the panel to unregister for.
      * @param callback The callback to remove.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void unregisterCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback);
 
     /**
@@ -65,7 +61,6 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link Rect} for the panel, or {@code null} if no bounds has
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     Rect getBounds(String panelId);
 
@@ -76,7 +71,6 @@ public interface PanelUpdateConsumer {
      * @return The last known alpha for the panel, or {@code null} if no alpha has
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     Float getAlpha(String panelId);
 
     /**
@@ -86,7 +80,6 @@ public interface PanelUpdateConsumer {
      * @return The last known corner radius for the panel, or {@code null} if no bounds have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     Corner getCornerRadius(String panelId);
 
     /**
@@ -96,7 +89,6 @@ public interface PanelUpdateConsumer {
      * @return The last known visibility for the panel, or {@code null} if no visibility have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     Boolean isVisible(String panelId);
 
     /**
@@ -106,7 +98,6 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link Insets} for the panel, or {@code null} if no bounds have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     Insets getInsets(String panelId);
 
@@ -117,7 +108,6 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link PanelControllerMetadata} for the panel, or {@code null} if no
      * {@link PanelControllerMetadata} have been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     PanelControllerMetadata getPanelControllerMetadata(String panelId);
 
@@ -128,7 +118,6 @@ public interface PanelUpdateConsumer {
      * @return The last known gravity value for the panel, or {@code null} if no gravity has been
      * recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     int getGravity(@NonNull String panelId);
 
     /**
@@ -143,7 +132,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the bounds change
          * @param rect    The new (or last known replayed) bounds of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onBoundsChange(@NonNull String panelId, @NonNull Rect rect) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -154,7 +142,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the bounds change
          * @param rect    The new (or last known replayed) bounds of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onTaskToolbarBoundsChange(@NonNull String panelId, @NonNull Rect rect) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -165,7 +152,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the alpha change
          * @param alpha   The new (or last known replayed) alpha of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onAlphaChange(@NonNull String panelId, float alpha) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -176,7 +162,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the corner radius change
          * @param radius  The new (or last known replayed) corner radius of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onCornerRadiusChange(@NonNull String panelId, Corner radius) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -187,7 +172,6 @@ public interface PanelUpdateConsumer {
          * @param panelId   The associated panelId for the visibility change
          * @param isVisible The new (or last known replayed) visibility of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onVisibilityChange(@NonNull String panelId, boolean isVisible) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -198,7 +182,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the insets change
          * @param insets  The new (or last known replayed) insets of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onInsetsChange(@NonNull String panelId, @NonNull Insets insets) {
             // Default implementation does nothing, allowing selective overriding.
         }
