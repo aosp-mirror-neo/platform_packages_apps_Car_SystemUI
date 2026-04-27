@@ -72,6 +72,7 @@ carsysui_pods = [
     "CarSystemUI-QC-Footer-ScreenOff",
     "CarSystemUI-QC-Footer-UserPicker",
     "CarSystemUI-QC-ProfileSwitcher",
+    "CarSystemUI-ScalableUI-Controller-PanelOverlay",
     "CarSystemUI-StatusIcon-Base",
     "CarSystemUI-StatusIcon-Bluetooth",
     "CarSystemUI-StatusIcon-Location",

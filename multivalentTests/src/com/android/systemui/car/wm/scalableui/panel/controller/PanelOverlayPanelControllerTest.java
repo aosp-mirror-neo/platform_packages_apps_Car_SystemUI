@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.wm.scalableui.panel.controller;
 
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.BACKGROUND_COLOR_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.OVERLAY_PANEL_ID_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_TAG;
 
@@ -28,7 +29,6 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -53,8 +53,9 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlay;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlayController;
+import com.android.systemui.car.wm.scalableui.view.overlay.DefaultPanelOverlay;
+import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlay;
+import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayController;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -89,7 +90,7 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
     @Mock
     private PanelUtils mPanelUtils;
     @Mock
-    private PanelOverlay mPanelOverlay;
+    private DefaultPanelOverlay mPanelOverlay;
     @Mock
     private TaskPanel mTaskPanel;
     @Mock
@@ -172,9 +173,8 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
         mController.onBeforePanelStateChanged(Collections.singleton(PANEL_ID),
                 Collections.emptyMap());
 
-        // THEN overlay is updated
-        verify(mPanelOverlay).setBackground(mBackgroundBlurDrawable);
-        verify(mPanelOverlay).addView(any());
+        // THEN overlay is updated with app icon
+        verify(mPanelOverlay).setAppIcon(mDrawable);
     }
 
     @Test
@@ -194,11 +194,10 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void updateVail_packageNotFound_usesDefaultIcon() throws Exception {
+    public void updateAppIcon_packageNotFound_passesNullToOverlay() throws Exception {
         // GIVEN package manager will fail to find the icon
         when(mPackageManager.getApplicationIcon(anyString())).thenThrow(
                 new PackageManager.NameNotFoundException());
-        when(mSpyContext.getDrawable(anyInt())).thenReturn(mDrawable);
         when(mVariant.isVisible()).thenReturn(true);
 
         // WHEN panel becomes visible, triggering the update
@@ -209,9 +208,27 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
         mController.onBeforePanelStateChanged(Collections.singleton(PANEL_ID),
                 Collections.emptyMap());
 
-        // THEN the default drawable is requested and the view is added, called twice due to the
-        // setup
-        verify(mSpyContext, times(2)).getDrawable(anyInt());
-        verify(mPanelOverlay).addView(any());
+        // THEN the overlay is called with null
+        verify(mPanelOverlay).setAppIcon(null);
+    }
+
+    @Test
+    public void initView_hasBackgroundColor_setsPanelColor() {
+        // GIVEN metadata has background color
+        reset(mMetadata);
+        when(mMetadata.getStringConfiguration(VIEW_TAG)).thenReturn(PanelOverlay.class.getName());
+        when(mMetadata.getStringConfiguration(OVERLAY_PANEL_ID_TAG)).thenReturn(OVERLAY_PANEL_ID);
+        when(mMetadata.getStringConfiguration(BACKGROUND_COLOR_TAG)).thenReturn("#FF0000");
+
+        Map<Class<?>, Provider<View>> decorPanelViewMap = new HashMap<>();
+        decorPanelViewMap.put(PanelOverlay.class, () -> mPanelOverlay);
+
+        // WHEN controller is created and view is initialized
+        PanelOverlayController controller = new PanelOverlayController(PANEL_ID, mMetadata,
+                decorPanelViewMap, mSpyContext, mPanelUtils);
+        controller.getView();
+
+        // THEN panel color is set
+        verify(mPanelOverlay).setPanelColor(Color.RED);
     }
 }

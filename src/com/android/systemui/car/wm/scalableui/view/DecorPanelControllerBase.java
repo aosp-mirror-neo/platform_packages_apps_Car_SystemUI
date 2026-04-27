@@ -33,7 +33,6 @@ import javax.inject.Provider;
 public abstract class DecorPanelControllerBase implements DecorPanelController {
     private static final String TAG = DecorPanelControllerBase.class.getSimpleName();
     private static final boolean DEBUG = true;
-    @Nullable
     private final Provider<View> mViewProvider;
     protected final String mPanelId;
     @Nullable
@@ -51,7 +50,7 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
         mViewProvider = getViewProvider(decorPanelViewMap, viewName);
     }
 
-    @Nullable
+    @NonNull
     private Provider<View> getViewProvider(Map<Class<?>, Provider<View>> decorPanelViewMap,
             @NonNull String viewName) {
         try {
@@ -59,18 +58,15 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
             return decorPanelViewMap.get(clazz);
         } catch (ClassNotFoundException e) {
             // Handle the case where the class is not found
-            Log.e(TAG, "Class not found: " + viewName, e);
+            Log.e(TAG, "Unable to create DecorPanelView: " + viewName);
+            throw new IllegalArgumentException(
+                    "View Provider could not be found for view " + viewName, e);
         }
-        Log.e(TAG, "Unable to create DecorPanelView: " + viewName);
-        return null;
     }
 
-    @Nullable
-    private View initView() {
-        View view = null;
-        if (mViewProvider != null) {
-            view = mViewProvider.get();
-        }
+    @NonNull
+    protected View initView() {
+        View view = mViewProvider.get();
         logIfDebuggable("Get View " + view + ", with panel provider " + mViewProvider);
         return view;
     }
@@ -81,7 +77,7 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
     }
 
     @Override
-    @Nullable
+    @NonNull
     public View getView() {
         mView = mView == null ? initView() : mView;
         logIfDebuggable("getView =" + mView);
