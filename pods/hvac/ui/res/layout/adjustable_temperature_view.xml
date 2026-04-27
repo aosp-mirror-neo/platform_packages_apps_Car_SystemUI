@@ -38,7 +38,8 @@
         android:gravity="center"
         android:paddingHorizontal="@dimen/hvac_temperature_text_padding"
         android:textColor="@color/system_bar_text_color"
-        android:textSize="@dimen/hvac_temperature_text_size"/>
+        android:textSize="@dimen/hvac_temperature_text_size"
+        android:drawableEnd="@drawable/ic_fan_mode"/>
     <ImageView
         android:id="@+id/hvac_increase_button"
         android:layout_width="@dimen/hvac_temperature_button_size"

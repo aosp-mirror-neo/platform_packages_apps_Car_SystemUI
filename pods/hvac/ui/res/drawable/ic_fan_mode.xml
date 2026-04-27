@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<layer-list
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <item android:gravity="center"
+        android:width="@dimen/hvac_temperature_icon_size"
+        android:height="@dimen/hvac_temperature_icon_size">
+        <aapt:attr name="android:drawable">
+            <vector android:width="@dimen/hvac_temperature_icon_size"
+                android:height="@dimen/hvac_temperature_icon_size"
+                android:viewportWidth="30"
+                android:viewportHeight="30">
+                <path
+                    android:fillColor="?oemColorOutline"
+                    android:pathData="M12.9 30C11.625 30 10.65 29.625 9.975 28.875C9.325 28.1 9 27.225 9 26.25C9 25.6 9.1375 24.975 9.4125 24.375C9.7125 23.75 10.1625 23.2375 10.7625 22.8375C11.3125 22.4875 11.7625 22.025 12.1125 21.45C12.4625 20.875 12.7125 20.175 12.8625 19.35C12.7875 19.325 12.7125 19.2875 12.6375 19.2375C12.5625 19.1875 12.475 19.1375 12.375 19.0875L8.475 20.475C8.05 20.625 7.6375 20.75 7.2375 20.85C6.8375 20.95 6.425 21 6 21C4.425 21 3.025 20.3125 1.8 18.9375C0.6 17.5625 8.9407e-08 15.55 8.9407e-08 12.9C8.9407e-08 11.625 0.375 10.6625 1.125 10.0125C1.9 9.3375 2.7625 9 3.7125 9C4.3625 9 5 9.15 5.625 9.45C6.25 9.725 6.7625 10.1625 7.1625 10.7625C7.5125 11.3125 7.9875 11.775 8.5875 12.15C9.1875 12.5 9.875 12.7375 10.65 12.8625C10.7 12.7625 10.7375 12.675 10.7625 12.6C10.8125 12.5 10.8625 12.4125 10.9125 12.3375L9.525 8.475C9.375 8.05 9.25 7.6375 9.15 7.2375C9.05 6.8375 9 6.4375 9 6.0375C9 4.4375 9.6875 3.0375 11.0625 1.8375C12.4375 0.612499 14.45 -7.15256e-07 17.1 -7.15256e-07C18.375 -7.15256e-07 19.3375 0.387499 19.9875 1.1625C20.6625 1.9125 21 2.7625 21 3.7125C21 4.3625 20.85 5 20.55 5.625C20.275 6.25 19.8375 6.7625 19.2375 7.1625C18.6375 7.5375 18.1625 8.0375 17.8125 8.6625C17.4625 9.2875 17.25 9.95 17.175 10.65C17.25 10.7 17.325 10.7375 17.4 10.7625C17.5 10.7875 17.5875 10.8375 17.6625 10.9125L21.525 9.4875C21.95 9.3375 22.35 9.225 22.725 9.15C23.125 9.05 23.5375 9 23.9625 9C25.9875 9 27.5 9.8375 28.5 11.5125C29.5 13.1875 30 15.05 30 17.1C30 18.375 29.6 19.35 28.8 20.025C28 20.675 27.1125 21 26.1375 21C25.5125 21 24.9 20.8625 24.3 20.5875C23.725 20.2875 23.2375 19.8375 22.8375 19.2375C22.4875 18.6875 22.025 18.2375 21.45 17.8875C20.9 17.5375 20.2125 17.275 19.3875 17.1C19.3375 17.2 19.2875 17.3 19.2375 17.4C19.1875 17.475 19.1375 17.55 19.0875 17.625L20.475 21.525C20.625 21.925 20.75 22.3125 20.85 22.6875C20.95 23.0375 21 23.4125 21 23.8125C21.025 25.4375 20.35 26.875 18.975 28.125C17.6 29.375 15.575 30 12.9 30ZM15 17.25C15.625 17.25 16.15 17.0375 16.575 16.6125C17.025 16.1625 17.25 15.625 17.25 15C17.25 14.375 17.025 13.85 16.575 13.425C16.15 12.975 15.625 12.75 15 12.75C14.375 12.75 13.8375 12.975 13.3875 13.425C12.9625 13.85 12.75 14.375 12.75 15C12.75 15.625 12.9625 16.1625 13.3875 16.6125C13.8375 17.0375 14.375 17.25 15 17.25Z"/>
+            </vector>
+        </aapt:attr>
+    </item>
+    <item android:width="@dimen/hvac_temperature_button_size"
+        android:height="@dimen/hvac_temperature_button_size"
+        android:drawable="@drawable/system_bar_button_background"/>
+</layer-list>

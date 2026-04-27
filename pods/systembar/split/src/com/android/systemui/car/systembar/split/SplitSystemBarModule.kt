@@ -34,35 +34,42 @@ abstract class SplitSystemBarModule {
 
     @Binds
     @IntoMap
-    @StringKey("top_bar_left_panel")
+    @StringKey("top_left_system_bar_panel")
     abstract fun bindTopBarLeftViewControllerFactory(
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
 
     @Binds
     @IntoMap
-    @StringKey("top_bar_right_panel")
+    @StringKey("top_center_system_bar_panel")
+    abstract fun bindTopBarCenterViewControllerFactory(
+        factory: CarSystemBarViewControllerImpl.Factory
+    ): CarSystemBarViewControllerFactory<*>
+
+    @Binds
+    @IntoMap
+    @StringKey("top_right_system_bar_panel")
     abstract fun bindTopBarRightViewControllerFactory(
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
 
     @Binds
     @IntoMap
-    @StringKey("bottom_bar_left_panel")
+    @StringKey("bottom_left_system_bar_panel")
     abstract fun bindBottomBarLeftViewControllerFactory(
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
 
     @Binds
     @IntoMap
-    @StringKey("bottom_bar_center_panel")
+    @StringKey("bottom_center_system_bar_panel")
     abstract fun bindBottomBarCenterViewControllerFactory(
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
 
     @Binds
     @IntoMap
-    @StringKey("bottom_bar_right_panel")
+    @StringKey("bottom_right_system_bar_panel")
     abstract fun bindBottomBarRightViewControllerFactory(
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
@@ -70,7 +77,7 @@ abstract class SplitSystemBarModule {
     companion object {
         @Provides
         @IntoMap
-        @StringKey("top_bar_left_panel")
+        @StringKey("top_left_system_bar_panel")
         fun provideTopBarLeftViewSupplier(): CarSystemBarViewSupplier {
             return CarSystemBarViewSupplierUsingLayout(
                 R.layout.car_top_left_system_bar,
@@ -80,7 +87,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("top_bar_left_panel")
+        @StringKey("top_left_system_bar_panel")
         fun provideTopBarLeftWindowSupplier(): CarSystemBarWindowSupplier {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,
@@ -90,7 +97,27 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("top_bar_right_panel")
+        @StringKey("top_center_system_bar_panel")
+        fun provideTopBarCenterViewSupplier(): CarSystemBarViewSupplier {
+            return CarSystemBarViewSupplierUsingLayout(
+                R.layout.car_top_center_system_bar,
+                R.layout.car_top_center_system_bar_unprovisioned
+            )
+        }
+
+        @Provides
+        @IntoMap
+        @StringKey("top_center_system_bar_panel")
+        fun provideTopBarCenterWindowSupplier(): CarSystemBarWindowSupplier {
+            return CarSystemBarWindowSupplierUsingLayout(
+                com.android.systemui.res.R.layout.navigation_bar_window,
+                R.id.car_top_bar_center_window
+            )
+        }
+
+        @Provides
+        @IntoMap
+        @StringKey("top_right_system_bar_panel")
         fun provideTopBarRightViewSupplier(): CarSystemBarViewSupplier {
             return CarSystemBarViewSupplierUsingLayout(
                 R.layout.car_top_right_system_bar,
@@ -100,7 +127,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("top_bar_right_panel")
+        @StringKey("top_right_system_bar_panel")
         fun provideTopBarRightWindowSupplier(): CarSystemBarWindowSupplier {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,
@@ -110,7 +137,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_left_panel")
+        @StringKey("bottom_left_system_bar_panel")
         fun provideBottomBarLeftViewSupplier(): CarSystemBarViewSupplier {
             return CarSystemBarViewSupplierUsingLayout(
                 R.layout.car_bottom_left_system_bar,
@@ -120,7 +147,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_left_panel")
+        @StringKey("bottom_left_system_bar_panel")
         fun provideBottomBarLeftWindowSupplier(): CarSystemBarWindowSupplier {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,
@@ -130,7 +157,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_center_panel")
+        @StringKey("bottom_center_system_bar_panel")
         fun provideBottomBarCenterViewSupplier(): CarSystemBarViewSupplier {
             return CarSystemBarViewSupplierUsingLayout(
                 R.layout.car_bottom_center_system_bar,
@@ -140,7 +167,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_center_panel")
+        @StringKey("bottom_center_system_bar_panel")
         fun provideBottomBarCenterWindowSupplier(): CarSystemBarWindowSupplier {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,
@@ -150,7 +177,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_right_panel")
+        @StringKey("bottom_right_system_bar_panel")
         fun provideBottomBarRightViewSupplier(): CarSystemBarViewSupplier {
             return CarSystemBarViewSupplierUsingLayout(
                 R.layout.car_bottom_right_system_bar,
@@ -160,7 +187,7 @@ abstract class SplitSystemBarModule {
 
         @Provides
         @IntoMap
-        @StringKey("bottom_bar_right_panel")
+        @StringKey("bottom_right_system_bar_panel")
         fun provideBottomBarRightWindowSupplier(): CarSystemBarWindowSupplier {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,

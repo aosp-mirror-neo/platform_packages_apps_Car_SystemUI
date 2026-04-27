@@ -16,15 +16,16 @@
 <DecorPanel id="decor_grip" defaultVariant="@id/closed" controller="@xml/app_grip_bar_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grip_bar_panel_layer"/>
+        <Corner radius="@dimen/app_panel_corners" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" bottom="100%" width="100%" height="@dimen/grip_bar_height" topOffset="@dimen/grip_bar_top_offset" bottomOffset="@dimen/app_bottom_offset"/>
+        <Bounds left="0" bottom="100%" width="100%" height="@dimen/app_plus_grip_height" topOffset="@dimen/grip_bar_top_offset" bottomOffset="@dimen/app_bottom_offset"/>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" width="100%" height="@dimen/grip_bar_height" topOffset="@dimen/grip_bar_top_offset"/>
+        <Bounds left="0" top="100%" width="100%" height="@dimen/app_plus_grip_height" topOffset="@dimen/grip_bar_top_offset"/>
     </Variant>
 
     <Variant id="@+id/suw" parent="@id/closed" />

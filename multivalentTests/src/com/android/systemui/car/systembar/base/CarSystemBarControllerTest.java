@@ -947,6 +947,17 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
     }
 
     @Test
+    public void testTopCenterPanel_inflatesSuccessfully_andHasRequiredElements() {
+        LayoutInflater inflater = LayoutInflater.from(mContext);
+        View topCenterPanel =
+                inflater.inflate(
+                        com.android.systemui.car.systembar.split.R.layout.car_top_center_system_bar,
+                        null);
+
+        assertNotNull(topCenterPanel.findViewById(R.id.clock));
+    }
+
+    @Test
     public void testTopRightPanel_inflatesSuccessfully_andHasRequiredElements() {
         LayoutInflater inflater = LayoutInflater.from(mContext);
         View topRightPanel =
@@ -954,7 +965,6 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.split.R.layout.car_top_right_system_bar,
                         null);
 
-        assertNotNull(topRightPanel.findViewById(R.id.clock));
         assertNotNull(
                 topRightPanel.findViewById(
                         com.android.systemui.car.notification.R.id.notifications));

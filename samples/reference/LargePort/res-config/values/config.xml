@@ -29,8 +29,14 @@
         <item>@xml/app_styled_view_panel</item>
         <item>@xml/app_styled_view_scrim</item>
         <item>@xml/app_styled_view_background</item>
-        <item>@xml/status_bar</item>
-        <item>@xml/nav_bar</item>
+        <item>@xml/top_left_system_bar_panel</item>
+        <item>@xml/top_center_system_bar_panel</item>
+        <item>@xml/top_right_system_bar_panel</item>
+        <item>@xml/bottom_left_system_bar_panel</item>
+        <item>@xml/bottom_center_system_bar_panel</item>
+        <item>@xml/bottom_right_system_bar_panel</item>
+        <item>@xml/minimized_media_controls_bar_panel</item>
+        <item>@xml/minimized_dialer_controls_bar_panel</item>
         <item>@xml/hun_panel</item>
         <item>@xml/projected_panel</item>
         <item>@xml/camera_panel</item>
@@ -53,4 +59,7 @@
         <item>@xml/projected_panel</item>
         <item>@xml/camera_panel</item>
     </array>
+
+    <string name="config_appGridPanelVisibilities" translatable="false">panel_app_grid</string>
+    <string name="config_appGridSelectedClickEvent" translatable="false">close_app_grid</string>
 </resources>
