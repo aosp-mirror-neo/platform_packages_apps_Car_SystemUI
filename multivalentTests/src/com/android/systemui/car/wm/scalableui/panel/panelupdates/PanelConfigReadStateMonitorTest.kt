@@ -14,38 +14,27 @@
  * limitations under the License.
  */
 package com.android.systemui.car.wm.scalableui.panel.panelupdates
-
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.CarSystemUiTest
-import com.android.systemui.car.flags.Flag
-import com.android.systemui.car.flags.FlagManager
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
-import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-
 @CarSystemUiTest
 @RunWith(AndroidJUnit4::class)
 @SmallTest
 class PanelConfigReadStateMonitorTest : CarSysuiTestCase() {
-
     private lateinit var monitor: PanelConfigReadStateMonitor
     private val listener = mock<PanelConfigReadStateMonitor.Listener>()
-    private val flagManager = mock<FlagManager> {
-        on { isEnabled(Flag.EnableExtPanelUpdates) } doReturn true
-    }
-
     @Before
     fun setUp() {
-        monitor = PanelConfigReadStateMonitor(flagManager)
+        monitor = PanelConfigReadStateMonitor()
     }
-
     @Test
     fun isReady_initially_returnsFalse() {
         assertThat(monitor.isReady()).isFalse()

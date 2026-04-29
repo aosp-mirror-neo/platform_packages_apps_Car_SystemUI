@@ -108,14 +108,6 @@ enum class Flag(
         R.bool.scalable_ui_actions
     ),
 
-    /**
-     * Checks if the external panel updates feature is enabled.
-     */
-    EnableExtPanelUpdates(
-        "com.android.car.scalableui.Flags.enableExtPanelUpdates",
-        R.bool.enable_ext_panel_updates
-    ),
-
     ScalableUiHandleConfigurationChange(
         "com.android.car.scalableui.Flags.scalableUiHandleConfigurationChange",
         R.bool.scalable_ui_handle_configuration_change

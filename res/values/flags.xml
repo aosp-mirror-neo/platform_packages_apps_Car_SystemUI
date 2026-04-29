@@ -25,8 +25,7 @@
     <bool name="display_compatibility_auto_decor_safe_region">true</bool>
     <!-- Enables actions within the Scalable UI. -->
     <bool name="scalable_ui_actions">true</bool>
-    <!-- Controls registering to PanelUpdates Consumer. -->
-    <bool name="enable_ext_panel_updates">true</bool>
+
     <!-- Controls enabling configuration change handling for ScalableUI. -->
     <bool name="scalable_ui_handle_configuration_change">true</bool>
     <!-- Controls enabling display compatibility V2. -->
