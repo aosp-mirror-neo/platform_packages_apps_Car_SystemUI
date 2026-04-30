@@ -67,7 +67,7 @@ import com.android.systemui.log.SessionTracker;
 import com.android.systemui.navigationbar.NavigationBarController;
 import com.android.systemui.navigationbar.NavigationModeController;
 import com.android.systemui.process.ProcessWrapper;
-import com.android.systemui.scene.domain.interactor.SceneInteractor;
+import com.android.systemui.scene.domain.interactor.LegacySceneInteractor;
 import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.DisplayTrackerImpl;
 import com.android.systemui.settings.UserTracker;
@@ -177,7 +177,7 @@ public interface CarKeyguardModule {
             KeyguardInteractor keyguardInteractor,
             KeyguardTransitionBootInteractor transitionBootInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
-            Lazy<SceneInteractor> sceneInteractor,
+            Lazy<LegacySceneInteractor> sceneInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
         return new CarKeyguardViewMediator(
                 context,

@@ -55,7 +55,7 @@ import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionBootInt
 import com.android.systemui.log.SessionTracker;
 import com.android.systemui.navigationbar.NavigationModeController;
 import com.android.systemui.process.ProcessWrapper;
-import com.android.systemui.scene.domain.interactor.SceneInteractor;
+import com.android.systemui.scene.domain.interactor.LegacySceneInteractor;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.shade.ShadeController;
 import com.android.systemui.statusbar.NotificationShadeDepthController;
@@ -150,7 +150,7 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
             KeyguardInteractor keyguardInteractor,
             KeyguardTransitionBootInteractor transitionBootInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
-            Lazy<SceneInteractor> sceneInteractor,
+            Lazy<LegacySceneInteractor> sceneInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
         super(context, uiEventLogger, sessionTracker,
                 userTracker, falsingCollector, lockPatternUtils, broadcastDispatcher,
