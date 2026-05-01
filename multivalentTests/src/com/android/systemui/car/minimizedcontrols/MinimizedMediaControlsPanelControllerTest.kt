@@ -32,9 +32,12 @@ import com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_T
 import com.android.car.scalableui.model.PanelControllerMetadata
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.ShellSyncExecutor
+import com.android.systemui.car.minimizedcontrols.R
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.minimizedcontrols.MinimizedMediaControlsPanelController.PlaybackCardViewModelFactory
 import com.android.systemui.lifecycle.InstantTaskExecutorRule
+import android.app.IActivityTaskManager
+import com.android.systemui.car.wm.scalableui.EventDispatcher
 import com.android.wm.shell.sysui.ShellController
 import com.android.wm.shell.sysui.UserChangeListener
 import javax.inject.Provider
@@ -72,6 +75,8 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
     @Mock private lateinit var mediaModels: MediaModels
     @Mock private lateinit var mediaItemsRepository: MediaItemsRepository
     @Mock private lateinit var application: android.app.Application
+    @Mock private lateinit var eventDispatcher: EventDispatcher
+    @Mock private lateinit var activityTaskManager: IActivityTaskManager
 
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()
@@ -97,6 +102,8 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         // Setup View
         `when`(view.context).thenReturn(application)
         `when`(application.applicationContext).thenReturn(application)
+        `when`(application.getString(R.string.app_panel_id)).thenReturn("app_panel")
+        `when`(application.getString(R.string.car_media_package)).thenReturn("com.android.car.media")
         `when`(view.display).thenReturn(display)
         `when`(display.displayId).thenReturn(Display.DEFAULT_DISPLAY)
 
@@ -124,7 +131,9 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
             playbackCardViewModelFactory,
             userContextFactory,
             minimizedMediaControlsPlaybackCardControllerFactory,
-            mediaModelsFactory
+            mediaModelsFactory,
+            eventDispatcher,
+            activityTaskManager
         )
 
         // Inject Factory behavior
