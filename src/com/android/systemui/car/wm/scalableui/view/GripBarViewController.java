@@ -16,6 +16,7 @@
 package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.HANDLEPOSITION_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
@@ -76,6 +77,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
     private GripBarBase mGripBar;
     private boolean mIsHorizontal;
     private String mDragEventId;
+    private String mHandlePosition;
     private float mSnapThreshold;
     private float mDragStart;
     private int mState = 0;
@@ -117,9 +119,10 @@ public class GripBarViewController extends DecorPanelControllerBase implements
         if (view instanceof GripBarBase gripBar) {
             mGripBar = gripBar;
         } else {
-            throw new RuntimeException("GripBarViewController mush have a gripBar view");
+            throw new RuntimeException("GripBarViewController must have a GripBarBase view");
         }
         mGripBar.addGripBarEventHandlers(this);
+        mGripBar.setHandlePosition(mIsHorizontal, mHandlePosition);
         return mGripBar;
     }
 
@@ -127,6 +130,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
         mDragEventId = metadata.getStringConfiguration(EVENT_ID_TAG);
         mIsHorizontal = Integer.parseInt(
                 metadata.getStringConfiguration(ORIENTATION_TAG)) == 1;
+        mHandlePosition = metadata.getStringConfiguration(HANDLEPOSITION_TAG);
         mSnapThreshold = Integer.parseInt(
                 metadata.getStringConfiguration(SNAPTHRESHOLD_TAG));
         mBreakPoints.clear();

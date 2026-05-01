@@ -76,6 +76,15 @@ public abstract class GripBarBase extends ConstraintLayout {
         mGripBarEventHandlers = new ArrayList<>();
     }
 
+    /**
+     * Overridable method to help set the handle bar position depending on the grip orientation
+     * and position attribute.
+     */
+    public void setHandlePosition(boolean isHorizontal,
+            @Nullable String handleBarPositionString) {
+        // no-op - child implementations may optionally implement this method
+    }
+
     private boolean onTouchEvent(View v, MotionEvent event) {
         if (mGestureDetector.onTouchEvent(event)) {
             return true;
