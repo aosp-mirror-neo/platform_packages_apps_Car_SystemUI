@@ -28,6 +28,7 @@ import com.android.car.scalableui.model.Focus
 import com.android.car.scalableui.model.GravityVariant
 import com.android.car.scalableui.model.PanelControllerMetadata
 import com.android.car.scalableui.model.Role
+import com.android.car.scalableui.model.Scale
 import com.android.car.scalableui.model.Variant
 import com.android.car.scalableui.panel.Panel
 import com.android.car.scalableui.panel.PanelUpdatePublisher
@@ -64,6 +65,7 @@ open class SysUIPanel @AssistedInject constructor(
     private var displayId = 0
     private var cornerRadius = Corner.DEFAULT_CORNER
     private var insets = Insets.NONE
+    private var scale = Scale.DEFAULT_SCALE
     private var panelControllerMetadata: PanelControllerMetadata? = null
     private var gravity: Int = Gravity.NO_GRAVITY
 
@@ -202,6 +204,13 @@ open class SysUIPanel @AssistedInject constructor(
 
     override fun getInsets() = insets
 
+    override fun getScale() = scale
+
+    override fun setScale(scale: Scale) {
+        this.scale = scale
+        panelUpdateObserver?.postScale(panelId, scale)
+    }
+
     override fun getGravity() = gravity
 
     override fun setGravity(gravity: Int) {
@@ -300,6 +309,7 @@ open class SysUIPanel @AssistedInject constructor(
             it.postCornerRadius(panelId, variant?.cornerRadius ?: cornerRadius)
             it.postBounds(panelId, variant?.bounds ?: bounds)
             it.postInsets(panelId, variant?.insets ?: insets)
+            it.postScale(panelId, variant?.scale ?: scale)
             val gravityVariant = variant as? GravityVariant
             val targetGravity = gravityVariant?.gravity ?: if (variant == null) {
                 gravity
@@ -337,6 +347,7 @@ open class SysUIPanel @AssistedInject constructor(
                 "\n, isVisible=$isVisible" +
                 "\n, alpha=$alpha" +
                 "\n, insets=$insets" +
+                "\n, scale=$scale" +
                 "\n, metaData=$panelControllerMetadata" +
                 "\n, cornerRadius=$cornerRadius}")
     }

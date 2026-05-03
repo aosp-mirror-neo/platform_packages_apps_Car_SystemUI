@@ -24,6 +24,7 @@ import androidx.annotation.Nullable;
 
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 
 /**
  * Defines a contract for components that need to be notified about updates to a panel
@@ -115,10 +116,20 @@ public interface PanelUpdateConsumer {
      * Returns the last known gravity value for a given panel ID.
      *
      * @param panelId The ID of the panel to query.
-     * @return The last known gravity value for the panel, or {@code null} if no gravity has been
+     * @return The last known gravity value for the panel, or No_Gravity if no gravity has been
      * recorded yet or the panel ID is unknown.
      */
     int getGravity(@NonNull String panelId);
+
+    /**
+     * Returns the last known scale for a given panel ID.
+     *
+     * @param panelId The ID of the panel to query.
+     * @return The last known {@link Scale} for the panel, or {@code null} if the panel ID is
+     * unknown.
+     */
+    @Nullable
+    Scale getScale(@NonNull String panelId);
 
     /**
      * Callback interface for receiving notifications about panel updates.
@@ -193,6 +204,16 @@ public interface PanelUpdateConsumer {
          * @param gravity The new (or last known replayed) gravity of the panel.
          */
         default void onGravityChange(@NonNull String panelId, int gravity) {
+        }
+
+        /**
+         * Called when the panel's scale is updated.
+         *
+         * @param panelId The associated panelId for the scale change.
+         * @param scale   The new (or last known replayed) scale of the panel.
+         */
+        default void onScaleChange(@NonNull String panelId, @NonNull Scale scale) {
+            // Default implementation does nothing, allowing selective overriding.
         }
     }
 }

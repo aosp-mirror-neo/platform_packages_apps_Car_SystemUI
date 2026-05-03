@@ -28,6 +28,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 
 import java.util.HashMap;
@@ -51,6 +52,7 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
      * Stores a set of {@link PanelUpdateCallback} listeners for each panel ID.
      * Uses a {@link LinkedHashSet} to maintain insertion order and uniqueness of callbacks.
      */
+    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     private final Map<String, LinkedHashSet<PanelUpdateCallback>> mPanelUpdateListenersPerPanelMap =
             new HashMap<>();
     /**
@@ -75,7 +77,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void registerCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback) {
         synchronized (mPanelUpdateListenersPerPanelMap) {
             LinkedHashSet<PanelUpdateCallback> callbacks =
@@ -114,11 +115,15 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
 
             int gravity = getGravity(panelId);
             callback.onGravityChange(panelId, gravity);
+
+            Scale scale = getScale(panelId);
+            if (scale != null) {
+                callback.onScaleChange(panelId, scale);
+            }
         }
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void unregisterCallback(@NonNull PanelUpdateCallback callback) {
         synchronized (mPanelUpdateListenersPerPanelMap) {
             for (Map.Entry<String, LinkedHashSet<PanelUpdateCallback>> entry :
@@ -129,7 +134,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void unregisterCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback) {
         synchronized (mPanelUpdateListenersPerPanelMap) {
             LinkedHashSet<PanelUpdateCallback> callbacksSet =
@@ -146,7 +150,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postBounds(String panelId, Rect bounds) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -164,7 +167,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postAlpha(String panelId, float alpha) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -182,7 +184,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postCornerRadius(String panelId, Corner radius) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -200,7 +201,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postVisibility(String panelId, boolean isVisible) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -218,7 +218,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postInsets(String panelId, Insets insets) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -236,7 +235,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postControllerMetadata(String panelId, PanelControllerMetadata metadata) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -245,7 +243,6 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     public void postGravity(String panelId, int gravity) {
         PanelState panelState =
                 mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
@@ -259,6 +256,23 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
             }
             mMainThreadHandler.post(() ->
                     callbacks.forEach(cb -> cb.onGravityChange(panelId, gravity)));
+        }
+    }
+
+    @Override
+    public void postScale(String panelId, Scale scale) {
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
+        panelState.setScale(scale);
+        mLastKnownPanelState.put(panelId, panelState);
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onScaleChange(panelId, scale)));
         }
     }
 
@@ -321,6 +335,15 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
         return Gravity.NO_GRAVITY;
     }
 
+    @Override
+    @Nullable
+    public Scale getScale(@NonNull String panelId) {
+        if (mLastKnownPanelState.get(panelId) != null) {
+            return mLastKnownPanelState.get(panelId).getScale();
+        }
+        return null;
+    }
+
     /**
      * Internal data class to hold the last known state of a panel.
      */
@@ -337,6 +360,8 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
         @Nullable
         private PanelControllerMetadata mMetadata;
         private int mGravity = Gravity.NO_GRAVITY;
+        @Nullable
+        private Scale mScale;
 
         @Nullable
         Float getAlpha() {
@@ -397,6 +422,15 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
 
         void setGravity(int gravity) {
             mGravity = gravity;
+        }
+
+        @Nullable
+        Scale getScale() {
+            return mScale;
+        }
+
+        void setScale(@Nullable Scale scale) {
+            mScale = scale;
         }
     }
 

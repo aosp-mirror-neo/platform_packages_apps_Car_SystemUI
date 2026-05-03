@@ -32,6 +32,7 @@ import androidx.test.filters.SmallTest;
 
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.utils.os.FakeHandler;
@@ -77,6 +78,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         boolean testVisibility = true;
         Insets testInsets = Insets.of(1, 2, 3, 4);
         int testGravity = Gravity.CENTER;
+        Scale testScale = new Scale(2.0f, 3.0f);
 
         mPanelUpdateManager.postBounds(TEST_PANEL_ID_1, testBounds);
         mPanelUpdateManager.postAlpha(TEST_PANEL_ID_1, testAlpha);
@@ -84,6 +86,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         mPanelUpdateManager.postVisibility(TEST_PANEL_ID_1, testVisibility);
         mPanelUpdateManager.postInsets(TEST_PANEL_ID_1, testInsets);
         mPanelUpdateManager.postGravity(TEST_PANEL_ID_1, testGravity);
+        mPanelUpdateManager.postScale(TEST_PANEL_ID_1, testScale);
         mPanelUpdateManager.postControllerMetadata(TEST_PANEL_ID_1, mMockMetadata);
         mMainHandler.dispatchQueuedMessages();
 
@@ -98,6 +101,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         verify(mMockCallback1).onVisibilityChange(TEST_PANEL_ID_1, testVisibility);
         verify(mMockCallback1).onInsetsChange(TEST_PANEL_ID_1, testInsets);
         verify(mMockCallback1).onGravityChange(TEST_PANEL_ID_1, testGravity);
+        verify(mMockCallback1).onScaleChange(TEST_PANEL_ID_1, testScale);
     }
 
     @Test
@@ -167,6 +171,17 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
     }
 
     @Test
+    public void postScale_notifiesRegisteredCallbacks() {
+        mPanelUpdateManager.registerCallback(TEST_PANEL_ID_1, mMockCallback1);
+        Scale testScale = new Scale(1.5f, 2.5f);
+
+        mPanelUpdateManager.postScale(TEST_PANEL_ID_1, testScale);
+        mMainHandler.dispatchQueuedMessages();
+
+        verify(mMockCallback1).onScaleChange(TEST_PANEL_ID_1, testScale);
+    }
+
+    @Test
     public void unregisterCallback_singleArgument_stopsNotifications() {
         mPanelUpdateManager.registerCallback(TEST_PANEL_ID_1, mMockCallback1);
         mPanelUpdateManager.registerCallback(TEST_PANEL_ID_2, mMockCallback1);
@@ -231,6 +246,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         boolean testVisibility = true;
         Insets testInsets = Insets.of(1, 2, 3, 4);
         int testGravity = Gravity.CENTER;
+        Scale testScale = new Scale(1.2f, 3.4f);
 
         mPanelUpdateManager.postBounds(TEST_PANEL_ID_1, testBounds);
         mPanelUpdateManager.postAlpha(TEST_PANEL_ID_1, testAlpha);
@@ -238,6 +254,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         mPanelUpdateManager.postVisibility(TEST_PANEL_ID_1, testVisibility);
         mPanelUpdateManager.postInsets(TEST_PANEL_ID_1, testInsets);
         mPanelUpdateManager.postGravity(TEST_PANEL_ID_1, testGravity);
+        mPanelUpdateManager.postScale(TEST_PANEL_ID_1, testScale);
         mPanelUpdateManager.postControllerMetadata(TEST_PANEL_ID_1, mMockMetadata);
 
         assertThat(mPanelUpdateManager.getBounds(TEST_PANEL_ID_1)).isEqualTo(testBounds);
@@ -246,6 +263,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         assertThat(mPanelUpdateManager.isVisible(TEST_PANEL_ID_1)).isEqualTo(testVisibility);
         assertThat(mPanelUpdateManager.getInsets(TEST_PANEL_ID_1)).isEqualTo(testInsets);
         assertThat(mPanelUpdateManager.getGravity(TEST_PANEL_ID_1)).isEqualTo(testGravity);
+        assertThat(mPanelUpdateManager.getScale(TEST_PANEL_ID_1)).isEqualTo(testScale);
         assertThat(mPanelUpdateManager.getPanelControllerMetadata(TEST_PANEL_ID_1)).isEqualTo(
                 mMockMetadata);
     }
@@ -257,6 +275,7 @@ public class ScalableUIPanelUpdateImplTest extends CarSysuiTestCase {
         assertThat(mPanelUpdateManager.getCornerRadius(TEST_PANEL_ID_1)).isNull();
         assertThat(mPanelUpdateManager.isVisible(TEST_PANEL_ID_1)).isNull();
         assertThat(mPanelUpdateManager.getInsets(TEST_PANEL_ID_1)).isNull();
+        assertThat(mPanelUpdateManager.getScale(TEST_PANEL_ID_1)).isNull();
         assertThat(mPanelUpdateManager.getPanelControllerMetadata(TEST_PANEL_ID_1)).isNull();
         assertThat(mPanelUpdateManager.getGravity(TEST_PANEL_ID_1)).isEqualTo(Gravity.NO_GRAVITY);
     }
