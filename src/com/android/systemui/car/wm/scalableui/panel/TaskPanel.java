@@ -235,7 +235,7 @@ public final class TaskPanel extends SysUIPanel {
         super.initInternal();
         mCarServiceProvider.addListener(
                 car -> {
-                    logIfDebuggable("On car connected:" + this);
+                    logIfDebuggable(() -> "On car connected:" + this);
                     mCarActivityManager = car.getCarManager(CarActivityManager.class);
                     trySetPersistentActivity();
                     trySetRootTaskLaunchBehavior();
@@ -245,7 +245,7 @@ public final class TaskPanel extends SysUIPanel {
                 new RootTaskStackListener() {
                     @Override
                     public void onRootTaskStackAppeared(@NonNull RootTaskStack rootTaskStack) {
-                        logIfDebuggable(getPanelId() + ", onRootTaskStackAppeared "
+                        logIfDebuggable(() -> getPanelId() + ", onRootTaskStackAppeared "
                                 + rootTaskStack);
                         mRootTaskStack = rootTaskStack;
                         trySetPersistentActivity();
@@ -281,7 +281,8 @@ public final class TaskPanel extends SysUIPanel {
                                     mTaskPanelInfoRepository.getLastTopTaskOnPanel(getPanelId());
                             if (lastTask != null) {
                                 mWasRootTaskPreviouslyNonEmpty = false;
-                                logIfDebuggable("onRootTaskStackInfoChanged - " + getPanelId());
+                                logIfDebuggable(
+                                        () -> "onRootTaskStackInfoChanged - " + getPanelId());
                                 handlePanelEmpty(lastTask);
                             }
                         } else {
@@ -291,7 +292,7 @@ public final class TaskPanel extends SysUIPanel {
 
                     @Override
                     public void onRootTaskStackDestroyed(@NonNull RootTaskStack rootTaskStack) {
-                        logIfDebuggable(getPanelId() + ", onRootTaskStackDestroyed "
+                        logIfDebuggable(() -> getPanelId() + ", onRootTaskStackDestroyed "
                                 + rootTaskStack);
                         mAutoCaptionController.removeCaptionRegion(rootTaskStack);
                         mRootTaskStack = null;
@@ -301,7 +302,7 @@ public final class TaskPanel extends SysUIPanel {
                     public void onTaskAppeared(ActivityManager.RunningTaskInfo taskInfo,
                             SurfaceControl leash) {
 
-                        logIfDebuggable("onTaskAppeared: " + taskInfo.taskId);
+                        logIfDebuggable(() -> "onTaskAppeared: " + taskInfo.taskId);
                         mIsRootTaskEmptyReported = false;
                         mTopTaskPackageName = mPanelUtils.getTaskPackageName(taskInfo);
                         if (mTopTaskPackageName == null) {
@@ -310,7 +311,7 @@ public final class TaskPanel extends SysUIPanel {
                             return;
                         }
                         if (mCurrentRetryCount > 0) {
-                            logIfDebuggable("onTaskAppeared: Resetting retry count.");
+                            logIfDebuggable(() -> "onTaskAppeared: Resetting retry count.");
                             mCurrentRetryCount = 0;
                         }
                         mAutoTaskStackHelper.setTaskUntrimmableIfNeeded(getPanelId(), taskInfo);
@@ -328,7 +329,7 @@ public final class TaskPanel extends SysUIPanel {
                     @Override
                     public void onTaskVanished(ActivityManager.RunningTaskInfo taskInfo) {
                         logIfDebuggable(
-                                "onTaskVanished: " + taskInfo.taskId + " isRootTaskEmpty(): "
+                                () -> "onTaskVanished: " + taskInfo.taskId + " isRootTaskEmpty(): "
                                         + isRootTaskEmpty());
                         mTaskPanelInfoRepository.onTaskVanishedOnPanel(getPanelId(), taskInfo);
                     }
@@ -340,7 +341,7 @@ public final class TaskPanel extends SysUIPanel {
                         //  intermediate/transient app-tasks.
                         // TODO(b/500484908): Introduce a scalableUI event with back, rather than
                         //  using SYSTEM_TASK_PANEL_EMPTY_EVENT_ID.
-                        logIfDebuggable("moveRootTaskToBack: " + taskInfo.taskId);
+                        logIfDebuggable(() -> "moveRootTaskToBack: " + taskInfo.taskId);
                         reportTaskPanelEmpty(taskInfo);
                     }
                 });
@@ -361,7 +362,7 @@ public final class TaskPanel extends SysUIPanel {
             return;
         }
         mIsRootTaskEmptyReported = true;
-        logIfDebuggable(
+        logIfDebuggable(() ->
                 "reportTaskPanelEmpty for TaskPanel" + getPanelId() + ",  forTask " + taskInfo);
         mEventDispatcher.executeEvent(new Event.Builder(
                 SYSTEM_TASK_PANEL_EMPTY_EVENT_ID)
@@ -375,34 +376,36 @@ public final class TaskPanel extends SysUIPanel {
         Restart restart = panelState.getRestart();
         if (mCurrentRetryCount < restart.getMaxRetry()) {
             long delay = (long) (INITIAL_RETRY_DELAY_MS * Math.pow(2, mCurrentRetryCount));
-            logIfDebuggable("scheduleRestartAttempt: Attempt " + (mCurrentRetryCount + 1)
+            logIfDebuggable(() -> "scheduleRestartAttempt: Attempt " + (mCurrentRetryCount + 1)
                     + " of " + restart.getMaxRetry() + " with delay " + delay + "ms.");
             getShellMainExecutor().executeDelayed(() -> {
                 if (restart.getPolicy().equals(RESTART_POLICY_DEFAULT)) {
                     UserHandle targetUser = getTargetUser();
-                    logIfDebuggable("scheduleRestartAttempt: Restarting as user " + targetUser
-                            + " with DEFAULT policy.");
+                    logIfDebuggable(
+                            () -> "scheduleRestartAttempt: Restarting as user " + targetUser
+                                    + " with DEFAULT policy.");
                     mContext.startActivityAsUser(getDefaultIntent(), targetUser);
                 } else if (restart.getPolicy().equals(RESTART_POLICY_LAST)) {
                     UserHandle targetUser = getTargetUser();
-                    logIfDebuggable("scheduleRestartAttempt: Restarting as user " + targetUser
-                            + " with LAST policy.");
+                    logIfDebuggable(
+                            () -> "scheduleRestartAttempt: Restarting as user " + targetUser
+                                    + " with LAST policy.");
                     mContext.startActivityAsUser(taskInfo.baseIntent, targetUser);
                 }
                 getShellMainExecutor().executeDelayed(() -> {
                     if (isRootTaskEmpty()) {
                         logIfDebuggable(
-                                "scheduleRestartAttempt: Restart failed, trying again.");
+                                () -> "scheduleRestartAttempt: Restart failed, trying again.");
                         mCurrentRetryCount++;
                         scheduleRestartAttempt(taskInfo);
                     } else {
-                        logIfDebuggable("scheduleRestartAttempt: Restart successful.");
+                        logIfDebuggable(() -> "scheduleRestartAttempt: Restart successful.");
                     }
                 }, CHECK_RESTART_SUCCESS_DELAY_MS);
             }, delay);
         } else {
             logIfDebuggable(
-                    "scheduleRestartAttempt: Max retries reached, sending empty event.");
+                    () -> "scheduleRestartAttempt: Max retries reached, sending empty event.");
             mEventDispatcher.executeEvent(new Event.Builder(
                     SYSTEM_TASK_PANEL_EMPTY_EVENT_ID)
                     .setPanelId(getPanelId()).build());
@@ -491,7 +494,7 @@ public final class TaskPanel extends SysUIPanel {
     @VisibleForTesting
     void updateDecors(@NonNull AutoSurfaceTransaction autoSurfaceTransaction,
             @Nullable Variant variant, Map<String, View> decorViewMap) {
-        logIfDebuggable("Update " + getPanelId() + " decors, with variant" + variant);
+        logIfDebuggable(() -> "Update " + getPanelId() + " decors, with variant" + variant);
         if (!mFlagManager.isEnabled(Flag.EnableDecor)) {
             return;
         }
@@ -504,10 +507,10 @@ public final class TaskPanel extends SysUIPanel {
                 ? getCurrentDecors()
                 : variant.getDecors();
 
-        logIfDebuggable("Update " + getPanelId() + " decors, with decors" + decors);
+        logIfDebuggable(() -> "Update " + getPanelId() + " decors, with decors" + decors);
 
         decors.forEach((id, decor) -> {
-            logIfDebuggable("Create decor " + id);
+            logIfDebuggable(() -> "Create decor " + id);
             View view = decorViewMap.get(id);
             if (view != null) {
                 AutoDecor autoDecor = mExistingAutoDecors.getOrDefault(id,
@@ -527,7 +530,7 @@ public final class TaskPanel extends SysUIPanel {
                 mExistingAutoDecors.entrySet().stream()
                         .filter(entry -> !decors.containsKey(entry.getKey()))
                         .peek(entry -> {
-                            logIfDebuggable("Remove decor" + entry.getKey());
+                            logIfDebuggable(() -> "Remove decor" + entry.getKey());
                             mAutoDecorManager.removeAutoDecor(entry.getValue());
                         })
                         .collect(Collectors.toSet());
@@ -568,7 +571,8 @@ public final class TaskPanel extends SysUIPanel {
         Map<String, View> decorViewMap = getDecorViewMap(/* variant= */ null);
         super.refreshTheme();
         getShellMainExecutor().execute(() -> {
-            logThreadIfDebuggable(getPanelId() + ", refreshTheme", Thread.currentThread());
+            logThreadIfDebuggable(
+                    () -> getPanelId() + ", refreshTheme", Thread.currentThread());
             mExistingAutoDecors.forEach((id, autoDecor) -> {
                 mAutoDecorManager.removeAutoDecor(autoDecor);
             });
@@ -621,7 +625,7 @@ public final class TaskPanel extends SysUIPanel {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         autoTaskStackTransaction.sendPendingIntent(pendingIntent, defaultIntent,
                 options.toBundle());
-        logIfDebuggable("setBaseIntent:" + this);
+        logIfDebuggable(() -> "setBaseIntent:" + this);
         Trace.endSection();
     }
 
@@ -715,7 +719,7 @@ public final class TaskPanel extends SysUIPanel {
     @Override
     public void setTaskToolbarBounds(@NonNull Rect bounds) {
         if (!mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
-            logIfDebuggable("Task toolbar is disabled, not setting bounds");
+            logIfDebuggable(() -> "Task toolbar is disabled, not setting bounds");
             return;
         }
         if (bounds.isEmpty() && !getBounds().isEmpty()) {
@@ -725,7 +729,7 @@ public final class TaskPanel extends SysUIPanel {
         }
         mTaskToolbarBounds = bounds;
         mRelativeToolbarBounds = getRelativeBounds(bounds, getBounds());
-        logIfDebuggable("mRelativeToolbarBounds: " + mRelativeToolbarBounds);
+        logIfDebuggable(() -> "mRelativeToolbarBounds: " + mRelativeToolbarBounds);
         setupTaskToolbar(mRootTaskStack, mRelativeToolbarBounds);
     }
 
@@ -812,7 +816,7 @@ public final class TaskPanel extends SysUIPanel {
                     "AutoSurfaceTransaction and SurfaceControl.Transaction cannot both be null");
         }
         super.updateInternal(autoSurfaceTransaction, tx, variant, updateChildren);
-        logIfDebuggable(
+        logIfDebuggable(() ->
                 "update TaskPanel:" + getPanelId() + ", updateChildren =" + updateChildren + ", "
                         + "variant" + variant);
         int taskId = getRootTaskId();
@@ -920,7 +924,7 @@ public final class TaskPanel extends SysUIPanel {
             @Nullable PanelControllerMetadata panelControllerMetadata) {
         if (Objects.equals(getPanelControllerMetadata(), panelControllerMetadata)
                 && mTaskPanelController != null) {
-            logIfDebuggable(getPanelId() + ": PanelControllerMetadata unchanged."
+            logIfDebuggable(() -> getPanelId() + ": PanelControllerMetadata unchanged."
                     + panelControllerMetadata);
             return;
         }
@@ -943,19 +947,19 @@ public final class TaskPanel extends SysUIPanel {
     @SuppressLint("MissingPermission")
     private void trySetPersistentActivity() {
         if (mCarActivityManager == null || mRootTaskStack == null) {
-            logIfDebuggable("mCarActivityManager or mRootTaskStack is null, [" + getPanelId() + ","
-                    + mCarActivityManager + ", " + mRootTaskStack + "]");
+            logIfDebuggable(() -> "mCarActivityManager or mRootTaskStack is null, [" + getPanelId()
+                    + "," + mCarActivityManager + ", " + mRootTaskStack + "]");
             return;
         }
 
         if (getRole() != null && (getRole().getPersistedActivities() == null
                 || getRole().getPersistedActivities().length == 0)) {
-            logIfDebuggable("Persistent Activities is empty, [" + getPanelId() + "]");
+            logIfDebuggable(() -> "Persistent Activities is empty, [" + getPanelId() + "]");
             return;
         }
 
         if (mIsLaunchRoot) {
-            logIfDebuggable("mIsLaunchRoot is true, [" + getPanelId() + "]");
+            logIfDebuggable(() -> "mIsLaunchRoot is true, [" + getPanelId() + "]");
             return;
         }
 
@@ -975,13 +979,13 @@ public final class TaskPanel extends SysUIPanel {
     @SuppressLint("MissingPermission")
     void trySetRootTaskLaunchBehavior() {
         if (mCarActivityManager == null || mRootTaskStack == null) {
-            logIfDebuggable("mCarActivityManager or mRootTaskStack is null, [" + getPanelId() + ","
-                    + mCarActivityManager + ", " + mRootTaskStack + "]");
+            logIfDebuggable(() -> "mCarActivityManager or mRootTaskStack is null, [" + getPanelId()
+                    + "," + mCarActivityManager + ", " + mRootTaskStack + "]");
             return;
         }
 
         if (getPanelState() == null || getPanelState().getTaskBehavior() == null) {
-            logIfDebuggable("PanelState or PanelState TaskBehavior is null, ["
+            logIfDebuggable(() -> "PanelState or PanelState TaskBehavior is null, ["
                     + getPanelId() + "]");
             return;
         }
@@ -1037,7 +1041,7 @@ public final class TaskPanel extends SysUIPanel {
         if (!mFlagManager.isEnabled(Flag.DisplayCompatibilityAutoDecorSafeRegion)) {
             return;
         }
-        logIfDebuggable("setupToolbarRegion: " + getPanelId());
+        logIfDebuggable(() -> "setupToolbarRegion: " + getPanelId());
         if (mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
             logVerbose("Skip setting up the toolbar");
             return;
@@ -1092,7 +1096,7 @@ public final class TaskPanel extends SysUIPanel {
                     + rootTaskStack + ", " + taskToolBarController);
             return;
         }
-        logIfDebuggable("setCaptionRegion" + rootTaskStack
+        logIfDebuggable(() -> "setCaptionRegion" + rootTaskStack
                 + ", taskToolbarBounds " + taskToolbarBounds
                 + ", taskToolBarController" + taskToolBarController
         );

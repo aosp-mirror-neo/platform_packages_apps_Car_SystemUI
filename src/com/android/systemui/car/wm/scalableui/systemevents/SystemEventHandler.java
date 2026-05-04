@@ -77,6 +77,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.inject.Inject;
@@ -128,7 +129,7 @@ public class SystemEventHandler implements CoreStartable,
             new CarUserManager.UserLifecycleListener() {
                 @Override
                 public void onEvent(@NonNull CarUserManager.UserLifecycleEvent event) {
-                    logIfDebuggable("on User event = " + event);
+                    logIfDebuggable(() -> "on User event = " + event);
                     if (event.getUserHandle().isSystem()) {
                         Log.i(TAG, "Ignore system event");
                         return;
@@ -294,12 +295,14 @@ public class SystemEventHandler implements CoreStartable,
         boolean isUserSetupInProgress =
                 mCarDeviceProvisionedController.isCurrentUserSetupInProgress();
         if (isUserSetupInProgress != mIsUserSetupInProgress || force) {
-            logIfDebuggable("User setup state changed setupInProgress=" + isUserSetupInProgress);
+            logIfDebuggable(
+                    () -> "User setup state changed setupInProgress=" + isUserSetupInProgress);
             mIsUserSetupInProgress = isUserSetupInProgress;
             notifySuwStateEvent();
             if (mUserManager.isUserUnlocked(mUserTracker.getUserId())
                     && shouldResetPanels()) {
-                logIfDebuggable("Resetting panels during user setup state change");
+                logIfDebuggable(
+                        () -> "Resetting panels during user setup state change");
                 StateManager.handlePanelReset();
                 addUserFlag(mUserTracker.getUserId(), USER_FLAG_RESET);
             }
@@ -353,11 +356,11 @@ public class SystemEventHandler implements CoreStartable,
         int userId = userHandle.getIdentifier();
 
         if (shouldResetPanels()) {
-            logIfDebuggable("Resetting panels during user unlock");
+            logIfDebuggable(() -> "Resetting panels during user unlock");
             StateManager.handlePanelReset();
             addUserFlag(userId, USER_FLAG_RESET);
         } else {
-            logIfDebuggable("Received user unlock while user is not setup");
+            logIfDebuggable(() ->"Received user unlock while user is not setup");
         }
 
         if (isSecondaryMUMDScalableUIEnabled()) {
@@ -388,7 +391,7 @@ public class SystemEventHandler implements CoreStartable,
                 Log.w(TAG, "SUW not currently available for user " + userId);
                 return;
             }
-            logIfDebuggable("Launch SUW intent for non-setup user");
+            logIfDebuggable(() ->"Launch SUW intent for non-setup user");
             mContext.startActivityAsUser(suwIntent,
                     mUserTracker.getUserHandle());
             addUserFlag(mUserTracker.getUserId(), USER_FLAG_SUW_LAUNCHED);
@@ -524,9 +527,9 @@ public class SystemEventHandler implements CoreStartable,
         return (mUserFlags.get(userId) & flag) != 0;
     }
 
-    private static void logIfDebuggable(String msg) {
+    private static void logIfDebuggable(Supplier<String> msg) {
         if (DEBUG) {
-            Log.d(TAG, msg);
+            Log.d(TAG, msg.get());
         }
     }
 

@@ -27,6 +27,7 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.DecorPanelController;
 
 import java.util.Map;
+import java.util.function.Supplier;
 
 import javax.inject.Provider;
 
@@ -67,7 +68,7 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
     @NonNull
     protected View initView() {
         View view = mViewProvider.get();
-        logIfDebuggable("Get View " + view + ", with panel provider " + mViewProvider);
+        logIfDebuggable(() -> "Get View " + view + ", with panel provider " + mViewProvider);
         return view;
     }
 
@@ -80,14 +81,14 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
     @NonNull
     public View getView() {
         mView = mView == null ? initView() : mView;
-        logIfDebuggable("getView =" + mView);
+        logIfDebuggable(() -> "getView =" + mView);
         return mView;
     }
 
     @Override
     public void destroy() {
         mView = null;
-        logIfDebuggable(mPanelId + ", getView =" + mView);
+        logIfDebuggable(() -> mPanelId + ", getView =" + mView);
     }
 
     @Override
@@ -95,9 +96,9 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
         mView = initView();
     }
 
-    protected void logIfDebuggable(String msg) {
+    protected void logIfDebuggable(Supplier<String> msg) {
         if (DEBUG) {
-            Log.d(TAG, mPanelId + ", " + msg);
+            Log.d(TAG, mPanelId + ", " + msg.get());
         }
     }
 }

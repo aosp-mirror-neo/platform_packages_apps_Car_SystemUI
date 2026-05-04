@@ -74,7 +74,7 @@ public final class MapsPanelController extends BaseTaskPanelController {
         }
         Intent result = TosHelper.maybeReplaceWithTosMapIntent(mContext, mapIntent,
                 com.android.car.tos.R.string.config_tosMapIntent, userId);
-        logIfDebuggable(TAG + ", getDefaultComponent =  " + result);
+        logIfDebuggable(() -> TAG + ", getDefaultComponent =  " + result);
         return result;
     }
 }

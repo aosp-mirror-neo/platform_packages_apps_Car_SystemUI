@@ -93,7 +93,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
 
                 @Override
                 public boolean onSingleTapUp(@NonNull MotionEvent e) {
-                    logIfDebuggable("onclick " + e);
+                    logIfDebuggable(() -> "onclick " + e);
 
                     float value = mIsHorizontal ? e.getRawX() : e.getRawY();
                     int closestIndex = findClosestBreakPointIndex(value);
@@ -130,10 +130,11 @@ public class GripBarViewController extends DecorPanelControllerBase implements
                         float velocityX, float velocityY) {
                     float velocity = mIsHorizontal ? velocityX : velocityY;
                     if (mFlingThreshold < 0 || Math.abs(velocity) < mFlingThreshold) {
-                        logIfDebuggable("onFling did not meet threshold velocity=" + velocity);
+                        logIfDebuggable(() -> "onFling did not meet threshold velocity=" +
+                                velocity);
                         return false;
                     }
-                    logIfDebuggable("onFling velocity=" + velocity);
+                    logIfDebuggable(() -> "onFling velocity=" + velocity);
                     float value = mIsHorizontal ? e2.getRawX() : e2.getRawY();
                     BreakPoint closest = findClosestBreakPointInDirection(value, velocity > 0);
                     dispatchDragEndEvent(value, closest);
@@ -193,7 +194,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
         if (mBreakPoints.size() < 2) {
             throw new RuntimeException("Invalid breakpoints: " + mBreakPoints.size());
         }
-        logIfDebuggable("Parse array: " + this);
+        logIfDebuggable(() -> "Parse array: " + this);
     }
 
     private void dispatchEvent(Event event) {
