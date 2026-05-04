@@ -20,7 +20,7 @@
     android:layout_height="match_parent"
     android:orientation="horizontal"
     android:gravity="center"
-    android:padding="@dimen/minimize_controls_padding">
+    android:paddingBottom="@dimen/minimize_controls_padding">
 
     <LinearLayout
         android:layout_width="match_parent"

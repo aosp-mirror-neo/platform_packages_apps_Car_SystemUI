@@ -16,4 +16,16 @@
   -->
 <resources>
     <dimen name="toolbar_width">69dp</dimen>
+    <!-- toolbar_width + app_panel_padding-->
+    <dimen name="toolbar_width_plus_left_padding">69dp</dimen>
+
+    <!-- Negative value of the width of the grip -->
+    <dimen name="app_panel_grip_right_offset">-36dp</dimen>
+    <!-- Offset to keep the width of the grip the same when the right position goes to 0.
+         This is equal to app_panel_grip_right_offset + app_panel_padding -->
+    <dimen name="app_panel_grip_left_offset_closed">-20dp</dimen>
+
+    <dimen name="minimized_controls_width">436dp</dimen>
+    <!-- (negative) minimized_controls_width / 2 -->
+    <dimen name="minimized_controls_left_offset">-218dp</dimen>
 </resources>
