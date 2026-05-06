@@ -17,7 +17,7 @@
 <resources>
     <dimen name="toolbar_width">69dp</dimen>
     <!-- toolbar_width + app_panel_padding-->
-    <dimen name="toolbar_width_plus_left_padding">69dp</dimen>
+    <dimen name="toolbar_width_plus_left_padding">85dp</dimen>
 
     <!-- Negative value of the width of the grip -->
     <dimen name="app_panel_grip_right_offset">-36dp</dimen>

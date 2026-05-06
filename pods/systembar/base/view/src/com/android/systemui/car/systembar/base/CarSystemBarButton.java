@@ -341,7 +341,10 @@ public class CarSystemBarButton extends LinearLayout
         return mIcon.getAlpha();
     }
 
-    protected Intent getIntent() {
+    /**
+     * Get the intent to be fired upon button press.
+     */
+    public Intent getIntent() {
         if (mSelected) {
             return mSelectedIntent;
         } else {
@@ -349,7 +352,10 @@ public class CarSystemBarButton extends LinearLayout
         }
     }
 
-    protected String getEvent() {
+    /**
+     * Get the event to be fired upon button press.
+     */
+    public String getEvent() {
         if (mSelected) {
             return mSelectedEvent;
         } else {
