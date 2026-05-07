@@ -25,7 +25,7 @@
             bottom="100%"
             right="100%"
             height="@dimen/contextual_bar_height"
-            bottomOffset="@dimen/bottom_system_bar_height_plus_contextual_bar_gap"
+            bottomOffset="@dimen/bottom_system_bar_height_plus_padding"
             rightOffset="@dimen/contextual_bar_gap"/>
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">

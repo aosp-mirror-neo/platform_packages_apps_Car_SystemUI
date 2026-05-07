@@ -17,20 +17,25 @@
     <Restart policy="LAST" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
-        <Layer layer="2"/>
+        <Layer layer="@integer/map_panel_layer"/>
         <Bounds
-            left="@dimen/widget_panel_width"
+            left="0"
             top="0"
-            topOffset="@*android:dimen/status_bar_height"
             bottom="100%"
-            bottomOffset="@*android:dimen/navigation_bar_height"
-            right="100%"
-            rightOffset="40dp"/>
-        <Corner radius="@dimen/map_corner_radius" />
+            right="100%"/>
+        <Insets
+            left="@dimen/widget_panel_width"
+            top="@dimen/top_system_bar_height"
+            right="0"
+            bottom="@dimen/bottom_system_bar_height" />
         <Focus onTransition="false" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
+    </Variant>
+    <Variant id="@+id/opened_overlap_app" parent="@id/base">
+        <Visibility isVisible="true"/>
+        <Insets left="53%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" />
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
@@ -42,10 +47,13 @@
     <Transitions>
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/suw" toVariant="@id/opened"/>
-        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
-        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened_overlap_app" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/opened_overlap_app"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened_overlap_app" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/opened_overlap_app" toVariant="@id/opened"/>
+
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened_overlap_app" toVariant="@id/opened"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened" toVariant="@id/opened_overlap_app"/>
 
         <!-- User Switch -->
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/userswitch"/>

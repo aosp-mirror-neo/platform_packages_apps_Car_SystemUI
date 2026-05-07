@@ -31,10 +31,23 @@
         android:gravity="center"
         android:orientation="horizontal">
 
+        <com.android.systemui.car.systembar.base.CarSystemBarButton
+            android:id="@+id/home"
+            android:contentDescription="@string/system_bar_home_label"
+            android:visibility="@integer/config_homeButtonVisibility"
+            style="@style/SystemBarButton"
+            systemui:panelNames="@string/config_homePanelVisibilities"
+            systemui:highlightWhenSelected="true"
+            systemui:icon="@drawable/car_ic_home"
+            systemui:intent="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.HOME;launchFlags=0x14000000;end"
+            systemui:systemBarDisableFlags="home"
+            systemui:controller="com.android.systemui.car.systembar.home.HomeButtonController"/>
+
         <com.android.systemui.car.systembar.appgrid.AppGridButton
             android:id="@+id/grid_nav"
             android:contentDescription="@string/system_bar_applications_label"
             style="@style/SystemBarButton"
+            systemui:componentNames="@string/config_appGridComponentName"
             systemui:panelNames="@string/config_appGridPanelVisibilities"
             systemui:highlightWhenSelected="true"
             systemui:icon="@drawable/car_ic_apps"

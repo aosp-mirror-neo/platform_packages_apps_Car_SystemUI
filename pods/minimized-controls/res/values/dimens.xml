@@ -23,5 +23,5 @@
     <dimen name="minimized_controls_app_icon_outline_thickness">2dp</dimen>
     <dimen name="minimized_controls_icon_padding">10dp</dimen>
     <dimen name="minimized_controls_button_padding">16dp</dimen>
-    <dimen name="minimize_controls_padding">16dp</dimen>
+    <dimen name="minimize_controls_padding">24dp</dimen>
 </resources>

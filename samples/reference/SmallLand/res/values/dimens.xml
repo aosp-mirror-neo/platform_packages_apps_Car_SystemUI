@@ -15,5 +15,5 @@
   ~ limitations under the License.
   -->
 <resources>
-    <dimen name="small_land_toolbar_width">69dp</dimen>
+    <dimen name="toolbar_width">69dp</dimen>
 </resources>

@@ -16,4 +16,5 @@
 -->
 <resources>
     <string name="config_homePanelVisibilities" translatable="false"></string>
+    <integer name="config_homeButtonVisibility">0</integer>
 </resources>

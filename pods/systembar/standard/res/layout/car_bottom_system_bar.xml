@@ -35,6 +35,7 @@
         <com.android.systemui.car.systembar.base.CarSystemBarButton
             android:id="@+id/home"
             android:contentDescription="@string/system_bar_home_label"
+            android:visibility="@integer/config_homeButtonVisibility"
             style="@style/SystemBarButton"
             systemui:componentNames="@string/config_homeComponentName"
             systemui:panelNames="@string/config_homePanelVisibilities"
@@ -159,6 +160,7 @@
         <com.android.systemui.car.systembar.base.CarSystemBarButton
             android:id="@+id/home"
             android:contentDescription="@string/system_bar_home_label"
+            android:visibility="@integer/config_homeButtonVisibility"
             style="@style/SystemBarButton"
             systemui:componentNames="@string/config_homeComponentName"
             systemui:highlightWhenSelected="true"

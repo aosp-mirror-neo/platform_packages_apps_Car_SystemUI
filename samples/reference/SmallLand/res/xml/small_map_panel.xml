@@ -17,16 +17,17 @@
     <Restart policy="LAST" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
-        <Layer layer="2"/>
+        <Layer layer="@integer/map_panel_layer"/>
         <Bounds
-            left="@dimen/widget_panel_width"
+            left="0"
             top="0"
-            topOffset="@*android:dimen/status_bar_height"
             bottom="100%"
-            bottomOffset="@*android:dimen/navigation_bar_height"
-            right="100%"
-            rightOffset="40dp"/>
-        <Corner radius="@dimen/map_corner_radius" />
+            right="100%"/>
+        <Insets
+            left="@dimen/widget_panel_width"
+            top="@dimen/top_system_bar_height"
+            right="0"
+            bottom="@dimen/bottom_system_bar_height" />
         <Focus onTransition="false" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">

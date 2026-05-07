@@ -17,15 +17,15 @@
     <Restart policy="DEFAULT" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
-        <Layer layer="2"/>
+        <Layer layer="@integer/widget_panel_layer"/>
         <Bounds
             left="0"
             width="@dimen/widget_panel_width"
             top="0"
-            topOffset="@*android:dimen/status_bar_height"
+            topOffset="@dimen/top_system_bar_height_plus_padding"
             bottom="100%"
-            bottomOffset="@*android:dimen/navigation_bar_height" />
-            <Focus onTransition="false" />
+            bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
+        <Focus onTransition="false" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
@@ -41,9 +41,6 @@
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/suw" toVariant="@id/opened"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
-        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
 
         <!-- User Switch -->
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/userswitch"/>
