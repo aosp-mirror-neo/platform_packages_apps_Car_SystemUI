@@ -15,8 +15,6 @@
  */
 package com.android.systemui.car.systembar.passengerhome;
 
-import android.view.View;
-
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController;
@@ -47,9 +45,6 @@ public class PassengerHomeButtonController extends CarSystemBarButtonController 
         super(homeButton, disableController, stateController, userTracker, eventDispatcher,
                 buttonSelectionStateController);
         mCarMUMDUserUtil = carMUMDUserUtil;
-
-        homeButton.setVisibility(
-                mCarMUMDUserUtil.isSecondaryMUMDSystemUI() ? View.VISIBLE : View.GONE);
     }
 
     @AssistedFactory

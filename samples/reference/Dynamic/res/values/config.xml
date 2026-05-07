@@ -17,17 +17,21 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
     <array name="window_states">
         <item>@xml/small_app_panel</item>
+        <item>@xml/small_app_panel_background</item>
         <item>@xml/small_map_panel</item>
         <item>@xml/small_widget_panel</item>
         <item>@xml/assistant_panel</item>
         <item>@xml/suw_panel</item>
         <item>@xml/unreactive_panel</item>
-        <item>@xml/status_bar</item>
-        <item>@xml/nav_bar</item>
+        <item>@xml/top_left_system_bar_panel</item>
+        <item>@xml/top_center_system_bar_panel</item>
+        <item>@xml/top_right_system_bar_panel</item>
+        <item>@xml/bottom_left_system_bar_panel</item>
+        <item>@xml/bottom_center_system_bar_panel</item>
+        <item>@xml/bottom_right_system_bar_panel</item>
         <item>@xml/hun_panel</item>
         <item>@xml/projected_panel</item>
     </array>
 
-
-    <string name="config_homePanelVisibilities" translatable="false">-app_panel;map_panel;widget_panel;-suw_panel;-assistant_panel</string>
+    <string name="config_homePanelVisibilities" translatable="false">-app_panel;-assistant_panel;-panel_calm_mode;-suw_panel;widget_panel;map_panel</string>
 </resources>

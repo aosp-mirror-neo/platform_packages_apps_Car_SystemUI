@@ -13,7 +13,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<DecorPanel id="decor_grip" defaultVariant="@id/closed" controller="@xml/app_panel_grip_controller">
+<DecorPanel id="decor_grip" defaultVariant="@id/closed" controller="@xml/land_app_panel_grip_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grip_bar_panel_layer"/>
         <Corner radius="@dimen/app_panel_corners" />
