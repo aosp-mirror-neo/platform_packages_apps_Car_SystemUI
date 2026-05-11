@@ -17,7 +17,6 @@ package com.android.systemui.car.systembar.controlcenter;
 
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.view.View;
 
 import com.android.systemui.car.flexibleui.CarSystemBarElementController;
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController;
@@ -49,8 +48,6 @@ public class ControlCenterButtonController extends CarSystemBarButtonController 
         super(ccButton, disableController, stateController, userTracker, eventDispatcher,
                 buttonSelectionStateController);
         mCarMUMDUserUtil = carMUMDUserUtil;
-
-        ccButton.setVisibility(shouldBeVisible() ? View.VISIBLE : View.GONE);
     }
 
     @AssistedFactory

@@ -16,11 +16,11 @@
   -->
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
     <array name="window_states">
-        <item>@xml/app_panel</item>
-        <item>@xml/app_panel_grip</item>
-        <item>@xml/app_grid_panel</item>
-        <item>@xml/map_panel</item>
-        <item>@xml/widget_panel</item>
+        <item>@xml/land_app_panel</item>
+        <item>@xml/land_app_panel_grip</item>
+        <item>@xml/land_app_grid_panel</item>
+        <item>@xml/land_map_panel</item>
+        <item>@xml/land_widget_panel</item>
         <item>@xml/assistant_panel</item>
         <item>@xml/suw_panel</item>
         <item>@xml/unreactive_panel</item>
@@ -38,5 +38,5 @@
 
     <string name="config_appGridPanelVisibilities" translatable="false">panel_app_grid</string>
     <string name="config_appGridSelectedClickEvent" translatable="false">close_app_grid</string>
-    <integer name="config_homeButtonVisibility">8</integer>
+    <integer name="config_homeButtonVisibility">2</integer>
 </resources>
