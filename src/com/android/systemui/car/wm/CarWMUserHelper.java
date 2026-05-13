@@ -15,6 +15,9 @@
  */
 package com.android.systemui.car.wm;
 
+import static android.view.Display.DEFAULT_DISPLAY;
+import static android.view.Display.INVALID_DISPLAY;
+
 import android.annotation.NonNull;
 import android.annotation.UserIdInt;
 import android.app.ActivityManager;
@@ -114,6 +117,27 @@ public class CarWMUserHelper {
         }
         List<Display> displays = mCarOccupantZoneManager.getAllDisplaysForOccupant(info);
         return displays.stream().map(Display::getDisplayId).collect(Collectors.toList());
+    }
+
+    /**
+     * Get the main display id currently assigned to this user id. If this is a non-MUMD system,
+     * return default display id.
+     */
+    public int getMainDisplayIdForUser(int userId) {
+        if (!mIsMUMDSystem) {
+            return DEFAULT_DISPLAY;
+        }
+        if (mCarOccupantZoneManager == null) {
+            return INVALID_DISPLAY;
+        }
+        CarOccupantZoneManager.OccupantZoneInfo info =
+                mCarOccupantZoneManager.getOccupantZoneForUser(UserHandle.of(userId));
+        if (info == null) {
+            return INVALID_DISPLAY;
+        }
+        Display mainDisplay = mCarOccupantZoneManager.getDisplayForOccupant(info,
+                CarOccupantZoneManager.DISPLAY_TYPE_MAIN);
+        return mainDisplay != null ? mainDisplay.getDisplayId() : INVALID_DISPLAY;
     }
 
     /**

@@ -21,6 +21,7 @@ import android.content.pm.PackageManager;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
+import com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils;
 
 public class ScalableUIUtils {
 
@@ -31,5 +32,13 @@ public class ScalableUIUtils {
                 && context.getResources().getBoolean(R.bool.config_enableScalableUI)
                 && context.getPackageManager().hasSystemFeature(
                         PackageManager.FEATURE_CAR_SPLITSCREEN_MULTITASKING);
+    }
+
+    public static boolean isDriverMUMDScalableUIEnabled() {
+        return AutoWmShellUtils.isDriverMUMDScalableUIEnabled();
+    }
+
+    public static boolean isSecondaryMUMDScalableUIEnabled() {
+        return AutoWmShellUtils.isSecondaryMUMDScalableUIEnabled();
     }
 }

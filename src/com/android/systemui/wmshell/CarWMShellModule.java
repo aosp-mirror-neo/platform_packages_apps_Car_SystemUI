@@ -30,7 +30,6 @@ import com.android.car.scalableui.manager.StateManager;
 import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.minimizedcontrols.MinimizedControlsModule;
 import com.android.systemui.car.users.CarMUMDUserUtil;
@@ -63,6 +62,8 @@ import com.android.wm.shell.automotive.AutoCaptionController;
 import com.android.wm.shell.automotive.AutoLayoutManager;
 import com.android.wm.shell.automotive.AutoShellModule;
 import com.android.wm.shell.automotive.AutoTaskRepository;
+import com.android.wm.shell.automotive.mumd.host.AutoTransitionHandlerMediator;
+import com.android.wm.shell.automotive.mumd.remote.internal.CarWmShellProxyController;
 import com.android.wm.shell.common.DisplayController;
 import com.android.wm.shell.common.DisplayInsetsController;
 import com.android.wm.shell.common.ShellExecutor;
@@ -238,14 +239,18 @@ public abstract class CarWMShellModule {
             ScalableUIDumpsys scalableUIDumpsys,
             FlagManager flagManager,
             AutoTaskStackHelper autoTaskStackHelper,
-            ShellController shellController) {
+            ShellController shellController,
+            CarWmShellProxyController proxyController,
+            CarWMUserHelper carWMUserHelper,
+            AutoTransitionHandlerMediator autoTransitionHandlerMediator) {
         if (ScalableUIUtils.isScalableUIEnabled(context, flagManager)
                 && panelConfigReaderOptional.isPresent()) {
             return Optional.of(
                     new ScalableUIWMInitializer(context, shellInit,
                             actionConfigReaderOptional.get(),
                             panelConfigReaderOptional.get(), delegate.get(), scalableUIDumpsys,
-                            autoTaskStackHelper, flagManager, shellController));
+                            autoTaskStackHelper, flagManager, shellController,
+                            proxyController, carWMUserHelper, autoTransitionHandlerMediator));
         }
         return Optional.empty();
     }

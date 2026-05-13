@@ -19,6 +19,7 @@ import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.view.WindowManager.TRANSIT_CHANGE;
 import static android.window.TransitionInfo.FLAG_MOVED_TO_TOP;
 
+import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isSecondaryMUMDScalableUIEnabled;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HOME_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_ON_ANIMATION_END_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_CLOSE_EVENT_ID;
@@ -32,6 +33,7 @@ import android.animation.ValueAnimator;
 import android.content.ComponentName;
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
 import android.os.SystemClock;
 import android.text.TextUtils;
@@ -120,6 +122,8 @@ public class PanelTransitionCoordinator {
     private final AutoLayoutManager mAutoLayoutManager;
     private final ShellExecutor mMainExecutor;
     private final CarWMUserHelper mUserHelper;
+    private final Handler mMainHandler;
+    private final boolean mIsSecondaryMUMDScalableUI;
 
     @Inject
     public PanelTransitionCoordinator(AutoTaskStackController autoTaskStackController,
@@ -127,6 +131,7 @@ public class PanelTransitionCoordinator {
             PanelUtils panelUtils,
             AutoLayoutManager autoLayoutManager,
             @ShellMainThread ShellExecutor mainExecutor,
+            @ShellMainThread Handler mainHandler,
             FlagManager flagManager,
             CarWMUserHelper userHelper) {
         mAutoTaskStackController = autoTaskStackController;
@@ -134,8 +139,10 @@ public class PanelTransitionCoordinator {
         mPanelUtils = panelUtils;
         mAutoLayoutManager = autoLayoutManager;
         mMainExecutor = mainExecutor;
+        mMainHandler = mainHandler;
         mFlagManager = flagManager;
         mUserHelper = userHelper;
+        mIsSecondaryMUMDScalableUI = isSecondaryMUMDScalableUIEnabled();
     }
 
     /**
@@ -160,27 +167,54 @@ public class PanelTransitionCoordinator {
         Trace.beginSection(
                 TAG + "#startTransition, windowChanges:" + transaction.hasWindowChanges());
         if (transaction.hasWindowChanges()) {
-            mMainExecutor.execute(() -> {
-                synchronized (mPendingPanelTransactions) {
-                    IBinder transition = mAutoTaskStackController.startTransition(
-                            createAutoTaskStackTransaction(transaction,
-                                    panelIdsToForceCurrentState));
-                    if (transition != null) {
-                        mPendingPanelTransactions.put(transition, transaction);
-                        resetUnpreparedDecorPanel(transaction);
-                    } else {
-                        // This transaction does not result in shell transitions, so it needs to be
-                        // animated directly.
-                        startDirectAnimation(transaction);
-                    }
-                }
-            });
+            AutoTaskStackTransaction ast = createAutoTaskStackTransaction(transaction,
+                    panelIdsToForceCurrentState);
+            // In MUMD ScalableUI, a deadlock can occur if, while handling a host-triggered method
+            // on the proxy, another method of the host is invoked from within the proxy. Most
+            // wm-shell methods are enforced to run on the shell main thread. In this case, while
+            // the host's shell main thread is waiting for a method call to the proxy to finish,
+            // the proxy attempts to post another job back to the host's shell main thread, causing
+            // a deadlock. To avoid this problem, 'startTransition' is posted to the shell main
+            // handler so that it runs in the next queue.
+            if (mIsSecondaryMUMDScalableUI) {
+                mMainHandler.postAtFrontOfQueue(
+                        () -> startTransitionWithWindowChanges(transaction, ast));
+            } else {
+                mMainExecutor.execute(() -> startTransitionWithWindowChanges(transaction, ast));
+            }
         } else {
             // If the transaction does not involve window changes, execute it directly. Posting
             // to the shell main thread could introduce unnecessary latency and visual lag.
             updatePanelSurface(transaction);
         }
         Trace.endSection();
+    }
+
+    private void startTransitionWithWindowChanges(@NonNull PanelTransaction transaction,
+            AutoTaskStackTransaction ast) {
+        IBinder transition = null;
+        // On the Proxy side, a binder call must be sent to the Host side to handle
+        // `startTransition`. If `startTransition` is sent while holding a `synchronized` block,
+        // a deadlock can occur in the `startAnimation` flow, which uses the same pending
+        // transaction. Therefore, we exclude `startTransition` from the `synchronized` block and
+        // apply synchronization only when it is actually being stored in the map. Since the pending
+        // transaction is stored based on the transition token, this should not cause any issue.
+        if (mIsSecondaryMUMDScalableUI) {
+            transition = mAutoTaskStackController.startTransition(ast);
+        }
+        synchronized (mPendingPanelTransactions) {
+            if (!mIsSecondaryMUMDScalableUI) {
+                transition = mAutoTaskStackController.startTransition(ast);
+            }
+            if (transition != null) {
+                mPendingPanelTransactions.put(transition, transaction);
+                resetUnpreparedDecorPanel(transaction);
+            } else {
+                // This transaction does not result in shell transitions, so it needs to be
+                // animated directly.
+                startDirectAnimation(transaction);
+            }
+        }
     }
 
     private void startDirectAnimation(PanelTransaction transaction) {
@@ -669,6 +703,20 @@ public class PanelTransitionCoordinator {
             mPendingPanelTransactions.put(transition, panelTransaction);
         }
         return autoTaskStackTransaction;
+    }
+
+    /**
+     * Checks whether there is an animator associated with the transition.
+     *
+     * @param transition transition passed from host side
+     * @return True if there is an animator for the transition, otherwise return false.
+     */
+    boolean canStartAnimation(IBinder transition) {
+        PanelTransaction panelTransaction;
+        synchronized (mPendingPanelTransactions) {
+            panelTransaction = mPendingPanelTransactions.get(transition);
+        }
+        return panelTransaction != null && !panelTransaction.getAnimators().isEmpty();
     }
 
     /**

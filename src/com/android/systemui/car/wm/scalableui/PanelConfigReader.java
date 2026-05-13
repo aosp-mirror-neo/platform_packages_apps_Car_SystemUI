@@ -78,6 +78,8 @@ public class PanelConfigReader {
      */
     public void init() {
         PanelPool.getInstance().clearPanels();
+        // Clear both the panel and the state.
+        StateManager.clearStates();
         PanelPool.getInstance().setDelegate((id, type) -> {
             if (type == PanelType.DECOR) {
                 return mDecorPanelFactory.create(id);

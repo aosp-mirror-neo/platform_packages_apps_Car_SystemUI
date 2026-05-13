@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.wm.scalableui.panel;
 
+import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_DEFAULT;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REMAIN_IN_SOURCE_ROOT_TASK;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REPARENT_TO_SOURCE_ROOT_TASK;
@@ -37,6 +38,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.Handler;
 import android.os.UserHandle;
 import android.util.ArraySet;
 import android.util.Log;
@@ -65,8 +67,10 @@ import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.AutoCaptionBarViewControllerImpl;
+import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
+import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer;
 import com.android.systemui.car.wm.scalableui.panel.controller.TaskToolbarController;
 import com.android.wm.shell.ShellTaskOrganizer;
@@ -166,7 +170,11 @@ public final class TaskPanel extends SysUIPanel {
     @NonNull
     private final FlagManager mFlagManager;
     @NonNull
+    private final CarWMUserHelper mCarWMUserHelper;
+    @NonNull
     private Rect mRelativeToolbarBounds = new Rect();
+    @NonNull
+    private final Handler mMainHandler;
 
     /** Keeps track of the last known insets of the panel. */
     @Nullable
@@ -187,10 +195,12 @@ public final class TaskPanel extends SysUIPanel {
             AutoLayoutManager autoLayoutManager,
             @ExternalMainThread ShellExecutor mainExecutor,
             @ShellMainThread ShellExecutor shellMainExecutor,
+            @ShellMainThread Handler mainHandler,
             @ShellBackgroundThread ShellExecutor shellBgExecutor,
             AutoSurfaceTransactionFactory autoSurfaceTransactionFactory,
             Optional<PanelUpdatePublisher> panelUpdatePublisherOptional,
             FlagManager flagManager,
+            CarWMUserHelper carWMUserHelper,
             @Assisted String id) {
         super(context, id, panelUpdatePublisherOptional, mainExecutor, shellMainExecutor,
                 shellBgExecutor);
@@ -211,6 +221,8 @@ public final class TaskPanel extends SysUIPanel {
         mAutoLayoutManager = autoLayoutManager;
         mAutoSurfaceTransactionFactory = autoSurfaceTransactionFactory;
         mExistingAutoDecors = new HashMap<>();
+        mCarWMUserHelper = carWMUserHelper;
+        mMainHandler = mainHandler;
     }
 
     /**
@@ -367,10 +379,10 @@ public final class TaskPanel extends SysUIPanel {
             getShellMainExecutor().executeDelayed(() -> {
                 if (restart.getPolicy().equals(RESTART_POLICY_DEFAULT)) {
                     logIfDebuggable("scheduleRestartAttempt: Restarting with DEFAULT policy.");
-                    mContext.startActivityAsUser(getDefaultIntent(), UserHandle.CURRENT);
+                    mContext.startActivityAsUser(getDefaultIntent(), getCurrentUserHandle());
                 } else if (restart.getPolicy().equals(RESTART_POLICY_LAST)) {
                     logIfDebuggable("scheduleRestartAttempt: Restarting with LAST policy.");
-                    mContext.startActivityAsUser(taskInfo.baseIntent, UserHandle.CURRENT);
+                    mContext.startActivityAsUser(taskInfo.baseIntent, getCurrentUserHandle());
                 }
                 getShellMainExecutor().executeDelayed(() -> {
                     if (isRootTaskEmpty()) {
@@ -445,8 +457,20 @@ public final class TaskPanel extends SysUIPanel {
         if (isVisible) {
             setBaseIntent(autoTaskStackTransaction);
         }
-        getShellMainExecutor().execute(
-                () -> mAutoTaskStackController.startTransition(autoTaskStackTransaction));
+        // In MUMD ScalableUI, a deadlock can occur if, while handling a host-triggered method
+        // on the proxy, another method of the host is invoked from within the proxy. Most
+        // wm-shell methods are enforced to run on the shell main thread. In this case, while
+        // the host's shell main thread is waiting for a method call to the proxy to finish,
+        // the proxy attempts to post another job back to the host's shell main thread, causing
+        // a deadlock. To avoid this problem, 'startTransition' is posted to the shell main
+        // handler so that it runs in the next queue.
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            mMainHandler.postAtFrontOfQueue(
+                    () -> mAutoTaskStackController.startTransition(autoTaskStackTransaction));
+        } else {
+            getShellMainExecutor().execute(
+                    () -> mAutoTaskStackController.startTransition(autoTaskStackTransaction));
+        }
 
         AutoSurfaceTransaction autoSurfaceTransaction = mAutoSurfaceTransactionFactory
                 .createTransaction(RESET_TRANSACTION + getPanelId());
@@ -588,7 +612,7 @@ public final class TaskPanel extends SysUIPanel {
         options.setLaunchRootTask(getRootStack().getRootTaskInfo().token);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                getContext().createContextAsUser(UserHandle.CURRENT, 0), 0, defaultIntent,
+                getContext().createContextAsUser(getCurrentUserHandle(), 0), 0, defaultIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         autoTaskStackTransaction.sendPendingIntent(pendingIntent, defaultIntent,
                 options.toBundle());
@@ -1091,9 +1115,24 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
+    private UserHandle getCurrentUserHandle() {
+        int userId = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
+        if (userId == INVALID_USER_ID) {
+            Log.w(TAG, "User is not valid for display " + mContext.getDisplayId() + ", "
+                    + "so uses current. ");
+            return UserHandle.CURRENT;
+        }
+        return UserHandle.of(userId);
+    }
+
     @VisibleForTesting
     void setRootTaskStack(RootTaskStack rootTaskStack) {
         mRootTaskStack = rootTaskStack;
+    }
+
+    @VisibleForTesting
+    boolean isSecondaryMUMDScalableUIEnabled() {
+        return ScalableUIUtils.isSecondaryMUMDScalableUIEnabled();
     }
 
     @Override

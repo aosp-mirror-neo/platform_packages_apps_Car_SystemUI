@@ -71,7 +71,13 @@
     <!-- System permission to control media playback of the active session -->
     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL"/>
     <uses-permission android:name="android.car.permission.CONTROL_CAR_APP_LAUNCH"/>
+    <!-- Permission for accessing CarWmShellHostService -->
+    <uses-permission android:name="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"/>
 
+    <permission
+        android:name="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"
+        android:label="Bind to CarWmShellHostService"
+        android:protectionLevel="signature|privileged" />
 
     <application
         tools:replace="android:name,android:appComponentFactory"
@@ -164,5 +170,15 @@
             android:enabled="false"
             tools:replace="android:authorities"
             tools:node="remove" />
+
+        <service android:name="com.android.wm.shell.automotive.mumd.host.CarWmShellHostService"
+            android:directBootAware="true"
+            android:exported="true"
+            android:permission="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.CAR_WM_SHELL_HOST_SERVICE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
