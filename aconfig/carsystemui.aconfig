@@ -105,3 +105,10 @@ flag {
     description: "This flag controls enabling special handling of promoted notifications"
     bug: "478878478"
 }
+
+flag {
+    name: "scalable_ui_data_pipeline"
+    namespace: "car_sys_exp"
+    description: "This flag controls the refactored data pipeline of ScalableUI architecture decoupling view logic and threading between SysUI from WMShell."
+    bug: "513007325"
+}

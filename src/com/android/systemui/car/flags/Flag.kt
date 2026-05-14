@@ -108,6 +108,14 @@ enum class Flag(
         R.bool.scalable_ui_actions
     ),
 
+    /**
+     * Checks if the Scalable UI Data Pipeline feature is enabled.
+     */
+    ScalableUiDataPipeline(
+        "com.android.systemui.car.Flags.scalableUiDataPipeline",
+        R.bool.scalable_ui_data_pipeline
+    ),
+
     ScalableUiHandleConfigurationChange(
         "com.android.car.scalableui.Flags.scalableUiHandleConfigurationChange",
         R.bool.scalable_ui_handle_configuration_change
