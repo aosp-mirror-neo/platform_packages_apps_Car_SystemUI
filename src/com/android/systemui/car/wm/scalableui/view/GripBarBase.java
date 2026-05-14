@@ -18,7 +18,6 @@ package com.android.systemui.car.wm.scalableui.view;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.util.AttributeSet;
-import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -40,16 +39,8 @@ import java.util.List;
  */
 public abstract class GripBarBase extends ConstraintLayout {
     private static final String TAG = GripBarBase.class.getSimpleName();
-    private final GestureDetector mGestureDetector;
     private final List<GripBarEventHandler> mGripBarEventHandlers;
 
-    private class SingleTapListener extends GestureDetector.SimpleOnGestureListener {
-        @Override
-        public boolean onSingleTapUp(@NonNull MotionEvent e) {
-            notifyClickEvent();
-            return true;
-        }
-    }
     /**
      * Constructor for GripBar.
      */
@@ -71,8 +62,6 @@ public abstract class GripBarBase extends ConstraintLayout {
             int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         setOnTouchListener(this::onTouchEvent);
-        setOnClickListener(v -> onClickEvent());
-        mGestureDetector = new GestureDetector(context, new SingleTapListener());
         mGripBarEventHandlers = new ArrayList<>();
     }
 
@@ -86,9 +75,6 @@ public abstract class GripBarBase extends ConstraintLayout {
     }
 
     private boolean onTouchEvent(View v, MotionEvent event) {
-        if (mGestureDetector.onTouchEvent(event)) {
-            return true;
-        }
         notifyTouchEvent(event);
         return true;
     }
@@ -97,19 +83,6 @@ public abstract class GripBarBase extends ConstraintLayout {
         synchronized (mGripBarEventHandlers) {
             for (GripBarEventHandler gripBarEventHandler: mGripBarEventHandlers) {
                 gripBarEventHandler.onTouch(event);
-            }
-        }
-    }
-
-    private boolean onClickEvent() {
-        notifyClickEvent();
-        return true;
-    }
-
-    private void notifyClickEvent() {
-        synchronized (mGripBarEventHandlers) {
-            for (GripBarEventHandler gripBarEventHandler: mGripBarEventHandlers) {
-                gripBarEventHandler.onClick();
             }
         }
     }
@@ -137,10 +110,5 @@ public abstract class GripBarBase extends ConstraintLayout {
          * @param motionEvent The details of the touch event.
          */
         void onTouch(MotionEvent motionEvent);
-
-        /**
-         * Called when a click event is detected on the Grip Bar.
-         */
-        void onClick();
     }
 }

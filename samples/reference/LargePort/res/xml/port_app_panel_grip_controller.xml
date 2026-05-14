@@ -19,6 +19,7 @@
     <EventId>_Drag_PanelDragEvent</EventId>
     <Orientation>0</Orientation>
     <SnapThreshold>5</SnapThreshold>
+    <FlingThreshold>800</FlingThreshold>
     <HandlePosition>START</HandlePosition>
     <BreakPoints>
         <BreakPoint point="100%" eventId="_Drag_PanelOpenEvent">

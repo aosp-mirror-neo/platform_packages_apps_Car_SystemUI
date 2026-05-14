@@ -20,6 +20,7 @@
     <Orientation>1</Orientation>
     <HandlePosition>END</HandlePosition>
     <SnapThreshold>5</SnapThreshold>
+    <FlingThreshold>800</FlingThreshold>
     <BreakPoints orientation="1">
         <BreakPoint point="0%" eventId="_Drag_PanelCloseEvent" />
         <BreakPoint point="50%" eventId="_Drag_PanelOpenEvent">
