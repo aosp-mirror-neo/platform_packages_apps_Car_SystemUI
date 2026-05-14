@@ -46,7 +46,6 @@ import com.android.systemui.car.CarDeviceProvisionedListener;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.display.DisplayStateHelper;
-import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
@@ -138,7 +137,6 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         mContext.setMockPackageManager(mPackageManager);
         mContext.getOrCreateTestableResources().addOverride(
                 R.bool.config_enableScalableUI, true);
-        when(mFlagManager.isEnabled(Flag.ScalableUIEnabled)).thenReturn(true);
         when(mDisplayStateHelperLazy.get()).thenReturn(mDisplayStateHelper);
         when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(TEST_USER_ID));
