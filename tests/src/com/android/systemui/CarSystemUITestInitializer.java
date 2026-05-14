@@ -27,7 +27,6 @@ import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUIComponent;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
-import com.android.wm.shell.dagger.WMComponent;
 
 import java.util.Optional;
 
@@ -38,7 +37,7 @@ public class CarSystemUITestInitializer extends CarSystemUIInitializer {
 
     @Override
     protected SysUIComponent.Builder prepareSysUIComponentBuilder(
-            SysUIComponent.Builder sysUIBuilder, WMComponent wm) {
+            SysUIComponent.Builder sysUIBuilder) {
         return ((CarSysUIComponent.Builder) sysUIBuilder).setRootTaskDisplayAreaOrganizer(
                 Optional.of(mock(RootTaskDisplayAreaOrganizer.class)))
                 .setScalableUIWMInitializer(Optional.of(mock(ScalableUIWMInitializer.class)))
