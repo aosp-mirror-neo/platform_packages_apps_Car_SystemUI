@@ -17,7 +17,6 @@ package com.android.systemui.car.wm.scalableui.view.overlay
 
 import android.content.Context
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.util.Log
 import android.view.View
@@ -53,7 +52,7 @@ class PanelOverlayController @AssistedInject constructor(
     private var isVisible: Boolean = false
     private var panelOverlay: PanelOverlay? = null
     private var overlayPanelId: String? = null
-    private var backgroundColorHex: String? = null
+    private var backgroundColorInt: String? = null
 
     init {
         init(metadata)
@@ -98,8 +97,8 @@ class PanelOverlayController @AssistedInject constructor(
         val view = super.initView()
         if (view is PanelOverlay) {
             panelOverlay = view
-            backgroundColorHex?.let {
-                panelOverlay?.setPanelColor(Color.parseColor(it))
+            backgroundColorInt?.toIntOrNull()?.let {
+                panelOverlay?.setPanelColor(it)
             }
         } else {
             throw RuntimeException("PanelOverlayController must have a PanelOverlay view")
@@ -109,7 +108,7 @@ class PanelOverlayController @AssistedInject constructor(
 
     private fun init(metadata: PanelControllerMetadata) {
         overlayPanelId = metadata.getStringConfiguration(OVERLAY_PANEL_ID_TAG)
-        backgroundColorHex = metadata.getStringConfiguration(BACKGROUND_COLOR_TAG)
+        backgroundColorInt = metadata.getStringConfiguration(BACKGROUND_COLOR_TAG)
     }
 
     override fun destroy() {

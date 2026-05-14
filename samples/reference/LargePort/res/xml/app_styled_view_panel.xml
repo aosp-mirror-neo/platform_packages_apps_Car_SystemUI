@@ -16,7 +16,13 @@
   <TaskPanel id="panel_app_styled_view" defaultVariant="@id/closed" displayId="0" controller="@xml/app_styled_view_panel_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_styled_view_panel_layer"/>
-        <Bounds left="200dp" top="196dp" width="750dp" height="1000dp" topOffset="@dimen/app_safe_top_offset"  bottomOffset="@dimen/app_bottom_offset" />
+        <Bounds left="200dp" top="196dp" width="750dp" height="1000dp">
+            <Offset top="@dimen/app_safe_top_offset"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/contextual_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
     </Variant>

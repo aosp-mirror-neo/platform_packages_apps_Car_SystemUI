@@ -20,12 +20,18 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" bottom="100%" width="100%" height="@dimen/app_plus_grip_height" topOffset="@dimen/grip_bar_top_offset" bottomOffset="@dimen/app_bottom_offset"/>
+        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_panel_grip_height" topOffset="@dimen/grip_bar_top_offset">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" width="100%" height="@dimen/app_plus_grip_height" topOffset="@dimen/grip_bar_top_offset"/>
+        <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_panel_grip_height" topOffset="@dimen/grip_bar_top_offset"/>
     </Variant>
 
     <Variant id="@+id/suw" parent="@id/closed" />

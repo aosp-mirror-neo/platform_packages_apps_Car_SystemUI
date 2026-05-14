@@ -25,9 +25,11 @@
         <Bounds
             left="0"
             width="100%"
-            height="@dimen/navigation_bar_height"
-            bottom="100%"
-            bottomOffset="@dimen/navigation_bar_height"/>
+            height="@dimen/minimized_control_bar_height"
+            bottom="100%">
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@id/closed" parent="@id/base">
@@ -36,7 +38,7 @@
             left="0"
             top="100%"
             width="100%"
-            height="@dimen/navigation_bar_height"/>
+            height="@dimen/minimized_control_bar_height"/>
     </Variant>
 
     <Variant id="@+id/widget_open_no_call" parent="@id/closed"/>
@@ -86,6 +88,9 @@
 
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/open" toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
+        </Transition>
+        <Transition fromVariant="@id/drag" toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
         </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/closed_call_active">

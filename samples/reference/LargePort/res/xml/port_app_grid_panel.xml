@@ -21,7 +21,11 @@
 
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
-        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_grid_height" bottomOffset="@dimen/app_grid_bottom_offset"/>
+        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_grid_height">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">

@@ -17,9 +17,9 @@
 
 <resources>
     <integer name="map_panel_layer">2</integer>
-    <integer name="minimized_controls_layer">35</integer>
     <integer name="app_grip_bar_panel_layer">40</integer>
     <integer name="app_panel_layer">50</integer>
+    <integer name="minimized_controls_layer">60</integer>
     <integer name="app_grid_grip_bar_panel_layer">90</integer>
     <integer name="app_grid_panel_layer">100</integer>
     <integer name="widget_panel_layer">20</integer>

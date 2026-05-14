@@ -20,18 +20,30 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" bottom="100%" width="100%" height="@dimen/app_height" bottomOffset="@dimen/app_bottom_offset"/>
-        <SafeBounds left="0" bottom="100%" width="100%" height="@dimen/app_height_safe" bottomOffset="@dimen/app_bottom_offset"/>
-        <TaskToolbarBounds left="0" bottom="100%" width="100%" height="@dimen/app_safe_top_offset" bottomOffset="@dimen/app_safe_toolbar_bottom_offset"/>
+        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_height">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
+        <SafeBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_height_safe">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </SafeBounds>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_safe_top_offset" bottomOffset="@dimen/app_safe_toolbar_bottom_offset"/>
         <!-- TODO(b/504749362): remove this from dewd-config -->
         <Background color="@color/app_panel_background_color" />
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" width="100%" height="@dimen/app_height"/>
-        <SafeBounds left="0" top="100%" width="100%" height="@dimen/app_height_safe" topOffset="@dimen/app_safe_top_offset"/>
-        <TaskToolbarBounds left="0" top="100%" width="100%" height="@dimen/app_safe_top_offset"/>
+        <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height"/>
+        <SafeBounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height_safe" topOffset="@dimen/app_safe_top_offset"/>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_safe_top_offset"/>
     </Variant>
 
     <Variant id="@+id/suw_open" parent="@id/opened">
