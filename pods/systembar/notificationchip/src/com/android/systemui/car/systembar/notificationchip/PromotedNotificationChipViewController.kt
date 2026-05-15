@@ -19,6 +19,7 @@ package com.android.systemui.car.systembar.notificationchip
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.android.car.notification.CarNotificationListener
 import com.android.car.notification.PromotedNotificationModel
 import com.android.car.notification.PromotedNotificationsRepository
@@ -31,6 +32,8 @@ import com.android.systemui.car.notification.NotificationPanelViewController
 import com.android.systemui.car.window.OverlayViewController
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.graphics.ImageLoader
+import com.android.systemui.shared.system.TaskStackChangeListener
+import com.android.systemui.shared.system.TaskStackChangeListeners
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -68,10 +71,19 @@ constructor(
     private var job: Job? = null
     private var currentPromotedNotification: PromotedNotificationModel? = null
     private val isPanelExpanded = MutableStateFlow(false)
+    private val foregroundPackageName = MutableStateFlow<String?>(null)
 
     private val overlayViewStateListener = object : OverlayViewController.OverlayViewStateListener {
         override fun onVisibilityChanged(isVisible: Boolean) {
             isPanelExpanded.value = isVisible
+        }
+    }
+
+    @VisibleForTesting
+    val taskStackChangeListener = object : TaskStackChangeListener {
+        override fun onTaskMovedToFront(taskInfo: android.app.ActivityManager.RunningTaskInfo) {
+            foregroundPackageName.value = taskInfo.baseActivity?.packageName
+                ?: taskInfo.baseIntent?.component?.packageName
         }
     }
 
@@ -100,14 +112,17 @@ constructor(
         notificationPanelViewController.registerViewStateListener(overlayViewStateListener)
         isPanelExpanded.value = notificationPanelViewController.isPanelExpanded
 
+        TaskStackChangeListeners.getInstance().registerTaskStackListener(taskStackChangeListener)
+
         job?.cancel()
         job = scope.launch {
             combine(
                 PromotedNotificationsRepository.getInstance().promotedNotifications,
                 isPanelExpanded,
-                ::Pair
-            ).collect { (promotedNotifications, isPanelExpanded) ->
-                maybeShowPromotedChip(promotedNotifications, isPanelExpanded)
+                foregroundPackageName,
+                ::Triple
+            ).collect { (promotedNotifications, isPanelExpanded, foregroundPackageName) ->
+                maybeShowPromotedChip(promotedNotifications, isPanelExpanded, foregroundPackageName)
             }
         }
     }
@@ -116,18 +131,16 @@ constructor(
         super.onViewDetached()
 
         notificationPanelViewController.removePanelViewStateListener(overlayViewStateListener)
+        TaskStackChangeListeners.getInstance().unregisterTaskStackListener(taskStackChangeListener)
 
         job?.cancel()
         job = null
     }
 
-    // TODO (b/485656033): Hide the promoted chip when the NC shade is open and the
-    //  promoted notification exists inside
-    // TODO (b/486207496): Hide the promoted chip when the HUN is triggered
-    // TODO (b/486231805): Hide the promoted chip with the app under automation is opened
     private suspend fun maybeShowPromotedChip(
         promotedNotifications: List<PromotedNotificationModel>,
-        isPanelExpanded: Boolean
+        isPanelExpanded: Boolean,
+        foregroundPackageName: String?
     ) {
         val entry = getMostRecentPromotedNotification(promotedNotifications)
         mutex.withLock {
@@ -147,6 +160,19 @@ constructor(
                 currentPromotedNotification = null
                 mView.animateOut()
                 return
+            }
+
+            // TODO(b/513345225): Investigate using TaskPanelInfoRepository when ScalableUI is
+            // enabled to check if app is visible on any panel.
+            entry.packageName?.let { pkg ->
+                if (pkg == foregroundPackageName) {
+                    if (DEBUG) {
+                        Log.d(TAG, "Notification app is in foreground, hiding chip")
+                    }
+                    currentPromotedNotification = null
+                    mView.animateOut()
+                    return
+                }
             }
 
             currentPromotedNotification?.let {
