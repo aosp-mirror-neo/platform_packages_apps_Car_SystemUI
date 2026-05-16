@@ -1004,7 +1004,8 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.split.R.id.grid_nav));
         assertNotNull(
                 bottomCenterPanel.findViewById(com.android.systemui.car.systembar.dock.R.id.dock));
-        assertNotNull(bottomCenterPanel.findViewById(R.id.assistant));
+        assertNotNull(bottomCenterPanel.findViewById(
+                        com.android.systemui.car.systembar.split.R.id.assistant));
     }
 
     @Test

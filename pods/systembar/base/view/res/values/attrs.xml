@@ -15,9 +15,6 @@
   limitations under the License.
 -->
 <resources>
-     <attr name="selectedAlpha" format="float" />
-     <attr name="xOffset" format="integer" />
-     <attr name="yOffset" format="integer" />
      <!-- Allow for custom attribs to be added to a nav button -->
      <declare-styleable name="CarSystemBarButton">
           <!-- Intent to start when button is clicked -->
@@ -29,7 +26,7 @@
                If not specified the "intent" attribute will be used. -->
           <attr name="unselectedIntent" format="string"/>
           <!-- intent to start when a long press has happened -->
-          <attr name="longIntent" />
+          <attr name="longIntent" format="string"/>
           <!-- Event to fire when button is clicked -->
           <attr name="event" format="string" />
           <!-- Event to fire when button is clicked in the selected state.
@@ -39,11 +36,11 @@
           <!-- start the intent as a broad cast instead of an activity if true-->
           <attr name="broadcast" format="boolean"/>
           <!-- Alpha value to used when in selected state.  Defaults 1f  -->
-          <attr name="selectedAlpha" />
+          <attr name="selectedAlpha" format="float"/>
           <!-- Alpha value to used when in un-selected state.  Defaults 0.7f  -->
-          <attr name="unselectedAlpha" />
+          <attr name="unselectedAlpha" format="float"/>
           <!-- icon to be rendered when in selected state -->
-          <attr name="selectedIcon" />
+          <attr name="selectedIcon" format="reference"/>
           <!-- icon to be rendered (drawable) -->
           <attr name="icon"/>
           <!-- categories that will be added as extras to the fired intents -->
@@ -75,41 +72,5 @@
                relevant for buttons associated to specific roles (e.g.: AssistantButton).
                Defaults false -->
           <attr name="useDefaultAppIconForRole" format="boolean"/>
-     </declare-styleable>
-
-     <attr name="longIntent" format="string"/>
-
-     <attr name="unselectedAlpha" format="float" />
-
-     <declare-styleable name="carVolumeItems"/>
-     <declare-styleable name="carVolumeItems_item">
-          <!-- Align with AudioAttributes.USAGE_* -->
-          <attr name="usage">
-               <enum name="unknown" value="0"/>
-               <enum name="media" value="1"/>
-               <enum name="voice_communication" value="2"/>
-               <enum name="voice_communication_signalling" value="3"/>
-               <enum name="alarm" value="4"/>
-               <enum name="notification" value="5"/>
-               <enum name="notification_ringtone" value="6"/>
-               <enum name="notification_communication_request" value="7"/>
-               <enum name="notification_communication_instant" value="8"/>
-               <enum name="notification_communication_delayed" value="9"/>
-               <enum name="notification_event" value="10"/>
-               <enum name="assistance_accessibility" value="11"/>
-               <enum name="assistance_navigation_guidance" value="12"/>
-               <enum name="assistance_sonification" value="13"/>
-               <enum name="game" value="14"/>
-               <!-- hidden, do not use -->
-               <!-- enum name="virtual_source" value="15"/ -->
-               <enum name="assistant" value="16"/>
-               <enum name="call_assistant" value="17"/>
-               <enum name="emergency" value="1000"/>
-               <enum name="safety" value="1001"/>
-               <enum name="vehicle_status" value="1002"/>
-               <enum name="announcement" value="1003"/>
-          </attr>
-          <attr name="longIntent" format="string"/>
-          <attr name="selectedIcon" format="reference"/>
      </declare-styleable>
 </resources>

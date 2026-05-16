@@ -57,11 +57,11 @@ public interface CarVolumeModule {
     @IntoSet
     ConfigurationController.ConfigurationListener bindVolumeUIConfigChanges(VolumeUI impl);
 
-    /**  */
+    /** Provides the VolumeComponent. */
     @Binds
     VolumeComponent provideVolumeComponent(VolumeDialogComponent volumeDialogComponent);
 
-    /**  */
+    /** Provides the VolumeDialog. */
     @Provides
     static VolumeDialog provideVolumeDialog(
             Context context,
