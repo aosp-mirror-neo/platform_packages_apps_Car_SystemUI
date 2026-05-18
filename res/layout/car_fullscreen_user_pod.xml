@@ -32,8 +32,8 @@
         android:layout_height="@dimen/car_user_switcher_image_avatar_size"
         android:background="?android:attr/selectableItemBackground"
         android:gravity="center"
-        admin_ui:badgeDiameter="@dimen/car_user_switcher_managed_badge_size"
-        admin_ui:badgeMargin="@dimen/car_user_switcher_managed_badge_margin" />
+        admin_ui:badgeDiameter="@dimen/car_user_badge_size"
+        admin_ui:badgeMargin="@dimen/car_user_badge_margin" />
 
     <TextView
         android:id="@+id/user_name"

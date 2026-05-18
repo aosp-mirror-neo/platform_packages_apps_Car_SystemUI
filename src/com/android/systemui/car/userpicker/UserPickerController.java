@@ -50,7 +50,7 @@ import com.android.internal.widget.LockPatternUtils;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.userpicker.UserEventManager.OnUpdateUsersListener;
 import com.android.systemui.car.userpicker.UserRecord.OnClickListenerCreatorBase;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.DisplayTracker;
 
 import java.io.PrintWriter;

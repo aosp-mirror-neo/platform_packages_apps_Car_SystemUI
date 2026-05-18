@@ -116,8 +116,8 @@
     <dimen name="car_user_switcher_vertical_spacing_between_name_and_avatar">@*android:dimen/car_padding_4</dimen>
     <dimen name="car_user_switcher_margin_top">@*android:dimen/car_padding_4</dimen>
     <dimen name="car_user_switcher_margin_bottom">@*android:dimen/car_padding_4</dimen>
-    <dimen name="car_user_switcher_managed_badge_size">@*android:dimen/car_large_avatar_badge_size</dimen>
-    <dimen name="car_user_switcher_managed_badge_margin">1dp</dimen>
+    <dimen name="car_user_badge_size">@*android:dimen/car_large_avatar_badge_size</dimen>
+    <dimen name="car_user_badge_margin">1dp</dimen>
 
     <!-- In order to change the height of the bottom nav bar, overlay system_bar_height in
          frameworks/base/core/res/res instead. -->

@@ -39,7 +39,7 @@ import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.tuner.TunerService;
 

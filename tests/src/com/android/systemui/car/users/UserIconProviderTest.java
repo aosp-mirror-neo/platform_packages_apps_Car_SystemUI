@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.car.userswitcher;
+package com.android.systemui.car.users;
 
 import static com.android.dx.mockito.inline.extended.ExtendedMockito.mockitoSession;
 

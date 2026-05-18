@@ -62,7 +62,7 @@ import com.android.car.qc.provider.BaseLocalQCProvider;
 import com.android.settingslib.utils.StringUtil;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.users.CarMUMDUserUtil;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.dagger.qualifiers.Background;
 import com.android.systemui.settings.UserTracker;
 
