@@ -22,7 +22,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo.RESIZE_MODE_RESIZEABLE
 import android.content.pm.PackageManager
-import android.graphics.Rect
+import android.content.res.Configuration
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.SystemClock
@@ -44,6 +44,9 @@ import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelUpdateCons
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbar
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarState
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarUiState
+import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.DEVICE_ORIENTATION_TOKEN_ID
+import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.ORIENTATION_LAND
+import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.ORIENTATION_PORT
 import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_ENTER_IMMERSIVE_EVENT_ID
 import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_EXIT_IMMERSIVE_EVENT_ID
 import com.android.wm.shell.ShellTaskOrganizer
@@ -84,7 +87,7 @@ constructor(
     private val eventDispatcher: EventDispatcher,
     private val uiState: CompatibilityToolbarUiState,
     @Assisted private val panelId: String,
-) : TaskToolbarController, PanelUpdateConsumer.PanelUpdateCallback {
+) : TaskToolbarController {
 
     val displayId: Int =
         PanelPool.getInstance().getPanel(panelId)?.displayId ?: Display.INVALID_DISPLAY
@@ -101,7 +104,7 @@ constructor(
         (captionView as? CompatibilityToolbar)?.let { toolbar ->
             updateButtonVisibility(toolbar, taskInfo)
             setupButtonClickListener(toolbar, taskInfo)
-        }.run {
+        } ?: run {
             logIfDebuggable("captionView could not be casted to CompatibilityToolbar")
         }
     }
@@ -158,8 +161,15 @@ constructor(
     }
 
     private fun getImmersiveEvent(): Event? {
-        val panelBounds = PanelPool.getInstance().getPanel(panelId)?.bounds ?: Rect()
-        uiState.updateToolbarState(panelBounds, context.getDisplayBounds(displayId))
+        val panel = PanelPool.getInstance().getPanel(panelId)
+        if (panel == null) {
+            logIfDebuggable("Panel not found for panelId: $panelId")
+            return null
+        }
+        val panelBounds = panel.bounds
+        val panelIsVisible = panel.isVisible
+        logIfDebuggable("Panel bounds: $panelBounds, visibility: $panelIsVisible")
+        uiState.updateToolbarState(panelBounds, context.getDisplayBounds(displayId), panelIsVisible)
         val eventId = when (uiState.uiState.value) {
             is CompatibilityToolbarState.Immersive -> {
                 // If the toolbar is already immersive, the button should disable it (toggle off).
@@ -176,7 +186,13 @@ constructor(
                 return null
             }
         }
-        return Event.Builder(eventId).setPanelId(panelId).build()
+        val isLandscape = context.resources.configuration.orientation ==
+            Configuration.ORIENTATION_LANDSCAPE
+        val currentDeviceOrientation = if (isLandscape) ORIENTATION_LAND else ORIENTATION_PORT
+        return Event.Builder(eventId)
+            .setPanelId(panelId)
+            .addToken(DEVICE_ORIENTATION_TOKEN_ID, currentDeviceOrientation)
+            .build()
     }
 
     private fun sendAspectRatioIntent(topActivity: ComponentName, userId: Int) {

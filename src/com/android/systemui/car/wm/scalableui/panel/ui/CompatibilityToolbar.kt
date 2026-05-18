@@ -33,7 +33,7 @@ constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-    defStyleRes: Int = 0
+    defStyleRes: Int = 0,
 ) : LinearLayout(context, attrs, defStyleAttr, defStyleRes) {
     val backButton: Button?
     val fullscreenButton: Button?
@@ -42,7 +42,7 @@ constructor(
     val displayDensityButton: Button?
 
     init {
-        inflate(context, R.layout.tasktoolbar, this)
+        inflate(context, R.layout.compatibilitytoolbar, this)
 
         backButton = findViewById<Button>(R.id.back_button)
         fullscreenButton = findViewById<Button>(R.id.fullscreen_button)

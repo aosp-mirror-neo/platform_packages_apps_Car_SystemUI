@@ -34,7 +34,14 @@
             <Offset bottom="@dimen/minimized_control_bar_height"/>
             <Offset bottom="@dimen/app_panel_padding"/>
         </SafeBounds>
-        <TaskToolbarBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_safe_top_offset" bottomOffset="@dimen/app_safe_toolbar_bottom_offset"/>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/toolbar_height" > 
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/app_height_safe"/>
+        </TaskToolbarBounds>
         <!-- TODO(b/504749362): remove this from dewd-config -->
         <Background color="@color/app_panel_background_color" />
     </Variant>
@@ -43,7 +50,7 @@
         <Visibility isVisible="false"/>
         <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height"/>
         <SafeBounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height_safe" topOffset="@dimen/app_safe_top_offset"/>
-        <TaskToolbarBounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_safe_top_offset"/>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/toolbar_height"/>
     </Variant>
 
     <Variant id="@+id/suw_open" parent="@id/opened">
@@ -57,9 +64,30 @@
 
     <Variant id="@+id/immersive" parent="@id/base">
         <Visibility isVisible="true"/>
-        <Bounds left="0" top="0" bottom="100%" width="100%"  bottomOffset="@dimen/bottom_system_bar_height" topOffset="@dimen/top_system_bar_height"/>
-        <SafeBounds left="0" top="0" bottom="100%" width="100%" bottomOffset="@dimen/bottom_system_bar_height" topOffset="@dimen/app_safe_fullscreen_top_offset"/>
-        <TaskToolbarBounds left="0" top="0" width="100%" height="@dimen/app_toolbar_height" topOffset="@dimen/top_system_bar_height"/>
+        <Bounds left="@dimen/app_panel_padding" top="0" bottom="100%" right="100%" >
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/top_system_bar_height"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
+        <SafeBounds left="@dimen/app_panel_padding" top="0" bottom="100%" right="100%" >
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/top_system_bar_height"/>
+            <Offset top="@dimen/toolbar_height"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </SafeBounds>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" top="0" right="100%" height="@dimen/toolbar_height" >
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/app_panel_padding"/>
+            <Offset top="@dimen/top_system_bar_height"/>
+        </TaskToolbarBounds>
     </Variant>
 
     <KeyFrameVariant id="@+id/drag" parent="@id/base">
@@ -127,10 +155,6 @@
             <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
             <Event id="_System_BeforeUserSwitch"/>
             <Event id="_System_OnHomeEvent"/>
-        </Transition>
-
-        <Transition fromVariant="@id/immersive" toVariant="@id/opened">
-            <Event id="_System_TaskOpenEvent" panel="app_panel"/>
         </Transition>
 
     </Transitions>

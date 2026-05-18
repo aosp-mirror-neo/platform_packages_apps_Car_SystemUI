@@ -30,6 +30,11 @@
 
     <Variant id="@+id/suw" parent="@id/closed" />
 
+    <Variant id="@+id/immersive" parent="@id/base">
+        <Visibility isVisible="true"/>
+        <Bounds left="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="100%" rightOffset="@dimen/app_panel_grip_right_offset" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
+    </Variant>
+
     <KeyFrameVariant id="@+id/drag" parent="@id/base">
         <KeyFrame frame="0" variant="@id/closed" />
         <KeyFrame frame="100" variant="@id/opened" />
@@ -44,6 +49,16 @@
         <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/opened" toVariant="@id/closed"/>
 
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened" toVariant="@id/closed"/>
+
+        <!-- Immersive -->
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive"/>
+
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>
 
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent"  fromVariant="@id/suw" toVariant="@id/closed"/>
