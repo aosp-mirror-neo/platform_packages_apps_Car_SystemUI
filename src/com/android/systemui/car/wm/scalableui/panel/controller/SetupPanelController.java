@@ -55,7 +55,6 @@ public class SetupPanelController extends BaseTaskPanelController {
     private static final String TAG = SetupPanelController.class.getSimpleName();
     private static final boolean DEBUG = Build.IS_DEBUGGABLE;
 
-    private final FlagManager mFlagManager;
     private final CarWMUserHelper mUserHelper;
     private int mSetupPanelDisplayId;
     private boolean mWasSetupPanelVisible = false;
@@ -100,8 +99,7 @@ public class SetupPanelController extends BaseTaskPanelController {
     public SetupPanelController(Context context, @Assisted String panelId,
             @Assisted PanelControllerMetadata panelControllerMetadata,
             PanelUtils panelUtils, CarWMUserHelper userHelper, FlagManager flagManager) {
-        super(context, panelId, panelControllerMetadata, panelUtils);
-        mFlagManager = flagManager;
+        super(context, panelId, panelControllerMetadata, panelUtils, flagManager);
         mUserHelper = userHelper;
     }
 

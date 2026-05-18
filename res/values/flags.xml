@@ -39,4 +39,6 @@
     <bool name="scalable_ui_minimized_controls">true</bool>
     <!-- Controls enabling special handling of promoted notifications. -->
     <bool name="promoted_notifications">true</bool>
+    <!-- Controls enabling root task cluster. -->
+    <bool name="root_task_cluster">false</bool>
 </resources>

@@ -379,11 +379,15 @@ public final class TaskPanel extends SysUIPanel {
                     + " of " + restart.getMaxRetry() + " with delay " + delay + "ms.");
             getShellMainExecutor().executeDelayed(() -> {
                 if (restart.getPolicy().equals(RESTART_POLICY_DEFAULT)) {
-                    logIfDebuggable("scheduleRestartAttempt: Restarting with DEFAULT policy.");
-                    mContext.startActivityAsUser(getDefaultIntent(), getCurrentUserHandle());
+                    UserHandle targetUser = getTargetUser();
+                    logIfDebuggable("scheduleRestartAttempt: Restarting as user " + targetUser
+                            + " with DEFAULT policy.");
+                    mContext.startActivityAsUser(getDefaultIntent(), targetUser);
                 } else if (restart.getPolicy().equals(RESTART_POLICY_LAST)) {
-                    logIfDebuggable("scheduleRestartAttempt: Restarting with LAST policy.");
-                    mContext.startActivityAsUser(taskInfo.baseIntent, getCurrentUserHandle());
+                    UserHandle targetUser = getTargetUser();
+                    logIfDebuggable("scheduleRestartAttempt: Restarting as user " + targetUser
+                            + " with LAST policy.");
+                    mContext.startActivityAsUser(taskInfo.baseIntent, targetUser);
                 }
                 getShellMainExecutor().executeDelayed(() -> {
                     if (isRootTaskEmpty()) {
@@ -613,7 +617,7 @@ public final class TaskPanel extends SysUIPanel {
         options.setLaunchRootTask(getRootStack().getRootTaskInfo().token);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(
-                getContext().createContextAsUser(getCurrentUserHandle(), 0), 0, defaultIntent,
+                getContext().createContextAsUser(getTargetUser(), 0), 0, defaultIntent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         autoTaskStackTransaction.sendPendingIntent(pendingIntent, defaultIntent,
                 options.toBundle());
@@ -1123,10 +1127,21 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
-    private UserHandle getCurrentUserHandle() {
-        int userId = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
+    private UserHandle getTargetUser() {
+        if (mFlagManager.isEnabled(Flag.RootTaskCluster)) {
+            UserHandle user = mTaskPanelController != null
+                    ? mTaskPanelController.getDefaultTaskUser()
+                    : UserHandle.CURRENT;
+            // If non-CURRENT user is specified by <DefaultTaskUser> tag, use the user.
+            if (!UserHandle.CURRENT.equals(user)) {
+                return user;
+            }
+        }
+
+        // In MUMD case, find the user that is assigned to the panel's display.
+        int userId = mCarWMUserHelper.getUserIdForDisplay(getDisplayId());
         if (userId == INVALID_USER_ID) {
-            Log.w(TAG, "User is not valid for display " + mContext.getDisplayId() + ", "
+            Log.w(TAG, "User is not valid for display " + getDisplayId() + ", "
                     + "so uses current. ");
             return UserHandle.CURRENT;
         }

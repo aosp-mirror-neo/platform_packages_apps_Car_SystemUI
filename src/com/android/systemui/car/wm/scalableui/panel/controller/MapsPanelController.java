@@ -27,6 +27,7 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.panel.TaskPanelController;
 import com.android.car.tos.TosHelper;
+import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 
@@ -43,8 +44,9 @@ public final class MapsPanelController extends BaseTaskPanelController {
     @AssistedInject
     public MapsPanelController(Context context, @Assisted String panelId,
             @Assisted PanelControllerMetadata panelControllerMetadata,
-            PanelUtils panelUtils, CarWMUserHelper userHelper) {
-        super(context, panelId, panelControllerMetadata, panelUtils);
+            PanelUtils panelUtils, CarWMUserHelper userHelper,
+            FlagManager flagManager) {
+        super(context, panelId, panelControllerMetadata, panelUtils, flagManager);
         mUserHelper = userHelper;
 
         PanelState state = StateManager.getInstance().getPanelState(getPanelId());

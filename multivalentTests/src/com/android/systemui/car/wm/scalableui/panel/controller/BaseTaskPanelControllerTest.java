@@ -16,6 +16,7 @@
 package com.android.systemui.car.wm.scalableui.panel.controller;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_COMPONENT_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_TASK_USER_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_ACTIVITY_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.UPDATABLE_INTENT_FILTER_TAG;
 
@@ -47,6 +48,8 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.TaskPanelHandler;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.flags.Flag;
+import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 
 import org.junit.Before;
@@ -81,6 +84,8 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
     private PanelControllerMetadata mPanelControllerMetadata;
     @Mock
     private PanelUtils mPanelUtils;
+    @Mock
+    private FlagManager mFlagManager;
 
     @Before
     public void setUp() {
@@ -214,8 +219,35 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
 
     private BaseTaskPanelController createBaseTaskPanelController() {
         BaseTaskPanelController controller = new BaseTaskPanelController(mMockContext,
-                TEST_PANEL_ID, mPanelControllerMetadata, mPanelUtils);
+                TEST_PANEL_ID, mPanelControllerMetadata, mPanelUtils, mFlagManager);
         controller.init();
         return controller;
+    }
+
+    @Test
+    public void constructor_parsesDefaultTaskUser_flagEnabled_systemUser() {
+        when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(true);
+        when(mPanelControllerMetadata.getStringConfiguration(
+                DEFAULT_TASK_USER_TAG)).thenReturn("SYSTEM");
+        BaseTaskPanelController controller = createBaseTaskPanelController();
+        assertEquals(controller.getDefaultTaskUser(), UserHandle.SYSTEM);
+    }
+
+    @Test
+    public void constructor_parsesDefaultTaskUser_flagEnabled_currentUser() {
+        when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(true);
+        when(mPanelControllerMetadata.getStringConfiguration(
+                DEFAULT_TASK_USER_TAG)).thenReturn("VISIBLE");
+        BaseTaskPanelController controller = createBaseTaskPanelController();
+        assertEquals(controller.getDefaultTaskUser(), UserHandle.CURRENT);
+    }
+
+    @Test
+    public void constructor_parsesDefaultTaskUser_flagDisabled_defaultsToCurrent() {
+        when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(false);
+        when(mPanelControllerMetadata.getStringConfiguration(
+                DEFAULT_TASK_USER_TAG)).thenReturn("SYSTEM");
+        BaseTaskPanelController controller = createBaseTaskPanelController();
+        assertEquals(controller.getDefaultTaskUser(), UserHandle.CURRENT);
     }
 }

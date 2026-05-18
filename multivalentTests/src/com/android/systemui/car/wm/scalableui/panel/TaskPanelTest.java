@@ -58,6 +58,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.scalableui.model.Event;
+import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.Restart;
 import com.android.car.scalableui.model.TaskBehavior;
@@ -66,6 +67,7 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.ShellSyncExecutor;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper;
@@ -149,6 +151,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     @Mock
     private PanelState mPanelState;
     @Mock
+    private PanelControllerMetadata mPanelControllerMetadata;
+    @Mock
     private Restart mRestart;
     @Mock
     private Context mUserContext;
@@ -164,6 +168,13 @@ public class TaskPanelTest extends CarSysuiTestCase {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
+        when(mUserContext.createContextAsUser(any(), anyInt())).thenAnswer(invocation -> {
+            UserHandle user = invocation.getArgument(0);
+            Context mockUserContext = mock(Context.class);
+            when(mockUserContext.getUser()).thenReturn(user);
+            when(mockUserContext.getPackageName()).thenReturn("com.android.systemui.car.tests");
+            return mockUserContext;
+        });
         mMainExecutor = new ShellSyncExecutor();
         mShellMainThread = new ShellSyncExecutor();
         mShellBgExecutor = new ShellSyncExecutor();
@@ -457,5 +468,60 @@ public class TaskPanelTest extends CarSysuiTestCase {
         // THEN consumeUnreportedEmptyState returns true again once the panel is empty again
         doReturn(true).when(mTaskPanel).isRootTaskEmpty();
         assertThat(mTaskPanel.consumeUnreportedEmptyState()).isTrue();
+    }
+
+    @Test
+    public void setBaseIntent_flagDisabled_usesCurrentUser() {
+        when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(false);
+        mTaskPanel.setDisplayId(TEST_DISPLAY_ID);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(TEST_USER);
+        Intent intent = new Intent("TEST");
+        doReturn(intent).when(mTaskPanel).getDefaultIntent();
+        when(mRootTaskStack.getRootTaskInfo()).thenReturn(mRunningTaskInfo);
+        WindowContainerToken token = mock(WindowContainerToken.class);
+        mRunningTaskInfo.token = token;
+
+        mTaskPanel.setBaseIntent(new AutoTaskStackTransaction());
+
+        verify(mUserContext).createContextAsUser(eq(UserHandle.of(TEST_USER)), anyInt());
+    }
+
+    @Test
+    public void setBaseIntent_flagEnabled_usesDefaultTaskUser() {
+        when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(true);
+        com.android.car.scalableui.panel.TaskPanelController controller =
+                mock(com.android.car.scalableui.panel.TaskPanelController.class);
+        when(controller.getDefaultTaskUser()).thenReturn(UserHandle.SYSTEM);
+        when(mPanelControllerInitializer.createTaskPanelController(anyString(), any()))
+                .thenReturn(controller);
+        mTaskPanel.setPanelControllerMetadata(mPanelControllerMetadata);
+
+        Intent intent = new Intent("TEST");
+        doReturn(intent).when(mTaskPanel).getDefaultIntent();
+        when(mRootTaskStack.getRootTaskInfo()).thenReturn(mRunningTaskInfo);
+        WindowContainerToken token = mock(WindowContainerToken.class);
+        mRunningTaskInfo.token = token;
+
+        mTaskPanel.setBaseIntent(new AutoTaskStackTransaction());
+
+        verify(mUserContext).createContextAsUser(eq(UserHandle.SYSTEM), anyInt());
+    }
+
+    @Test
+    public void setBaseIntent_nonDefaultDisplay_usesVisibleBackgroundUser() {
+        int nonDefaultDisplayId = 2;
+        int vbUserId = 11;
+        mTaskPanel.setDisplayId(nonDefaultDisplayId);
+        when(mCarWMUserHelper.getUserIdForDisplay(nonDefaultDisplayId)).thenReturn(vbUserId);
+
+        Intent intent = new Intent("TEST");
+        doReturn(intent).when(mTaskPanel).getDefaultIntent();
+        when(mRootTaskStack.getRootTaskInfo()).thenReturn(mRunningTaskInfo);
+        WindowContainerToken token = mock(WindowContainerToken.class);
+        mRunningTaskInfo.token = token;
+
+        mTaskPanel.setBaseIntent(new AutoTaskStackTransaction());
+
+        verify(mUserContext).createContextAsUser(eq(UserHandle.of(vbUserId)), anyInt());
     }
 }
