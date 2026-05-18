@@ -23,6 +23,7 @@ import com.android.systemui.car.statusicon.location.LocationStatusIconModule;
 import com.android.systemui.car.statusicon.mediavolume.MediaVolumeStatusIconModule;
 import com.android.systemui.car.statusicon.mobile.MobileStatusIconModule;
 import com.android.systemui.car.statusicon.phonecall.PhoneCallStatusIconModule;
+import com.android.systemui.car.statusicon.temperature.TemperatureStatusIconModule;
 import com.android.systemui.car.statusicon.wifi.WifiStatusIconModule;
 
 import dagger.Module;
@@ -37,5 +38,6 @@ import dagger.Module;
         MediaVolumeStatusIconModule.class,
         MobileStatusIconModule.class,
         PhoneCallStatusIconModule.class,
+        TemperatureStatusIconModule.class,
         WifiStatusIconModule.class})
 public abstract class StatusIconModule {}

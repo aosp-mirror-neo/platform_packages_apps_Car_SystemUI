@@ -80,6 +80,7 @@ carsysui_pods = [
     "CarSystemUI-StatusIcon-Mobile",
     "CarSystemUI-StatusIcon-PhoneCall",
     "CarSystemUI-StatusIcon-Connectivity",
+    "CarSystemUI-StatusIcon-Temperature",
     "CarSystemUI-StatusIcon-Wifi",
     "CarSystemUI-SystemBar-AaosStudioButton",
     "CarSystemUI-SystemBar-AppGridButton",
