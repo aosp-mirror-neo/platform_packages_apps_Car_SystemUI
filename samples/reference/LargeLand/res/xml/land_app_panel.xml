@@ -20,14 +20,20 @@
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="50%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
-        <SafeBounds left="0" leftOffset="@dimen/toolbar_width_plus_left_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="50%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
+        <SafeBounds left="0" top="0" right="50%" bottom="100%">
+            <Offset left="@dimen/toolbar_width" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
+            <Offset left="@dimen/app_panel_padding"/>
+        </SafeBounds>
         <Visibility isVisible="true"/>
         <Alpha alpha="1.0"/>
         <TaskToolbarBounds left="@dimen/app_panel_padding" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/top_system_bar_height_plus_padding" bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Bounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
-        <SafeBounds left="-50%" leftOffset="@dimen/toolbar_width_plus_left_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
+        <SafeBounds left="-50%" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding">
+            <Offset left="@dimen/toolbar_width" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
+            <Offset left="@dimen/app_panel_padding"/>
+        </SafeBounds>
         <Visibility isVisible="false"/>
         <Alpha alpha="0.0"/>
         <TaskToolbarBounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/top_system_bar_height_plus_padding" bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />

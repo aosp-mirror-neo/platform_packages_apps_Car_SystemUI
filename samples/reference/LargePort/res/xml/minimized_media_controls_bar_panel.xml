@@ -24,9 +24,11 @@
         <Bounds
             left="0"
             width="100%"
-            height="@dimen/navigation_bar_height"
-            bottom="100%"
-            bottomOffset="@dimen/navigation_bar_height"/>
+            height="@dimen/minimized_control_bar_height"
+            bottom="100%">
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@id/closed" parent="@id/base">
@@ -35,7 +37,7 @@
             left="0"
             top="100%"
             width="100%"
-            height="@dimen/navigation_bar_height"/>
+            height="@dimen/minimized_control_bar_height"/>
     </Variant>
 
     <Variant id="@+id/media_opened" parent="@id/open"/>
@@ -80,7 +82,9 @@
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/media_opened" toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
-            <Event id="_Drag_PanelDragEvent" panelId="decor_grip_app" />
+        </Transition>
+        <Transition fromVariant="@id/drag" toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
         </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/media_hidden_by_blocking_panel">
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />

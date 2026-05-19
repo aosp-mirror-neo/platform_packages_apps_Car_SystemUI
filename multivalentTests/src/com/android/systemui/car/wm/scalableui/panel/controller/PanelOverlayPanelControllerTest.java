@@ -218,7 +218,8 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
         reset(mMetadata);
         when(mMetadata.getStringConfiguration(VIEW_TAG)).thenReturn(PanelOverlay.class.getName());
         when(mMetadata.getStringConfiguration(OVERLAY_PANEL_ID_TAG)).thenReturn(OVERLAY_PANEL_ID);
-        when(mMetadata.getStringConfiguration(BACKGROUND_COLOR_TAG)).thenReturn("#FF0000");
+        when(mMetadata.getStringConfiguration(BACKGROUND_COLOR_TAG))
+                .thenReturn(String.valueOf(Color.parseColor("#FF0000")));
 
         Map<Class<?>, Provider<View>> decorPanelViewMap = new HashMap<>();
         decorPanelViewMap.put(PanelOverlay.class, () -> mPanelOverlay);

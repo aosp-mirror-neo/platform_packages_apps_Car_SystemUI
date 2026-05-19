@@ -16,13 +16,16 @@
 package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.FLINGTHRESHOLD_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.HANDLEPOSITION_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.os.Trace;
+import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -51,18 +54,19 @@ import javax.inject.Provider;
 /**
  * A Controller for the {@link GripBarBase}
  * <p>
- * Configuration for the GripBar is read from a themed attribute, which is
- * expected to be an array resource. The array should contain values defining
- * the behavior of the GripBar. The following indices in the configuration
+ * Configuration for the GripBar is read from the controller metadata. The array should contain
+ * values defining the behavior of the GripBar. The following keys in the configuration
  * array are used:
  * </p>
  * <ul>
- * <li>Index 0: View provider name (String)</li>
- * <li>Index 1: View class name (String)</li>
- * <li>Index 2: Drag event ID (String)</li>
- * <li>Index 3: Orientation (0 for vertical, 1 for horizontal) (Integer)</li>
- * <li>Index 4: Snap threshold (Dimension)</li>
- * <li>Index 5: Resource ID of the breakpoint definition array (Integer)</li>
+ * <li>View provider name (String)</li>
+ * <li>View class name (String)</li>
+ * <li>Drag event ID (String)</li>
+ * <li>Orientation (0 for vertical, 1 for horizontal) (Integer)</li>
+ * <li>Snap threshold (Dimension)</li>
+ * <li>Fling threshold (Dimension)</li>
+ * <li>Breakpoint definition array (Integer)</li>
+ * <li>Handle bar positioning</li>
  * </ul>
  */
 public class GripBarViewController extends DecorPanelControllerBase implements
@@ -79,29 +83,76 @@ public class GripBarViewController extends DecorPanelControllerBase implements
     private String mDragEventId;
     private String mHandlePosition;
     private float mSnapThreshold;
+    private float mFlingThreshold = -1f;
     private float mDragStart;
-    private int mState = 0;
-    private BreakPoint mStartBreakPoint;
     private float mLastDispatchedProgress = -1;
 
-    @Override
-    public void onClick() {
-        Event event = new Event.Builder((mBreakPoints.get(mState).getEventId()))
-                .setPanelId(mPanelId)
-                .build();
-        dispatchEvent(event);
-        mState = (mState + 1) % mBreakPoints.size();
-        logIfDebuggable("onclick " + event);
-    }
+    private final GestureDetector mGestureDetector;
+    private final GestureDetector.SimpleOnGestureListener mGestureListener =
+            new GestureDetector.SimpleOnGestureListener() {
+
+                @Override
+                public boolean onSingleTapUp(@NonNull MotionEvent e) {
+                    logIfDebuggable("onclick " + e);
+
+                    float value = mIsHorizontal ? e.getRawX() : e.getRawY();
+                    int closestIndex = findClosestBreakPointIndex(value);
+                    int nextBreakPoint = (closestIndex + 1) % mBreakPoints.size();
+
+                    Event event = new Event.Builder(mBreakPoints.get(nextBreakPoint).getEventId())
+                            .setPanelId(mPanelId)
+                            .build();
+                    dispatchEvent(event);
+
+                    return true;
+                }
+
+                @Override
+                public boolean onScroll(@Nullable MotionEvent e1, @NonNull MotionEvent e2,
+                        float distanceX, float distanceY) {
+                    float value = mIsHorizontal ? e2.getRawX() : e2.getRawY();
+                    BreakPoint closest = findClosestBreakPoint(value);
+                    value = getSnapValue(value, closest);
+                    float min = mBreakPoints.getFirst().getPoint();
+                    float max = mBreakPoints.getLast().getPoint();
+                    float progress = (value - min) / (max - min);
+                    if (progress < 0 || progress > 1) {
+                        progress = progress < 0 ? 0 : 1;
+                    }
+
+                    dispatchDragEvent(progress, value);
+
+                    return true;
+                }
+
+                @Override
+                public boolean onFling(@Nullable MotionEvent e1, @NonNull MotionEvent e2,
+                        float velocityX, float velocityY) {
+                    float velocity = mIsHorizontal ? velocityX : velocityY;
+                    if (mFlingThreshold < 0 || Math.abs(velocity) < mFlingThreshold) {
+                        logIfDebuggable("onFling did not meet threshold velocity=" + velocity);
+                        return false;
+                    }
+                    logIfDebuggable("onFling velocity=" + velocity);
+                    float value = mIsHorizontal ? e2.getRawX() : e2.getRawY();
+                    BreakPoint closest = findClosestBreakPointInDirection(value, velocity > 0);
+                    dispatchDragEndEvent(value, closest);
+                    return true;
+                }
+            };
 
     @AssistedInject
     public GripBarViewController(@Assisted String panelId,
             @Assisted PanelControllerMetadata metadata,
             @DecorPanelViewMap Map<Class<?>, Provider<View>> decorPanelViewMap,
-            @NonNull EventDispatcher eventDispatcher) {
+            @NonNull EventDispatcher eventDispatcher, Context context) {
         super(panelId, metadata, decorPanelViewMap);
         mEventDispatcher = eventDispatcher;
         mBreakPoints = new ArrayList<>();
+
+        mGestureDetector = new GestureDetector(context, mGestureListener);
+        mGestureDetector.setIsLongpressEnabled(false);
+
         init(metadata);
     }
 
@@ -133,6 +184,10 @@ public class GripBarViewController extends DecorPanelControllerBase implements
         mHandlePosition = metadata.getStringConfiguration(HANDLEPOSITION_TAG);
         mSnapThreshold = Integer.parseInt(
                 metadata.getStringConfiguration(SNAPTHRESHOLD_TAG));
+        String flingThresholdString = metadata.getStringConfiguration(FLINGTHRESHOLD_TAG);
+        if (flingThresholdString != null) {
+            mFlingThreshold = Integer.parseInt(flingThresholdString);
+        }
         mBreakPoints.clear();
         mBreakPoints.addAll(metadata.getBreakPoints());
         if (mBreakPoints.size() < 2) {
@@ -150,53 +205,72 @@ public class GripBarViewController extends DecorPanelControllerBase implements
     }
 
     private BreakPoint findClosestBreakPoint(float value) {
-        BreakPoint closest = mBreakPoints.getFirst();
+        return mBreakPoints.get(findClosestBreakPointIndex(value));
+    }
+
+    private int findClosestBreakPointIndex(float value) {
+        int closestIdx = 0;
+        float minDistance = Float.MAX_VALUE;
+        for (int i = 0; i < mBreakPoints.size(); i++) {
+            float distance = getDistance(mBreakPoints.get(i), value);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestIdx = i;
+            }
+        }
+        return closestIdx;
+    }
+
+    private BreakPoint findClosestBreakPointInDirection(float value, boolean positiveDirection) {
+        BreakPoint closest = null;
         float minDistance = Float.MAX_VALUE;
         for (BreakPoint breakPoint : mBreakPoints) {
             float distance = getDistance(breakPoint, value);
-            if (distance < minDistance) {
+            if (distance < minDistance && (positiveDirection ^ (breakPoint.getPoint() < value))) {
                 minDistance = distance;
                 closest = breakPoint;
             }
         }
+        if (closest == null) {
+            // fallback to actual closest
+            closest = findClosestBreakPoint(value);
+        }
         return closest;
+    }
+
+    private float getSnapValue(float rawValue, BreakPoint closest) {
+        float closestDistance = getDistance(closest, rawValue);
+        if (closestDistance < mSnapThreshold) {
+            return closest.getPoint();
+        }
+        return rawValue;
     }
 
     @Override
     public void onTouch(MotionEvent event) {
-        float value = mIsHorizontal ? event.getRawX() : event.getRawY();
-        float min = mBreakPoints.getFirst().getPoint();
-        float max = mBreakPoints.getLast().getPoint();
-        BreakPoint closest = findClosestBreakPoint(value);
-        float closestDistance = getDistance(closest, value);
-        if (closestDistance < mSnapThreshold) {
-            value = closest.getPoint();
-        }
-
-        if (mStartBreakPoint == null) {
-            mStartBreakPoint = findClosestBreakPoint(value);
-        }
-
-        float progress = (value - min) / (max - min);
-        if (progress < 0 || progress > 1) {
-            progress = progress < 0 ? 0 : 1;
-        }
-
         Trace.beginSection("GripBar#onTouch " + MotionEvent.actionToString(event.getAction()));
-        switch (event.getAction()) {
-            case MotionEvent.ACTION_DOWN:
-                mDragStart = mIsHorizontal ? event.getRawX() : event.getRawY();
-                break;
-            case MotionEvent.ACTION_MOVE:
-                dispatchDragEvent(progress, value);
-                break;
-            case MotionEvent.ACTION_CANCEL:
-            case MotionEvent.ACTION_UP:
-                dispatchDragEndEvent(value, closest);
-                mStartBreakPoint = null;
-                break;
-            default:
+
+        // Capture the start position immediately on DOWN
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            mDragStart = mIsHorizontal ? event.getRawX() : event.getRawY();
         }
+
+        boolean consumed = mGestureDetector.onTouchEvent(event);
+        if (consumed) {
+            Trace.endSection();
+            return;
+        }
+
+        if (event.getAction() != MotionEvent.ACTION_CANCEL
+                && event.getAction() != MotionEvent.ACTION_UP) {
+            Trace.endSection();
+            return;
+        }
+
+        float value = mIsHorizontal ? event.getRawX() : event.getRawY();
+        BreakPoint closest = findClosestBreakPoint(value);
+        value = getSnapValue(value, closest);
+        dispatchDragEndEvent(value, closest);
         Trace.endSection();
     }
 
@@ -260,6 +334,7 @@ public class GripBarViewController extends DecorPanelControllerBase implements
                 + ", mIsHorizontal=" + mIsHorizontal
                 + ", mDragEventId='" + mDragEventId + '\''
                 + ", mSnapThreshold=" + mSnapThreshold
+                + ", mFlingThreshold=" + mFlingThreshold
                 + ", mBreakPoints=" + breakpointsString + '}';
     }
 }

@@ -20,8 +20,11 @@
     <Orientation>1</Orientation>
     <HandlePosition>END</HandlePosition>
     <SnapThreshold>5</SnapThreshold>
-    <BreakPoints>
+    <FlingThreshold>800</FlingThreshold>
+    <BreakPoints orientation="1">
         <BreakPoint point="0%" eventId="_Drag_PanelCloseEvent" />
-        <BreakPoint point="92%" eventId="_Drag_PanelOpenEvent" />
+        <BreakPoint point="50%" eventId="_Drag_PanelOpenEvent">
+            <Offset end="@dimen/app_panel_grip_right_offset" />
+        </BreakPoint>
     </BreakPoints>
 </Controller>
