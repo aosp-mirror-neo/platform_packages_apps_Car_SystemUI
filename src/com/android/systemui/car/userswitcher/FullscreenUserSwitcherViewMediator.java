@@ -16,10 +16,11 @@
 
 package com.android.systemui.car.userswitcher;
 
-import com.android.systemui.car.keyguard.CarKeyguardViewController;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.plugins.statusbar.StatusBarStateController;
+
+import dagger.Lazy;
 
 import javax.inject.Inject;
 
@@ -32,18 +33,18 @@ public class FullscreenUserSwitcherViewMediator implements OverlayViewMediator {
 
     private final StatusBarStateController mStatusBarStateController;
     private final FullScreenUserSwitcherViewController mFullScreenUserSwitcherViewController;
-    private final CarKeyguardViewController mCarKeyguardViewController;
+    private final Lazy<OnUserSelectedListener> mOnUserSelectedListener;
     private final UserSwitchTransitionViewController mUserSwitchTransitionViewController;
 
     @Inject
     public FullscreenUserSwitcherViewMediator(
             StatusBarStateController statusBarStateController,
-            CarKeyguardViewController carKeyguardViewController,
+            Lazy<OnUserSelectedListener> onUserSelectedListener,
             UserSwitchTransitionViewController userSwitchTransitionViewController,
             FullScreenUserSwitcherViewController fullScreenUserSwitcherViewController) {
 
         mStatusBarStateController = statusBarStateController;
-        mCarKeyguardViewController = carKeyguardViewController;
+        mOnUserSelectedListener = onUserSelectedListener;
         mUserSwitchTransitionViewController = userSwitchTransitionViewController;
         mFullScreenUserSwitcherViewController = fullScreenUserSwitcherViewController;
     }
@@ -72,7 +73,7 @@ public class FullscreenUserSwitcherViewMediator implements OverlayViewMediator {
      */
     private void onUserSelected(UserGridRecyclerView.UserRecord record) {
         if (record.mType != UserGridRecyclerView.UserRecord.FOREGROUND_USER) {
-            mCarKeyguardViewController.hideKeyguardToPrepareBouncer();
+            mOnUserSelectedListener.get().onUserSelected(record);
             // If guest user, we cannot use record.mInfo.id and should listen to the User lifecycle
             // event instead.
             if (record.mType != UserGridRecyclerView.UserRecord.START_GUEST) {
@@ -87,7 +88,10 @@ public class FullscreenUserSwitcherViewMediator implements OverlayViewMediator {
         mFullScreenUserSwitcherViewController.stop();
     }
 
-    private void show() {
+    /**
+     * Shows the fullscreen user switcher.
+     */
+    public void show() {
         mFullScreenUserSwitcherViewController.start();
     }
 }

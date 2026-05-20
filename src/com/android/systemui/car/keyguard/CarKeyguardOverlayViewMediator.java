@@ -22,9 +22,10 @@ import android.util.Log;
 
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.users.CarMUMDUserUtil;
-import com.android.systemui.car.userswitcher.FullScreenUserSwitcherViewController;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.SysUISingleton;
+
+import dagger.Lazy;
 
 import javax.inject.Inject;
 
@@ -38,7 +39,7 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
 
     private final Context mContext;
     private final CarKeyguardViewController mCarKeyguardViewController;
-    private final FullScreenUserSwitcherViewController mFullScreenUserSwitcherViewController;
+    private final Lazy<KeyguardCanceledListener> mKeyguardCanceledListener;
     private final CarMUMDUserUtil mCarMUMDUserUtil;
     private CarActivityManager mCarActivityManager;
 
@@ -46,13 +47,13 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
     public CarKeyguardOverlayViewMediator(
             Context context,
             CarKeyguardViewController carKeyguardViewController,
-            FullScreenUserSwitcherViewController fullScreenUserSwitcherViewController,
+            Lazy<KeyguardCanceledListener> keyguardCanceledListener,
             CarServiceProvider carServiceProvider,
             CarMUMDUserUtil carMUMDUserUtil
     ) {
         mContext = context;
         mCarKeyguardViewController = carKeyguardViewController;
-        mFullScreenUserSwitcherViewController = fullScreenUserSwitcherViewController;
+        mKeyguardCanceledListener = keyguardCanceledListener;
         mCarMUMDUserUtil = carMUMDUserUtil;
         carServiceProvider.addListener(
                 car -> mCarActivityManager = car.getCarManager(CarActivityManager.class));
@@ -73,7 +74,7 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
                     });
         } else {
             mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(
-                    mFullScreenUserSwitcherViewController::start);
+                    () -> mKeyguardCanceledListener.get().onKeyguardCanceled());
         }
     }
 
