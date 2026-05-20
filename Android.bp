@@ -63,6 +63,7 @@ carsysui_pods = [
     // pods go here
     "CarSystemUI-Hvac-Controller",
     "CarSystemUI-Hvac-UI",
+    "CarSystemUI-Keyguard",
     "CarSystemUI-Minimized-Controls",
     "CarSystemUI-Notification",
     "CarSystemUI-QC-DataSubscription",
@@ -115,7 +116,6 @@ java_defaults {
     ],
 
     resource_dirs: [
-        "res-keyguard",
         "res",
     ],
 
@@ -315,7 +315,6 @@ android_library {
     manifest: "tests/AndroidManifest-base.xml",
     resource_dirs: [
         "tests/res",
-        "res-keyguard",
         "res",
     ],
     static_libs: [

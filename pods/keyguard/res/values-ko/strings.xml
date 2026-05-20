@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="passenger_keyguard_wrong_pattern" msgid="2581060250152895646">"잘못된 패턴"</string>
+    <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"잘못된 PIN"</string>
+    <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"잘못된 비밀번호"</string>
+    <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{잘못된 시도 횟수가 너무 많습니다. #초 후에 다시 시도하세요.}other{잘못된 시도 횟수가 너무 많습니다. #초 후에 다시 시도하세요.}}"</string>
+</resources>
