@@ -104,6 +104,7 @@ carsysui_pods = [
     "CarSystemUI-SystemBar-Split",
     "CarSystemUI-SystemBar-UserNamePanel",
     "CarSystemUI-SystemBar-Volume",
+    "CarSystemUI-SystemDialogs",
     "CarSystemUI-Volume",
 ]
 
