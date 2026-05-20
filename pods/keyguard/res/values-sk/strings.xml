@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"Nesprávny kód PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Nesprávne heslo"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Príliš veľa chybných pokusov. Skúste to znova o # sekundu.}few{Príliš veľa chybných pokusov. Skúste to znova o # sekundy.}many{Príliš veľa chybných pokusov. Skúste to znova o # sekundy.}other{Príliš veľa chybných pokusov. Skúste to znova o # sekúnd.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Kláves Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Zadajte heslo"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Zadajte vzor"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Zadajte PIN"</string>
+    <string name="enter_key" msgid="747962923921283095">"Kláves Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Vzor nepodporuje otočné ovládanie, zadajte ho klepnutím"</string>
 </resources>

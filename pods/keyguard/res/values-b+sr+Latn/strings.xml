@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"Pogrešan PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Pogrešna lozinka"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Previše netačnih pokušaja. Probajte ponovo za # sekundu.}one{Previše netačnih pokušaja. Probajte ponovo za # sekundu.}few{Previše netačnih pokušaja. Probajte ponovo za # sekunde.}other{Previše netačnih pokušaja. Probajte ponovo za # sekundi.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Taster backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Unesite lozinku"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Unesite šablon"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Unesite PIN"</string>
+    <string name="enter_key" msgid="747962923921283095">"Taster Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Šablon ne dopušta kružne pokrete; koristite dodir"</string>
 </resources>

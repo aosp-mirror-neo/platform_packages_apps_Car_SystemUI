@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"잘못된 PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"잘못된 비밀번호"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{잘못된 시도 횟수가 너무 많습니다. #초 후에 다시 시도하세요.}other{잘못된 시도 횟수가 너무 많습니다. #초 후에 다시 시도하세요.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"백스페이스 키"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"비밀번호 입력"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"패턴 입력"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"PIN 입력"</string>
+    <string name="enter_key" msgid="747962923921283095">"Enter 키"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"로터리 패턴은 지원되지 않습니다. 터치를 사용하세요."</string>
 </resources>

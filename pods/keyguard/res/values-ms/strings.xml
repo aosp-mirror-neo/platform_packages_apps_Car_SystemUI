@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN salah"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Kata laluan salah"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Terlalu banyak percubaan yang salah. Cuba lagi selepas # saat.}other{Terlalu banyak percubaan yang salah. Cuba lagi selepas # saat.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Kekunci undur ruang"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Masukkan kata laluan anda"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Masukkan corak anda"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Masukkan PIN anda"</string>
+    <string name="enter_key" msgid="747962923921283095">"Kekunci enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Corak tak sokong putaran; guna sentuhan"</string>
 </resources>

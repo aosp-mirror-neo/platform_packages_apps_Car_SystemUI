@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.car.biometrics;
+package com.android.systemui.car.keyguard.biometrics;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -35,7 +35,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.systemui.biometrics.ui.IPinPad;
 import com.android.systemui.biometrics.ui.PinPadClickListener;
-import com.android.systemui.car.shared.R;
+import com.android.systemui.car.keyguard.R;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN ບໍ່ຖືກຕ້ອງ"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}other{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"ປຸ່ມລຶບກັບຫຼັງ"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"ໃສ່ລະຫັດຜ່ານຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"ໃສ່ຮູບແບບຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"ໃສ່ລະຫັດ PIN ຂອງທ່ານ"</string>
+    <string name="enter_key" msgid="747962923921283095">"ປຸ່ມເອັນເທີ"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"ຮູບແບບບໍ່ຮອງຮັບປຸ່ມໝຸນ, ກະລຸນາໃຊ້ໜ້າຈໍສຳຜັດ"</string>
 </resources>

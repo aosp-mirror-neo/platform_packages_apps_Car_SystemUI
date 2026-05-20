@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN код туура эмес"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Сырсөз туура эмес"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Өтө көп жолу туура эмес аракет жасалды. # секунддан кийин кайталаңыз.}other{Өтө көп жолу туура эмес аракет жасалды. # секунддан кийин кайталаңыз.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Backspace баскычы"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Сырсөзүңүздү киргизиңиз"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Графикалык ачкычты тартыңыз"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"PIN кодуңузду киргизиңиз"</string>
+    <string name="enter_key" msgid="747962923921283095">"Enter баскычы"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Графикалык ачкычта буруу колдоого алынбайт; тийүүнү колдонуңуз"</string>
 </resources>

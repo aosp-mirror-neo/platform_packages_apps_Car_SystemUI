@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"Nepareizs PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Nepareiza parole"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Pārāk daudz nepareizu mēģinājumu. Mēģiniet vēlreiz pēc # sekundes.}zero{Pārāk daudz nepareizu mēģinājumu. Mēģiniet vēlreiz pēc # sekundēm.}one{Pārāk daudz nepareizu mēģinājumu. Mēģiniet vēlreiz pēc # sekundes.}other{Pārāk daudz nepareizu mēģinājumu. Mēģiniet vēlreiz pēc # sekundēm.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Atkāpšanās taustiņš"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Ievadiet paroli"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Ievadiet kombināciju"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Ievadiet PIN"</string>
+    <string name="enter_key" msgid="747962923921283095">"Ievadīšanas taustiņš"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Tiek atbalstīta skārienievade, bet ne rotācija."</string>
 </resources>
