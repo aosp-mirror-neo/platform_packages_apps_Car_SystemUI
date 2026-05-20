@@ -317,7 +317,14 @@ public class PanelTransitionCoordinator {
                     + ", reconciliationEvents=" + reconciliationEvents);
             PanelTransaction transaction = StateManager.handleEvents(reconciliationEvents,
                     shouldForceEvents);
-            startTransition(transaction, conflictingPanelStates.keySet());
+            if (transaction != null && (!transaction.getPanelTransactionStates().isEmpty()
+                    || !transaction.getAnimators().isEmpty())) {
+                startTransition(transaction, conflictingPanelStates.keySet());
+            } else {
+                Log.e(TAG, "Reconciliation resulted in empty transaction for events: "
+                        + reconciliationEvents
+                        + ". WM and ScalableUI states may remain mismatched.");
+            }
         }
     }
 
