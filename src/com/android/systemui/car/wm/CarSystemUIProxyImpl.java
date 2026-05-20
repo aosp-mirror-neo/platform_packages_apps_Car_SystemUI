@@ -38,7 +38,6 @@ import androidx.annotation.NonNull;
 
 import com.android.systemui.Dumpable;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewServerImpl;
 import com.android.systemui.dump.DumpManager;
 import com.android.wm.shell.ShellTaskOrganizer;
@@ -78,20 +77,12 @@ public final class CarSystemUIProxyImpl
     private CarActivityManager mCarActivityManager;
 
     /**
-     * Returns true if {@link CarSystemUIProxyImpl} should be registered, false otherwise.
-     * This could be false because of reasons like:
-     * <ul>
-     *     <li>Current user is not a system user.</li>
-     *     <li>Or {@code config_registerCarSystemUIProxy} is disabled.</li>
-     * </ul>
+     * Returns true if {@link CarSystemUIProxyImpl} should be registered, false
+     * if current user is not a system user.
      */
     public static boolean shouldRegisterCarSystemUIProxy(Context context) {
         if (!Process.myUserHandle().isSystem()) {
             Slog.i(TAG, "Non system user.");
-            return false;
-        }
-        if (!context.getResources().getBoolean(R.bool.config_registerCarSystemUIProxy)) {
-            Slog.i(TAG, "config_registerCarSystemUIProxy disabled");
             return false;
         }
         return true;

@@ -83,11 +83,6 @@
     <bool name="config_enablePrivacyChipAnimation">false</bool>
     <!-- show the privacy chip indicator in full screen mode. -->
     <bool name="config_enableImmersivePrivacyChip">true</bool>
-
-    <!-- Determines whether the car system UI should register the System UI Proxy with the
-     CarService. -->
-    <bool name="config_registerCarSystemUIProxy">true</bool>
-
     <!-- Determines whether the secondary user SystemUI must be overlaid -->
     <bool name="config_enableSecondaryUserRRO">true</bool>
 
