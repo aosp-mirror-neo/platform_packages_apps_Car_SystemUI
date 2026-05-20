@@ -18,10 +18,10 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="car_add_user" msgid="6182764665687382136">"පැතිකඩක් එක් කරන්න"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"නව පැතිකඩ"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"නව පැතිකඩ එක් කරන්නද?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"ඔබ නව පැතිකඩක් එක් කළ පසු, ගිණුම් හිමියාට එය අභිරුචිකරණය කළ හැක."</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"ඕනෑම පැතිකඩකට යෙදුම් යාවත්කාලීනයක් ස්ථාපනය කළ හැකි අතර, එය පසුව සියලු පැතිකඩවලට ලබා ගත හැකි වනු ඇත."</string>
+
+    <string name="profile_limit_reached_title" msgid="7891779218496729653">"පැතිකඩ සීමාව ළඟා විය"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{එක් පැතිකඩක් පමණක් තැනිය හැකිය.}one{ඔබට පැතිකඩවල් #ක් දක්වා එක් කළ හැකිය.}other{ඔබට පැතිකඩවල් #ක් දක්වා එක් කළ හැකිය.}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"පරිශීලකයා පූරණය වෙමින් (<xliff:g id="FROM_USER">%1$d</xliff:g> සිට <xliff:g id="TO_USER">%2$d</xliff:g> වෙත)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"මයික්‍රෆෝනය ක්‍රියාත්මක කරන්නද?"</string>
@@ -41,31 +41,13 @@
     <string name="user_logout_title" msgid="5534754139319586681">"වරනය විය යුතු බව ඔබට සහතික ද?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"මෙය සියලු විවෘත යෙදුම් වසනු ඇත"</string>
     <string name="user_logout" msgid="2934184154258330491">"වරන්න"</string>
-    <string name="car_guest" msgid="768913000117469596">"අමුත්තා"</string>
-    <string name="user_switching_message" msgid="5346172662613832946">"පැතිකඩ මාරු කරමින්…"</string>
-    <string name="user_adding_message" msgid="4700853604381151415">"නව පැතිකඩ එක් කරමින්…"</string>
-    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
-    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"ඔබට පැතිකඩවල් <xliff:g id="USER_LIMIT">%d</xliff:g>ක් දක්වා එක් කළ හැක."</string>
-    <string name="confirm_add_user_title" msgid="75853419607883551">"නව පැතිකඩ එක් කරන්න ද?"</string>
-    <string name="already_logged_in_message" msgid="3657131706472825219">"ඉදිරියට යාම සඳහා, <xliff:g id="USER_NAME">%1$s</xliff:g> <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> තිරයෙන් වරනය විය යුතු වේ"</string>
-    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"ආරම්භ කිරීමට පැතිකඩ තෝරන්න"</string>
-    <string name="logged_in_text" msgid="742324514947999718">"පුරන ලදි"</string>
-    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"<xliff:g id="SEAT_LOCATION">%s</xliff:g> තිරය මත පුරනය වී ඇත"</string>
-    <string name="create_user_failed_message" msgid="4539847475822170735">"නව පැතිකඩ එක් කළ නොහැක. පසුව නැවත උත්සාහ කරන්න."</string>
-    <string name="guest_creation_failed_message" msgid="8198126434029601949">"අමුත්තාගේ පැතිකඩ ආරම්භ කළ නොහැක. පසුව නැවත උත්සාහ කරන්න."</string>
-    <string name="stopping_user_text" msgid="4946464635279894684">"වරනය වෙමින්…"</string>
-    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> වරනය වෙමින් පවතී. පසුව නැවත උත්සාහ කරන්න."</string>
-    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"පරිශීලක දැනට නොමැත"</string>
-    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"මගී සංදර්ශකය මත සුරක්ෂිත පරිශීලකයා ආරම්භ කළ නොහැකි වේ"</string>
-    <string name="seat_driver" msgid="4502591979520445677">"රියදුරු"</string>
-    <string name="seat_front" msgid="836133281052793377">"ඉදිරිපස"</string>
-    <string name="seat_rear" msgid="403133444964528577">"පසුපස"</string>
-    <string name="seat_left_side" msgid="7460757956924015769">"වම"</string>
-    <string name="seat_center_side" msgid="6661501442901282386">"මැද"</string>
-    <string name="seat_right_side" msgid="6735434879559763096">"දකුණ"</string>
+
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"පූර්ණ තිරය"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"සංදර්ශක තරම"</string>
+
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"ඕනෑම පැතිකඩකට යෙදුම් යාවත්කාලීනයක් ස්ථාපනය කළ හැකි අතර, එය පසුව සියලු පැතිකඩවලට ලබා ගත හැකි වනු ඇත."</string>
+    <string name="car_new_user" msgid="6766334721724989964">"නව පැතිකඩ"</string>
 </resources>

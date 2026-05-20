@@ -502,7 +502,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
                                 mContext,
                                 com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
                         .setTitle(
-                                com.android.systemui.car.userswitcher.R.string
+                                com.android.systemui.car.shared.R.string
                                         .profile_limit_reached_title)
                         .setMessage(
                                 StringUtil.getIcuPluralsString(
@@ -541,9 +541,8 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
                                         new AddNewUserTask()
                                                 .execute(
                                                         mContext.getString(
-                                                                com.android.systemui.car.shared.R
-                                                                        .string
-                                                                        .car_new_user)))
+                                                                com.android.systemui.car.shared
+                                                                        .R.string.car_new_user)))
                         .create();
         // Sets window flags for the SysUI dialog
         applyCarSysUIDialogFlags(addUserDialog);

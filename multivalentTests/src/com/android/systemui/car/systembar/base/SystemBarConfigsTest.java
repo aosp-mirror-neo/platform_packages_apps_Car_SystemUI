@@ -46,7 +46,6 @@ import com.android.systemui.car.notification.NotificationPanelViewController;
 import com.android.systemui.car.notification.NotificationPanelViewMediator;
 import com.android.systemui.car.notification.PowerManagerHelper;
 import com.android.systemui.car.notification.TopNotificationPanelViewMediator;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.UserTracker;
@@ -474,7 +473,9 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.base.controller.R.dimen
                                 .car_top_system_bar_height))
                 .thenReturn(SYSTEM_BAR_GIRTH);
-        when(mResources.getDimensionPixelSize(R.dimen.car_bottom_system_bar_height))
+        when(mResources.getDimensionPixelSize(
+                        com.android.systemui.car.systembar.base.controller.R.dimen
+                                .car_bottom_system_bar_height))
                 .thenReturn(SYSTEM_BAR_GIRTH);
 
         when(mResources.getBoolean(
@@ -589,7 +590,9 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.base.controller.R.dimen
                                 .car_top_system_bar_height))
                 .thenReturn(SYSTEM_BAR_GIRTH);
-        when(mResources.getDimensionPixelSize(R.dimen.car_bottom_system_bar_height))
+        when(mResources.getDimensionPixelSize(
+                        com.android.systemui.car.systembar.base.controller.R.dimen
+                                .car_bottom_system_bar_height))
                 .thenReturn(SYSTEM_BAR_GIRTH);
         when(mResources.getDimensionPixelSize(
                         com.android.systemui.car.systembar.base.controller.R.dimen

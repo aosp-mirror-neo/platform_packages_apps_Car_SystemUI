@@ -18,10 +18,10 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="car_add_user" msgid="6182764665687382136">"Dodaj profil"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"Novi profil"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"Dodati novi profil?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"Nakon što dodate novi profil, vlasnik računa može ga prilagoditi."</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"Bilo koji profil može instalirati ažuriranje aplikacije, koje će zatim biti dostupno svim profilima."</string>
+
+    <string name="profile_limit_reached_title" msgid="7891779218496729653">"Ograničenje broja profila dosegnuto"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Može se izraditi samo jedan profil.}one{Možete dodati najviše # profil.}few{Možete dodati najviše # profila.}other{Možete dodati najviše # profila.}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Učitavanje korisnika (od <xliff:g id="FROM_USER">%1$d</xliff:g> do <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Želite li uključiti mikrofon vozila?"</string>
@@ -41,31 +41,13 @@
     <string name="user_logout_title" msgid="5534754139319586681">"Jeste li sigurni da se želite odjaviti?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"Ovime će se zatvoriti sve otvorene aplikacije"</string>
     <string name="user_logout" msgid="2934184154258330491">"Odjava"</string>
-    <string name="car_guest" msgid="768913000117469596">"Gost"</string>
-    <string name="user_switching_message" msgid="5346172662613832946">"Promjena profila…"</string>
-    <string name="user_adding_message" msgid="4700853604381151415">"Dodavanje novog profila…"</string>
-    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
-    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"Ne možete dodati više od <xliff:g id="USER_LIMIT">%d</xliff:g> profila"</string>
-    <string name="confirm_add_user_title" msgid="75853419607883551">"Želite li dodati novi profil?"</string>
-    <string name="already_logged_in_message" msgid="3657131706472825219">"Da biste nastavili, <xliff:g id="USER_NAME">%1$s</xliff:g> se treba odjaviti sa zaslona <xliff:g id="SEAT_LOCATION">%2$s</xliff:g>"</string>
-    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"Odaberite profil da biste započeli"</string>
-    <string name="logged_in_text" msgid="742324514947999718">"Prijavljeni ste"</string>
-    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"Prijavljeni ste na zaslonu <xliff:g id="SEAT_LOCATION">%s</xliff:g>"</string>
-    <string name="create_user_failed_message" msgid="4539847475822170735">"Dodavanje novog profila nije uspjelo. Pokušajte ponovo kasnije."</string>
-    <string name="guest_creation_failed_message" msgid="8198126434029601949">"Pokretanje profila gosta nije uspjelo. Pokušajte ponovo kasnije."</string>
-    <string name="stopping_user_text" msgid="4946464635279894684">"Odjava…"</string>
-    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> se odjavljuje. Pokušajte ponovo kasnije."</string>
-    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"Korisnik trenutačno nije dostupan"</string>
-    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"Nije moguće pokrenuti profil sigurnog korisnika na zaslonu putnika"</string>
-    <string name="seat_driver" msgid="4502591979520445677">"vozač"</string>
-    <string name="seat_front" msgid="836133281052793377">"prednja"</string>
-    <string name="seat_rear" msgid="403133444964528577">"stražnja"</string>
-    <string name="seat_left_side" msgid="7460757956924015769">"lijeva"</string>
-    <string name="seat_center_side" msgid="6661501442901282386">"sredina"</string>
-    <string name="seat_right_side" msgid="6735434879559763096">"desna"</string>
+
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"Cijeli zaslon"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"Veličina prikaza"</string>
+
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"Bilo koji profil može instalirati ažuriranje aplikacije, koje će zatim biti dostupno svim profilima."</string>
+    <string name="car_new_user" msgid="6766334721724989964">"Novi profil"</string>
 </resources>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="3657131706472825219">"ಮುಂದುವರಿಸಲು, <xliff:g id="USER_NAME">%1$s</xliff:g> ಅವರು <xliff:g id="SEAT_LOCATION">%2$s</xliff:g> ಸ್ಕ್ರೀನ್ ಅನ್ನು ಸೈನ್ ಔಟ್ ಮಾಡಬೇಕು"</string>
+    <string name="car_guest" msgid="768913000117469596">"ಅತಿಥಿ"</string>
+    <string name="confirm_add_user_title" msgid="75853419607883551">"ಹೊಸ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಸೇರಿಸಬೇಕೇ?"</string>
+    <string name="create_user_failed_message" msgid="4539847475822170735">"ಹೊಸ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."</string>
+    <string name="guest_creation_failed_message" msgid="8198126434029601949">"ಅತಿಥಿ ಪ್ರೊಫೈಲ್ ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"ಪ್ರಾರಂಭಿಸಲು ಪ್ರೊಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ"</string>
+    <string name="logged_in_text" msgid="742324514947999718">"ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಿದೆ"</string>
+    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"ನೀವು ಗರಿಷ್ಠ <xliff:g id="USER_LIMIT">%d</xliff:g> ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಬಹುದು"</string>
+    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"Signed in on <xliff:g id="SEAT_LOCATION">%s</xliff:g> ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಿದೆ"</string>
+    <string name="seat_center_side" msgid="6661501442901282386">"ಮಧ್ಯಭಾಗ"</string>
+    <string name="seat_driver" msgid="4502591979520445677">"ಡ್ರೈವರ್"</string>
+    <string name="seat_front" msgid="836133281052793377">"ಮುಂದೆ"</string>
+    <string name="seat_left_side" msgid="7460757956924015769">"ಎಡ"</string>
+    <string name="seat_rear" msgid="403133444964528577">"ಹಿಂಭಾಗ"</string>
+    <string name="seat_right_side" msgid="6735434879559763096">"ಬಲ"</string>
+    <string name="stopping_user_text" msgid="4946464635279894684">"ಸೈನ್ ಔಟ್ ಆಗುತ್ತಿದೆ…"</string>
+    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"ಪ್ರಯಾಣಿಕರ ಡಿಸ್‌ಪ್ಲೇನಲ್ಲಿ ಸುರಕ್ಷಿತ ಬಳಕೆದಾರರನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
+    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"ಬಳಕೆದಾರರು ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ"</string>
+    <string name="user_adding_message" msgid="4700853604381151415">"ಹೊಸ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…"</string>
+    <string name="user_switching_message" msgid="5346172662613832946">"ಪ್ರೊಫೈಲ್ ಬದಲಿಸಲಾಗುತ್ತಿದೆ…"</string>
+    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> ಅವರ ಸೈನ್ ಔಟ್ ಆಗುತ್ತಿದ್ದಾರೆ. ನಂತರ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ."</string>
+</resources>

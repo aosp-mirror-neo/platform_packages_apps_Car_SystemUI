@@ -263,7 +263,8 @@ public class UserGridRecyclerView extends RecyclerView {
             mContext = context;
             updateUsers(users);
             mGuestName = mRes.getString(com.android.internal.R.string.guest_name);
-            mNewUserName = mRes.getString(com.android.systemui.car.shared.R.string.car_new_user);
+            mNewUserName = mRes.getString(
+                    com.android.systemui.car.shared.R.string.car_new_user);
         }
 
         /**
@@ -366,7 +367,7 @@ public class UserGridRecyclerView extends RecyclerView {
         private void showMaxUserLimitReachedDialog() {
             AlertDialog maxUsersDialog = new Builder(mContext,
                     com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(com.android.systemui.car.userswitcher
+                    .setTitle(com.android.systemui.car.shared
                             .R.string.profile_limit_reached_title)
                     .setMessage(StringUtil.getIcuPluralsString(mContext, getMaxSupportedRealUsers(),
                             com.android.systemui.car.shared.R.string

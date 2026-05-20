@@ -17,7 +17,4 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <!-- Message to inform user that the new user profile is loading. [CHAR LIMIT=20] -->
     <string name="car_loading_profile">Loading</string>
-
-    <!-- Title for the dialog that lets users know that the maximum allowed number of profiles on the device has been reached. [CHAR LIMIT=35]-->
-    <string name="profile_limit_reached_title">Profile limit reached</string>
 </resources>

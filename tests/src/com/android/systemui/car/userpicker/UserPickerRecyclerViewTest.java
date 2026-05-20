@@ -177,7 +177,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View userIcon = activity.mUserPickerView.getRecyclerViewChildAt(
                     getPositionOnPrimaryGrid(USER_NAME_DRIVER));
             assertThat(getUserDescfromUserPod(((ViewGroup) userIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_DRIVER));
             assertThat(isHighlightingfromUserPod(((ViewGroup) userIcon))).isFalse();
             userIcon = activity.mUserPickerView.getRecyclerViewChildAt(
@@ -229,7 +230,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View userIcon = activity.mUserPickerView
                     .getRecyclerViewChildAt(getPositionOnPrimaryGrid(USER_NAME_DRIVER));
             assertThat(getUserDescfromUserPod(((ViewGroup) userIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_DRIVER));
             assertThat(isHighlightingfromUserPod(((ViewGroup) userIcon))).isFalse();
             userIcon = activity.mUserPickerView
@@ -318,7 +320,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             RearButton = activity.mUserPickerView.getRecyclerViewChildAt(
                     getPositionOnPrimaryGrid(USER_NAME_REAR));
             assertThat(getUserDescfromUserPod(((ViewGroup) RearButton)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_REAR));
         });
     }
@@ -341,7 +344,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
             View rearPassengerUserIcon = activity.mUserPickerView
                     .getRecyclerViewChildAt(getPositionOnPrimaryGrid(USER_NAME_REAR));
             assertThat(getUserDescfromUserPod(((ViewGroup) rearPassengerUserIcon)))
-                    .isEqualTo(mContext.getString(R.string.prefix_logged_in_info_for_other_seat,
+                    .isEqualTo(mContext.getString(com.android.systemui.car.userpicker
+                            .R.string.prefix_logged_in_info_for_other_seat,
                             USER_NAME_REAR));
             mRear = UserRecord.create(mRearUserInfo, /* mName= */ mRearUserInfo.name,
                     /* mIsStartGuestSession= */ false, /* mIsAddUser= */ false,

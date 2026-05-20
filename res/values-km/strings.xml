@@ -18,10 +18,10 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="car_add_user" msgid="6182764665687382136">"បញ្ចូល​កម្រងព័ត៌មាន"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"កម្រងព័ត៌មាន​ថ្មី"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"បញ្ចូល​កម្រងព័ត៌មានថ្មី​ឬ?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"បន្ទាប់ពីអ្នកបញ្ចូលកម្រងព័ត៌មានថ្មី ម្ចាស់គណនីអាចប្ដូរវាបានតាមបំណង។"</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"កម្រងព័ត៌មានមួយណាក៏អាចដំឡើងកំណែកម្មវិធីថ្មីបានដែរ ដែលក្រោយមកនឹងអាចប្រើបានដោយកម្រងព័ត៌មានទាំងអស់។"</string>
+
+    <string name="profile_limit_reached_title" msgid="7891779218496729653">"បានឈានដល់​ដែនកំណត់នៃកម្រងព័ត៌មានហើយ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{អាចបង្កើតកម្រងព័ត៌មានបានតែ​មួយ​ប៉ុណ្ណោះ។}other{អ្នកអាច​បញ្ចូល​កម្រងព័ត៌មាន​បានរហូតដល់ #។}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"កំពុងផ្ទុក​អ្នកប្រើប្រាស់ (ពី <xliff:g id="FROM_USER">%1$d</xliff:g> ដល់ <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"បើកមីក្រូហ្វូនរបស់​យានជំនិះឬ?"</string>
@@ -41,31 +41,13 @@
     <string name="user_logout_title" msgid="5534754139319586681">"តើអ្នកប្រាកដថា​អ្នកចង់ចេញពី​គណនីមែនទេ?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"ការធ្វើបែបនេះ​នឹងបិទកម្មវិធី​ដែលបើកទាំងអស់"</string>
     <string name="user_logout" msgid="2934184154258330491">"ចេញពីគណនី"</string>
-    <string name="car_guest" msgid="768913000117469596">"ភ្ញៀវ"</string>
-    <string name="user_switching_message" msgid="5346172662613832946">"កំពុងប្ដូរកម្រងព័ត៌មាន…"</string>
-    <string name="user_adding_message" msgid="4700853604381151415">"កំពុងបញ្ចូលកម្រងព័ត៌មានថ្មី…"</string>
-    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
-    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"អ្នកអាចបញ្ចូលកម្រងព័ត៌មានបានរហូតដល់ <xliff:g id="USER_LIMIT">%d</xliff:g>"</string>
-    <string name="confirm_add_user_title" msgid="75853419607883551">"បញ្ចូល​កម្រងព័ត៌មានថ្មី​ឬ?"</string>
-    <string name="already_logged_in_message" msgid="3657131706472825219">"ដើម្បីបន្ត <xliff:g id="USER_NAME">%1$s</xliff:g> គួរតែចេញពីគណនីនៃអេក្រង់របស់<xliff:g id="SEAT_LOCATION">%2$s</xliff:g>"</string>
-    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"ជ្រើសរើសកម្រងព័ត៌មានដើម្បីចាប់ផ្ដើម"</string>
-    <string name="logged_in_text" msgid="742324514947999718">"បានចូលគណនី"</string>
-    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"បានចូលគណនីនៅលើអេក្រង់របស់<xliff:g id="SEAT_LOCATION">%s</xliff:g>"</string>
-    <string name="create_user_failed_message" msgid="4539847475822170735">"មិនអាចបញ្ចូលកម្រងព័ត៌មានថ្មីបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"</string>
-    <string name="guest_creation_failed_message" msgid="8198126434029601949">"មិនអាចចាប់ផ្ដើមកម្រងព័ត៌មានភ្ញៀវបានទេ។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"</string>
-    <string name="stopping_user_text" msgid="4946464635279894684">"កំពុង​ចេញពីគណនី…"</string>
-    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> កំពុងចេញពីគណនី។ សូមព្យាយាមម្តងទៀតនៅពេលក្រោយ។"</string>
-    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"បច្ចុប្បន្ន មិនអាចជ្រើសរើសអ្នកប្រើប្រាស់នេះបានទេ"</string>
-    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"មិនអាចចាប់ផ្ដើមអ្នកប្រើប្រាស់ដែលមានការរក្សាសុវត្ថិភាពនៅលើផ្ទាំងអេក្រង់អ្នកដំណើរបានទេ"</string>
-    <string name="seat_driver" msgid="4502591979520445677">"អ្នកបើកបរ"</string>
-    <string name="seat_front" msgid="836133281052793377">"មុខ"</string>
-    <string name="seat_rear" msgid="403133444964528577">"ក្រោយ"</string>
-    <string name="seat_left_side" msgid="7460757956924015769">"ឆ្វេង"</string>
-    <string name="seat_center_side" msgid="6661501442901282386">"កណ្តាល"</string>
-    <string name="seat_right_side" msgid="6735434879559763096">"ស្តាំ"</string>
+
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"អេក្រង់ពេញ"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"ទំហំ​បង្ហាញ"</string>
+
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"កម្រងព័ត៌មានមួយណាក៏អាចដំឡើងកំណែកម្មវិធីថ្មីបានដែរ ដែលក្រោយមកនឹងអាចប្រើបានដោយកម្រងព័ត៌មានទាំងអស់។"</string>
+    <string name="car_new_user" msgid="6766334721724989964">"កម្រងព័ត៌មាន​ថ្មី"</string>
 </resources>

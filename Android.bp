@@ -45,9 +45,6 @@ filegroup {
         "src/com/android/systemui/CarSystemUIBinder.java",
         "src/com/android/systemui/CarSystemUIInitializer.java",
         "src/com/android/systemui/CarSystemUIServiceBinder.java",
-        "src/com/android/systemui/car/userpicker/ActivityHelper.java",
-        "src/com/android/systemui/car/userpicker/UserPickerActivity.java",
-        "src/com/android/systemui/car/userpicker/UserPickerActivityComponent.java",
         "src/com/android/systemui/wmshell/CarWMComponent.java",
     ],
 }
@@ -106,6 +103,7 @@ carsysui_pods = [
     "CarSystemUI-SystemBar-UserNamePanel",
     "CarSystemUI-SystemBar-Volume",
     "CarSystemUI-SystemDialogs",
+    "CarSystemUI-UserPicker",
     "CarSystemUI-UserSwitcher",
     "CarSystemUI-Volume",
 ]
