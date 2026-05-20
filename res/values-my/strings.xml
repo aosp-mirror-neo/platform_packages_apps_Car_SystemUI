@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"မည်သည့်ပရိုဖိုင်မဆို အက်ပ်အပ်ဒိတ်အသစ် ထည့်သွင်းနိုင်ပြီး ၎င်းကို ပရိုဖိုင်အားလုံးတွင် ရနိုင်မည်။"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"ပရိုဖိုင်ကန့်သတ်ချက် ပြည့်သွားပါပြီ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ပရိုဖိုင်တစ်ခုသာ ပြုလုပ်နိုင်သည်။}other{ပရိုဖိုင် # ခုအထိ ထည့်နိုင်သည်။}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"ဖွင့်နေသည်"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"အသုံးပြုသူကို ဖွင့်နေသည် (<xliff:g id="FROM_USER">%1$d</xliff:g> မှ <xliff:g id="TO_USER">%2$d</xliff:g> သို့)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"ယာဉ်၏မိုက်ခရိုဖုန်း ဖွင့်မလား။"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"ရှေ့ဆက်ရန် သတင်းနှင့်ဖျော်ဖြေရေး စနစ် မိုက်ခရိုဖုန်း ဖွင့်ပါ။ ၎င်းသည် ခွင့်ပြုချက်ရှိသော အက်ပ်အားလုံးအတွက် မိုက်ခရိုဖုန်းကို ဖွင့်ပါမည်။"</string>

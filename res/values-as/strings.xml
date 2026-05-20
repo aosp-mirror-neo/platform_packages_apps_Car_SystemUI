@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"যিকোনো প্ৰ’ফাইলে এপৰ আপডে’ট ইনষ্টল কৰিব পাৰে, যিটো তাৰ পাছত আটাইবোৰ প্ৰ’ফাইলৰ বাবে উপলব্ধ হ’ব।"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"প্ৰ’ফাইলৰ সীমাত উপনীত হৈছে"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{কেৱল এটা প্ৰ’ফাইল সৃষ্টি কৰিব পাৰি।}one{আপুনি # টা পর্যন্ত প্ৰ’ফাইল যোগ দিব পাৰে।}other{আপুনি # টা পর্যন্ত প্ৰ’ফাইল যোগ দিব পাৰে।}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"ল’ড হৈ আছে"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ব্যৱহাৰকাৰী ল’ড হৈ আছে (<xliff:g id="FROM_USER">%1$d</xliff:g>ৰ পৰা to <xliff:g id="TO_USER">%2$d</xliff:g>লৈ)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"বাহনৰ মাইক্ৰ’ফ’ন অন কৰিবনে?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"অব্যাহত ৰাখিবলৈ, ইনফ’টেইনমেণ্ট ছিষ্টেমৰ মাইক্ৰ’ফ’নটো অন কৰক। এইটোৱে অনুমতি থকা আটাইবোৰ এপৰ বাবে মাইক্ৰ’ফ’নটো অন কৰিব।"</string>

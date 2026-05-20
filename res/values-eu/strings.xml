@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Edozein profilek instala ditzake aplikazio-eguneratzeak eta, guztiek izango dituzte erabilgarri."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Profilen mugara iritsi zara"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Profil bakarra sor daiteke.}other{Gehienez # profil gehi daitezke.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Kargatzen"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Erabiltzailea kargatzen (<xliff:g id="FROM_USER">%1$d</xliff:g> izatetik<xliff:g id="TO_USER">%2$d</xliff:g> izatera igaroko da)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Ibilgailuaren mikrofonoa aktibatu nahi duzu?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Aurrera egiteko, aktibatu informazio- eta aisia-sistemaren mikrofonoa. Horrela, mikrofonoa aktibatuta izango dute hura erabiltzeko baimena daukaten aplikazio guztiek."</string>

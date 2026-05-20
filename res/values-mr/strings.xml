@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"कोणतीही प्रोफाइल ही अ‍ॅप अपडेट इंस्टॉल करू शकते, जे त्यानंतर सर्व प्रोफाइलसाठी उपलब्ध असेल."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"प्रोफाइलची मर्यादा गाठली आहे"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{फक्त एक प्रोफाइल तयार केली जाऊ शकते.}other{तुम्ही कमाल # प्रोफाइल जोडू शकता.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"लोड करत आहे"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"वापरकर्ता लोड करत आहे (<xliff:g id="FROM_USER">%1$d</xliff:g> पासून <xliff:g id="TO_USER">%2$d</xliff:g> पर्यंत)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"वाहनातील मायक्रोफोन सुरू करायचा का?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"पुढे सुरू ठेवण्यासाठी, इंफोटेनमेंट सिस्टीम मायक्रोफोन सुरू करा. हे परवानगी असलेल्या सर्व ॲप्ससाठी मायक्रोफोन सुरू करेल."</string>

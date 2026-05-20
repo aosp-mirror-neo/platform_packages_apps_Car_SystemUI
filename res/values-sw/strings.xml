@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Wasifu wowote unaweza kusakinisha sasisho la programu, litakalopatikana katika wasifu wote."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Umefikisha kikomo cha wasifu"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Unaweza kuweka wasifu mmoja pekee.}other{Unaweza kuweka hadi wasifu #.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Inapakia"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Inapakia wasifu wa mtumiaji (kutoka <xliff:g id="FROM_USER">%1$d</xliff:g> kuwa <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Ungependa kuwasha maikrofoni ya gari?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Ili uendelee, washa maikrofoni ya mfumo wa burudani na habari. Hatua hii itawasha maikrofoni kwenye programu zote zilizo na ruhusa."</string>

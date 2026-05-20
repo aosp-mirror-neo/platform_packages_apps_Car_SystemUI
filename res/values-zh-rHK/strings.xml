@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"任何設定檔均可安裝應用程式更新，隨後便可供所有設定檔使用。"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"已達設定檔數量上限"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{只可建立一個設定檔。}other{你可建立最多 # 個設定檔。}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"正在載入"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"正在載入使用者 (由 <xliff:g id="FROM_USER">%1$d</xliff:g> 至 <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"要開啟車輛麥克風嗎？"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"如要繼續，請開啟資訊娛樂系統麥克風。所有擁有權限的應用程式都會開啟麥克風。"</string>

@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"កម្រងព័ត៌មានមួយណាក៏អាចដំឡើងកំណែកម្មវិធីថ្មីបានដែរ ដែលក្រោយមកនឹងអាចប្រើបានដោយកម្រងព័ត៌មានទាំងអស់។"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"បានឈានដល់​ដែនកំណត់នៃកម្រងព័ត៌មានហើយ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{អាចបង្កើតកម្រងព័ត៌មានបានតែ​មួយ​ប៉ុណ្ណោះ។}other{អ្នកអាច​បញ្ចូល​កម្រងព័ត៌មាន​បានរហូតដល់ #។}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"កំពុងផ្ទុក"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"កំពុងផ្ទុក​អ្នកប្រើប្រាស់ (ពី <xliff:g id="FROM_USER">%1$d</xliff:g> ដល់ <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"បើកមីក្រូហ្វូនរបស់​យានជំនិះឬ?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"ដើម្បីបន្ត សូមបើក​មីក្រូហ្វូន​ប្រព័ន្ធព័ត៌មាន និងកម្សាន្ត។ ការធ្វើបែបនេះ​នឹងបើកមីក្រូហ្វូន​សម្រាប់កម្មវិធីទាំងអស់​ដែលមាន​ការអនុញ្ញាត។"</string>

@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"ఏదైనా ప్రొఫైల్ యాప్ అప్‌డేట్‌ను ఇన్‌స్టాల్ చేయగలదు, అది అన్ని ప్రొఫైల్స్‌కు అందుబాటులో ఉంటుంది."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"ప్రొఫైల్ పరిమితిని చేరుకున్నారు"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ఒక ప్రొఫైల్‌ను మాత్రమే క్రియేట్ చేయగలరు.}other{మీరు గరిష్ఠంగా # ప్రొఫైల్స్‌ను జోడించవచ్చు.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"లోడ్ అవుతోంది"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"యూజర్‌ను లోడ్ చేస్తోంది (<xliff:g id="FROM_USER">%1$d</xliff:g> నుండి <xliff:g id="TO_USER">%2$d</xliff:g> వరకు)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"వాహన మైక్రోఫోన్‌ను ఆన్ చేయాలా?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"కొనసాగించడానికి, సమాచారంతో కూడిన వినోదం సిస్టమ్ మైక్రోఫోన్‌ను ఆన్ చేయండి. ఇది అనుమతి ఉన్న అన్ని యాప్‌ల మైక్రోఫోన్‌ను ఆన్ చేస్తుంది."</string>

@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Сваки профил може да инсталира ажурирање апликације, које ће затим бити доступно свим профилима."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Достигнут максималан број профила"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Можете да направите само један профил.}one{Можете да додате највише # профил.}few{Можете да додате највише # профила.}other{Можете да додате највише # профила.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Учитава се"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Профил корисника се учитава (из<xliff:g id="FROM_USER">%1$d</xliff:g> у <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Желите да укључите микрофон возила?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Да бисте наставили, укључите микрофон система за информације и забаву. Овим ће се укључити микрофон за све апликације које имају дозволу."</string>

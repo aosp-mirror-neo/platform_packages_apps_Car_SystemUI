@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Elk profiel kan een app-update installeren, die dan beschikbaar komt voor alle profielen."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Maximaal aantal profielen bereikt"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Je kunt maar één profiel maken.}other{Je kunt maximaal # profielen toevoegen.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Laden"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Gebruiker laden (van <xliff:g id="FROM_USER">%1$d</xliff:g> naar <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Voertuigmicrofoon aanzetten?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Zet de microfoon van het infotainmentsysteem aan om door te gaan. Hierdoor wordt de microfoon aangezet voor alle apps die toestemming hebben."</string>

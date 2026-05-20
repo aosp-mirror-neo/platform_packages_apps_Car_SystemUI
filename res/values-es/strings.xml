@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Cualquier perfil puede instalar actualizaciones de aplicaciones, que estarán disponible para todos."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Límite de perfiles alcanzado"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Solo se puede crear un perfil.}other{Puedes crear # perfiles como máximo.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Cargando"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Cargando usuario (de <xliff:g id="FROM_USER">%1$d</xliff:g> a <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"¿Activar el micrófono del vehículo?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Para continuar, activa el sistema de infoentretenimiento del micrófono. Este sistema activará el micrófono en todas las aplicaciones que tengan permiso."</string>

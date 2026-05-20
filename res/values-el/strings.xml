@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Οποιοδήποτε προφίλ μπορεί να εγκατ. μια ενημέρ. εφαρμογής που θα είναι διαθέσιμη σε όλα τα προφίλ."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Συμπληρώθηκε το όριο προφίλ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Είναι δυνατή η δημιουργία μόνο ενός προφίλ.}other{Μπορείτε να προσθέσετε έως # προφίλ.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Φόρτωση"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Φόρτωση χρήστη (από <xliff:g id="FROM_USER">%1$d</xliff:g> έως <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Ενεργοποίηση μικροφώνου οχήματος;"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Για να συνεχίσετε, ενεργοποιήστε το μικρόφωνο του συστήματος ενημέρωσης και ψυχαγωγίας. Με αυτή την ενέργεια θα ενεργοποιηθεί το μικρόφωνο για όλες τις εφαρμογές που έχουν άδεια."</string>

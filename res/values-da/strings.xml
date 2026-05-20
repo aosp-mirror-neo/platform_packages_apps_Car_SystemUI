@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Enhver profil kan installere en appopdatering, som derefter er tilgængelig for alle profiler."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Grænsen for antal profiler er nået"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Der kan kun oprettes én profil.}one{Du kan kun tilføje # profil.}other{Du kan kun tilføje # profiler.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Indlæser"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Indlæser bruger (fra <xliff:g id="FROM_USER">%1$d</xliff:g> til <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Vil du aktivere bilens mikrofon?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Aktivér infotainmentsystemets mikrofon for at fortsætte. Denne handling aktiverer mikrofonen for alle apps, der har tilladelse"</string>

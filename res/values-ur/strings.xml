@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"کوئی بھی پروفائل ایپ اپ ڈیٹ انسٹال کر سکتی ہے جو اس کے بعد تمام پروفائلز کے لیے دستیاب ہوگی۔"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"پروفائل کی حد مکمل ہوگئی"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{صرف ایک پروفائل تخلیق کی جا سکتی ہے۔}other{آپ # تک پروفائلز شامل کر سکتے ہیں۔}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"لوڈ ہو رہی ہے"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"صارف کی نئی پروفائل لوڈ ہو رہی ہے (<xliff:g id="FROM_USER">%1$d</xliff:g> سے <xliff:g id="TO_USER">%2$d</xliff:g> کو)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"گاڑی کا مائیکروفون آن کریں؟"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"جاری رکھنے کیلئے معلوماتی انٹرٹینمنٹ سسٹم کا مائیکروفون آن کریں۔ یہ ان تمام ایپس کے لیے مائیکروفون آن کر دے گا جن کو اجازت ہے۔"</string>

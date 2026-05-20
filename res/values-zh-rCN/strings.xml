@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"任何个人资料都可以安装应用更新，已安装的更新随后可供所有个人资料使用。"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"已达到个人资料数量上限"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{只能创建 1 份个人资料。}other{您最多可以添加 # 份个人资料。}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"正在加载"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"正在加载用户（从 <xliff:g id="FROM_USER">%1$d</xliff:g> 到 <xliff:g id="TO_USER">%2$d</xliff:g>）"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"要开启车辆麦克风吗？"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"如要继续，请开启信息娱乐系统的麦克风，让所有已获取权限的应用都能使用。"</string>

@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Her profil uygulama güncellemesi yükleyebilir ve bunlar tüm profiller tarafından kullanılabilir"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Profil sınırına ulaşıldı"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Yalnızca tek bir profil oluşturulabilir.}other{En çok # profil ekleyebilirsiniz.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Yükleniyor"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Kullanıcı yükleniyor (<xliff:g id="FROM_USER">%1$d</xliff:g> kullanıcısından <xliff:g id="TO_USER">%2$d</xliff:g> kullanıcısına)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Araç mikrofonu açılsın mı?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Devam etmek için bilgi-eğlence sistemi mikrofonunu açın. Bu şekilde, izni olan tüm uygulamalar için mikrofon açılır."</string>

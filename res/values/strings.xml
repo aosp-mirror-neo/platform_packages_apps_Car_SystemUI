@@ -26,8 +26,6 @@
     <string name="user_add_user_message_setup">After you add a new profile, the account holder can customize it.</string>
     <!-- Message to inform user that the newly created profile will have permissions to update apps for all other profiles. [CHAR LIMIT=100] -->
     <string name="user_add_user_message_update">Any profile can install an app update, which will then be available to all profiles. </string>
-    <!-- Title for the dialog that lets users know that the maximum allowed number of profiles on the device has been reached. [CHAR LIMIT=35]-->
-    <string name="profile_limit_reached_title">Profile limit reached</string>
     <!-- Message that tells people what's the maximum number of profiles allowed on the device. (ICU syntax) [CHAR_LIMIT=NONE]-->
     <string name="profile_limit_reached_message">
         {count, plural,
@@ -35,8 +33,7 @@
             other {You can add up to # profiles.}
         }
     </string>
-    <!-- Message to inform user that the new user profile is loading. [CHAR LIMIT=20] -->
-    <string name="car_loading_profile">Loading</string>
+
     <!-- Message to inform user that the new user profile is loading with additional information on the previous and the next user. [CHAR LIMIT=100] -->
     <string name="car_loading_profile_developer_message">Loading user (from <xliff:g id="from_user" example="10">%1$d</xliff:g> to <xliff:g id="to_user" example="12">%2$d</xliff:g>)</string>
 

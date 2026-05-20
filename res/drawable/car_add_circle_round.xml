@@ -19,8 +19,8 @@
             <solid
                 android:color="@color/car_user_switcher_add_user_background_color"/>
             <size
-                android:width="@dimen/car_user_switcher_image_avatar_size"
-                android:height="@dimen/car_user_switcher_image_avatar_size"/>
+                android:width="@dimen/car_user_avatar_size"
+                android:height="@dimen/car_user_avatar_size"/>
         </shape>
     </item>
     <item

@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"எந்தச் சுயவிவரமும் ஆப்ஸ் புதுப்பிப்பை நிறுவலாம், பிறகு அதை அனைத்துச் சுயவிவரங்களும் பயன்படுத்தலாம்."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"சுயவிவர வரம்பை அடைந்துவிட்டீர்கள்"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ஒரு சுயவிவரத்தை மட்டுமே உருவாக்க முடியும்.}other{# சுயவிவரங்கள் வரை சேர்க்க முடியும்.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"ஏற்றுகிறது"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"பயனர் தகவலை ஏற்றுகிறது (<xliff:g id="FROM_USER">%1$d</xliff:g>லிருந்து <xliff:g id="TO_USER">%2$d</xliff:g> வரை)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"வாகனத்தின் மைக்ரோஃபோனை இயக்கவா?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"தொடர்வதற்கு இன்ஃபோடெயின்மென்ட் சிஸ்டம் மைக்ரோஃபோனை இயக்கவும். இது அனுமதியுள்ள எல்லா ஆப்ஸிலும் மைக்ரோஃபோனை இயக்கும்."</string>

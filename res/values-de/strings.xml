@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"App-Updates können über jedes Profil installiert werden und sind dann für alle Profile verfügbar."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Maximale Profilanzahl erreicht"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Du kannst maximal ein Profil erstellen.}other{Du kannst maximal # Profile hinzufügen.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Wird geladen"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Nutzer wird geladen (von <xliff:g id="FROM_USER">%1$d</xliff:g> bis <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Mikrofon des Fahrzeugs einschalten?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Wenn du fortfahren möchtest, aktiviere das Mikrofon des Infotainmentsystems. Dadurch wird das Mikrofon für alle Apps eingeschaltet, die eine Berechtigung haben."</string>

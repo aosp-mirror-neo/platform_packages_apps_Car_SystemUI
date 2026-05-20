@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"ഏത് പ്രൊഫൈലിനും ആപ്പ് അപ്ഡേറ്റ് ചെയ്യാനാകും, അത് തുടർന്ന് എല്ലാ പ്രൊഫൈലുകൾക്കും ലഭ്യമാകും."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"പ്രൊഫൈൽ പരിധിയെത്തി"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ഒരു പ്രൊഫൈൽ മാത്രമേ സൃഷ്‌ടിക്കാനാകൂ.}other{നിങ്ങൾക്ക് # പ്രൊഫൈലുകൾ വരെ ചേർക്കാനാകും.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"ലോഡ് ചെയ്യുന്നു"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ഉപയോക്തൃ പ്രൊഫൈൽ ലോഡ് ചെയ്യുന്നു (<xliff:g id="FROM_USER">%1$d</xliff:g> എന്നതിൽ നിന്ന് <xliff:g id="TO_USER">%2$d</xliff:g> എന്നതിലേക്ക്)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"വാഹനത്തിന്റെ മൈക്രോഫോൺ ഓണാക്കണോ?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"തുടരാൻ, ഇൻഫോറ്റേയിൻമെന്റ് സി‌സ്‌റ്റം മൈക്രോഫോൺ ഓണാക്കുക. ഇത് അനുമതിയുള്ള എല്ലാ ആപ്പുകൾക്കും മൈക്രോഫോൺ ഓണാക്കും."</string>

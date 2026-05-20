@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"ማንኛውም መገለጫ የመተግበሪያ ዝማኔ መጫን ይቻላል ከዚያም ለሁሉም መገለጫዎች የሚገኝ ይሆናል።"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"የመገለጫ ከፍተኛው ገደብ ላይ ተደርሷል"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{አንድ መገለጫ ብቻ ነው ሊፈጠር የሚችለው።}one{እስከ # መገለጫዎች ድረስ ማከል ይችላሉ።}other{እስከ # መገለጫዎች ድረስ ማከል ይችላሉ።}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"በመጫን ላይ"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ተጠቃሚን (ከ<xliff:g id="FROM_USER">%1$d</xliff:g> ወደ <xliff:g id="TO_USER">%2$d</xliff:g>) በመጫን ላይ"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"የተሽከርካሪ ማይክሮፎን ይብራ?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"ለመቀጠል የኢንፎቴይንመንት ሥርዓት ማይክሮፎኑን ያብሩ። ይህ ፈቃዱ ላላቸው ሁሉም መተግበሪያዎች ማይክሮፎኑን ያበራል።"</string>

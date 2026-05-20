@@ -24,7 +24,6 @@
     <string name="user_add_user_message_update" msgid="4507063398890966360">"Всеки потр. профил може да инсталира актуализация на прил., която ще е налице за всички профили."</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"Достигнахте лимита за потр. профили"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Може да бъде създаден само един потребителски профил.}other{Можете да добавите до # потребителски профила.}}"</string>
-    <string name="car_loading_profile" msgid="458961191993686065">"Зарежда се"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Потребителят се зарежда (от <xliff:g id="FROM_USER">%1$d</xliff:g> до <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Да се включи ли микрофонът на превозното средство?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"За да продължите, включете микрофона на основното устройство. Така той ще се включи за всички приложения, които имат разрешение."</string>
