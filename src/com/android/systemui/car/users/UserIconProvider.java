@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.car.userswitcher;
+package com.android.systemui.car.users;
 
 import android.annotation.UserIdInt;
 import android.content.Context;
@@ -53,11 +53,11 @@ public class UserIconProvider {
         mUserManager = userManager;
 
         mBadgeToIconSizeRatio =
-                mContext.getResources().getDimension(R.dimen.car_user_switcher_managed_badge_size)
+                mContext.getResources().getDimension(R.dimen.car_user_badge_size)
                         / mContext.getResources().getDimension(
                         R.dimen.car_user_switcher_image_avatar_size);
         mBadgePadding = mContext.getResources().getDimension(
-                R.dimen.car_user_switcher_managed_badge_margin);
+                R.dimen.car_user_badge_margin);
     }
 
     /**
@@ -95,7 +95,20 @@ public class UserIconProvider {
      * @return {@link Drawable} with badge
      */
     public Drawable getDrawableWithBadge(@UserIdInt int userId) {
-        return addBadge(getRoundedUserIcon(userId), userId);
+        return addBadge(getRoundedUserIcon(userId), userId, mBadgeToIconSizeRatio, mBadgePadding);
+    }
+
+    /**
+     * Gets a user icon with badge if the user profile is managed.
+     *
+     * @param userId User for which the icon is requested and badge is set
+     * @param badgeToIconSizeRatio ratio for badge diameter calculation
+     * @param badgePadding padding for badge margin
+     * @return {@link Drawable} with badge
+     */
+    public Drawable getDrawableWithBadge(@UserIdInt int userId, float badgeToIconSizeRatio,
+            float badgePadding) {
+        return addBadge(getRoundedUserIcon(userId), userId, badgeToIconSizeRatio, badgePadding);
     }
 
     /**
@@ -105,14 +118,28 @@ public class UserIconProvider {
      * @return {@link Drawable} with badge
      */
     public Drawable getDrawableWithBadge(Drawable drawable) {
-        return addBadge(drawable, UserHandle.USER_NULL);
+        return addBadge(drawable, UserHandle.USER_NULL, mBadgeToIconSizeRatio, mBadgePadding);
     }
 
-    private Drawable addBadge(Drawable drawable, @UserIdInt int userId) {
+    /**
+     * Gets an icon with badge if the device is managed.
+     *
+     * @param drawable icon without badge
+     * @param badgeToIconSizeRatio ratio for badge diameter calculation
+     * @param badgePadding padding for badge margin
+     * @return {@link Drawable} with badge
+     */
+    public Drawable getDrawableWithBadge(Drawable drawable, float badgeToIconSizeRatio,
+            float badgePadding) {
+        return addBadge(drawable, UserHandle.USER_NULL, badgeToIconSizeRatio, badgePadding);
+    }
+
+    private Drawable addBadge(Drawable drawable, @UserIdInt int userId, float badgeToIconSizeRatio,
+            float badgePadding) {
         int iconSize = drawable.getIntrinsicWidth();
         UserAvatarView userAvatarView = new UserAvatarView(mContext);
-        userAvatarView.setBadgeDiameter(iconSize * mBadgeToIconSizeRatio);
-        userAvatarView.setBadgeMargin(mBadgePadding);
+        userAvatarView.setBadgeDiameter(iconSize * badgeToIconSizeRatio);
+        userAvatarView.setBadgeMargin(badgePadding);
         if (userId != UserHandle.USER_NULL) {
             // When the userId is valid, add badge if the user is managed.
             userAvatarView.setDrawableWithBadge(drawable, userId);

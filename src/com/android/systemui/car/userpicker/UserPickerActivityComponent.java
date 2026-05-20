@@ -20,7 +20,7 @@ import android.content.Context;
 import android.os.UserManager;
 
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.DisplayTracker;
 
 import dagger.BindsInstance;

@@ -45,7 +45,7 @@ import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.userpicker.UserPickerController.Callbacks;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.DisplayTracker;
 
 import com.google.android.material.snackbar.Snackbar;

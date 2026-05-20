@@ -36,6 +36,7 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.android.settingslib.applications.InterestingConfigChanges;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.shared.R;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.dagger.SysUISingleton;
