@@ -355,4 +355,12 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         mPanelTransitionCoordinator.mergeAnimation(transition, mergeTarget);
         Trace.endSection();
     }
+
+    @Override
+    public boolean canStartAnimation(IBinder transition, TransitionInfo preferNotToUse) {
+        if (DEBUG) {
+            Log.d(TAG, "canStartAnimation INFO = " + preferNotToUse);
+        }
+        return mPanelTransitionCoordinator.canStartAnimation(transition);
+    }
 }

@@ -32,7 +32,6 @@ import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventCon
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_UXR_STATE_CHANGED_EVENT_ID;
 
 import android.annotation.SuppressLint;
-import android.app.ActivityOptions;
 import android.app.role.RoleManager;
 import android.car.drivingstate.CarUxRestrictions;
 import android.car.user.CarUserManager;
@@ -47,6 +46,7 @@ import android.util.Log;
 import android.view.Display;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.manager.StateManager;
 import com.android.car.scalableui.model.Event;
@@ -62,6 +62,7 @@ import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Background;
 import com.android.systemui.settings.DisplayTracker;
@@ -114,6 +115,8 @@ public class SystemEventHandler implements CoreStartable,
     // Mapping of userId to user flags
     private final ConcurrentHashMap<Integer, Integer> mUserFlags = new ConcurrentHashMap<>();
     private final RoleManager mRoleManager;
+
+    private final PanelConfigReadStateMonitor mPanelConfigReadStateMonitor;
 
     private CarUserManager mCarUserManager;
     private boolean mIsUserSetupInProgress;
@@ -222,6 +225,28 @@ public class SystemEventHandler implements CoreStartable,
                 }
             };
 
+    // In MUMD ScalableUI, for a passenger user, SystemEventHandler can start before the panel is
+    // loaded. As a result, the SUW_ENTER event may be triggered before the Setup panel has even
+    // started. This listener is added to align the panel load timing with the timing of launching
+    // the SUW activity.
+    private final PanelConfigReadStateMonitor.Listener mPanelConfigReadStateListener =
+            new PanelConfigReadStateMonitor.Listener() {
+                @Override
+                public void onReady() {
+                    int userId = mUserTracker.getUserId();
+                    if (DEBUG) {
+                        Log.d(TAG, "PanelConfigReadStateMonitor onReady : userId=" + userId
+                                + " displayId=" + mDisplayTracker.getDefaultDisplayId());
+                    }
+                    handleSuwLaunchIfNecessary(userId);
+                    if (mIsKeyguardShowing) {
+                        return;
+                    }
+                    mEventDispatcher.executeEvent(getUserAuthEvent());
+                    addUserFlag(userId, USER_FLAG_SWITCHED);
+                }
+            };
+
     @Inject
     public SystemEventHandler(
             Context context,
@@ -235,7 +260,8 @@ public class SystemEventHandler implements CoreStartable,
             CarDeviceProvisionedController carDeviceProvisionedController,
             EventDispatcher dispatcher,
             FlagManager flagManager,
-            CarUxRestrictionsUtil carUxRestrictionsUtil
+            CarUxRestrictionsUtil carUxRestrictionsUtil,
+            PanelConfigReadStateMonitor panelConfigReadStateMonitor
     ) {
         mContext = context;
         mUserManager = userManager;
@@ -252,6 +278,7 @@ public class SystemEventHandler implements CoreStartable,
         // Make a copy of current Configuration
         mConfiguration = new Configuration(mContext.getResources().getConfiguration());
         mRoleManager = context.getSystemService(RoleManager.class);
+        mPanelConfigReadStateMonitor = panelConfigReadStateMonitor;
     }
 
     /**
@@ -295,6 +322,10 @@ public class SystemEventHandler implements CoreStartable,
             mDisplayStateHelper.get().addListener(mDisplayStateListener);
             registerKeyguardStateListener();
             registerUxrListener();
+
+            if (isSecondaryMUMDScalableUIEnabled()) {
+                mPanelConfigReadStateMonitor.addListener(mPanelConfigReadStateListener);
+            }
         }
     }
 
@@ -314,7 +345,8 @@ public class SystemEventHandler implements CoreStartable,
         mCarDeviceProvisionedController.addCallback(mCarDeviceProvisionedListener);
     }
 
-    private void handleUserUnlocked(UserHandle userHandle) {
+    @VisibleForTesting
+    void handleUserUnlocked(UserHandle userHandle) {
         if (userHandle.isSystem()) {
             return;
         }
@@ -326,6 +358,10 @@ public class SystemEventHandler implements CoreStartable,
             addUserFlag(userId, USER_FLAG_RESET);
         } else {
             logIfDebuggable("Received user unlock while user is not setup");
+        }
+
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            return;
         }
 
         handleSuwLaunchIfNecessary(userId);
@@ -492,5 +528,10 @@ public class SystemEventHandler implements CoreStartable,
         if (DEBUG) {
             Log.d(TAG, msg);
         }
+    }
+
+    @VisibleForTesting
+    boolean isSecondaryMUMDScalableUIEnabled() {
+        return ScalableUIUtils.isSecondaryMUMDScalableUIEnabled();
     }
 }

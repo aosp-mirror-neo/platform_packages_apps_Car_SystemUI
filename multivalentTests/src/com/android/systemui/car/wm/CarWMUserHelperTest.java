@@ -30,6 +30,7 @@ import static org.mockito.Mockito.when;
 import android.app.ActivityManager;
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
+import android.car.VehicleAreaSeat;
 import android.hardware.display.DisplayManager;
 import android.os.UserHandle;
 import android.testing.TestableLooper;
@@ -147,6 +148,37 @@ public class CarWMUserHelperTest extends CarSysuiTestCase {
         List<Integer> displayIds = mUserHelper.getDisplayIdsForUser(TEST_PASSENGER_USER_ID);
 
         assertThat(displayIds).containsExactly(TEST_PASSENGER_DISPLAY_ID);
+    }
+
+    @Test
+    public void getMainDisplayIdForUser_nonMumd_returnsDefaultDisplay() {
+        createUserHelper(/* isMUMDSystem= */ false);
+
+        int displayId = mUserHelper.getMainDisplayIdForUser(TEST_DRIVER_USER_ID);
+
+        assertThat(displayId).isEqualTo(Display.DEFAULT_DISPLAY);
+    }
+
+    @Test
+    public void getMainDisplayIdForUser_mumd_returnsMainDisplayForUser() {
+        createUserHelper(/* isMUMDSystem= */ true);
+        setupAndVerifyCarConnection();
+
+        CarOccupantZoneManager.OccupantZoneInfo info = new CarOccupantZoneManager.OccupantZoneInfo(
+                0, CarOccupantZoneManager.OCCUPANT_TYPE_FRONT_PASSENGER,
+                VehicleAreaSeat.SEAT_UNKNOWN);
+
+        Display mainDisplay = mock(Display.class);
+        when(mainDisplay.getDisplayId()).thenReturn(TEST_PASSENGER_DISPLAY_ID);
+
+        when(mCarOccupantZoneManager.getOccupantZoneForUser(
+                UserHandle.of(TEST_PASSENGER_USER_ID))).thenReturn(info);
+        when(mCarOccupantZoneManager.getDisplayForOccupant(info,
+                CarOccupantZoneManager.DISPLAY_TYPE_MAIN)).thenReturn(mainDisplay);
+
+        int displayId = mUserHelper.getMainDisplayIdForUser(TEST_PASSENGER_USER_ID);
+
+        assertThat(displayId).isEqualTo(TEST_PASSENGER_DISPLAY_ID);
     }
 
     @Test

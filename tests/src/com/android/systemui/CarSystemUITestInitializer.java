@@ -24,6 +24,7 @@ import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
 import com.android.systemui.car.wm.scalableui.configuration.SystemUiConfigurationProvider;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUIComponent;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
@@ -44,6 +45,7 @@ public class CarSystemUITestInitializer extends CarSystemUIInitializer {
                 .setTaskPanelInfoRepository(mock(TaskPanelInfoRepository.class))
                 .setScalableUIEventDispatcher(mock(EventDispatcher.class))
                 .setSystemUiWindowProvider(mock(SystemUiWindowProvider.class))
-                .setSystemUiConfigurationProvider(mock(SystemUiConfigurationProvider.class));
+                .setSystemUiConfigurationProvider(mock(SystemUiConfigurationProvider.class))
+                .setPanelConfigReadStateMonitor(mock(PanelConfigReadStateMonitor.class));
     }
 }

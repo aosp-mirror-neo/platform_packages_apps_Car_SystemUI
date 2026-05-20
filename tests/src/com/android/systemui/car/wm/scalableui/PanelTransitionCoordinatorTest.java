@@ -24,7 +24,10 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -38,6 +41,7 @@ import android.app.WindowConfiguration;
 import android.content.ComponentName;
 import android.graphics.Rect;
 import android.os.Binder;
+import android.os.Handler;
 import android.os.IBinder;
 import android.testing.TestableLooper;
 import android.view.SurfaceControl;
@@ -84,7 +88,10 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -102,6 +109,8 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
 
     private PanelTransitionCoordinator mPanelTransitionCoordinator;
     private ShellExecutor mMainExecutor;
+    private TestableLooper mTestableLooper;
+    private Handler mMainHandler;
 
     @Mock
     private Transitions.TransitionFinishCallback mFinishCallback;
@@ -135,12 +144,15 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         mSession = ExtendedMockito.mockitoSession()
                 .initMocks(this)
                 .mockStatic(StateManager.class)
+                .spyStatic(ScalableUIUtils.class)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        mMainExecutor = new ShellSyncExecutor();
+        mMainExecutor = spy(new ShellSyncExecutor());
+        mTestableLooper = TestableLooper.get(this);
+        mMainHandler = new Handler(mTestableLooper.getLooper());
         mPanelTransitionCoordinator = new PanelTransitionCoordinator(
                 mAutoTaskStackController, mAutoSurfaceTransactionFactory, mPanelUtils,
-                mAutoLayoutManager, mMainExecutor, mFlagManager, mCarWMUserHelper);
+                mAutoLayoutManager, mMainExecutor, mMainHandler, mFlagManager, mCarWMUserHelper);
         when(mAutoSurfaceTransactionFactory.createTransaction(anyString())).thenReturn(
                 mAutoSurfaceTransaction);
     }
@@ -184,6 +196,70 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         // behavior for a transaction with no window changes.
         verify(mAutoSurfaceTransactionFactory).createTransaction(DECOR_TRANSACTION);
         verify(mAutoSurfaceTransaction).apply();
+    }
+
+    @Test
+    public void testStartTransition_onSecondarySystemUI_addsPendingTransaction() {
+        clearInvocations(mAutoTaskStackController);
+        clearInvocations(mMainExecutor);
+        ExtendedMockito.doReturn(true)
+                .when(ScalableUIUtils::isSecondaryMUMDScalableUIEnabled);
+        mPanelTransitionCoordinator = new PanelTransitionCoordinator(
+                mAutoTaskStackController, mAutoSurfaceTransactionFactory, mPanelUtils,
+                mAutoLayoutManager, mMainExecutor, mMainHandler, mFlagManager, mCarWMUserHelper);
+
+        IBinder binder = new Binder();
+        Animator animator = new ValueAnimator();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(binder);
+        PanelTransaction panelTransaction = new PanelTransaction.Builder()
+                .addAnimator("testPanel", animator).setHasWindowChanges(true).build();
+
+        mPanelTransitionCoordinator.startTransition(panelTransaction);
+        mTestableLooper.processAllMessages();
+
+        // Wait for the async call to startTransition.
+        verify(mAutoTaskStackController).startTransition(any());
+        verify(mMainExecutor, never()).execute(any(Runnable.class));
+        PanelTransaction pendingTransaction =
+                mPanelTransitionCoordinator.getPendingPanelTransaction(binder);
+        assertThat(pendingTransaction).isNotNull();
+        assertThat(pendingTransaction.getAnimators().size()).isEqualTo(1);
+
+        ExtendedMockito.doReturn(false)
+                .when(ScalableUIUtils::isSecondaryMUMDScalableUIEnabled);
+    }
+
+    @Test
+    public void testCanStartAnimation_hasPendingPanelTransactions_returnsTrue() {
+        IBinder mockBinder = mock(IBinder.class);
+        PanelTransaction mockPanelTransaction = mock(PanelTransaction.class);
+        Set<Map.Entry<String, Animator>> animatorSet = new HashSet<>();
+        Map.Entry<String, Animator> mockEntry = mock(Map.Entry.class);
+        animatorSet.add(mockEntry);
+        when(mockPanelTransaction.getAnimators()).thenReturn(animatorSet);
+
+        mPanelTransitionCoordinator.createAutoTaskStackTransaction(
+                mockBinder, mockPanelTransaction);
+
+        assertThat(mPanelTransitionCoordinator.canStartAnimation(mockBinder)).isTrue();
+    }
+
+    @Test
+    public void testCanStartAnimation_animatorsListIsEmpty_returnsFalse() {
+        IBinder mockBinder = mock(IBinder.class);
+        PanelTransaction mockPanelTransaction = mock(PanelTransaction.class);
+        when(mockPanelTransaction.getAnimators()).thenReturn(Collections.emptySet());
+
+        mPanelTransitionCoordinator.createAutoTaskStackTransaction(
+                mockBinder, mockPanelTransaction);
+
+        assertThat(mPanelTransitionCoordinator.canStartAnimation(mockBinder)).isFalse();
+    }
+
+    @Test
+    public void testCanStartAnimation_panelTransactionIsNull_returnsFalse() {
+        IBinder mockBinder = mock(IBinder.class);
+        assertThat(mPanelTransitionCoordinator.canStartAnimation(mockBinder)).isFalse();
     }
 
     @Test

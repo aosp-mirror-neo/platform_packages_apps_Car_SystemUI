@@ -21,6 +21,9 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -48,6 +51,7 @@ import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.policy.KeyguardStateController;
@@ -107,6 +111,8 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
     private CarUxRestrictionsUtil mCarUxRestrictionsUtil;
     @Mock
     private CarUxRestrictions mCarUxRestrictions;
+    @Mock
+    private PanelConfigReadStateMonitor mPanelConfigReadStateMonitor;
 
     @Captor
     private ArgumentCaptor<CarUserManager.UserLifecycleListener> mUserLifecycleListenerCaptor;
@@ -153,8 +159,62 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
                 mCarDeviceProvisionedController,
                 mEventDispatcher,
                 mFlagManager,
-                mCarUxRestrictionsUtil
+                mCarUxRestrictionsUtil,
+                mPanelConfigReadStateMonitor
         );
+    }
+
+    @Test
+    public void start_onSecondarySystemUI_addPanelConfigReadStateMonitor() {
+        // Arrange
+        mSystemEventHandler = spy(mSystemEventHandler);
+        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
+
+        // Act
+        mSystemEventHandler.start();
+
+        // Assert
+        verify(mPanelConfigReadStateMonitor).addListener(any());
+    }
+
+    @Test
+    public void start_onNotSecondarySystemUI_doesNotAddPanelConfigReadStateMonitor() {
+        // Act
+        mSystemEventHandler.start();
+
+        // Assert
+        verify(mPanelConfigReadStateMonitor, never()).addListener(any());
+    }
+
+    @Test
+    public void onReady_onSecondarySystemUI_whenSetupNotComplete_triggersSuwLaunch() {
+        // Arrange
+        mSystemEventHandler = spy(mSystemEventHandler);
+        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
+
+        mSystemEventHandler.start();
+        ArgumentCaptor<PanelConfigReadStateMonitor.Listener> listenerCaptor =
+                ArgumentCaptor.forClass(PanelConfigReadStateMonitor.Listener.class);
+        verify(mPanelConfigReadStateMonitor).addListener(listenerCaptor.capture());
+
+        // Act
+        listenerCaptor.getValue().onReady();
+
+        // Verify event dispatcher was called
+        verify(mEventDispatcher).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void start_onNotSecondarySystemUI_handleUserUnlocked_noTriggersSuwLaunch() {
+        // Arrange
+        mSystemEventHandler = spy(mSystemEventHandler);
+        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
+
+        // Act
+        mSystemEventHandler.handleUserUnlocked(UserHandle.of(TEST_USER_ID));
+
+        // Assert
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
     }
 
     @Test
@@ -338,7 +398,7 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         listener.onRestrictionsChanged(newRestrictions);
 
         // Assert
-        verify(mEventDispatcher, Mockito.never()).executeEvent(any(Event.class));
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
     }
 
     private void simulateCarServiceConnection() {

@@ -21,6 +21,7 @@ import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
 import com.android.systemui.car.wm.scalableui.configuration.SystemUiConfigurationProvider;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
+import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.DependencyProvider;
 import com.android.systemui.dagger.SysUIComponent;
@@ -89,6 +90,12 @@ public interface CarSysUIComponent extends SysUIComponent {
          */
         @BindsInstance
         Builder setSystemUiConfigurationProvider(SystemUiConfigurationProvider provider);
+
+        /**
+         * Sets the {@link PanelConfigReadStateMonitor} for the builder.
+         */
+        @BindsInstance
+        Builder setPanelConfigReadStateMonitor(PanelConfigReadStateMonitor monitor);
 
         CarSysUIComponent build();
     }

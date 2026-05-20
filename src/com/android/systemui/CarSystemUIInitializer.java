@@ -16,7 +16,7 @@
 
 package com.android.systemui;
 
-
+import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isSecondaryMUMDScalableUIEnabled;
 
 import android.content.Context;
 import android.os.Process;
@@ -27,6 +27,7 @@ import com.android.systemui.dagger.SysUIComponent;
 import com.android.systemui.wmshell.CarWMComponent;
 
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 /**
  * Class factory to provide car specific SystemUI components.
@@ -54,7 +55,8 @@ public class CarSystemUIInitializer extends SystemUIInitializer {
                 .setTaskPanelInfoRepository(carWm.getTaskPanelInfoRepository())
                 .setScalableUIEventDispatcher(carWm.getScalableUIEventDispatcher())
                 .setSystemUiWindowProvider(carWm.getSystemUiWindowProvider())
-                .setSystemUiConfigurationProvider(carWm.getSystemUiConfigurationProvider());
+                .setSystemUiConfigurationProvider(carWm.getSystemUiConfigurationProvider())
+                .setPanelConfigReadStateMonitor(carWm.getPanelConfigReadStateMonitor());
     }
 
     private void initWmComponents(CarWMComponent carWm) {
@@ -63,6 +65,19 @@ public class CarSystemUIInitializer extends SystemUIInitializer {
         if (Process.myUserHandle().isSystem()) {
             carWm.getCarSystemUIProxy();
             carWm.getRemoteCarTaskViewTransitions();
+            carWm.getCarWmShellHostInjector();
+        }
+    }
+
+    @Override
+    public void init(boolean fromTest) throws ExecutionException, InterruptedException {
+        super.init(fromTest);
+
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            CarWMComponent carWm = (CarWMComponent) getBaseWMComponent();
+            carWm.getScalableUIWMInitializer().ifPresent(initializer -> {
+                initializer.onInit();
+            });
         }
     }
 }

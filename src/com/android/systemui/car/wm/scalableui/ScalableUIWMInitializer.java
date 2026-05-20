@@ -16,6 +16,11 @@
 
 package com.android.systemui.car.wm.scalableui;
 
+import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
+
+import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isDriverMUMDScalableUIEnabled;
+import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isSecondaryMUMDScalableUIEnabled;
+
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
@@ -24,10 +29,16 @@ import android.util.Log;
 
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.wm.CarWMUserHelper;
+import com.android.systemui.car.wm.CarWMUserHelper.OccupantZoneChangeListener;
+import com.android.wm.shell.automotive.mumd.host.AutoTransitionHandlerMediator;
+import com.android.wm.shell.automotive.mumd.remote.internal.CarWmShellProxyController;
 import com.android.wm.shell.dagger.WMSingleton;
 import com.android.wm.shell.sysui.ConfigurationChangeListener;
 import com.android.wm.shell.sysui.ShellController;
 import com.android.wm.shell.sysui.ShellInit;
+
+import java.util.List;
 
 import javax.annotation.concurrent.GuardedBy;
 
@@ -38,6 +49,8 @@ import javax.annotation.concurrent.GuardedBy;
 public class ScalableUIWMInitializer implements ConfigurationChangeListener {
     private static final String TAG = ScalableUIWMInitializer.class.getSimpleName();
     private static final boolean DEBUG = Build.IS_DEBUGGABLE;
+
+    private final Context mContext;
     private final ActionConfigReader mActionConfigReader;
     private final PanelConfigReader mPanelConfigReader;
     private final PanelAutoTaskStackTransitionHandlerDelegate
@@ -47,13 +60,23 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
     @GuardedBy("mLock")
     private Configuration mConfiguration;
     private final AutoTaskStackHelper mAutoTaskStackHelper;
+    private final CarWmShellProxyController mProxyController;
+    private final CarWMUserHelper mCarWMUserHelper;
+    private final AutoTransitionHandlerMediator mAutoTransitionHandlerMediator;
+
+    private Runnable mInitRunnable = this::init;
+    private OccupantZoneChangeListener mOccupantZoneChangeListener = this::updateDisplayIdsForUser;
 
     public ScalableUIWMInitializer(Context context, ShellInit shellInit,
             ActionConfigReader actionConfigReader, PanelConfigReader panelConfigReader,
             PanelAutoTaskStackTransitionHandlerDelegate delegate,
             ScalableUIDumpsys scalableUIDumpsys, AutoTaskStackHelper autoTaskStackHelper,
-            FlagManager flagManager, ShellController shellController) {
+            FlagManager flagManager, ShellController shellController,
+            CarWmShellProxyController proxyController,
+            CarWMUserHelper carWMUserHelper,
+            AutoTransitionHandlerMediator autoTransitionHandlerMediator) {
         shellInit.addInitCallback(this::onInit, this);
+        mContext = context;
         mActionConfigReader = actionConfigReader;
         mPanelConfigReader = panelConfigReader;
         mPanelAutoTaskStackTransitionHandlerDelegate = delegate;
@@ -63,13 +86,54 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
             shellController.addConfigurationChangeListener(this);
         }
         mConfiguration = new Configuration(context.getResources().getConfiguration());
+        mProxyController = proxyController;
+        mCarWMUserHelper = carWMUserHelper;
+        mAutoTransitionHandlerMediator = autoTransitionHandlerMediator;
     }
 
-    private void onInit() {
+    /**
+     * Initialize the WM components of ScalableUI.
+     * For the system user, this will initialize the components immediately while for the secondary
+     * MUMD users, this initialization will be performed once the proxy is connected.
+     */
+    public void onInit() {
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            mProxyController.start(mInitRunnable);
+            return;
+        }
+        mInitRunnable.run();
+    }
+
+    private void init() {
         mPanelAutoTaskStackTransitionHandlerDelegate.init();
         mPanelConfigReader.init();
         mActionConfigReader.init();
         mScalableUIDumpsys.init();
+
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            updateDisplayIdsForUser();
+        } else if (isDriverMUMDScalableUIEnabled()) {
+            mCarWMUserHelper.addOccupantZoneChangeListener(mOccupantZoneChangeListener);
+        }
+    }
+
+    private void updateDisplayIdsForUser() {
+        int userId = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
+        if (userId == INVALID_USER_ID) {
+            debugLog("onOccupantZonesChanged: INVALID_USER_ID");
+            return;
+        }
+        List<Integer> displayIds = mCarWMUserHelper.getDisplayIdsForUser(userId);
+        if (displayIds.isEmpty()) {
+            debugLog("onOccupantZonesChanged: displayIds empty");
+            return;
+        }
+        debugLog("onOccupantZonesChanged: userId=" + userId + " displayIds=" + displayIds);
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            mProxyController.updateDisplayIdsForUser(userId, displayIds);
+        } else {
+            mAutoTransitionHandlerMediator.updateDisplayIdsForUser(userId, displayIds);
+        }
     }
 
     private void reloadPanels() {

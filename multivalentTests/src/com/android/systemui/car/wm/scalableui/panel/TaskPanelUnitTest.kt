@@ -20,6 +20,7 @@ import android.car.Car
 import android.car.app.CarActivityManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
 import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
@@ -34,6 +35,7 @@ import com.android.systemui.car.CarServiceProvider
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.flags.Flag
 import com.android.systemui.car.flags.FlagManager
+import com.android.systemui.car.wm.CarWMUserHelper
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper
 import com.android.systemui.car.wm.scalableui.EventDispatcher
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer
@@ -109,11 +111,15 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
     @Mock
     private lateinit var flagManager: FlagManager
     @Mock
+    private lateinit var carWMUserHelper: CarWMUserHelper
+    @Mock
     private lateinit var userContext: Context
     @Mock
     private lateinit var taskPanelController: TaskPanelController
     @Mock
     private lateinit var runningTaskInfo: ActivityManager.RunningTaskInfo
+    @Mock
+    private lateinit var mainHandler: Handler
 
     @Before
     fun setUp() {
@@ -137,10 +143,12 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
                 autoLayoutManager,
                 mainExecutor,
                 shellMainExecutor,
+                mainHandler,
                 shellBgExecutor,
                 autoSurfaceTransactionFactory,
                 Optional.of(panelUpdatePublisher),
                 flagManager,
+                carWMUserHelper,
                 TASK_PANEL_ID
             )
         )
