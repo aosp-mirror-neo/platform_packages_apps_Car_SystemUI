@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui.panel.controller;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_COMPONENT_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_INTENT_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_TASK_USER_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_ACTIVITY_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_PACKAGE_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.UPDATABLE_INTENT_FILTER_TAG;
@@ -43,6 +44,8 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.TaskPanelController;
 import com.android.car.scalableui.panel.TaskPanelHandler;
+import com.android.systemui.car.flags.Flag;
+import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 
 import dagger.assisted.Assisted;
@@ -68,6 +71,8 @@ import java.util.stream.Collectors;
 public class BaseTaskPanelController implements TaskPanelController {
     private static final String TAG = BaseTaskPanelController.class.getSimpleName();
     protected static final boolean DEBUG = Build.isDebuggable();
+    private static final String DEFAULT_TASK_USER_SYSTEM = "SYSTEM";
+    private static final String DEFAULT_TASK_USER_VISIBLE = "VISIBLE";
     private static final String PACKAGE_DATA_SCHEME = "package";
     protected final Context mContext;
     @NonNull
@@ -80,8 +85,11 @@ public class BaseTaskPanelController implements TaskPanelController {
     private final Set<ComponentName> mPersistentActivities;
     @NonNull
     private final PanelUtils mPanelUtils;
+    protected final FlagManager mFlagManager;
     @Nullable
     private ComponentName mDefaultComponent;
+    @NonNull
+    private UserHandle mDefaultTaskUser = UserHandle.CURRENT;
     @Nullable
     private Intent mDefaultIntent;
     @Nullable
@@ -100,12 +108,14 @@ public class BaseTaskPanelController implements TaskPanelController {
     @AssistedInject
     public BaseTaskPanelController(@NonNull Context context, @Assisted String panelId,
             @NonNull @Assisted PanelControllerMetadata panelControllerMetadata,
-            @NonNull PanelUtils panelUtils) {
+            @NonNull PanelUtils panelUtils,
+            @NonNull FlagManager flagManager) {
         mContext = context;
         mPanelId = panelId;
         mPanelControllerMetadata = panelControllerMetadata;
         mPersistentActivities = new HashSet<>();
         mPanelUtils = panelUtils;
+        mFlagManager = flagManager;
     }
 
     @AssistedFactory
@@ -121,6 +131,9 @@ public class BaseTaskPanelController implements TaskPanelController {
     @CallSuper
     public void init() {
         mDefaultComponent = parseDefaultComponent(mPanelControllerMetadata);
+        if (mFlagManager.isEnabled(Flag.RootTaskCluster)) {
+            parseDefaultTaskUser(mPanelControllerMetadata);
+        }
         mDefaultIntent = parseDefaultIntent(mPanelControllerMetadata);
         mUpdateFilter = parseUpdateFilter(mPanelControllerMetadata);
         if (mUpdateFilter != null) {
@@ -146,6 +159,20 @@ public class BaseTaskPanelController implements TaskPanelController {
                 metadata.getStringConfiguration(DEFAULT_COMPONENT_TAG);
         return defaultIntentString == null ? null : ComponentName.unflattenFromString(
                 defaultIntentString);
+    }
+
+
+    private void parseDefaultTaskUser(@NonNull PanelControllerMetadata metadata) {
+        String defaultTaskUser = metadata.getStringConfiguration(DEFAULT_TASK_USER_TAG);
+        if (defaultTaskUser == null) return;
+
+        // Supported values of DEFAULT_TASK_USER_TAG are "SYSTEM" and "VISIBLE".
+        if (defaultTaskUser.equals(DEFAULT_TASK_USER_SYSTEM)) {
+            mDefaultTaskUser = UserHandle.SYSTEM;
+        } else if (!defaultTaskUser.equals(DEFAULT_TASK_USER_VISIBLE)) {
+            throw new IllegalArgumentException("Invalid value specified for <"
+                    + DEFAULT_TASK_USER_TAG + "> tag: " + defaultTaskUser);
+        }
     }
 
     private Intent parseDefaultIntent(@NonNull PanelControllerMetadata metadata) {
@@ -271,6 +298,12 @@ public class BaseTaskPanelController implements TaskPanelController {
 
     @Override
     @NonNull
+    public UserHandle getDefaultTaskUser() {
+        return mDefaultTaskUser;
+    }
+
+    @Override
+    @NonNull
     public Set<ComponentName> getPersistentActivities() {
         return mPersistentActivities;
     }
@@ -297,6 +330,8 @@ public class BaseTaskPanelController implements TaskPanelController {
                 + "mPanelControllerMetadata=" + mPanelControllerMetadata
                 + "\n, mPersistentActivities=" + persistentActivities
                 + "\n, mDefaultComponent=" + getDefaultComponent()
+                + (mFlagManager.isEnabled(Flag.RootTaskCluster)
+                        ? ("\n, mDefaultTaskUser=" + getDefaultTaskUser()) : "")
                 + "\n, mUpdateFilter=" + mUpdateFilter
                 + '}';
     }

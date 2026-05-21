@@ -159,6 +159,14 @@ enum class Flag(
     PromotedNotifications(
         "com.android.systemui.car.Flags.promotedNotifications",
         R.bool.promoted_notifications
+    ),
+
+    /**
+     * Checks if root task cluster is enabled.
+     */
+    RootTaskCluster(
+        "android.car.feature.Flags.rootTaskCluster",
+        R.bool.root_task_cluster
     );
 
     // These properties are now calculated from the fullFlagIdentifier.
