@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.systembar.notificationchip
 
+import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.platform.test.annotations.EnableFlags
 import android.testing.TestableLooper
@@ -33,7 +34,9 @@ import com.android.systemui.car.flags.FlagManager
 import com.android.systemui.car.flexibleui.CarSystemBarElementStateController
 import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableController
 import com.android.systemui.car.notification.NotificationPanelViewController
+import com.android.systemui.car.shared.R
 import com.android.systemui.car.window.OverlayViewController
+import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository
 import com.android.systemui.graphics.ImageLoaderImpl
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -67,6 +70,10 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
     private lateinit var carNotificationListener: CarNotificationListener
     @Mock
     private lateinit var notificationPanelViewController: NotificationPanelViewController
+    @Mock
+    private lateinit var taskPanelInfoRepository: TaskPanelInfoRepository
+    @Mock
+    private lateinit var packageManager: PackageManager
 
     @Mock
     private lateinit var icon: Icon
@@ -84,6 +91,15 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
         repository = PromotedNotificationsRepository.getInstance()
         repository.clearPromotedNotifications()
 
+        `when`(packageManager.hasSystemFeature(
+                PackageManager.FEATURE_CAR_SPLITSCREEN_MULTITASKING
+        )).thenReturn(true)
+        mContext.setMockPackageManager(packageManager)
+        mContext.getOrCreateTestableResources().addOverride(
+                R.bool.config_enableScalableUI,
+            true
+        )
+
         controller = PromotedNotificationChipViewController(
             view,
             disableController,
@@ -93,7 +109,8 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
             imageLoader,
             carNotificationListener,
             flagManager,
-            notificationPanelViewController
+            notificationPanelViewController,
+            taskPanelInfoRepository
         )
     }
 
@@ -436,5 +453,72 @@ class PromotedNotificationChipViewControllerTest : CarSysuiTestCase() {
         controller.taskStackChangeListener.onTaskMovedToFront(otherTaskInfo)
         testScope.testScheduler.advanceUntilIdle()
         verify(view).animateIn()
+    }
+
+    @Test
+    fun onForegroundAppMatchesNotificationApp_withScalableUI_doesNotHideChip() {
+        `when`(flagManager.isEnabled(Flag.PromotedNotifications)).thenReturn(true)
+        `when`(flagManager.isEnabled(Flag.ScalableUIEnabled)).thenReturn(true)
+        controller.onViewAttached()
+        Mockito.clearInvocations(view)
+
+        val model = PromotedNotificationModel(
+            key = "key",
+            isHeadsUp = false,
+            postTime = 1000L,
+            shortCriticalText = "Text",
+            icon = icon,
+            appName = "App",
+            packageName = "test.package"
+        )
+        repository.addPromotedNotification(model)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateIn()
+
+        val taskInfo = android.app.ActivityManager.RunningTaskInfo().apply {
+            baseIntent = android.content.Intent().setComponent(
+                android.content.ComponentName("test.package", "test.Class")
+            )
+        }
+        controller.taskStackChangeListener.onTaskMovedToFront(taskInfo)
+        testScope.testScheduler.advanceUntilIdle()
+
+        verify(view, Mockito.never()).animateOut()
+    }
+
+    @Test
+    fun onPanelTaskChanged_withScalableUI_updatesVisibility() {
+        `when`(flagManager.isEnabled(Flag.PromotedNotifications)).thenReturn(true)
+        `when`(flagManager.isEnabled(Flag.ScalableUIEnabled)).thenReturn(true)
+        `when`(taskPanelInfoRepository.isPackageVisible("test.package")).thenReturn(false)
+
+        controller.onViewAttached()
+
+        val captor = ArgumentCaptor.forClass(
+            TaskPanelInfoRepository.TaskPanelChangeListener::class.java
+        )
+        verify(taskPanelInfoRepository).addChangeListener(captor.capture())
+
+        val model = PromotedNotificationModel(
+            key = "key",
+            isHeadsUp = false,
+            postTime = 1000L,
+            shortCriticalText = "Text",
+            icon = icon,
+            appName = "App",
+            packageName = "test.package"
+        )
+        repository.addPromotedNotification(model)
+        testScope.testScheduler.advanceUntilIdle()
+        verify(view).animateIn()
+
+        Mockito.clearInvocations(view)
+
+        `when`(taskPanelInfoRepository.isPackageVisible("test.package")).thenReturn(true)
+
+        captor.value.onTopTaskOnPanelChanged("panel_id", emptyList())
+        testScope.testScheduler.advanceUntilIdle()
+
+        verify(view).animateOut()
     }
 }
