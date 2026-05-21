@@ -37,4 +37,6 @@
     <!-- Left offset should be half of the width (negative) -->
     <dimen name="top_center_system_bar_left_offset">-118dp</dimen>
     <dimen name="top_right_system_bar_width">844dp</dimen>
+
+    <dimen name="toolbar_height">76dp</dimen>
 </resources>

@@ -42,6 +42,13 @@ public class SystemEventConstants {
     public static final String SYSTEM_ON_ANIMATION_END_EVENT_ID = "_System_OnAnimationEndEvent";
     public static final String SYSTEM_ENTER_IMMERSIVE_EVENT_ID = "_System_EnterImmersiveMode";
     public static final String SYSTEM_EXIT_IMMERSIVE_EVENT_ID = "_System_ExitImmersiveMode";
+    /**
+     * Token ID and values sent with the immersive mode events to represent the device orientation.
+     */
+    public static final String DEVICE_ORIENTATION_TOKEN_ID = "orientation";
+    public static final String ORIENTATION_LAND = "land";
+    public static final String ORIENTATION_PORT = "port";
+
     public static final String SYSTEM_UXR_STATE_CHANGED_EVENT_ID = "_System_UxrStateChanged";
     public static final String SYSTEM_UXR_RESTRICTED_TOKEN_ID = "restricted";
     public static final String SYSTEM_SHOW_PANEL_EVENT_ID = "_System_Show_Panel";

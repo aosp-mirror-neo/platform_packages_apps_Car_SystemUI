@@ -15,8 +15,6 @@
   ~ limitations under the License.
   -->
 <resources>
-    <dimen name="toolbar_width">69dp</dimen>
-
     <!-- Negative value of the width of the grip -->
     <dimen name="app_panel_grip_right_offset">-36dp</dimen>
     <!-- Offset to keep the width of the grip the same when the right position goes to 0.

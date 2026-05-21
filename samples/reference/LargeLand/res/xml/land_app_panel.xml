@@ -21,22 +21,21 @@
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="50%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
         <SafeBounds left="0" top="0" right="50%" bottom="100%">
-            <Offset left="@dimen/toolbar_width" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
-            <Offset left="@dimen/app_panel_padding"/>
+            <Offset left="@dimen/app_panel_padding" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
+            <Offset top="@dimen/toolbar_height" />
         </SafeBounds>
         <Visibility isVisible="true"/>
         <Alpha alpha="1.0"/>
-        <TaskToolbarBounds left="@dimen/app_panel_padding" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/top_system_bar_height_plus_padding" bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
+        <TaskToolbarBounds left="0" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="50%" height="@dimen/toolbar_height" />
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Bounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
-        <SafeBounds left="-50%" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding">
-            <Offset left="@dimen/toolbar_width" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
-            <Offset left="@dimen/app_panel_padding"/>
+        <SafeBounds left="-50%" top="0" right="0" bottom="100%" >
+            <Offset left="@dimen/app_panel_padding" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
         </SafeBounds>
         <Visibility isVisible="false"/>
         <Alpha alpha="0.0"/>
-        <TaskToolbarBounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" width="@dimen/toolbar_width" bottom="100%" topOffset="@dimen/top_system_bar_height_plus_padding" bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
+        <TaskToolbarBounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0"  height="@dimen/toolbar_height"/>
     </Variant>
 
     <Variant id="@+id/suw_open" parent="@id/opened">
@@ -46,6 +45,14 @@
 
     <Variant id="@+id/suw_close" parent="@id/opened">
         <Visibility isVisible="false"/>
+    </Variant>
+
+    <Variant id="@+id/immersive" parent="@id/base">
+        <Bounds left="0" top="0"  right="100%"  bottom="100%" />
+        <SafeBounds left="0"  top="0" topOffset="@dimen/toolbar_height" right="100%"  bottom="100%" />
+        <Visibility isVisible="true"/>
+        <Alpha alpha="1.0"/>
+        <TaskToolbarBounds left="0"  top="0"  right="100%" height="@dimen/toolbar_height" />
     </Variant>
 
     <KeyFrameVariant id="@+id/drag" parent="@id/base">
@@ -68,6 +75,14 @@
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
 
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/closed"/>
+
+        <!-- Immersive -->
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive"/>
+
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
 
         <Transition toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
