@@ -50,7 +50,6 @@
 
     <dimen name="volume_dialog_elevation">6dp</dimen>
 
-    <dimen name="device_management_dialog_subtitle_padding">20dp</dimen>
     <!-- Icon size for Privacy chip -->
     <!-- Background width for Privacy chip -->
 
