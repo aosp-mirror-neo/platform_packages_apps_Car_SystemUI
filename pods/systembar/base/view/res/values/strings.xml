@@ -24,4 +24,13 @@
     <string name="system_bar_notifications_label">Notifications</string>
     <string name="status_icon_debug_status">Debug Settings</string>
     <string name="status_icon_display_status">Display Settings</string>
+
+    <!-- Quick Controls: Message to be displayed as the footer button to launch bluetooth settings [CHAR LIMIT=45] -->
+    <string name="qc_footer_bluetooth_settings">Bluetooth settings</string>
+    <!-- Quick Controls: Message to be displayed as the footer button to launch display settings [CHAR LIMIT=45] -->
+    <string name="qc_footer_display_settings">Display settings</string>
+    <!-- Quick Controls: Message to be displayed as the footer button to launch network and internet settings [CHAR LIMIT=45] -->
+    <string name="qc_footer_network_internet_settings">Network &amp; internet settings</string>
+    <!-- Quick Controls: Message to be displayed as the footer button to launch sound settings [CHAR LIMIT=45] -->
+    <string name="qc_footer_network_sound_settings">Sound settings</string>
 </resources>

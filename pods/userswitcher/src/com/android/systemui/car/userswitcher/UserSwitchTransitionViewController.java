@@ -195,8 +195,7 @@ public class UserSwitchTransitionViewController extends OverlayViewController {
             String switchingFromUserMessage =
                     mActivityManager.getSwitchingFromUserMessage(previousUserId);
             msgView.setText(switchingFromUserMessage != null ? switchingFromUserMessage
-                    : mResources.getString(
-                            com.android.systemui.car.userswitcher.R.string.car_loading_profile));
+                    : mResources.getString(R.string.car_loading_profile));
         }
     }
 }

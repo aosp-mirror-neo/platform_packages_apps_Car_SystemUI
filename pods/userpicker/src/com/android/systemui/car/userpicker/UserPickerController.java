@@ -217,8 +217,8 @@ final class UserPickerController {
 
     private void updateTexts() {
         mDefaultGuestName = mContext.getString(R.string.car_guest);
-        mAddUserButtonName = mContext.getString(
-                com.android.systemui.car.shared.R.string.car_add_user);
+        mAddUserButtonName =
+                mContext.getString(com.android.systemui.car.shared.R.string.car_add_user);
 
         mDialogManager.updateTexts(mContext);
         mCarServiceMediator.updateTexts();

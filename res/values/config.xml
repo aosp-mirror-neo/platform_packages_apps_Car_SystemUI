@@ -182,9 +182,6 @@
     <!-- Settings package name to be used as a default/fallback if no other settings packages are found -->
     <string name="config_defaultSettingsPackage">com.android.car.settings</string>
 
-    <!-- Specifies the component name of the AAOS Studio activity -->
-    <string name="config_aaosStudioComponentName" translatable="false">com.android.aaos.studio/.TokenActivity</string>
-
     <!-- Location of the system bar privacy indicator. This value should be consistent with the
          system  bar where the view for system bar privacy indicator is put. -->
     <!-- For example the view is put in system bar with the name "status", this value should be

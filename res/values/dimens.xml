@@ -44,9 +44,6 @@
     <!-- Largest size an avatar might need to be drawn in the user picker, status bar, or
          quick settings header -->
     <dimen name="max_avatar_size">128dp</dimen>
-    <!-- The maximum width allowed for the volume dialog. For auto, we allow this to span a good
-         deal of the screen. This value accounts for the side margins. -->
-    <dimen name="volume_dialog_panel_width">1920dp</dimen>
 
     <dimen name="volume_dialog_elevation">6dp</dimen>
 
@@ -57,19 +54,6 @@
     <dimen name="privacy_chip_horizontal_padding">@dimen/car_padding_3</dimen>
     <!-- Privacy chip vertical padding -->
     <dimen name="privacy_chip_vertical_padding">10dp</dimen>
-
-    <!-- Car volume dimens. -->
-    <dimen name="car_volume_item_icon_size">@dimen/car_primary_icon_size</dimen>
-    <dimen name="car_volume_item_height">@*android:dimen/car_single_line_list_item_height</dimen>
-    <dimen name="car_volume_item_padding_start">@*android:dimen/car_keyline_1</dimen>
-    <dimen name="car_volume_item_padding_end">@*android:dimen/car_keyline_1</dimen>
-    <dimen name="car_volume_item_seekbar_margin_vertical">@*android:dimen/car_padding_1</dimen>
-    <dimen name="car_volume_item_seekbar_margin_start">@*android:dimen/car_keyline_3</dimen>
-    <dimen name="car_volume_item_seekbar_margin_end">@*android:dimen/car_padding_4</dimen>
-    <dimen name="car_volume_item_seekbar_padding_vertical">@*android:dimen/car_seekbar_padding</dimen>
-    <dimen name="car_volume_item_divider_height">60dp</dimen>
-    <dimen name="car_volume_item_divider_width">1dp</dimen>
-    <dimen name="car_volume_item_divider_margin_end">@*android:dimen/car_padding_4</dimen>
 
     <!-- Height of a small notification in the status bar-->
     <dimen name="notification_min_height">192dp</dimen>
@@ -111,20 +95,6 @@
     <dimen name="car_user_badge_size">@*android:dimen/car_large_avatar_badge_size</dimen>
     <dimen name="car_user_avatar_size">@*android:dimen/car_large_avatar_size</dimen>
     <dimen name="car_user_badge_margin">1dp</dimen>
-
-    <!-- dimensions for Quick Controls entry points   -->
-    <dimen name="car_quick_controls_entry_points_button_margin_top">10dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_bottom">10dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_start">12dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_end">12dp</dimen>
-
-    <dimen name="car_quick_controls_icon_drawable_width">24dp</dimen>
-    <dimen name="car_quick_controls_icon_drawable_height">24dp</dimen>
-
-    <dimen name="car_quick_controls_footer_button_margin_top">22dp</dimen>
-    <dimen name="car_quick_controls_footer_button_margin_bottom">0dp</dimen>
-    <dimen name="car_quick_controls_footer_button_horizontal_margin">33dp</dimen>
-    <dimen name="car_quick_controls_footer_button_min_height">88dp</dimen>
 
     <!-- Text size in ActivityBlockingActivity. -->
     <dimen name="blocking_text_size">@*android:dimen/car_body1_size</dimen>
@@ -183,9 +153,6 @@
 
     <dimen name="car_alert_dialog_padding">32dp</dimen>
     <dimen name="car_alert_dialog_icon_size">48dp</dimen>
-
-    <dimen name="horizontal_bar_button_y_offset">10dp</dimen>
-    <dimen name="horizontal_bar_button_x_offset">0dp</dimen>
 
     <dimen name="lock_pattern_dot_size">32dp</dimen>
 
