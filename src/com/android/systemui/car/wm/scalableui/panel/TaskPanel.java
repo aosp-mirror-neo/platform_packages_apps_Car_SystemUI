@@ -59,6 +59,7 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.Restart;
 import com.android.car.scalableui.model.Role;
+import com.android.car.scalableui.model.Scale;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.Panel;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
@@ -812,17 +813,22 @@ public final class TaskPanel extends SysUIPanel {
                         + "variant" + variant);
         int taskId = getRootTaskId();
         Rect bounds = variant == null ? getBounds() : variant.getBounds();
+        Scale scale = variant == null ? getScale() : variant.getScale();
+        // Make the scale centered in bounds
+        int xOffset = (int) (bounds.width() * (1.0f - scale.getX()) / 2);
+        int yOffset = (int) (bounds.height() * (1.0f - scale.getY()) / 2);
         if (autoSurfaceTransaction != null) {
             autoSurfaceTransaction.setTaskSurfaceCrop(taskId,
                     new Rect(0, 0, bounds.width(), bounds.height()));
-            autoSurfaceTransaction.setTaskSurfacePosition(taskId, bounds.left,
-                    bounds.top);
+            autoSurfaceTransaction.setTaskSurfacePosition(taskId, bounds.left + xOffset,
+                    bounds.top + yOffset);
             autoSurfaceTransaction.setTaskSurfaceAlpha(taskId,
                     variant == null ? getAlpha() : variant.getAlpha());
             autoSurfaceTransaction.setTaskSurfaceVisibility(taskId,
                     variant == null ? isVisible() : variant.isVisible());
             autoSurfaceTransaction.setTaskSurfaceTransientLayer(taskId,
                     variant == null ? getLayer() : variant.getLayer());
+            autoSurfaceTransaction.setTaskSurfaceScale(taskId, scale.getX(), scale.getY());
             Corner radius = variant == null ? getCornerRadius() : variant.getCornerRadius();
             if (com.android.graphics.surfaceflinger.flags.Flags.setClientDrawnCornerRadii()) {
                 autoSurfaceTransaction.setTaskSurfaceCornerRadius(taskId,
@@ -842,9 +848,11 @@ public final class TaskPanel extends SysUIPanel {
             tx.setVisibility(getLeash(), variant == null ? isVisible() : variant.isVisible());
             tx.setAlpha(getLeash(), variant == null ? getAlpha() : variant.getAlpha());
             tx.setLayer(getLeash(), variant == null ? getLayer() : variant.getLayer());
+
             if (autoSurfaceTransaction == null) {
                 tx.setCrop(getLeash(), new Rect(0, 0, bounds.width(), bounds.height()));
-                tx.setPosition(getLeash(), bounds.left, bounds.top);
+                tx.setPosition(getLeash(), bounds.left + xOffset, bounds.top + yOffset);
+                tx.setScale(getLeash(), scale.getX(), scale.getY());
                 Corner radius = variant == null ? getCornerRadius() : variant.getCornerRadius();
                 if (com.android.graphics.surfaceflinger.flags.Flags.setClientDrawnCornerRadii()) {
                     tx.setCornerRadius(getLeash(),
@@ -1157,6 +1165,7 @@ public final class TaskPanel extends SysUIPanel {
                 + "\n, mBounds=" + getBounds()
                 + "\n, mAlpha=" + getAlpha()
                 + "\n, mIsVisible=" + isVisible()
+                + "\n, mScale=" + getScale()
                 + "\n, rootTaskId=" + getRootTaskId()
                 + "\n, mRole=" + getRole()
                 + "\n, mLayer=" + getLayer()
