@@ -16,6 +16,7 @@
   -->
 <com.android.systemui.car.systembar.base.CarSystemBarView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:systemui="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="ltr"
@@ -29,6 +30,29 @@
         android:layout_centerInParent="true"
         android:gravity="center"
         android:orientation="horizontal">
+
+        <com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView
+            android:id="@+id/user_name"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            style="@style/HorizontalBarButton"
+            android:layout_gravity="center"
+            systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNamePanelViewController"
+            systemui:panelLayoutRes="@layout/qc_profile_switcher"
+            systemui:panelWidthRes="@dimen/car_profile_quick_controls_panel_width"
+            systemui:disabledWhileUnprovisioned="true"
+            systemui:disabledWhileDriving="@bool/config_profile_panel_disabled_while_driving"
+            systemui:systemBarDisable2Flags="quickSettings">
+            <com.android.systemui.car.flexibleui.layout.CarSystemBarImageView
+                android:id="@+id/user_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNameImageViewController"/>
+        </com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView>
+
+
 
         <include layout="@layout/qc_status_icons_horizontal"
             android:layout_width="wrap_content"

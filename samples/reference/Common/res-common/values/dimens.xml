@@ -32,9 +32,9 @@
 
     <dimen name="top_system_bar_height">96dp</dimen>
     <dimen name="top_system_bar_height_plus_padding">112dp</dimen>
-    <dimen name="top_left_system_bar_width">288dp</dimen>
+    <dimen name="top_left_system_bar_width">425dp</dimen>
     <dimen name="top_center_system_bar_width">236dp</dimen>
     <!-- Left offset should be half of the width (negative) -->
     <dimen name="top_center_system_bar_left_offset">-118dp</dimen>
-    <dimen name="top_right_system_bar_width">288dp</dimen>
+    <dimen name="top_right_system_bar_width">844dp</dimen>
 </resources>
