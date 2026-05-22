@@ -48,6 +48,7 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.internal.dep.Trace;
 import com.android.car.scalableui.manager.StateManager;
 import com.android.car.scalableui.model.Event;
+import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.PanelTransaction;
 import com.android.car.scalableui.model.Transition;
 import com.android.car.scalableui.model.Variant;
@@ -341,8 +342,9 @@ public class PanelTransitionCoordinator {
                 conflictingPanelStates);
         reconciliationEvents.addAll(getTriggerTaskPanelEmptyEvents(panelsBecomingEmpty));
         List<Event> postAppliedEvents = getPostAppliedEvents(transition);
-        if (!postAppliedEvents.isEmpty()) {
-            reconciliationEvents.addAll(postAppliedEvents);
+        reconciliationEvents.addAll(postAppliedEvents);
+        if (!postAppliedEvents.isEmpty()
+                || !Collections.disjoint(panelsBecomingEmpty, conflictingPanelStates.keySet())) {
             shouldForceEvents = true;
         }
 
@@ -609,7 +611,7 @@ public class PanelTransitionCoordinator {
             if (taskPanel == null) {
                 continue;
             }
-            if (taskPanel.consumeUnreportedEmptyState()) {
+            if (shouldReportEmptyEvent(taskPanel, conflictingPanelStates)) {
                 taskPanelIds.add(taskPanel.getPanelId());
             }
         }
@@ -627,13 +629,39 @@ public class PanelTransitionCoordinator {
             if (taskPanel == null) {
                 continue;
             }
-            if (taskPanel.consumeUnreportedEmptyState()) {
+            if (shouldReportEmptyEvent(taskPanel, conflictingPanelStates)) {
                 // Because these changes are less-known in order, assume they came earlier than
                 // the known ones.
                 taskPanelIds.addFirst(taskPanel.getPanelId());
             }
         }
         return taskPanelIds;
+    }
+
+    /**
+     * Whether an empty event should be reported for a particular TaskPanel based on the current
+     * task panel state and the conflicts of this transition. An empty event should be reported if:
+     * - The panel is empty and has not reported since it has become empty
+     * - The panel is empty and there's a conflict where the current state is showing but it is not
+     *   above the visibility barrier (because it's empty)
+     */
+    private boolean shouldReportEmptyEvent(@NonNull TaskPanel taskPanel,
+            @NonNull Map<String, Boolean> conflictingPanelStates) {
+        if (taskPanel.consumeUnreportedEmptyState()) {
+            return true;
+        }
+        if (!taskPanel.isRootTaskEmpty()) {
+            return false;
+        }
+        Boolean aboveBarrier = conflictingPanelStates.get(taskPanel.getPanelId());
+        if (aboveBarrier == null) {
+            return false;
+        }
+        Variant currentVariant = mPanelUtils.getCurrentVariant(taskPanel.getPanelId());
+        if (currentVariant == null) {
+            return false;
+        }
+        return !aboveBarrier && currentVariant.isVisible();
     }
 
     /**
@@ -1040,6 +1068,13 @@ public class PanelTransitionCoordinator {
             }
             logIfDebuggable("Forcing current panel state on " + panelId);
             applyAutoTaskStackState(autoTaskStackTransaction, panelId, /* toVariant= */ null);
+
+            PanelState panelState = StateManager.getPanelState(panelId);
+            if (panelState != null) {
+                // force apply the state of this panel to ensure consistency with the applied
+                // variant
+                StateManager.applyState(panelState);
+            }
         }
 
         calculateFocusedTaskStack(panelTransaction, autoTaskStackTransaction);
