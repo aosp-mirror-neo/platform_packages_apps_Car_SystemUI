@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui;
 
 import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.view.WindowManager.TRANSIT_FLAG_AVOID_MOVE_TO_FRONT;
+import static android.view.WindowManager.TRANSIT_RELAUNCH;
 
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HOME_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_CLOSE_EVENT_ID;
@@ -267,6 +268,13 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
             return null;
         }
 
+        if (request.getType() == TRANSIT_RELAUNCH) {
+            if (DEBUG) {
+                Log.d(TAG, "Relaunch transition type, no panel action needed.");
+            }
+            return null;
+        }
+
         if (!TransitionUtil.isClosingType(request.getType())
                 && !TransitionUtil.isOpeningType(request.getType())) {
             Log.e(TAG, "Unknown transition type " + request.getType());
@@ -352,6 +360,14 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
             Log.d(TAG, "mergeAnimation " + transition);
         }
         Trace.beginSection(TAG + "#mergeAnimation");
+        if (preferNotToUse.getType() == TRANSIT_RELAUNCH) {
+            if (DEBUG) {
+                Log.d(TAG, "Skipping mergeAnimation for relaunch transition to preserve "
+                        + "running animation.");
+            }
+            Trace.endSection();
+            return;
+        }
         mPanelTransitionCoordinator.mergeAnimation(transition, mergeTarget);
         Trace.endSection();
     }

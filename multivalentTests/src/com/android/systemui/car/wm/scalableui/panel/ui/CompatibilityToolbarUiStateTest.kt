@@ -58,10 +58,19 @@ class CompatibilityToolbarUiStateTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateToolbarState_areaCoverageLessThan90Percent_returnsOpen() {
-        val displayBounds = Rect(0, 0, 1000, 1000) // Area = 1,000,000
-        // 89% coverage: 890,000
-        val panelBounds = Rect(0, 0, 890, 1000)
+    fun updateToolbarState_boundsMatchDisplayBoundsAndLeftTopZero_returnsImmersive() {
+        val displayBounds = Rect(0, 0, 1000, 1000)
+        val panelBounds = Rect(0, 0, 1000, 1000)
+
+        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
+
+        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Immersive)
+    }
+
+    @Test
+    fun updateToolbarState_boundsMatchDisplayBoundsButLeftTopNotZero_returnsOpen() {
+        val displayBounds = Rect(0, 0, 1000, 1000)
+        val panelBounds = Rect(10, 10, 1010, 1010)
 
         uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
 
@@ -69,9 +78,8 @@ class CompatibilityToolbarUiStateTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateToolbarState_areaCoverageExactly90Percent_returnsOpen() {
-        val displayBounds = Rect(0, 0, 1000, 1000) // Area = 1,000,000
-        // 90% coverage: 900,000
+    fun updateToolbarState_boundsDoNotMatchDisplayBoundsButLeftTopZero_returnsOpen() {
+        val displayBounds = Rect(0, 0, 1000, 1000)
         val panelBounds = Rect(0, 0, 900, 1000)
 
         uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
@@ -80,20 +88,9 @@ class CompatibilityToolbarUiStateTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateToolbarState_areaCoverageGreaterThan90Percent_returnsImmersive() {
-        val displayBounds = Rect(0, 0, 1000, 1000) // Area = 1,000,000
-        // 91% coverage: 910,000
-        val panelBounds = Rect(0, 0, 910, 1000)
-
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Immersive)
-    }
-
-    @Test
     fun updateToolbarState_panelNotVisible_returnsClosed() {
         val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(0, 0, 910, 1000) // Normally Immersive
+        val panelBounds = Rect(0, 0, 1000, 1000) // Normally Immersive
 
         uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = false)
 

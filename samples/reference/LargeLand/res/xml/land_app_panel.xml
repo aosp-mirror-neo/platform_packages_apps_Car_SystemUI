@@ -48,6 +48,7 @@
     </Variant>
 
     <Variant id="@+id/immersive" parent="@id/base">
+        <Layer layer="@integer/app_panel_immersive_layer"/>
         <Bounds left="0" top="0"  right="100%"  bottom="100%" />
         <SafeBounds left="0"  top="0" topOffset="@dimen/toolbar_height" right="100%"  bottom="100%" />
         <Visibility isVisible="true"/>
@@ -77,8 +78,8 @@
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/closed"/>
 
         <!-- Immersive -->
-        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened"/>
-        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive"/>
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>

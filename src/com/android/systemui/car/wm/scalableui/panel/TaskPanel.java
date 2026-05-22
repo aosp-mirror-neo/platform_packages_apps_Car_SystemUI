@@ -161,9 +161,9 @@ public final class TaskPanel extends SysUIPanel {
     @VisibleForTesting
     final Map<String, AutoDecor> mExistingAutoDecors;
     @Nullable
-    private String mTopTaskPackageName;
-    @Nullable
     private TaskPanelController mTaskPanelController;
+    @Nullable
+    private TaskToolbarController mTaskToolbarController;
     @NonNull
     private final AutoLayoutManager mAutoLayoutManager;
     @NonNull
@@ -173,7 +173,7 @@ public final class TaskPanel extends SysUIPanel {
     @NonNull
     private final CarWMUserHelper mCarWMUserHelper;
     @NonNull
-    private Rect mRelativeToolbarBounds = new Rect();
+    private final Rect mLastAppliedRelativeToolbarBounds = new Rect();
     @NonNull
     private final Handler mMainHandler;
 
@@ -257,7 +257,7 @@ public final class TaskPanel extends SysUIPanel {
                         }
 
                         if (mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
-                            setupTaskToolbar(mRootTaskStack,
+                            updateTaskToolbar(mRootTaskStack,
                                     getRelativeBounds(getTaskToolbarBounds(), getBounds()));
                         } else {
                             setupToolbarRegion();
@@ -304,8 +304,8 @@ public final class TaskPanel extends SysUIPanel {
 
                         logIfDebuggable(() -> "onTaskAppeared: " + taskInfo.taskId);
                         mIsRootTaskEmptyReported = false;
-                        mTopTaskPackageName = mPanelUtils.getTaskPackageName(taskInfo);
-                        if (mTopTaskPackageName == null) {
+                        String packageName = mPanelUtils.getTaskPackageName(taskInfo);
+                        if (packageName == null) {
                             Log.e(TAG, "onTaskAppeared: Failed to get package name for task "
                                     + taskInfo.taskId);
                             return;
@@ -320,9 +320,6 @@ public final class TaskPanel extends SysUIPanel {
 
                     @Override
                     public void onTaskInfoChanged(ActivityManager.RunningTaskInfo taskInfo) {
-                        if (taskInfo.isVisible) {
-                            mTopTaskPackageName = mPanelUtils.getTaskPackageName(taskInfo);
-                        }
                         mTaskPanelInfoRepository.onTaskChangedOnPanel(getPanelId(), taskInfo);
                     }
 
@@ -459,7 +456,7 @@ public final class TaskPanel extends SysUIPanel {
             autoTaskStackTransaction.setSafeRegionBounds(getRootStack().getId(), getSafeBounds());
         }
         if (mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
-            setupTaskToolbar(mRootTaskStack,
+            updateTaskToolbar(mRootTaskStack,
                     getRelativeBounds(getTaskToolbarBounds(), getBounds()));
         }
         if (isVisible) {
@@ -678,8 +675,11 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     @Nullable
-    public String getTopTaskPackageName() {
-        return mTopTaskPackageName;
+    public ActivityManager.RunningTaskInfo getTopTaskInfo() {
+        if (mRootTaskStack == null || isRootTaskEmpty()) {
+            return null;
+        }
+        return mTaskPanelInfoRepository.getTopVisibleTaskOnPanel(getPanelId());
     }
 
     public void setLeash(@Nullable SurfaceControl leash) {
@@ -728,9 +728,6 @@ public final class TaskPanel extends SysUIPanel {
                             + getPanelId());
         }
         mTaskToolbarBounds = bounds;
-        mRelativeToolbarBounds = getRelativeBounds(bounds, getBounds());
-        logIfDebuggable(() -> "mRelativeToolbarBounds: " + mRelativeToolbarBounds);
-        setupTaskToolbar(mRootTaskStack, mRelativeToolbarBounds);
     }
 
     private Rect getRelativeBounds(@NonNull Rect bounds, @NonNull Rect parentBounds) {
@@ -880,6 +877,20 @@ public final class TaskPanel extends SysUIPanel {
         Rect[] panelInsets = getInsetRects(variant);
         addOrUpdateInsets(panelInsets);
 
+        // TODO(b/515803689): ideally tasktoolbar should be updated with the same
+        //  autoSurfaceTransaction above
+        if (mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
+            Rect toolbarBounds = variant == null
+                    ? getTaskToolbarBounds()
+                    : variant.getTaskToolbarBounds();
+            Rect panelBounds = variant == null ? getBounds() : variant.getBounds();
+            Rect relativeBounds = getRelativeBounds(toolbarBounds, panelBounds);
+            if (!mLastAppliedRelativeToolbarBounds.equals(relativeBounds)) {
+                mLastAppliedRelativeToolbarBounds.set(relativeBounds);
+                updateTaskToolbar(mRootTaskStack, relativeBounds);
+            }
+        }
+
         if (updateChildren) {
             // autoSurfaceTransaction being null should not be possible if the caller is properly
             // using the update methods rather than directly calling internal method.
@@ -929,6 +940,8 @@ public final class TaskPanel extends SysUIPanel {
             return;
         }
         super.setPanelControllerMetadata(panelControllerMetadata);
+        mTaskToolbarController = null;
+        mLastAppliedRelativeToolbarBounds.setEmpty();
         mTaskPanelController = mPanelControllerInitializer.createTaskPanelController(
                 getPanelId(), panelControllerMetadata);
         if (mTaskPanelController != null) {
@@ -1086,19 +1099,31 @@ public final class TaskPanel extends SysUIPanel {
                 toolbarBounds, mAutoCaptionBarViewControllerImpl);
     }
 
-    private void setupTaskToolbar(RootTaskStack rootTaskStack, Rect taskToolbarBounds) {
-        TaskToolbarController taskToolBarController =
-                mPanelControllerInitializer.createTaskToolBarController(
-                        getPanelControllerMetadata(), getPanelId());
+    private TaskToolbarController getOrCreateTaskToolbarController() {
+        if (mTaskToolbarController == null) {
+            mTaskToolbarController =
+                    mPanelControllerInitializer.createTaskToolBarController(
+                            getPanelControllerMetadata(), getPanelId());
+        }
+        return mTaskToolbarController;
+    }
 
-        if (rootTaskStack == null || taskToolBarController == null) {
-            Log.e(TAG, "rootTaskStack or taskToolBarController is null, not setting toolbar"
-                    + rootTaskStack + ", " + taskToolBarController);
+    private void updateTaskToolbar(RootTaskStack rootTaskStack, Rect taskToolbarBounds) {
+        if (!mFlagManager.isEnabled(Flag.DisplayCompatV2)) {
             return;
         }
-        logIfDebuggable(() -> "setCaptionRegion" + rootTaskStack
-                + ", taskToolbarBounds " + taskToolbarBounds
-                + ", taskToolBarController" + taskToolBarController
+        if (rootTaskStack == null) {
+            return;
+        }
+        TaskToolbarController taskToolBarController = getOrCreateTaskToolbarController();
+        if (taskToolBarController == null) {
+            Log.e(TAG, "taskToolBarController is null, not setting toolbar for panel: "
+                    + getPanelId());
+            return;
+        }
+        logIfDebuggable(() -> "updateTaskToolbar: rootTaskStack=" + rootTaskStack
+                + ", taskToolbarBounds=" + taskToolbarBounds
+                + ", taskToolBarController=" + taskToolBarController
         );
 
         mAutoCaptionController.setCaptionRegion(rootTaskStack, taskToolbarBounds,

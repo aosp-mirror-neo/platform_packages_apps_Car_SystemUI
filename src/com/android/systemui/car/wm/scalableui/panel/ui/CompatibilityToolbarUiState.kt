@@ -55,12 +55,13 @@ class CompatibilityToolbarUiState @Inject constructor() {
      * Updates the toolbar's state based on its panel bounds relative to the display.
      *
      * The state is determined by the following logic:
-     * - [CompatibilityToolbarState.Closed] if the panel is visible and bounds are empty or outside the display bounds.
-     * - [CompatibilityToolbarState.Immersive] if the panel's area coverage exceeds 90% of the display's area.
+     * - [CompatibilityToolbarState.Closed] if the panel is not visible, bounds are empty, or outside the display bounds.
+     * - [CompatibilityToolbarState.Immersive] if the panel bounds' left/top are 0, and width/height are the same as display bounds' width/height.
      * - [CompatibilityToolbarState.Open] otherwise (visible and not immersive).
      *
      * @param panelBounds The new bounds of the panel view.
      * @param displayBounds The bounds of the display the panel is on.
+     * @param panelIsVisible Whether the panel is currently visible.
      */
     fun updateToolbarState(panelBounds: Rect, displayBounds: Rect, panelIsVisible: Boolean) {
         logIfDebuggable { "updateToolbarState: $panelBounds, $displayBounds" }
@@ -72,10 +73,10 @@ class CompatibilityToolbarUiState @Inject constructor() {
             }
 
             else -> {
-                val panelArea = panelBounds.width().toLong() * panelBounds.height().toLong()
-                val displayArea = displayBounds.width().toLong() * displayBounds.height().toLong()
-                val panelRatio = panelArea.toFloat() / displayArea.toFloat()
-                if (displayArea > 0 && panelRatio > IMMERSIVE_AREA_THRESHOLD) {
+                val isImmersive = panelBounds.left == 0 && panelBounds.top == 0 &&
+                        panelBounds.width() == displayBounds.width() &&
+                        panelBounds.height() == displayBounds.height()
+                if (isImmersive) {
                     CompatibilityToolbarState.Immersive
                 } else {
                     CompatibilityToolbarState.Open
@@ -90,7 +91,6 @@ class CompatibilityToolbarUiState @Inject constructor() {
 
     companion object {
         private val DEBUG = Build.isDebuggable()
-        private const val IMMERSIVE_AREA_THRESHOLD = 0.9f
 
         const val TAG: String = "ToolbarUiState"
         fun logIfDebuggable(msg: Supplier<String>) {

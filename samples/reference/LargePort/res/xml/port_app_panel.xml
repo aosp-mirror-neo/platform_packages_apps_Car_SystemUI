@@ -64,30 +64,12 @@
 
     <Variant id="@+id/immersive" parent="@id/base">
         <Visibility isVisible="true"/>
-        <Bounds left="@dimen/app_panel_padding" top="0" bottom="100%" right="100%" >
-            <Offset right="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/top_system_bar_height"/>
-            <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
-        </Bounds>
-        <SafeBounds left="@dimen/app_panel_padding" top="0" bottom="100%" right="100%" >
-            <Offset right="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/top_system_bar_height"/>
+        <Layer layer="@integer/app_panel_immersive_layer"/>
+        <Bounds left="0" top="0" bottom="100%" right="100%" />
+        <SafeBounds left="0" top="0" bottom="100%" right="100%" >
             <Offset top="@dimen/toolbar_height"/>
-            <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
         </SafeBounds>
-        <TaskToolbarBounds left="@dimen/app_panel_padding" top="0" right="100%" height="@dimen/toolbar_height" >
-            <Offset right="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/app_panel_padding"/>
-            <Offset top="@dimen/top_system_bar_height"/>
-        </TaskToolbarBounds>
+        <TaskToolbarBounds left="0" top="0" right="100%" height="@dimen/toolbar_height" />
     </Variant>
 
     <KeyFrameVariant id="@+id/drag" parent="@id/base">
@@ -141,15 +123,15 @@
 
         <!-- Immersive -->
 
-        <Transition toVariant="@id/opened">
+        <Transition toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
             <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
         </Transition>
 
-        <Transition toVariant="@id/immersive">
+        <Transition toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
             <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
         </Transition>
 
-        <Transition fromVariant="@id/immersive" toVariant="@id/closed">
+        <Transition fromVariant="@id/immersive" toVariant="@id/closed" >
             <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
             <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
             <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>

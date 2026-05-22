@@ -20,6 +20,8 @@
     <integer name="app_grip_bar_panel_layer">40</integer>
     <integer name="app_panel_layer">50</integer>
     <integer name="minimized_controls_layer">60</integer>
+    <integer name="app_panel_immersive_layer">65</integer>
+    <integer name="app_panel_overlay_layer">70</integer>
     <integer name="app_grid_grip_bar_panel_layer">90</integer>
     <integer name="app_grid_panel_layer">100</integer>
     <integer name="widget_panel_layer">20</integer>
@@ -32,4 +34,5 @@
     <integer name="app_styled_view_panel_layer">253</integer>
     <integer name="app_panel_suw_layer">255</integer>
     <integer name="camera_panel_layer">260</integer>
+    <integer name="config_immersiveTransitionDuration">800</integer>
 </resources>

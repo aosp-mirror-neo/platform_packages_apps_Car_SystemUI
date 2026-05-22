@@ -20,6 +20,7 @@ import android.car.Car
 import android.car.app.CarActivityManager
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Rect
 import android.os.Handler
 import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,7 +40,9 @@ import com.android.systemui.car.wm.CarWMUserHelper
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper
 import com.android.systemui.car.wm.scalableui.EventDispatcher
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer
+import com.android.systemui.car.wm.scalableui.panel.controller.TaskToolbarController
 import com.android.wm.shell.ShellTaskOrganizer
+import com.android.wm.shell.automotive.AutoCaptionBarViewController
 import com.android.wm.shell.automotive.AutoCaptionController
 import com.android.wm.shell.automotive.AutoDecor
 import com.android.wm.shell.automotive.AutoDecorManager
@@ -58,6 +61,7 @@ import org.junit.runner.RunWith
 import org.mockito.Mock
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.spy
+import org.mockito.Mockito.times
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
 import org.mockito.kotlin.any
@@ -116,6 +120,8 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
     private lateinit var userContext: Context
     @Mock
     private lateinit var taskPanelController: TaskPanelController
+    @Mock
+    private lateinit var taskToolbarController: TaskToolbarController
     @Mock
     private lateinit var runningTaskInfo: ActivityManager.RunningTaskInfo
     @Mock
@@ -267,6 +273,153 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
 
         verify(autoTaskStackController).destroyTaskStack(ROOT_TASK_STACK_ID)
         verify(taskPanelController).destroy()
+    }
+
+    @Test
+    fun update_withDisplayCompatV2Enabled_updatesTaskToolbar() {
+        // GIVEN
+        `when`(flagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true)
+        val metadata = mock(PanelControllerMetadata::class.java)
+        taskPanel.setPanelControllerMetadata(metadata)
+        `when`(
+            panelControllerInitializer.createTaskToolBarController(
+                any<PanelControllerMetadata>(),
+                any<String>()
+            )
+        )
+            .thenReturn(taskToolbarController)
+
+        taskPanel.setBounds(Rect(0, 0, 1000, 1000))
+        taskPanel.setTaskToolbarBounds(Rect(0, 0, 1000, 100))
+
+        val autoSurfaceTransaction = mock(AutoSurfaceTransaction::class.java)
+
+        // WHEN
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // THEN
+        val expectedRelativeBounds = Rect(0, 0, 1000, 100)
+        verify(autoCaptionController).setCaptionRegion(
+            eq(rootTaskStack),
+            eq(expectedRelativeBounds),
+            any<AutoCaptionBarViewController>()
+        )
+    }
+
+    @Test
+    fun update_withDisplayCompatV2Enabled_reusesCachedController() {
+        // GIVEN
+        `when`(flagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true)
+        val metadata = mock(PanelControllerMetadata::class.java)
+        taskPanel.setPanelControllerMetadata(metadata)
+        `when`(
+            panelControllerInitializer.createTaskToolBarController(
+                any<PanelControllerMetadata>(),
+                any<String>()
+            )
+        )
+            .thenReturn(taskToolbarController)
+
+        taskPanel.setBounds(Rect(0, 0, 1000, 1000))
+        taskPanel.setTaskToolbarBounds(Rect(0, 0, 1000, 100))
+
+        val autoSurfaceTransaction = mock(AutoSurfaceTransaction::class.java)
+
+        // WHEN we update the first time
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // AND we update a second time with different bounds to trigger update again
+        taskPanel.setTaskToolbarBounds(Rect(0, 0, 1000, 200))
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // THEN createTaskToolBarController is only called once
+        verify(panelControllerInitializer, times(1))
+            .createTaskToolBarController(any<PanelControllerMetadata>(), any<String>())
+
+        // AND setCaptionRegion is called twice (once for each bounds)
+        verify(autoCaptionController).setCaptionRegion(
+            eq(rootTaskStack),
+            eq(Rect(0, 0, 1000, 100)),
+            any<AutoCaptionBarViewController>()
+        )
+        verify(autoCaptionController).setCaptionRegion(
+            eq(rootTaskStack),
+            eq(Rect(0, 0, 1000, 200)),
+            any<AutoCaptionBarViewController>()
+        )
+    }
+
+    @Test
+    fun update_withDisplayCompatV2Enabled_redundantBounds_doesNotUpdate() {
+        // GIVEN
+        `when`(flagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true)
+        val metadata = mock(PanelControllerMetadata::class.java)
+        taskPanel.setPanelControllerMetadata(metadata)
+        `when`(
+            panelControllerInitializer.createTaskToolBarController(
+                any<PanelControllerMetadata>(),
+                any<String>()
+            )
+        )
+            .thenReturn(taskToolbarController)
+
+        taskPanel.setBounds(Rect(0, 0, 1000, 1000))
+        taskPanel.setTaskToolbarBounds(Rect(0, 0, 1000, 100))
+
+        val autoSurfaceTransaction = mock(AutoSurfaceTransaction::class.java)
+
+        // WHEN we update multiple times with same bounds
+        taskPanel.update(autoSurfaceTransaction, null, false)
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // THEN setCaptionRegion is only called once
+        verify(autoCaptionController, times(1)).setCaptionRegion(
+            eq(rootTaskStack),
+            eq(Rect(0, 0, 1000, 100)),
+            any<AutoCaptionBarViewController>()
+        )
+    }
+
+    @Test
+    fun setPanelControllerMetadata_clearsCacheAndLastAppliedBounds() {
+        // GIVEN
+        `when`(flagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true)
+        val metadata = mock(PanelControllerMetadata::class.java)
+        taskPanel.setPanelControllerMetadata(metadata)
+        `when`(
+            panelControllerInitializer.createTaskToolBarController(
+                any<PanelControllerMetadata>(),
+                any<String>()
+            )
+        )
+            .thenReturn(taskToolbarController)
+
+        taskPanel.setBounds(Rect(0, 0, 1000, 1000))
+        taskPanel.setTaskToolbarBounds(Rect(0, 0, 1000, 100))
+
+        val autoSurfaceTransaction = mock(AutoSurfaceTransaction::class.java)
+
+        // WHEN we update the first time (caches controller and bounds)
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // AND we call setPanelControllerMetadata (should clear cache)
+        val newMetadata = mock(PanelControllerMetadata::class.java)
+        taskPanel.setPanelControllerMetadata(newMetadata)
+
+        // AND we update again with the SAME bounds
+        taskPanel.update(autoSurfaceTransaction, null, false)
+
+        // THEN createTaskToolBarController is called TWICE (cache was cleared)
+        verify(panelControllerInitializer, times(2))
+            .createTaskToolBarController(any<PanelControllerMetadata>(), any<String>())
+
+        // AND setCaptionRegion is also called TWICE (bounds match but last applied
+        // bounds was cleared)
+        verify(autoCaptionController, times(2)).setCaptionRegion(
+            eq(rootTaskStack),
+            eq(Rect(0, 0, 1000, 100)),
+            any<AutoCaptionBarViewController>()
+        )
     }
 
     companion object {

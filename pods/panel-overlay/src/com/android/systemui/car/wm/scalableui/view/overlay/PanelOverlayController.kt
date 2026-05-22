@@ -15,9 +15,10 @@
  */
 package com.android.systemui.car.wm.scalableui.view.overlay
 
+import android.car.CarOccupantZoneManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.os.UserHandle
 import android.util.Log
 import android.view.View
 import com.android.car.scalableui.loader.xml.parser.PanelControllerParser.BACKGROUND_COLOR_TAG
@@ -116,22 +117,36 @@ class PanelOverlayController @AssistedInject constructor(
         StateManager.getInstance().removePanelStateObserver(this)
     }
 
-    private fun getAppIcon(packageName: String?): Drawable? {
+    private fun getAppIcon(packageName: String?, userId: Int): Drawable? {
+        logIfDebuggable { "$mPanelId getAppIcon: packageName=$packageName, userId=$userId" }
         if (packageName == null) {
             logIfDebuggable{ "$mPanelId can't set app icon as package name is null." }
             return null
         }
         return try {
-            context.packageManager.getApplicationIcon(packageName)
-        } catch (e: PackageManager.NameNotFoundException) {
-            Log.e(TAG, "$mPanelId could not find app icon for package name $packageName", e)
+            if (userId != CarOccupantZoneManager.INVALID_USER_ID) {
+                val userContext = context.createContextAsUser(UserHandle.of(userId), 0)
+                userContext.packageManager.getApplicationIcon(packageName)
+            } else {
+                context.packageManager.getApplicationIcon(packageName)
+            }
+        } catch (e: Exception) {
+            Log.e(
+                TAG,
+                "$mPanelId could not find app icon for package name $packageName " +
+                        "for user $userId",
+                e
+            )
             null
         }
     }
 
     private fun updateAppIcon() {
         val taskPanel = panelUtils.getTaskPanel { it.panelId == overlayPanelId }
-        val icon = taskPanel?.topTaskPackageName?.let { getAppIcon(it) }
+        val topTaskInfo = taskPanel?.topTaskInfo
+        val icon = topTaskInfo?.let {
+            getAppIcon(panelUtils.getTaskPackageName(it), it.userId)
+        }
         panelOverlay?.setAppIcon(icon)
     }
 
