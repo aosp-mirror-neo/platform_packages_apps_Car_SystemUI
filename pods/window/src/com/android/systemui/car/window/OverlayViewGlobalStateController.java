@@ -42,7 +42,7 @@ import javax.inject.Inject;
  * <p><ul>
  * <li>Holds the global state for SystemUIOverlayWindow.
  * <li>Allows {@link SystemUIOverlayWindowManager} to register {@link OverlayViewMediator}(s).
- * <li>Enables {@link OverlayViewController)(s) to reveal/conceal themselves while respecting the
+ * <li>Enables {@link OverlayViewController}(s) to reveal/conceal themselves while respecting the
  * global state of SystemUIOverlayWindow.
  * </ul>
  */

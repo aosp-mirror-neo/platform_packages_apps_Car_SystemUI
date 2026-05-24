@@ -30,6 +30,7 @@ android_library {
         "CarSystemUI-FlexibleUI",
         "CarSystemUI-Keyguard",
         "CarSystemUI-SystemBar-Base-View",
+        "CarSystemUI-Window",
     ],
     libs: [
         "android.car",
