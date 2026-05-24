@@ -22,7 +22,6 @@ import android.widget.ImageView;
 
 import androidx.constraintlayout.motion.widget.MotionLayout;
 
-import com.android.systemui.car.shared.R;
 import com.android.systemui.util.concurrency.DelayableExecutor;
 
 /**
@@ -43,7 +42,9 @@ public class CarPrivacyChipAnimationHelper {
         mDuration = Long.valueOf(
                 context.getResources().getInteger(R.integer.privacy_indicator_animation_duration));
         mDotTransitionDelay = Long.valueOf(
-                context.getResources().getInteger(R.integer.privacy_chip_pill_to_circle_delay));
+                context.getResources().getInteger(
+                        com.android.systemui.car.shared.R.integer
+                                .privacy_chip_pill_to_circle_delay));
     }
 
     /**

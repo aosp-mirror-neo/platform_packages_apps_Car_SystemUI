@@ -84,5 +84,6 @@
     <bool name="config_enableClearBackStack">false</bool>
     <string name="config_appGridComponentName" translatable="false">com.android.car.carlauncher/.AppGridActivity</string>
     <string name="config_homeComponentName" translatable="false">com.android.car.carlauncher/.CarLauncher</string>
+    <!-- App drawer system bar button intent -->
     <string name="system_bar_app_drawer_intent" translatable="false">intent:#Intent;action=com.android.car.carlauncher.ACTION_APP_GRID;launchFlags=0x24000000;end</string>
 </resources>

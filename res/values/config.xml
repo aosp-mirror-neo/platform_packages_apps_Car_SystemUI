@@ -81,13 +81,9 @@
 
     <!-- disable standard privacy chip animation (only show immersive) -->
     <bool name="config_enablePrivacyChipAnimation">false</bool>
-    <!-- show the privacy chip indicator in full screen mode. -->
-    <bool name="config_enableImmersivePrivacyChip">true</bool>
+
     <!-- Determines whether the secondary user SystemUI must be overlaid -->
     <bool name="config_enableSecondaryUserRRO">true</bool>
-
-    <!-- App drawer system bar button intent -->
-    <!-- Determines whether Recents entry point should be shown / should trigger to open Recents -->
 
     <!-- set to false to use the default TaskDisplayArea -->
     <!-- TODO(b/300930725): launcher doesn't show until it's restarted -->
