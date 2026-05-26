@@ -42,6 +42,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import java.io.PrintWriter
 import java.util.Optional
+import java.util.function.Supplier
 
 /**
  * A base class for implementing a [Panel].
@@ -57,7 +58,7 @@ open class SysUIPanel @AssistedInject constructor(
     @ShellBackgroundThread val shellBgExecutor: ShellExecutor
 ) : Panel {
     private var layer = -1
-    private var canFocusOnTransition = Focus.Companion.DEFAULT_FOCUS_ON_TRANSITION
+    private var canFocusOnTransition: Boolean = Focus.Companion.DEFAULT_FOCUS_ON_TRANSITION
     private var role = Role.DEFAULT_ROLE
     private var bounds = Rect()
     private var isVisible: Boolean? = null
@@ -120,32 +121,32 @@ open class SysUIPanel @AssistedInject constructor(
     final override fun reset() {
         shellMainExecutor.execute {
             resetInternal()
-            logIfDebuggable("Reset panel $panelId")
+            logIfDebuggable { "Reset panel $panelId" }
         }
     }
 
     final override fun init() {
         shellMainExecutor.execute {
             initInternal()
-            logIfDebuggable("Init panel $panelId")
+            logIfDebuggable { "Init panel $panelId" }
         }
     }
 
     final override fun destroy() {
         shellMainExecutor.execute {
             destroyInternal()
-            logIfDebuggable("Panel destroyed $this")
+            logIfDebuggable {"Panel destroyed $this" }
         }
     }
 
     protected open fun initInternal() {
-        logIfDebuggable("initInternal $panelId")
+        logIfDebuggable { "initInternal $panelId" }
     }
     protected open fun resetInternal() {
-        logIfDebuggable("resetInternal $panelId")
+        logIfDebuggable { "resetInternal $panelId" }
     }
     protected open fun destroyInternal() {
-        logIfDebuggable("destroyInternal $panelId")
+        logIfDebuggable { "destroyInternal $panelId" }
     }
 
     override fun setVisibility(isVisible: Boolean) {
@@ -168,7 +169,7 @@ open class SysUIPanel @AssistedInject constructor(
         panelUpdateObserver?.postCornerRadius(panelId, radius)
     }
 
-    override fun getCornerRadius() = cornerRadius
+    override fun getCornerRadius(): Corner = cornerRadius
 
     override fun setDisplayId(displayId: Int) {
         this.displayId = displayId
@@ -333,7 +334,7 @@ open class SysUIPanel @AssistedInject constructor(
 
     @ExternalMainThread
     override fun refreshTheme() {
-        logIfDebuggable("$panelId refreshTheme")
+        logIfDebuggable{ "$panelId refreshTheme" }
     }
 
     override fun dump(pw: PrintWriter) {
@@ -366,15 +367,15 @@ open class SysUIPanel @AssistedInject constructor(
         private val TAG_THREAD = "${SysUIPanel::class.simpleName.orEmpty()}.Thread"
 
         @JvmStatic
-        protected fun logIfDebuggable(msg: String) {
+        protected fun logIfDebuggable(msg: Supplier<String>) {
             if (DEBUG) {
-                Log.d(TAG, msg)
+                Log.d(TAG, msg.get())
             }
         }
         @JvmStatic
-        protected fun logThreadIfDebuggable(msg: String, thread: Thread) {
+        protected fun logThreadIfDebuggable(msg: Supplier<String>, thread: Thread) {
             if (DEBUG) {
-                Log.d(TAG_THREAD, "$msg on thread ${thread.name}")
+                Log.d(TAG_THREAD, "${msg.get()} on thread ${thread.name}")
             }
         }
     }

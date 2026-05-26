@@ -224,7 +224,7 @@ public final class DecorPanel extends SysUIPanel {
         }
         Trace.beginSection(TAG + "#updateInternal");
         super.updateInternal(autoSurfaceTransaction, tx, variant, updateChildren);
-        logIfDebuggable("updateDecorPanelSurface:" + this);
+        logIfDebuggable(() -> "updateDecorPanelSurface:" + this);
         Rect bounds = variant == null ? getBounds() : variant.getBounds();
         autoSurfaceTransaction.setBounds(getAutoDecor(), bounds);
         autoSurfaceTransaction.setVisibility(getAutoDecor(),

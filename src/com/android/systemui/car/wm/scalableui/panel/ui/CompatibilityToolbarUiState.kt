@@ -19,6 +19,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.util.Log
 import com.android.systemui.car.wm.scalableui.panel.controller.CompatibilityToolbarController
+import java.util.function.Supplier
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +63,7 @@ class CompatibilityToolbarUiState @Inject constructor() {
      * @param displayBounds The bounds of the display the panel is on.
      */
     fun updateToolbarState(panelBounds: Rect, displayBounds: Rect, panelIsVisible: Boolean) {
-        logIfDebuggable("updateToolbarState: $panelBounds, $displayBounds")
+        logIfDebuggable { "updateToolbarState: $panelBounds, $displayBounds" }
         _uiState.value = when {
             panelBounds.isEmpty ||
                 !Rect.intersects(panelBounds, displayBounds) ||
@@ -92,9 +93,10 @@ class CompatibilityToolbarUiState @Inject constructor() {
         private const val IMMERSIVE_AREA_THRESHOLD = 0.9f
 
         const val TAG: String = "ToolbarUiState"
-        fun logIfDebuggable(msg: String) {
+        fun logIfDebuggable(msg: Supplier<String>) {
+            val logTag = CompatibilityToolbarController.Companion.TAG
             if (DEBUG) {
-                Log.d(CompatibilityToolbarController.Companion.TAG, msg)
+                Log.d(logTag, msg.get())
             }
         }
     }

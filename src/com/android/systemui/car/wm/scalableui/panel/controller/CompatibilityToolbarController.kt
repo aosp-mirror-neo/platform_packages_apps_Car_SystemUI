@@ -54,6 +54,7 @@ import com.android.wm.shell.automotive.AutoCaptionBarViewController
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import java.util.function.Supplier
 
 /**
  * A controller that creates and manages a [CompatibilityToolbar] for a task window.
@@ -105,7 +106,7 @@ constructor(
             updateButtonVisibility(toolbar, taskInfo)
             setupButtonClickListener(toolbar, taskInfo)
         } ?: run {
-            logIfDebuggable("captionView could not be casted to CompatibilityToolbar")
+            logIfDebuggable { "captionView could not be casted to CompatibilityToolbar" }
         }
     }
 
@@ -145,7 +146,7 @@ constructor(
         compatibilityToolbar.backButton?.setOnClickListener { sendBackEvent(taskInfo.displayId) }
         compatibilityToolbar.closeButton?.setOnClickListener {
             taskInfo.let { info ->
-                logIfDebuggable("Close button clicked: $info")
+                logIfDebuggable { "Close button clicked: $info" }
                 val wct = WindowContainerTransaction().apply { removeTask(info.token) }
                 shellTaskOrganizer.applyTransaction(wct)
             }
@@ -163,12 +164,12 @@ constructor(
     private fun getImmersiveEvent(): Event? {
         val panel = PanelPool.getInstance().getPanel(panelId)
         if (panel == null) {
-            logIfDebuggable("Panel not found for panelId: $panelId")
+            logIfDebuggable { "Panel not found for panelId: $panelId" }
             return null
         }
         val panelBounds = panel.bounds
         val panelIsVisible = panel.isVisible
-        logIfDebuggable("Panel bounds: $panelBounds, visibility: $panelIsVisible")
+        logIfDebuggable { "Panel bounds: $panelBounds, visibility: $panelIsVisible" }
         uiState.updateToolbarState(panelBounds, context.getDisplayBounds(displayId), panelIsVisible)
         val eventId = when (uiState.uiState.value) {
             is CompatibilityToolbarState.Immersive -> {
@@ -204,7 +205,7 @@ constructor(
                 putExtra(ASPECT_RATIO_SHOW_DIALOG_EXTRA_KEY_UID, userId)
             }
         context.startActivityAsUser(intent, UserHandle.of(userId))
-        logIfDebuggable("sendAspectRatioIntent: $intent")
+        logIfDebuggable { "sendAspectRatioIntent: $intent" }
     }
 
     private fun sendDisplayDensityIntent(topActivity: ComponentName, userId: Int, displayId: Int) {
@@ -217,11 +218,11 @@ constructor(
                 putExtra(DISPLAY_DENSITY_SHOW_DIALOG_EXTRA_KEY_DISPLAY_ID, displayId)
             }
         context.startActivityAsUser(intent, UserHandle.of(userId))
-        logIfDebuggable("sendDisplayDensityIntent: $intent")
+        logIfDebuggable { "sendDisplayDensityIntent: $intent" }
     }
 
     private fun sendBackEvent(displayId: Int) {
-        logIfDebuggable("sendBackEvent: $displayId")
+        logIfDebuggable { "sendBackEvent: $displayId" }
 
         val eventTime = SystemClock.uptimeMillis()
         sendKeyEvent(KeyEvent.ACTION_DOWN, displayId, eventTime - 1)
@@ -283,9 +284,9 @@ constructor(
         const val DISPLAY_DENSITY_SHOW_DIALOG_EXTRA_KEY_DISPLAY_ID =
             "com.android.car.settings.displayDensity.extra.DISPLAY_ID"
 
-        fun logIfDebuggable(msg: String) {
+        fun logIfDebuggable(msg: Supplier<String>) {
             if (DEBUG) {
-                Log.d(TAG, msg)
+                Log.d(TAG, msg.get())
             }
         }
     }

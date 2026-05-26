@@ -118,7 +118,7 @@ class PanelOverlayController @AssistedInject constructor(
 
     private fun getAppIcon(packageName: String?): Drawable? {
         if (packageName == null) {
-            logIfDebuggable("$mPanelId can't set app icon as package name is null.")
+            logIfDebuggable{ "$mPanelId can't set app icon as package name is null." }
             return null
         }
         return try {

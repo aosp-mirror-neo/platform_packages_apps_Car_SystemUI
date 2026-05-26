@@ -49,6 +49,6 @@ constructor(
         aspectRatioButton = findViewById<Button>(R.id.aspect_ratio)
         displayDensityButton = findViewById<Button>(R.id.display_density)
         closeButton = findViewById<Button>(R.id.close_window)
-        CompatibilityToolbarUiState.logIfDebuggable("Toolbar init")
+        CompatibilityToolbarUiState.logIfDebuggable { "Toolbar init" }
     }
 }

@@ -57,6 +57,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -140,12 +141,12 @@ public class BaseTaskPanelController implements TaskPanelController {
             registerApplicationInstallUninstallReceiver();
         }
         updatePersistentActivities();
-        logIfDebuggable("Panel Controller init: " + this);
+        logIfDebuggable(() -> "Panel Controller init: " + this);
     }
 
     @Override
     public void destroy() {
-        logIfDebuggable("Panel Controller destroyed");
+        logIfDebuggable(() -> "Panel Controller destroyed");
     }
 
     private Intent parseUpdateFilter(@NonNull PanelControllerMetadata metadata) {
@@ -218,7 +219,7 @@ public class BaseTaskPanelController implements TaskPanelController {
                     continue;
                 }
                 if (mPersistentActivities.add(info.activityInfo.getComponentName())) {
-                    logIfDebuggable("adding the following component to show on fullscreen: "
+                    logIfDebuggable(() -> "adding the following component to show on fullscreen: "
                             + info.activityInfo.getComponentName());
                 }
             }
@@ -240,9 +241,9 @@ public class BaseTaskPanelController implements TaskPanelController {
         return mPanelId;
     }
 
-    protected void logIfDebuggable(String s) {
+    protected void logIfDebuggable(Supplier<String> s) {
         if (DEBUG) {
-            Log.d(TAG, mPanelId + ", " + s);
+            Log.d(TAG, mPanelId + ", " + s.get());
         }
     }
 
@@ -285,14 +286,16 @@ public class BaseTaskPanelController implements TaskPanelController {
 
     @Override
     public Intent getDefaultComponent() {
-        Intent intent = null;
+        final Intent intent;
         if (mDefaultComponent != null) {
             intent = new Intent();
             intent.setComponent(mDefaultComponent);
         } else if (mDefaultIntent != null) {
             intent = new Intent(mDefaultIntent); // make a copy for safety
+        } else {
+            intent = null;
         }
-        logIfDebuggable("getDefaultComponent =  " + intent);
+        logIfDebuggable(() -> "getDefaultComponent =  " + intent);
         return intent;
     }
 

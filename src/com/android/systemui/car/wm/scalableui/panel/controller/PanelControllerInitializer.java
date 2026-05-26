@@ -28,6 +28,7 @@ import com.android.wm.shell.automotive.AutoCaptionBarViewController;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.util.Map;
+import java.util.function.Supplier;
 
 import javax.inject.Inject;
 import javax.inject.Provider;
@@ -80,16 +81,16 @@ public class PanelControllerInitializer {
     public TaskPanelController createTaskPanelController(@NonNull String panelId,
             @Nullable PanelControllerMetadata metadata) {
         if (metadata == null) {
-            logIfDebuggable("Metadata is null");
+            logIfDebuggable(() -> "Metadata is null");
             return null;
         }
         String controllerName = metadata.getControllerName();
         if (controllerName == null) {
-            logIfDebuggable("Controller name is null for " + metadata.getId());
+            logIfDebuggable(() -> "Controller name is null for " + metadata.getId());
             return null;
         }
 
-        logIfDebuggable("Init TaskPanelController with class name" + controllerName + " for "
+        logIfDebuggable(() -> "Init TaskPanelController with class name" + controllerName + " for "
                 + metadata.getId());
         try {
             Class<?> clazz = Class.forName(controllerName);
@@ -124,16 +125,16 @@ public class PanelControllerInitializer {
     public DecorPanelController createDecorPanelController(@NonNull String panelId,
             @Nullable PanelControllerMetadata metadata) {
         if (metadata == null) {
-            logIfDebuggable("Metadata is null");
+            logIfDebuggable(() -> "Metadata is null");
             return null;
         }
         String controllerName = metadata.getControllerName();
         if (controllerName == null) {
-            logIfDebuggable("Controller name is null for " + metadata.getId());
+            logIfDebuggable(() -> "Controller name is null for " + metadata.getId());
             return null;
         }
 
-        logIfDebuggable("Init view provider with class name" + controllerName + " for "
+        logIfDebuggable(() -> "Init view provider with class name" + controllerName + " for "
                 + metadata.getId());
         try {
             Class<?> clazz = Class.forName(controllerName);
@@ -151,9 +152,9 @@ public class PanelControllerInitializer {
         return null;
     }
 
-    private static void logIfDebuggable(String msg) {
+    private static void logIfDebuggable(Supplier<String> msg) {
         if (DEBUG) {
-            Log.d(TAG, msg);
+            Log.d(TAG, msg.get());
         }
     }
 
@@ -181,7 +182,7 @@ public class PanelControllerInitializer {
         }
 
         String metadataId = metadata == null ? "null" : metadata.getId();
-        logIfDebuggable("Init TaskToolbarController with class name " + controllerName
+        logIfDebuggable(() -> "Init TaskToolbarController with class name " + controllerName
                 + " for " + metadataId);
         try {
             Class<?> clazz = Class.forName(controllerName);

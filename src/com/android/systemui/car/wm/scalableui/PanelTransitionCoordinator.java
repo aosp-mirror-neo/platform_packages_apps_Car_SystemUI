@@ -86,6 +86,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import javax.annotation.concurrent.GuardedBy;
@@ -292,7 +293,7 @@ public class PanelTransitionCoordinator {
     }
 
     private void updatePanelSurface(PanelTransaction panelTransaction) {
-        logIfDebuggable("updatePanelSurface: " + panelTransaction);
+        logIfDebuggable(() -> "updatePanelSurface: " + panelTransaction);
         AutoSurfaceTransaction autoSurfaceTransaction =
                 mAutoSurfaceTransactionFactory.createTransaction(DECOR_TRANSACTION);
         SurfaceControl.Transaction tx = new SurfaceControl.Transaction();
@@ -300,7 +301,7 @@ public class PanelTransitionCoordinator {
             Panel panel = PanelPool.getInstance().getPanel(
                     p -> p.getPanelId().equals(entry.getKey()));
             if (panel == null) {
-                logIfDebuggable("Panel is null for " + entry.getKey());
+                logIfDebuggable(() -> "Panel is null for " + entry.getKey());
                 continue;
             }
             Transition transition = entry.getValue();
@@ -349,7 +350,7 @@ public class PanelTransitionCoordinator {
         }
 
         if (!conflictingPanelStates.isEmpty() || !reconciliationEvents.isEmpty()) {
-            logIfDebuggable("Reconciling: conflictingPanelStates=" + conflictingPanelStates
+            logIfDebuggable(() -> "Reconciling: conflictingPanelStates=" + conflictingPanelStates
                     + ", reconciliationEvents=" + reconciliationEvents);
             PanelTransaction transaction = StateManager.handleEvents(reconciliationEvents,
                     shouldForceEvents);
@@ -389,7 +390,7 @@ public class PanelTransitionCoordinator {
                     taskPanel.getRootStack() != null
                             && taskPanel.getRootStack().getId() == autoTaskStackId);
             if (tp == null) {
-                logIfDebuggable("No panel found for auto task stack " + autoTaskStackId);
+                logIfDebuggable(() -> "No panel found for auto task stack " + autoTaskStackId);
                 continue;
             }
             panelsAlreadyChecked.add(tp.getPanelId());
@@ -721,7 +722,7 @@ public class PanelTransitionCoordinator {
             // add current events
             mHistoricallyAppliedEvents.put(currTimestamp, transaction.getTransactionEvents());
         }
-        logIfDebuggable("Post applied events " + postAppliedEvents);
+        logIfDebuggable(() -> "Post applied events " + postAppliedEvents);
         return postAppliedEvents;
     }
 
@@ -778,11 +779,11 @@ public class PanelTransitionCoordinator {
             panelTransaction = mPendingPanelTransactions.get(transition);
         }
         if (panelTransaction == null || panelTransaction.getAnimators().isEmpty()) {
-            logIfDebuggable("No animations for transition " + transition);
+            logIfDebuggable(() -> "No animations for transition " + transition);
             calculateFinishTransaction(finishTransaction, changes, panelTransaction);
             return false;
         }
-        logIfDebuggable("playPendingAnimations: " + panelTransaction.getAnimators().size());
+        logIfDebuggable(() -> "playPendingAnimations: " + panelTransaction.getAnimators().size());
         Trace.beginSection(TAG + "#playPendingAnimations");
 
         // TODO(b/409121871): resolve potential glitch after stopping previous animation.
@@ -808,13 +809,14 @@ public class PanelTransitionCoordinator {
         List<Animator> animationToRun = new ArrayList<>();
         for (Map.Entry<String, Animator> entry : panelTransaction.getAnimators()) {
             Animator animator = entry.getValue();
-            logIfDebuggable(
+            logIfDebuggable(() ->
                     entry.getKey() + " duration for animator " + animator.getTotalDuration());
             totalDuration = Math.max(totalDuration, animator.getTotalDuration());
             animationToRun.add(animator);
         }
 
-        logIfDebuggable("total duration " + totalDuration);
+        long finalTotalDuration = totalDuration;
+        logIfDebuggable(() -> "total duration " + finalTotalDuration);
         animationToRun.add(createSurfaceAnimator(totalDuration, panelTransaction.getAnimators()));
         return animationToRun;
     }
@@ -823,7 +825,7 @@ public class PanelTransitionCoordinator {
             PanelTransaction panelTransaction, IBinder transition,
             @Nullable SurfaceControl.Transaction finishTransaction,
             @Nullable List<TaskStackStateChange> changes) {
-        logIfDebuggable("Animation set finished " + finishCallback);
+        logIfDebuggable(() -> "Animation set finished " + finishCallback);
 
         // Enforce the surface state for panels.
         AutoSurfaceTransaction autoSurfaceTransaction =
@@ -854,7 +856,7 @@ public class PanelTransitionCoordinator {
             mRunningAnimatorSet = null;
         }
         if (finishCallback != null) {
-            logIfDebuggable("Finish the transition");
+            logIfDebuggable(() -> "Finish the transition");
             finishCallback.onTransitionFinished(/* wct= */ null);
         }
         if (panelTransaction.getAnimationEndCallbackRunnable() != null) {
@@ -872,7 +874,7 @@ public class PanelTransitionCoordinator {
     }
 
     private void dispatchAnimationEndEvent(String panelId, String variantId) {
-        logIfDebuggable("dispatching animation end event for panel " + panelId
+        logIfDebuggable(() -> "dispatching animation end event for panel " + panelId
                 + " with variant " + variantId);
         PanelTransaction transaction = StateManager.handleEvent(new Event.Builder(
                 SYSTEM_ON_ANIMATION_END_EVENT_ID)
@@ -923,9 +925,9 @@ public class PanelTransitionCoordinator {
      * when starting a direct animation without a shell transition token.
      */
     private void endAnimationsWithoutTransition() {
-        logIfDebuggable("endAnimationsWithoutTransition");
+        logIfDebuggable(() -> "endAnimationsWithoutTransition");
         if (isAnimationRunning()) {
-            logIfDebuggable("endAnimationsWithoutTransition: Ending running animatorSet "
+            logIfDebuggable(() -> "endAnimationsWithoutTransition: Ending running animatorSet "
                     + mRunningAnimatorSet.getCurrentPlayTime()
                     + ", active transition = " + mActiveTransition);
             mRunningAnimatorSet.end();
@@ -942,9 +944,9 @@ public class PanelTransitionCoordinator {
      * @return true if an animation was stopped
      */
     boolean stopRunningAnimation(@NonNull IBinder transition) {
-        logIfDebuggable("stopRunningAnimation " + transition);
+        logIfDebuggable(() -> "stopRunningAnimation " + transition);
         if (isAnimationRunning() && transition == mActiveTransition) {
-            logIfDebuggable("stopRunningAnimation: has running animatorSet "
+            logIfDebuggable(() -> "stopRunningAnimation: has running animatorSet "
                     + mRunningAnimatorSet.getCurrentPlayTime() + ", transition = "
                     + transition);
             mRunningAnimatorSet.end();
@@ -964,9 +966,9 @@ public class PanelTransitionCoordinator {
      * @return true if an animation was stopped
      */
     boolean stopOtherAnimations(@NonNull IBinder transition) {
-        logIfDebuggable("stopOtherAnimations " + transition);
+        logIfDebuggable(() -> "stopOtherAnimations " + transition);
         if (isAnimationRunning() && transition != mActiveTransition) {
-            logIfDebuggable("stopOtherAnimations: has running animatorSet "
+            logIfDebuggable(() -> "stopOtherAnimations: has running animatorSet "
                     + mRunningAnimatorSet.getCurrentPlayTime() + ", incoming transition = "
                     + transition + ", active transition = " + mActiveTransition);
             mRunningAnimatorSet.end();
@@ -1001,13 +1003,13 @@ public class PanelTransitionCoordinator {
             TaskPanel taskPanel = mPanelUtils.getTaskPanel(
                     tp -> tp.getRootTaskId() == change.getTaskId());
             if (taskPanel == null) {
-                logIfDebuggable("Task panel not found for taskstackchange"
+                logIfDebuggable(() -> "Task panel not found for taskstackchange"
                         + change.getTaskId());
                 continue;
             }
             SurfaceControl leash = taskPanel.getLeash();
             if (leash == null) {
-                logIfDebuggable("No leash for TaskPanel " + taskPanel);
+                logIfDebuggable(() -> "No leash for TaskPanel " + taskPanel);
                 continue;
             }
             taskPanel.setLeash(leash);
@@ -1019,18 +1021,16 @@ public class PanelTransitionCoordinator {
                     continue;
                 }
             }
-            if (DEBUG) {
-                Log.d(TAG, taskPanel.getPanelId()
-                        + (useCurrentState.test(taskPanel.getPanelId())
-                        ? "currentState" : "toVariant"));
-            }
+            logIfDebuggable(() ->
+                    taskPanel.getPanelId() + (useCurrentState.test(taskPanel.getPanelId())
+                            ? "currentState" : "toVariant"));
             taskPanel.update(transaction, variant);
         }
     }
 
-    private static void logIfDebuggable(String msg) {
+    private static void logIfDebuggable(Supplier<String> msg) {
         if (DEBUG) {
-            Log.d(TAG, msg);
+            Log.d(TAG, msg.get());
         }
     }
 
@@ -1066,7 +1066,7 @@ public class PanelTransitionCoordinator {
                 // panel is already changing
                 continue;
             }
-            logIfDebuggable("Forcing current panel state on " + panelId);
+            logIfDebuggable(() -> "Forcing current panel state on " + panelId);
             applyAutoTaskStackState(autoTaskStackTransaction, panelId, /* toVariant= */ null);
 
             PanelState panelState = StateManager.getPanelState(panelId);
@@ -1121,7 +1121,7 @@ public class PanelTransitionCoordinator {
         if (isVisible && taskPanel.isRootTaskEmpty()
                 && mPanelUtils.isUserUnlocked()) {
             taskPanel.setBaseIntent(autoTaskStackTransaction);
-            logIfDebuggable("Set base intent for " + taskPanel.getPanelId());
+            logIfDebuggable(() -> "Set base intent for " + taskPanel.getPanelId());
         }
     }
 
@@ -1160,7 +1160,7 @@ public class PanelTransitionCoordinator {
                         }
                     }
                     if (isVisible) {
-                        logIfDebuggable("Focusing TaskPanel=" + taskPanel.getPanelId()
+                        logIfDebuggable(() -> "Focusing TaskPanel=" + taskPanel.getPanelId()
                                 + " for task launch");
                         autoTaskStackTransaction.setFocusedTaskStack(
                                 taskPanel.getRootStack().getId());
@@ -1173,7 +1173,7 @@ public class PanelTransitionCoordinator {
         // If there are no panel changes, don't choose a focus and let the system handle it. If a
         // focus is manually set for this case, it may override an explicit user focus touch.
         if (panelTransaction.getPanelTransactionStates().isEmpty()) {
-            logIfDebuggable("No panel transactions - don't override focus");
+            logIfDebuggable(() -> "No panel transactions - don't override focus");
             return;
         }
         TaskPanel rootTaskToFocus = null;
@@ -1237,8 +1237,9 @@ public class PanelTransitionCoordinator {
                 && (isCurrentFocusedPanelBecomingInvisible || isFocusingForPanelOpen)) {
             String reason =
                     isFocusingForPanelOpen ? " for panel open" : " as highest focusable layer";
-            logIfDebuggable(
-                    "Focusing TaskPanel=" + rootTaskToFocus.getPanelId() + reason);
+            TaskPanel finalRootTaskToFocus = rootTaskToFocus;
+            logIfDebuggable(() ->
+                    "Focusing TaskPanel=" + finalRootTaskToFocus.getPanelId() + reason);
             autoTaskStackTransaction.setFocusedTaskStack(rootTaskToFocus.getRootStack().getId());
         } else {
             TaskPanel currentFocusedTaskPanel = mPanelUtils.getTaskPanel(
@@ -1249,7 +1250,7 @@ public class PanelTransitionCoordinator {
             Variant currentVariant = mPanelUtils.getCurrentVariant(
                     currentFocusedTaskPanel.getPanelId());
             if (currentVariant != null && currentVariant.isVisible()) {
-                logIfDebuggable(
+                logIfDebuggable(() ->
                         "Maintaining focus on TaskPanel=" + currentFocusedTaskPanel.getPanelId());
                 autoTaskStackTransaction.setFocusedTaskStack(
                         currentFocusedTaskPanel.getRootStack().getId());
@@ -1276,7 +1277,7 @@ public class PanelTransitionCoordinator {
     private void onSurfaceAnimatorProgress(@NonNull Set<Map.Entry<String, Animator>> animators,
             @NonNull String progress) {
         Trace.beginSection(TAG + "#updatePanelSurface");
-        logIfDebuggable("Surface animation progress " + progress);
+        logIfDebuggable(() -> "Surface animation progress " + progress);
         AutoSurfaceTransaction autoSurfaceTransaction =
                 mAutoSurfaceTransactionFactory.createTransaction(DECOR_TRANSACTION);
 
