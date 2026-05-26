@@ -25,14 +25,14 @@
     <!-- bottom_system_bar_height + 16dp padding -->
     <dimen name="bottom_system_bar_height_plus_padding">160dp</dimen>
     <dimen name="bottom_left_system_bar_width">321dp</dimen>
-    <dimen name="bottom_center_system_bar_width">488dp</dimen>
+    <dimen name="bottom_center_system_bar_width">500dp</dimen>
     <!-- Left offset should be half of the width (negative) -->
     <dimen name="bottom_center_system_bar_left_offset">-244dp</dimen>
     <dimen name="bottom_right_system_bar_width">321dp</dimen>
 
     <dimen name="top_system_bar_height">96dp</dimen>
     <dimen name="top_system_bar_height_plus_padding">112dp</dimen>
-    <dimen name="top_left_system_bar_width">425dp</dimen>
+    <dimen name="top_left_system_bar_width">400dp</dimen>
     <dimen name="top_center_system_bar_width">236dp</dimen>
     <!-- Left offset should be half of the width (negative) -->
     <dimen name="top_center_system_bar_left_offset">-118dp</dimen>

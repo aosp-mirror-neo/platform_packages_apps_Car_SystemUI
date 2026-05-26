@@ -29,7 +29,9 @@
         android:background="@drawable/split_system_bar_background_top"
         android:layout_centerInParent="true"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/system_bar_horizontal_padding"
+        android:paddingEnd="@dimen/system_bar_horizontal_padding">
 
         <com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView
             android:id="@+id/user_name"
@@ -51,8 +53,6 @@
                 android:scaleType="fitCenter"
                 systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNameImageViewController"/>
         </com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView>
-
-
 
         <include layout="@layout/qc_status_icons_horizontal"
             android:layout_width="wrap_content"

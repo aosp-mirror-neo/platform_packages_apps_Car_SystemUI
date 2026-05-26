@@ -24,12 +24,14 @@
     android:paddingBottom="@dimen/split_system_bar_padding">
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:background="@drawable/split_system_bar_background_bottom"
         android:layout_centerInParent="true"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:paddingStart="@*android:dimen/car_padding_2"
+        android:paddingEnd="@*android:dimen/car_padding_2">
 
         <com.android.systemui.car.systembar.base.CarSystemBarButton
             android:id="@+id/home"

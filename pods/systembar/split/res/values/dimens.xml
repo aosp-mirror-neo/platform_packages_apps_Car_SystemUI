@@ -16,7 +16,7 @@
 -->
 <resources>
     <dimen name="car_system_bar_clock_elevation">5dp</dimen>
-    <dimen name="car_top_right_system_bar_horizontal_padding">16dp</dimen>
+    <dimen name="car_top_right_system_bar_horizontal_padding">8dp</dimen>
     <!-- System Bar Panel Offsets -->
     <dimen name="split_system_bar_padding">24dp</dimen>
 </resources>

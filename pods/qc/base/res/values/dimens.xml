@@ -16,13 +16,13 @@
   -->
 <resources>
     <!-- dimensions for Quick Controls entry points   -->
-    <dimen name="car_quick_controls_entry_points_button_margin_top">10dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_bottom">10dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_start">12dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_margin_end">12dp</dimen>
+    <dimen name="car_quick_controls_entry_points_button_margin_top">8dp</dimen>
+    <dimen name="car_quick_controls_entry_points_button_margin_bottom">8dp</dimen>
+    <dimen name="car_quick_controls_entry_points_button_margin_start">8dp</dimen>
+    <dimen name="car_quick_controls_entry_points_button_margin_end">8dp</dimen>
 
-    <dimen name="car_quick_controls_icon_drawable_width">24dp</dimen>
-    <dimen name="car_quick_controls_icon_drawable_height">24dp</dimen>
+    <dimen name="car_quick_controls_icon_drawable_width">32dp</dimen>
+    <dimen name="car_quick_controls_icon_drawable_height">32dp</dimen>
 
     <dimen name="car_quick_controls_footer_button_margin_top">22dp</dimen>
     <dimen name="car_quick_controls_footer_button_margin_bottom">0dp</dimen>

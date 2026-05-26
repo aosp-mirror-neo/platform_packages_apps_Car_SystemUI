@@ -36,7 +36,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:paddingHorizontal="@dimen/hvac_temperature_text_padding"
+        android:paddingStart="@dimen/hvac_temperature_text_padding"
         android:textColor="@color/system_bar_text_color"
         android:textSize="@dimen/hvac_temperature_text_size"
         android:drawableEnd="@drawable/ic_fan_mode"/>

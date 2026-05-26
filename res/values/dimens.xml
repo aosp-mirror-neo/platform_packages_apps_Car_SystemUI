@@ -35,6 +35,7 @@
 
     <dimen name="system_bar_icon_drawing_size">44dp</dimen>
     <dimen name="system_bar_button_size">64dp</dimen>
+    <dimen name="system_bar_horizontal_padding">8dp</dimen>
 
     <!-- The amount by which to scale up the status bar icons. -->
     <item name="status_bar_icon_scale_factor" format="float" type="dimen">1.75</item>

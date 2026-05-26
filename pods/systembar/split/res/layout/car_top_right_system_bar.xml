@@ -30,7 +30,8 @@
         android:background="@drawable/split_system_bar_background_top"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingEnd="@*android:dimen/car_padding_1">
+        android:paddingStart="@dimen/system_bar_horizontal_padding"
+        android:paddingEnd="@dimen/system_bar_horizontal_padding">
 
         <include layout="@layout/share_to_app_privacy_chip"
             android:layout_width="wrap_content"
@@ -84,6 +85,8 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:gravity="center_vertical"
+            android:paddingStart="@dimen/car_top_right_system_bar_horizontal_padding"
+            android:paddingEnd="@dimen/car_top_right_system_bar_horizontal_padding"
             style="@style/SystemBarUsernameText"
             android:singleLine="true"
             systemui:controller="com.android.systemui.car.statusicon.temperature.TemperatureStatusIconController"/>
