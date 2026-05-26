@@ -15,7 +15,8 @@
  */
 package com.android.systemui.car.wm.scalableui.panel;
 
-import static org.junit.Assert.assertEquals;
+import static com.google.common.truth.Truth.assertThat;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -213,7 +214,7 @@ public class DecorPanelTest extends CarSysuiTestCase {
         verify(mAutoDecorManager).attachAutoDecorToDisplay(
                 eq(mAutoDecor),
                 eq(TEST_DISPLAY_ID));
-        assertEquals(mAutoDecor, mDecorPanel.getAutoDecor());
+        assertThat(mDecorPanel.getAutoDecor()).isEqualTo(mAutoDecor);
     }
 
     @Test
@@ -231,6 +232,6 @@ public class DecorPanelTest extends CarSysuiTestCase {
                 eq(mMockBounds), eq(TEST_PANEL_ID_NAME));
         verify(mAutoDecorManager).attachAutoDecorToDisplay(eq(mAutoDecor),
                 eq(TEST_DISPLAY_ID));
-        assertEquals(mAutoDecor, mDecorPanel.getAutoDecor());
+        assertThat(mDecorPanel.getAutoDecor()).isEqualTo(mAutoDecor);
     }
 }
