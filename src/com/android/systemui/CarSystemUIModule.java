@@ -88,6 +88,7 @@ import com.android.systemui.statusbar.policy.IndividualSensorPrivacyControllerIm
 import com.android.systemui.statusbar.policy.SensorPrivacyController;
 import com.android.systemui.statusbar.policy.SensorPrivacyControllerImpl;
 import com.android.systemui.statusbar.policy.dagger.SmartRepliesInflationModule;
+import com.android.systemui.statusbar.quickactions.av.data.QuickActionsAvDataModule;
 import com.android.systemui.unfold.SysUIUnfoldStartableModule;
 import com.android.systemui.wallpapers.dagger.NoopWallpaperModule;
 import com.android.systemui.window.dagger.WindowRootViewBlurNotSupportedModule;
@@ -133,7 +134,8 @@ import javax.inject.Provider;
                 ShadeEmptyImplModule.class,
                 SmartRepliesInflationModule.class,
                 SysUIUnfoldStartableModule.class,
-                WindowRootViewBlurNotSupportedModule.class
+                WindowRootViewBlurNotSupportedModule.class,
+                QuickActionsAvDataModule.class
         },
         subcomponents = {
                 CarSysUIDisplaySubcomponent.class
