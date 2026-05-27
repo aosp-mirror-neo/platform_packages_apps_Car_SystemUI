@@ -17,4 +17,6 @@
 <resources>
     <integer name="password_text_view_scale">40</integer>
     <integer name="password_max_length">500</integer>
+    <!-- Toast on Keyguard show duration -->
+    <integer name="car_keyguard_toast_show_duration_millisecond">2000</integer>
 </resources>

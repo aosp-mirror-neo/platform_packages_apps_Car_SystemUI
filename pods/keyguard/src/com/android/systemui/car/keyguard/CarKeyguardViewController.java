@@ -51,7 +51,6 @@ import com.android.systemui.bouncer.domain.interactor.PrimaryBouncerInteractor;
 import com.android.systemui.bouncer.ui.BouncerView;
 import com.android.systemui.bouncer.ui.binder.KeyguardBouncerViewBinder;
 import com.android.systemui.bouncer.ui.viewmodel.KeyguardBouncerViewModel;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.window.SystemUIOverlayWindowController;
@@ -115,7 +114,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
                 @Override
                 public void onFullyShown() {
                     LockPatternView patternView = getLayout().findViewById(
-                            com.android.systemui.car.keyguard.R.id.lockPatternView);
+                            R.id.lockPatternView);
                     if (patternView != null) {
                         patternView.setOnFocusChangeListener((v, hasFocus) -> {
                             if (hasFocus) {
@@ -202,7 +201,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
         mWindowManager = windowManager;
         mToastFactory = toastFactory;
         mFocusParkingView = systemUIOverlayWindowController.getBaseLayout().findViewById(
-                R.id.focus_parking_view);
+                com.android.systemui.car.shared.R.id.focus_parking_view);
         mKeyguardStateController = keyguardStateController;
         mKeyguardUpdateMonitor = keyguardUpdateMonitor;
         mBiometricUnlockControllerLazy = biometricUnlockControllerLazy;
@@ -250,11 +249,11 @@ public class CarKeyguardViewController extends OverlayViewController implements
         if (isInflated()) return mLayout;
 
         LayoutInflater inflater = LayoutInflater.from(mContext);
-        mLayout = inflater.inflate(com.android.systemui.car.keyguard.R.layout.keyguard_container,
+        mLayout = inflater.inflate(R.layout.keyguard_container,
                 /* root= */ null, /* attachToRoot= */ false);
 
         mKeyguardContainer = mLayout.findViewById(
-                com.android.systemui.car.keyguard.R.id.keyguard_container);
+                R.id.keyguard_container);
         KeyguardBouncerViewBinder.bind(mMainDispatcher, mKeyguardContainer,
                 mKeyguardBouncerViewModel, mPrimaryBouncerToDreamingTransitionViewModel,
                 mPrimaryBouncerToGoneTransitionViewModel,
@@ -276,7 +275,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
 
     @Override
     protected int getFocusAreaViewId() {
-        return com.android.systemui.car.keyguard.R.id.keyguard_container;
+        return R.id.keyguard_container;
     }
 
     @Override

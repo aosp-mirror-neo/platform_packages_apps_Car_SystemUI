@@ -55,7 +55,7 @@ public class UserIconProvider {
         mBadgeToIconSizeRatio =
                 mContext.getResources().getDimension(R.dimen.car_user_badge_size)
                         / mContext.getResources().getDimension(
-                        R.dimen.car_user_switcher_image_avatar_size);
+                        R.dimen.car_user_avatar_size);
         mBadgePadding = mContext.getResources().getDimension(
                 R.dimen.car_user_badge_margin);
     }

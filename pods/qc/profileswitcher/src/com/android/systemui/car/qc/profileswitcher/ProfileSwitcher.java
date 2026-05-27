@@ -502,7 +502,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
                                 mContext,
                                 com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
                         .setTitle(
-                                com.android.systemui.car.shared.R.string
+                                com.android.systemui.car.userswitcher.R.string
                                         .profile_limit_reached_title)
                         .setMessage(
                                 StringUtil.getIcuPluralsString(

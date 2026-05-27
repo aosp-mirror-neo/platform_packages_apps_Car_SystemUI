@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"Погрешан PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Погрешна лозинка"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Превише нетачних покушаја. Пробајте поново за # секунду.}one{Превише нетачних покушаја. Пробајте поново за # секунду.}few{Превише нетачних покушаја. Пробајте поново за # секунде.}other{Превише нетачних покушаја. Пробајте поново за # секунди.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Тастер backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Унесите лозинку"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Унесите шаблон"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Унесите PIN"</string>
+    <string name="enter_key" msgid="747962923921283095">"Тастер Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Шаблон не допушта кружне покрете; користите додир"</string>
 </resources>

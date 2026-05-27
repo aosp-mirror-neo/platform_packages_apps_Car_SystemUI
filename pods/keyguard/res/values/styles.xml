@@ -43,4 +43,35 @@
     <style name="Widget.TextView.NumPadKey" parent="@android:style/Widget.TextView">
         <item name="android:textAppearance">?oemTextAppearanceTitleLarge</item>
     </style>
+
+    <style name="LockPattern">
+        <item name="*android:regularColor">?attr/oemColorPrimary</item>
+        <item name="*android:successColor">?attr/oemColorPrimary</item>
+        <item name="*android:errorColor">?attr/oemColorError</item>
+        <item name="*android:dotColor">?attr/oemColorSecondaryContainer</item>
+    </style>
+    <!-- Passenger Keyguard -->
+    <style name="PassengerLockPattern">
+        <item name="*android:regularColor">?oemColorSurfaceContainerLow</item>
+        <item name="*android:successColor">?oemColorBlue</item>
+        <item name="*android:errorColor">?oemColorError</item>
+    </style>
+    <style name="PassengerPinPadKey">
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textAppearance">?oemTextAppearanceTitleLarge</item>
+        <item name="android:textColor">?oemColorSecondary</item>
+        <item name="android:tint">?oemColorSecondary</item>
+        <item name="android:clickable">true</item>
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+    </style>
+
+    <!-- Biometrics -->
+    <style name="PinPadKey">
+        <item name="android:gravity">center</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">?oemColorSecondary</item>
+        <item name="android:tint">?oemColorSecondary</item>
+        <item name="android:clickable">true</item>
+    </style>
 </resources>

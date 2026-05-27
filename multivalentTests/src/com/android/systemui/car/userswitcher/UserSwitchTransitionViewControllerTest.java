@@ -39,7 +39,6 @@ import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.util.concurrency.FakeExecutor;
@@ -108,9 +107,11 @@ public class UserSwitchTransitionViewControllerTest extends CarSysuiTestCase {
         mController.showSwitchingUI(/* newUserId= */ TEST_USER_1);
         mExecutor.runAllReady();
 
-        TextView textView = mController.getLayout().findViewById(R.id.user_loading);
+        TextView textView = mController.getLayout().findViewById(
+                com.android.systemui.car.userswitcher.R.id.user_loading);
         assertThat(textView.getText().toString()).isEqualTo(
-                mTestableResources.getResources().getString(R.string.car_loading_profile));
+                mTestableResources.getResources().getString(
+                        com.android.systemui.car.userswitcher.R.string.car_loading_profile));
     }
 
     @Test
@@ -121,7 +122,8 @@ public class UserSwitchTransitionViewControllerTest extends CarSysuiTestCase {
         mController.showSwitchingUI(/* newUserId= */ TEST_USER_1);
         mExecutor.runAllReady();
 
-        TextView textView = mController.getLayout().findViewById(R.id.user_loading);
+        TextView textView = mController.getLayout().findViewById(
+                com.android.systemui.car.userswitcher.R.id.user_loading);
         assertThat(textView.getText().toString()).isEqualTo(message);
     }
 

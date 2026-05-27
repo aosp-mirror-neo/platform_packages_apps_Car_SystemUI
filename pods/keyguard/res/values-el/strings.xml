@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"Λανθασμένο PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Λανθασμένος κωδικός πρόσβασης"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Πάρα πολλές ανεπιτυχείς προσπάθειες. Δοκιμάστε ξανά σε # δευτερόλεπτο.}other{Πάρα πολλές ανεπιτυχείς προσπάθειες. Δοκιμάστε ξανά σε # δευτερόλεπτα.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Πλήκτρο Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Εισαγάγετε κωδικό πρόσβασης"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Εισαγάγετε το μοτίβο σας"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Εισαγάγετε το PIN σας"</string>
+    <string name="enter_key" msgid="747962923921283095">"Πλήκτρο Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Το μοτίβο δεν υποστ. περιστρ. Χρησ. αφή"</string>
 </resources>

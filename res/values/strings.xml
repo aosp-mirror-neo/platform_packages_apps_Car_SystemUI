@@ -26,8 +26,6 @@
     <string name="user_add_user_message_setup">After you add a new profile, the account holder can customize it.</string>
     <!-- Message to inform user that the newly created profile will have permissions to update apps for all other profiles. [CHAR LIMIT=100] -->
     <string name="user_add_user_message_update">Any profile can install an app update, which will then be available to all profiles. </string>
-    <!-- Title for the dialog that lets users know that the maximum allowed number of profiles on the device has been reached. [CHAR LIMIT=35]-->
-    <string name="profile_limit_reached_title">Profile limit reached</string>
     <!-- Message that tells people what's the maximum number of profiles allowed on the device. (ICU syntax) [CHAR_LIMIT=NONE]-->
     <string name="profile_limit_reached_message">
         {count, plural,
@@ -35,8 +33,7 @@
             other {You can add up to # profiles.}
         }
     </string>
-    <!-- Message to inform user that the new user profile is loading. [CHAR LIMIT=20] -->
-    <string name="car_loading_profile">Loading</string>
+
     <!-- Message to inform user that the new user profile is loading with additional information on the previous and the next user. [CHAR LIMIT=100] -->
     <string name="car_loading_profile_developer_message">Loading user (from <xliff:g id="from_user" example="10">%1$d</xliff:g> to <xliff:g id="to_user" example="12">%2$d</xliff:g>)</string>
 
@@ -77,9 +74,6 @@
     <string name="qc_footer_display_settings">Display settings</string>
     <!-- Quick Controls: Message to be displayed as the footer button to launch sound settings [CHAR LIMIT=45] -->
     <string name="qc_footer_network_sound_settings">Sound settings</string>
-
-    <!-- Message shown when the lock pattern is focused. [CHAR LIMIT=40] -->
-    <string name="lockpattern_does_not_support_rotary">Pattern does not support rotary; please use touch</string>
 
     <!-- Display Input Lock string -->
     <string name="display_input_lock_text">Your screen is locked</string>
@@ -128,7 +122,6 @@
     <!-- User Picker: snack bar message when clicking unavailable secure user -->
     <string name="unavailable_secure_user_message">Unable to start secure user on passenger display</string>
 
-
     <!-- User Picker: seat string -->
     <string name="seat_driver">driver</string>
     <string name="seat_front">front</string>
@@ -141,30 +134,6 @@
     <string name="keyguard_enter_your_pin"></string>
     <string name="keyguard_enter_your_pattern"></string>
     <string name="keyguard_enter_your_password"></string>
-    <!-- Car keyguard: prompt message -->
-    <!-- Instructions telling the user to enter their PIN password to unlock the keyguard [CHAR LIMIT=30] -->
-    <string name="car_keyguard_enter_your_pin">Enter your PIN</string>
-    <!-- Instructions telling the user to enter their pattern to unlock the keyguard [CHAR LIMIT=30] -->
-    <string name="car_keyguard_enter_your_pattern">Enter your pattern</string>
-    <!-- Instructions telling the user to enter their text password to unlock the keyguard [CHAR LIMIT=30] -->
-    <string name="car_keyguard_enter_your_password">Enter your password</string>
-
-    <!-- Accessibility description for the backspace key in the PIN pad [CHAR LIMIT=NONE] -->
-    <string name="backspace_key">Backspace key</string>
-    <!-- Accessibility description for the enter key in the PIN pad [CHAR LIMIT=NONE] -->
-    <string name="enter_key">Enter key</string>
-
-    <!-- These are the digits on the PIN pad -->
-    <string name="one" translatable="false">1</string>
-    <string name="two" translatable="false">2</string>
-    <string name="three" translatable="false">3</string>
-    <string name="four" translatable="false">4</string>
-    <string name="five" translatable="false">5</string>
-    <string name="six" translatable="false">6</string>
-    <string name="seven" translatable="false">7</string>
-    <string name="eight" translatable="false">8</string>
-    <string name="nine" translatable="false">9</string>
-    <string name="zero" translatable="false">0</string>
 
     <!-- DisplayCompat fullscreen button [CHAR LIMIT=30] -->
     <string name="fullscreen">Full Screen</string>

@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN si sahihi"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Nenosiri si sahihi"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Umejaribu mara nyingi mno bila kufaulu. Jaribu tena baada ya sekunde #.}other{Umejaribu mara nyingi mno bila kufaulu. Jaribu tena baada ya sekunde #.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Kitufe cha Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Weka nenosiri lako"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Weka mchoro wako"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Weka PIN yako"</string>
+    <string name="enter_key" msgid="747962923921283095">"Kitufe cha Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"Mchoro hautumii zana ya kuzungusha; tafadhali tumia zana ya kugusa"</string>
 </resources>

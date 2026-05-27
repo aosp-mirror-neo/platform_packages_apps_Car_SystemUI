@@ -19,10 +19,6 @@
     <attr name="icon" format="reference"/>
     <attr name="intent" format="string"/>
 
-    <declare-styleable name="PinPadView">
-        <attr name="layout" format="reference"/>
-    </declare-styleable>
-
     <attr name="systemBarPillRadius" format="dimension"/>
     <attr name="systemBarPillSelectedRadius" format="dimension"/>
     <attr name="appPanelBackgroundRadius" format="dimension"/>

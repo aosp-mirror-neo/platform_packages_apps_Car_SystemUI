@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN incorrecto"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"Contraseña incorrecta"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{Demasiados intentos incorrectos. Vuelve a intentarlo en # segundo.}other{Demasiados intentos incorrectos. Vuelve a intentarlo en # segundos.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Tecla de retroceso"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"Ingresa tu contraseña"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"Ingresa tu patrón"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"Ingresa tu PIN"</string>
+    <string name="enter_key" msgid="747962923921283095">"Tecla Intro"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"No se admite patrón rotativo; usa táctil"</string>
 </resources>

@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"កូដ PIN មិន​ត្រឹមត្រូវទេ"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{ការព្យាយាមមិនត្រឹមត្រូវច្រើនដងពេក។ ព្យាយាមម្តងទៀតក្នុងរយៈពេល # វិនាទីទៀត។}other{ការព្យាយាមមិនត្រឹមត្រូវច្រើនដងពេក។ ព្យាយាមម្តងទៀតក្នុងរយៈពេល # វិនាទីទៀត។}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"គ្រាប់ចុច Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"បញ្ចូល​ពាក្យ​សម្ងាត់​របស់អ្នក"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"បញ្ចូល​លំនាំ​របស់​អ្នក"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"បញ្ចូល​កូដ PIN របស់​អ្នក"</string>
+    <string name="enter_key" msgid="747962923921283095">"គ្រាប់ចុច Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"មិនអាចបង្វិលលំនាំបានទេ សូមប្រើការចុច"</string>
 </resources>

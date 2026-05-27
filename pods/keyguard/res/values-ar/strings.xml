@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"رقم التعريف الشخصي غير صحيح"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"كلمة المرور غير صحيحة"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال ثانية واحدة.}zero{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال # ثانية.}two{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال ثانيتَين.}few{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال # ثوانٍ.}many{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال # ثانية.}other{المحاولات غير الصحيحة كثيرة جدًا. أعِد المحاولة خلال # ثانية.}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"مفتاح Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"أدخِل كلمة المرور."</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"أدخِل النقش."</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"أدخِل رقم التعريف الشخصي."</string>
+    <string name="enter_key" msgid="747962923921283095">"مفتاح Enter"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"لا يدعم النقش الإدخال عبر وحدة تحكّم دورانية، يُرجى استخدام وحدة تحكّم باللمس."</string>
 </resources>

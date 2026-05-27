@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"ভুল পিন"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"ভুল পাসওয়ার্ড"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{অনেকবার ভুলভাবে চেষ্টা করেছেন। # সেকেন্ড পরে আবার চেষ্টা করুন।}one{অনেকবার ভুলভাবে চেষ্টা করেছেন। # সেকেন্ড পরে আবার চেষ্টা করুন।}other{অনেকবার ভুলভাবে চেষ্টা করেছেন। # সেকেন্ড পরে আবার চেষ্টা করুন।}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Backspace কী"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"পাসওয়ার্ড লিখুন"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"প্যাটার্ন আঁকুন"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"পিন লিখুন"</string>
+    <string name="enter_key" msgid="747962923921283095">"Enter কী"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"প্যাটার্নে রোটারি ব্যবহার করা যাবে না; টাচ ফিচার ব্যবহার করুন"</string>
 </resources>

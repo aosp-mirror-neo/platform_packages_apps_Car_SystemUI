@@ -19,4 +19,11 @@
     <string name="passenger_keyguard_wrong_pin" msgid="8061593500590667531">"PIN 碼錯誤"</string>
     <string name="passenger_keyguard_wrong_password" msgid="3742711889441714581">"密碼錯誤"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="2948335020152945468">"{count,plural, =1{錯誤次數過多，請於 # 秒後再試一次。}other{錯誤次數過多，請於 # 秒後再試一次。}}"</string>
+
+    <string name="backspace_key" msgid="5570862528655375412">"Backspace 鍵"</string>
+    <string name="car_keyguard_enter_your_password" msgid="2084173625085820354">"輸入密碼"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7314854851472119334">"畫出解鎖圖案"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="6306637610891409860">"輸入 PIN 碼"</string>
+    <string name="enter_key" msgid="747962923921283095">"Enter 鍵"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="4605787900312103476">"無法旋轉輸入解鎖圖案，請用觸控的方式解鎖"</string>
 </resources>

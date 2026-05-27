@@ -17,4 +17,11 @@
 
 <resources>
     <drawable name="num_pad_key_background">@android:color/transparent</drawable>
+
+    <color name="car_rotary_focus_fill_color">#33000000</color>
+    <!-- Colors restored from car-resource-common -->
+    <color name="car_rotary_focus_pressed_fill_color">#4d000000</color>
+    <color name="car_rotary_focus_stroke_color">#ff000000</color>
+    <!-- Color for PIN Pad icon.-->
+    <color name="pin_pad_icon_color">@color/car_ui_text_color_primary</color>
 </resources>
