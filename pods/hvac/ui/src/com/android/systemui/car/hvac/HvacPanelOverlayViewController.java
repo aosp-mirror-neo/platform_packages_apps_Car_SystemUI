@@ -66,6 +66,12 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController
 
     private HvacPanelView mHvacPanelView;
 
+    private final Configuration mLastConfiguration = new Configuration();
+    private static final int DEBOUNCE_DELAY_MS = 100;
+    private final Runnable mReloadRunnable = () -> {
+        reinflatePanel();
+    };
+
     private final Runnable mAutoDismiss =
             () -> {
                 if (isPanelExpanded()) {
@@ -94,6 +100,7 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController
         mHandler = handler;
         mHvacController = hvacController;
         configurationController.addCallback(this);
+        mLastConfiguration.setTo(mContext.getResources().getConfiguration());
         mFullyOpenDimAmount = mResources.getFloat(R.fraction.hvac_overlay_window_dim_amount);
         mAutoDismissDurationMs = mResources.getInteger(R.integer.config_hvacAutoDismissDurationMs);
     }
@@ -314,6 +321,19 @@ public class HvacPanelOverlayViewController extends OverlayPanelViewController
 
     @Override
     public void onConfigChanged(Configuration newConfig) {
+        int diff = mLastConfiguration.diff(newConfig);
+        mLastConfiguration.setTo(newConfig);
+
+        if (diff == android.content.pm.ActivityInfo.CONFIG_ASSETS_PATHS) {
+            mHandler.removeCallbacks(mReloadRunnable);
+            mHandler.postDelayed(mReloadRunnable, DEBOUNCE_DELAY_MS);
+        } else if (diff != 0) {
+            mHandler.removeCallbacks(mReloadRunnable);
+            reinflatePanel();
+        }
+    }
+
+    private void reinflatePanel() {
         if (getLayout() == null) return;
         mHvacPanelView = getLayout().findViewById(R.id.hvac_panel);
         if (mHvacPanelView == null) return;
