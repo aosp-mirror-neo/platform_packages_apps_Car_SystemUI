@@ -210,8 +210,7 @@ public class BaseTaskPanelController implements TaskPanelController {
         mPersistentActivities.clear();
         if (mUpdateFilter != null) {
             List<ResolveInfo> result = mContext.getPackageManager().queryIntentActivitiesAsUser(
-                    mUpdateFilter, PackageManager.MATCH_DIRECT_BOOT_AWARE
-                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE,
+                    mUpdateFilter, PackageManager.MATCH_ALL,
                     ActivityManager.getCurrentUser());
             for (ResolveInfo info : result) {
                 if (info == null || info.activityInfo == null

@@ -235,8 +235,7 @@ public class PanelUtils {
             // User may not be unlocked when parsing package info - use MATCH_DIRECT_BOOT_AWARE
             // and MATCH_DIRECT_BOOT_UNAWARE to retrieve activities regardless of user state.
             PackageInfo packageInfo = pm.getPackageInfoAsUser(packageName,
-                    PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DIRECT_BOOT_AWARE
-                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE,
+                    PackageManager.GET_ACTIVITIES | PackageManager.MATCH_ALL,
                     ActivityManager.getCurrentUser());
             if (packageInfo != null && packageInfo.activities != null) {
                 for (ActivityInfo ai : packageInfo.activities) {
