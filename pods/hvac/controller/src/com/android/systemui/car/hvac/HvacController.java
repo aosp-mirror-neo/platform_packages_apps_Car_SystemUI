@@ -59,6 +59,7 @@ import androidx.annotation.GuardedBy;
 import androidx.annotation.VisibleForTesting;
 
 import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.dagger.qualifiers.UiBackground;
 import com.android.systemui.statusbar.policy.ConfigurationController;
@@ -80,6 +81,7 @@ import javax.inject.Inject;
  * Grants {@link HvacView}s access to {@link HvacPropertySetter} with API's to write new values
  * for HVAC properties.
  */
+@SysUISingleton
 public class HvacController implements HvacPropertySetter,
         ConfigurationController.ConfigurationListener {
     private static final String TAG = HvacController.class.getSimpleName();

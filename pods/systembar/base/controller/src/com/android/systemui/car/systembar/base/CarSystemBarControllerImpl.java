@@ -148,6 +148,11 @@ public class CarSystemBarControllerImpl
     private boolean mIsUserSetupInProgress = false;
 
     private AppearanceRegion[] mAppearanceRegions = new AppearanceRegion[0];
+
+    private final Configuration mLastConfiguration = new Configuration();
+    private Runnable mCancelReloadRunnable;
+    private static final int DEBOUNCE_DELAY_MS = 100;
+    private final Runnable mReloadRunnable;
     @BarTransitions.TransitionMode private int mStatusBarMode;
     @BarTransitions.TransitionMode private int mSystemBarMode;
     private boolean mStatusBarTransientShown;
@@ -195,6 +200,28 @@ public class CarSystemBarControllerImpl
         mWindowProvider = windowProvider;
         mMUMDUserUtil = mumdUserUtil;
         mWindowReadyListener = () -> mExecutor.execute(this::restartSystemBars);
+        mReloadRunnable = () -> {
+            Log.d(TAG, "mReloadRunnable executed");
+            Map<String, Bundle> cachedSystemBarCurrentState = cacheSystemBarCurrentState();
+
+            mCarSystemBarRestartTracker.notifyPendingRestart(
+                    /* willRecreateWindows= */ false, /* provisionedStateChanged= */ false);
+
+            mCarSystemBarViewFactory.resetSystemBarViewCache();
+
+            // NOTE: We are skipping resetSystemBarConfigs() here to avoid re-reading
+            // XML configs, assuming RROs only change resources (colors, drawables)
+            // and not structural configurations (which bars are enabled, etc.).
+            // If RROs need to change structural configs, add it back here.
+            clearSystemBarWindow(/* removeUnusedWindow= */ false);
+            buildNavBarContent();
+
+            mCarSystemBarRestartTracker.notifyRestartComplete(
+                    /* windowsRecreated= */ false, /* provisionedStateChanged= */ false);
+
+            restoreSystemBarSavedState(cachedSystemBarCurrentState);
+            mCancelReloadRunnable = null;
+        };
     }
 
     /** Initializes the SystemBars */
@@ -262,6 +289,7 @@ public class CarSystemBarControllerImpl
                     }
                 });
 
+        mLastConfiguration.setTo(mContext.getResources().getConfiguration());
         mConfigurationController.addCallback(/* listener= */ this);
         registerOverlayChangeBroadcastReceiver();
 
@@ -364,11 +392,24 @@ public class CarSystemBarControllerImpl
 
     @Override
     public void onConfigChanged(Configuration newConfig) {
-        // cache the current state
-        Map<String, Bundle> cachedSystemBarCurrentState = cacheSystemBarCurrentState();
-        restartSystemBars();
-        // retrieve the previous state
-        restoreSystemBarSavedState(cachedSystemBarCurrentState);
+        int diff = mLastConfiguration.diff(newConfig);
+        mLastConfiguration.setTo(newConfig);
+
+        if (diff == android.content.pm.ActivityInfo.CONFIG_ASSETS_PATHS) {
+            if (mCancelReloadRunnable != null) {
+                mCancelReloadRunnable.run();
+            }
+            mCancelReloadRunnable = mExecutor.executeDelayed(mReloadRunnable, DEBOUNCE_DELAY_MS);
+        } else if (diff != 0) {
+            if (mCancelReloadRunnable != null) {
+                mCancelReloadRunnable.run();
+                mCancelReloadRunnable = null;
+            }
+            // Fallback to original behavior for any other non-zero diff
+            Map<String, Bundle> cachedSystemBarCurrentState = cacheSystemBarCurrentState();
+            restartSystemBars();
+            restoreSystemBarSavedState(cachedSystemBarCurrentState);
+        }
     }
 
     private Map<String, Bundle> cacheSystemBarCurrentState() {
@@ -757,7 +798,11 @@ public class CarSystemBarControllerImpl
                     @Override
                     public void onReceive(Context context, Intent intent) {
                         if (mSystemBarAttachedMap.containsValue(true)) {
-                            restartSystemBars();
+                            if (mCancelReloadRunnable != null) {
+                                mCancelReloadRunnable.run();
+                            }
+                            mCancelReloadRunnable = mExecutor.executeDelayed(
+                                    mReloadRunnable, DEBOUNCE_DELAY_MS);
                         }
                     }
                 };
