@@ -37,6 +37,8 @@ import com.android.systemui.car.decor.CarPrivacyChipDecorProviderFactory;
 import com.android.systemui.car.decor.CarPrivacyChipViewController;
 import com.android.systemui.car.displayconfig.ExternalDisplayController;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.globalgestures.base.CarGestureBaseModule;
+import com.android.systemui.car.globalgestures.reference.CarGestureReferenceModule;
 import com.android.systemui.car.hvac.HvacControllerModule;
 import com.android.systemui.car.hvac.HvacUiModule;
 import com.android.systemui.car.keyguard.CarKeyguardViewController;
@@ -93,15 +95,15 @@ import com.android.systemui.unfold.SysUIUnfoldStartableModule;
 import com.android.systemui.wallpapers.dagger.NoopWallpaperModule;
 import com.android.systemui.window.dagger.WindowRootViewBlurNotSupportedModule;
 
-import dagger.Binds;
-import dagger.Module;
-import dagger.Provides;
-
 import java.util.Optional;
 import java.util.concurrent.Executor;
 
 import javax.inject.Named;
 import javax.inject.Provider;
+
+import dagger.Binds;
+import dagger.Module;
+import dagger.Provides;
 
 @Module(
         includes = {
@@ -115,6 +117,8 @@ import javax.inject.Provider;
                 ImeSwitcherMenuModule.class,
                 ExternalDisplayController.StartableModule.class,
                 GestureModule.class,
+                CarGestureBaseModule.class,
+                CarGestureReferenceModule.class,
                 HeadsUpEmptyImplModule.class,
                 HvacControllerModule.class,
                 HvacUiModule.class,
@@ -269,3 +273,4 @@ abstract class CarSystemUIModule {
         return provider != null ? provider.getType() : -1;
     }
 }
+
