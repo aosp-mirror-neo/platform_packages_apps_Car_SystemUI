@@ -58,6 +58,7 @@ carsystemui_srcs = [
 
 carsysui_pods = [
     // pods go here
+    "CarSystemUI-Debug",
     "CarSystemUI-Hvac-Controller",
     "CarSystemUI-Hvac-UI",
     "CarSystemUI-Keyguard",
