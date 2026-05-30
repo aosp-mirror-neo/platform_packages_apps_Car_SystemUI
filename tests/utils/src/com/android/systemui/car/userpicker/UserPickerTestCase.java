@@ -70,8 +70,8 @@ public abstract class UserPickerTestCase extends CarSysuiTestCase {
 
     final LayoutInflater mInflater = LayoutInflater.from(mContext);
     final String mGuestLabel = mContext.getString(R.string.car_guest);
-    final String mAddLabel = mContext.getString(
-            com.android.systemui.car.shared.R.string.car_add_user);
+    final String mAddLabel =
+            mContext.getString(com.android.systemui.car.shared.R.string.car_add_user);
     final String mLoggedinLabel = mContext.getString(R.string.logged_in_text);
 
     UserInfo mDriverUserInfo = new UserInfo(USER_ID_DRIVER, USER_NAME_DRIVER,

@@ -38,7 +38,6 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.filters.SmallTest;
 
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.tuner.TunerService;
@@ -168,7 +167,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         UserRecord mAddUser = UserRecord.create(/* mInfo= */ null, /* mName= */ mAddLabel,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
-                /* mIcon= */ mContext.getDrawable(R.drawable.car_add_circle_round),
+                /* mIcon= */ mContext.getDrawable(
+                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {
@@ -221,7 +221,8 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
         UserRecord mAddUser = UserRecord.create(/* mInfo= */ null, /* mName= */ mAddLabel,
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
-                /* mIcon= */ mContext.getDrawable(R.drawable.car_add_circle_round),
+                /* mIcon= */ mContext.getDrawable(
+                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {

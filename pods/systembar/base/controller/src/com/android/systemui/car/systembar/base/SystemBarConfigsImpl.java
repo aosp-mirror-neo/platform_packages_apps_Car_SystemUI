@@ -559,8 +559,9 @@ public class SystemBarConfigsImpl implements SystemBarConfigs {
             SystemBarWindow bottomBarWindow =
                     new InternalSystemBarWindow(
                             mContext,
-                            mResources.getDimensionPixelSize(com.android.systemui.car.systembar.base
-                                    .controller.R.dimen.car_bottom_system_bar_height),
+                            mResources.getDimensionPixelSize(
+                                    com.android.systemui.car.systembar.base.controller.R.dimen
+                                            .car_bottom_system_bar_height),
                             bottomBarConfig,
                             this::isHorizontalBar,
                             mDefaultDisplayId);

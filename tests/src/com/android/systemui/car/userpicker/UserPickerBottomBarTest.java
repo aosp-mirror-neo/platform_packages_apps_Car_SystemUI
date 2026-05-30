@@ -53,8 +53,9 @@ public class UserPickerBottomBarTest extends UserPickerTestCase {
     @Test
     public void checkBottomBarHeight_validDimension() {
         int target_height = mContext.getResources()
-                .getDimensionPixelSize(com.android.systemui.car.systembar.base.controller.R.dimen
-                        .car_bottom_system_bar_height);
+                .getDimensionPixelSize(
+                        com.android.systemui.car.systembar.base.controller.R.dimen
+                                .car_bottom_system_bar_height);
         mActivityRule.getScenario().onActivity(activity -> {
             ConstraintLayout bottombar = activity.findViewById(
                     R.id.user_picker_bottom_bar);
