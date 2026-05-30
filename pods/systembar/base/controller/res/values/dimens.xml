@@ -36,4 +36,8 @@
     <dimen name="car_top_system_bar_left_padding">0dp</dimen>
     <dimen name="car_top_system_bar_right_padding">0dp</dimen>
     <dimen name="car_top_system_bar_top_padding">0dp</dimen>
+
+    <!-- In order to change the height of the bottom nav bar, overlay system_bar_height in
+         frameworks/base/core/res/res instead. -->
+    <dimen name="car_bottom_system_bar_height">@*android:dimen/navigation_bar_height</dimen>
 </resources>

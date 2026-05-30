@@ -88,26 +88,6 @@
         </item>
     </style>
 
-    <!-- UserPicker -->
-    <!-- Style for message text of user picker alert dialog. -->
-    <style name="UserPickerDialogMessageNormalText">
-        <item name="android:textStyle">normal</item>
-        <item name="android:textAppearance">?oemTextAppearanceTitleSmall</item>
-    </style>
-    <style name="UserPickerDialogMessageLargeText">
-        <item name="android:textStyle">normal</item>
-        <item name="android:textAppearance">?oemTextAppearanceTitleMedium</item>
-    </style>
-    <!-- Style user picker snackbar. -->
-    <style name="UserPickerSnackBarText" parent="Widget.MaterialComponents.Snackbar.TextView">
-        <item name="android:textAppearance">?oemTextAppearanceTitleMedium</item>
-        <item name="android:textColor">@color/car_ui_text_color_primary</item>
-        <item name="android:textColorPrimary">@color/car_ui_text_color_primary</item>
-        <item name="android:textColorLink">@color/car_ui_text_color_primary</item>
-        <item name="android:layout_margin">@dimen/car_padding_2</item>
-        <item name="android:maxLines">2</item>
-    </style>
-
     <style name="CarSystemUIThemeOverlay">
         <item name="systemBarPillRadius">?oemShapeCornerFull</item>
         <item name="systemBarPillSelectedRadius">?oemShapeCornerSmall</item>

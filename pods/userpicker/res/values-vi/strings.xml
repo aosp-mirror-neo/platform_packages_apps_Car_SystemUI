@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="3657131706472825219">"Để tiếp tục, <xliff:g id="USER_NAME">%1$s</xliff:g> phải đăng xuất khỏi màn hình <xliff:g id="SEAT_LOCATION">%2$s</xliff:g>"</string>
+    <string name="car_guest" msgid="768913000117469596">"Khách"</string>
+    <string name="confirm_add_user_title" msgid="75853419607883551">"Thêm hồ sơ mới?"</string>
+    <string name="create_user_failed_message" msgid="4539847475822170735">"Không thêm được hồ sơ mới. Hãy thử lại sau."</string>
+    <string name="guest_creation_failed_message" msgid="8198126434029601949">"Không bắt đầu được Hồ sơ khách. Hãy thử lại sau."</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"Chọn hồ sơ để bắt đầu"</string>
+    <string name="logged_in_text" msgid="742324514947999718">"Đã đăng nhập"</string>
+    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"Bạn có thể thêm tối đa <xliff:g id="USER_LIMIT">%d</xliff:g> hồ sơ"</string>
+    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"Đã đăng nhập trên màn hình <xliff:g id="SEAT_LOCATION">%s</xliff:g>"</string>
+    <string name="seat_center_side" msgid="6661501442901282386">"giữa"</string>
+    <string name="seat_driver" msgid="4502591979520445677">"tài xế"</string>
+    <string name="seat_front" msgid="836133281052793377">"trước"</string>
+    <string name="seat_left_side" msgid="7460757956924015769">"trái"</string>
+    <string name="seat_rear" msgid="403133444964528577">"sau"</string>
+    <string name="seat_right_side" msgid="6735434879559763096">"phải"</string>
+    <string name="stopping_user_text" msgid="4946464635279894684">"Đang đăng xuất..."</string>
+    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"Không thể khởi động chế độ người dùng bảo mật trên màn hình của hành khách"</string>
+    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"Hiện không có người dùng này"</string>
+    <string name="user_adding_message" msgid="4700853604381151415">"Đang thêm hồ sơ mới…"</string>
+    <string name="user_switching_message" msgid="5346172662613832946">"Đang chuyển hồ sơ…"</string>
+    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> đang đăng xuất. Hãy thử lại sau."</string>
+</resources>
