@@ -132,12 +132,16 @@ public abstract class PassengerKeyguardCredentialViewController extends ViewCont
                 response -> {
                     final Duration throttleTimeout = response.getTimeout();
                     if (response.isMatched()) {
+                        mLockPatternUtils.reportSuccessfulPasswordAttempt(mUserTracker.getUserId());
                         mTrustManager.reportEnabledTrustAgentsChanged(mUserTracker.getUserId());
                         if (mCallback != null) {
                             mCallback.onAuthSucceeded();
                         }
                     } else {
+                        mLockPatternUtils.reportFailedPasswordAttempt(mUserTracker.getUserId());
                         if (throttleTimeout.isPositive()) {
+                            mLockPatternUtils.reportPasswordLockout(throttleTimeout,
+                                    mUserTracker.getUserId());
                             mMainHandler.post(() -> mLockoutHelper.onCheckCompletedWithTimeout(
                                     throttleTimeout));
                         } else {
