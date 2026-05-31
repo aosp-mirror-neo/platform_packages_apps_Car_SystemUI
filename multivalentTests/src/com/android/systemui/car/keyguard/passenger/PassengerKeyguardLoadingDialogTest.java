@@ -225,6 +225,25 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
         assertThat(mLoadingDialog.mPresentations.containsKey(TEST_USER_ID)).isFalse();
     }
 
+    @Test
+    public void onPresentationDismissed_presentationRemoved() {
+        when(mLockPatternUtils.isSecure(TEST_USER_ID)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(TEST_USER_ID)).thenReturn(false);
+        when(mUserManager.getVisibleUsers()).thenReturn(Set.of(UserHandle.of(TEST_USER_ID)));
+        startAndRegisterMocks();
+        PassengerKeyguardLoadingDialog.LoadingPresentation presentation =
+                mLoadingDialog.mPresentations.get(TEST_USER_ID);
+        assertThat(presentation).isNotNull();
+
+        ArgumentCaptor<android.content.DialogInterface.OnDismissListener> dismissListenerCaptor =
+                ArgumentCaptor.forClass(android.content.DialogInterface.OnDismissListener.class);
+        verify(presentation).setOnDismissListener(dismissListenerCaptor.capture());
+
+        dismissListenerCaptor.getValue().onDismiss(presentation);
+
+        assertThat(mLoadingDialog.mPresentations.containsKey(TEST_USER_ID)).isFalse();
+    }
+
     /**
      * Start the CoreStartable and setup mocks related to the CarService and DisplayManager
      */
