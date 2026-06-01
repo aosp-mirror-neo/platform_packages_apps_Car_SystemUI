@@ -38,6 +38,8 @@ import androidx.annotation.NonNull;
 
 import com.android.systemui.Dumpable;
 import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewServerImpl;
 import com.android.systemui.dump.DumpManager;
 import com.android.wm.shell.ShellTaskOrganizer;
@@ -64,6 +66,7 @@ public final class CarSystemUIProxyImpl
     private static final String TAG = CarSystemUIProxyImpl.class.getSimpleName();
 
     private final Context mContext;
+    private final FlagManager mFlagManager;
     private final SyncTransactionQueue mSyncQueue;
     private final ShellTaskOrganizer mTaskOrganizer;
     private final TaskViewTransitions mTaskViewTransitions;
@@ -91,6 +94,7 @@ public final class CarSystemUIProxyImpl
     @Inject
     public CarSystemUIProxyImpl(
             Context context,
+            FlagManager flagManager,
             CarServiceProvider carServiceProvider,
             SyncTransactionQueue syncTransactionQueue,
             ShellTaskOrganizer taskOrganizer,
@@ -99,6 +103,7 @@ public final class CarSystemUIProxyImpl
             @ShellMainThread ShellExecutor mainExecutor,
             Optional<WindowDecorViewModel> windowDecorViewModelOptional) {
         mContext = context;
+        mFlagManager = flagManager;
         mTaskOrganizer = taskOrganizer;
         mSyncQueue = syncTransactionQueue;
         mTaskViewTransitions = taskViewTransitions;
@@ -137,6 +142,13 @@ public final class CarSystemUIProxyImpl
     @Override
     public CarTaskViewHost createCarTaskView(CarTaskViewClient carTaskViewClient) {
         ensureManageSystemUIPermission(mContext);
+
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
+            throw new IllegalStateException("CarTaskView is not available when "
+                    + "ScalableUI is enabled. Use the new "
+                    + "ScalableUI + car-wm-shell for windowing.");
+        }
+
         RemoteCarTaskViewServerImpl remoteCarTaskViewServerImpl =
                 new RemoteCarTaskViewServerImpl(
                         mContext,
@@ -179,6 +191,9 @@ public final class CarSystemUIProxyImpl
     }
 
     private void removeExistingTaskViewTasks() {
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
+            return;
+        }
         Display[] displays = mDisplayManager.getDisplays();
         for (int i = 0; i < displays.length; i++) {
             List<ActivityManager.RunningTaskInfo> taskInfos =
