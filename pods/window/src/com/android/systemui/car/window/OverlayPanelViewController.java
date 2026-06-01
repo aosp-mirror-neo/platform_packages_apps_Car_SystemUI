@@ -474,8 +474,7 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
 
         if (visible) {
             getOverlayViewGlobalStateController().showView(/* panelViewController= */ this);
-        }
-        else if (getOverlayViewGlobalStateController().isWindowVisible()) {
+        } else if (getOverlayViewGlobalStateController().isWindowVisible()) {
             getOverlayViewGlobalStateController().hideView(/* panelViewController= */ this);
         }
         getLayout().setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
