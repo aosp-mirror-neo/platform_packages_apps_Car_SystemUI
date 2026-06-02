@@ -43,5 +43,11 @@ PRODUCT_PACKAGES += \
     CarReferenceSmallLandRRO \
     CarReferenceDynamicRRO
 
+ifeq ($(RELEASE_CAR_SYS_EXP_PRISM_V1),true)
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.boot.car.dewd.config=maindynamic
+else
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.boot.car.dewd.config=dynamic
+endif
+
