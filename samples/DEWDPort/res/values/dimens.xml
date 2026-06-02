@@ -45,4 +45,8 @@
     <!-- Extending grip bar to go all the way behind the app panel to cover the missing corners at the bottom -->
     <dimen name="grip_bar_height">@dimen/app_plus_grip_height</dimen>
     <dimen name="grip_bar_top_offset">-35px</dimen>
+
+    <dimen name="widget_picker_panel_height">640px</dimen>
+    <dimen name="widget_picker_top">1140px</dimen>
+    <dimen name="widget_picker_grip_height">682px</dimen>
 </resources>

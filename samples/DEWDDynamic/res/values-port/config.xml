@@ -24,6 +24,8 @@
         <item>@xml/background_map_panel</item>
         <item>@xml/assistant_panel</item>
         <item>@xml/widget_bar_panel</item>
+        <item>@xml/picker_panel</item>
+        <item>@xml/picker_grip_bar_panel</item>
         <item>@xml/calm_mode_panel</item>
         <item>@xml/suw_panel</item>
         <item>@xml/unreactive_panel</item>
