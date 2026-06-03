@@ -73,6 +73,7 @@ import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.AutoTaskStackHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.panel.controller.PanelControllerInitializer;
+import com.android.systemui.car.wm.scalableui.panel.controller.TaskToolbarController;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.automotive.AutoCaptionController;
 import com.android.wm.shell.automotive.AutoDecorManager;
@@ -142,6 +143,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     private EventDispatcher mEventDispatcher;
     @Mock
     private PanelControllerInitializer mPanelControllerInitializer;
+    @Mock
+    private TaskToolbarController mMockTaskToolbarController;
     @Mock
     private AutoLayoutManager mAutoLayoutManager;
     @Mock
@@ -523,5 +526,124 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mTaskPanel.setBaseIntent(new AutoTaskStackTransaction());
 
         verify(mUserContext).createContextAsUser(eq(UserHandle.of(vbUserId)), anyInt());
+    }
+
+    @Test
+    public void update_withDisplayCompatV2Enabled_updatesTaskToolbar() {
+        // GIVEN
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+
+        // WHEN
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // THEN
+        Rect expectedRelativeBounds = new Rect(0, 0, 1000, 100);
+        verify(mAutoCaptionController).setCaptionRegion(
+                eq(mRootTaskStack),
+                eq(expectedRelativeBounds),
+                any()
+        );
+    }
+
+    @Test
+    public void update_withDisplayCompatV2Enabled_reusesCachedController() {
+        // GIVEN
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+
+        // WHEN we update the first time
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // AND we update a second time with different bounds to trigger update again
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 200));
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // THEN createTaskToolBarController is only called once
+        verify(mPanelControllerInitializer, times(1))
+                .createTaskToolBarController(any(), any());
+
+        // AND setCaptionRegion is called twice (once for each bounds)
+        verify(mAutoCaptionController).setCaptionRegion(
+                eq(mRootTaskStack),
+                eq(new Rect(0, 0, 1000, 100)),
+                any()
+        );
+        verify(mAutoCaptionController).setCaptionRegion(
+                eq(mRootTaskStack),
+                eq(new Rect(0, 0, 1000, 200)),
+                any()
+        );
+    }
+
+    @Test
+    public void update_withDisplayCompatV2Enabled_redundantBounds_doesNotUpdate() {
+        // GIVEN
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+
+        // WHEN we update multiple times with same bounds
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // THEN setCaptionRegion is only called once
+        verify(mAutoCaptionController, times(1)).setCaptionRegion(
+                eq(mRootTaskStack),
+                eq(new Rect(0, 0, 1000, 100)),
+                any()
+        );
+    }
+
+    @Test
+    public void setPanelControllerMetadata_clearsCacheAndLastAppliedBounds() {
+        // GIVEN
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+
+        // WHEN we update the first time (caches controller and bounds)
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // AND we call setPanelControllerMetadata (should clear cache)
+        PanelControllerMetadata metadata = mock(PanelControllerMetadata.class);
+        mTaskPanel.setPanelControllerMetadata(metadata);
+
+        // AND we update again with the SAME bounds
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // THEN createTaskToolBarController is called TWICE (cache was cleared)
+        verify(mPanelControllerInitializer, times(2))
+                .createTaskToolBarController(any(), any());
+
+        // AND setCaptionRegion is also called TWICE (bounds match but last applied
+        // bounds was cleared)
+        verify(mAutoCaptionController, times(2)).setCaptionRegion(
+                eq(mRootTaskStack),
+                eq(new Rect(0, 0, 1000, 100)),
+                any()
+        );
     }
 }

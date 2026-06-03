@@ -36,6 +36,10 @@
 
     <Variant id="@+id/suw" parent="@id/closed" />
 
+    <Variant id="@+id/immersive" parent="@id/base">
+        <Bounds left="0" bottom="100%" right="100%" top="0" topOffset="@dimen/grip_bar_top_offset" />
+    </Variant>
+
     <KeyFrameVariant id="@+id/drag" parent="@id/base">
         <KeyFrame frame="0" variant="@id/opened" />
         <KeyFrame frame="100" variant="@id/closed" />
@@ -54,6 +58,24 @@
 
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent"  fromVariant="@id/suw" toVariant="@id/closed"/>
+
+        <!-- Immersive -->
+
+        <Transition toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+            <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
+        </Transition>
+
+        <Transition toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+            <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
+        </Transition>
+
+        <Transition fromVariant="@id/immersive" toVariant="@id/closed" >
+            <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
+            <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
+            <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
+            <Event id="_System_BeforeUserSwitch"/>
+            <Event id="_System_OnHomeEvent"/>
+        </Transition>
 
         <!-- Drag -->
 

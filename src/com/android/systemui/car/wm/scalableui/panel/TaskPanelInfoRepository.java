@@ -239,7 +239,7 @@ public class TaskPanelInfoRepository {
     }
 
     @Nullable
-    private ActivityManager.RunningTaskInfo getTopVisibleTaskOnPanel(String panelId) {
+    ActivityManager.RunningTaskInfo getTopVisibleTaskOnPanel(String panelId) {
         synchronized (mLock) {
             LinkedHashMap<Integer, ActivityManager.RunningTaskInfo> map = mPanelTaskMap.get(
                     panelId);

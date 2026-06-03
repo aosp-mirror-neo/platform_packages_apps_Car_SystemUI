@@ -18,6 +18,7 @@
     <array name="window_states">
         <item>@xml/small_app_panel</item>
         <item>@xml/small_app_panel_background</item>
+        <item>@xml/small_app_panel_overlay</item>
         <item>@xml/small_map_panel</item>
         <item>@xml/small_widget_panel</item>
         <item>@xml/assistant_panel</item>

@@ -26,12 +26,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
@@ -126,6 +128,7 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
 
         // Mock context and resources
         when(mSpyContext.getPackageManager()).thenReturn(mPackageManager);
+        doReturn(mSpyContext).when(mSpyContext).createContextAsUser(any(), anyInt());
         when(mSpyContext.getResources()).thenReturn(mMockResources);
         when(mMockResources.getDimensionPixelSize(anyInt())).thenReturn(100);
         when(mMockResources.getInteger(anyInt())).thenReturn(10);
@@ -141,7 +144,10 @@ public class PanelOverlayPanelControllerTest extends CarSysuiTestCase {
             return predicate.test(mTaskPanel) ? mTaskPanel : null;
         });
         when(mTaskPanel.getPanelId()).thenReturn(OVERLAY_PANEL_ID);
-        when(mTaskPanel.getTopTaskPackageName()).thenReturn(TEST_PACKAGE);
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.userId = 10;
+        when(mTaskPanel.getTopTaskInfo()).thenReturn(taskInfo);
+        when(mPanelUtils.getTaskPackageName(taskInfo)).thenReturn(TEST_PACKAGE);
         when(mPackageManager.getApplicationIcon(TEST_PACKAGE)).thenReturn(mDrawable);
         when(mPanelOverlay.getContext()).thenReturn(mSpyContext);
         when(mPanelOverlay.getViewRootImpl()).thenReturn(mViewRootImpl);
