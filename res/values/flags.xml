@@ -41,4 +41,6 @@
     <bool name="promoted_notifications">true</bool>
     <!-- Controls enabling root task cluster. -->
     <bool name="root_task_cluster">false</bool>
+    <!-- Controls enabling the MagicCue feature. -->
+    <bool name="magic_cue">true</bool>
 </resources>

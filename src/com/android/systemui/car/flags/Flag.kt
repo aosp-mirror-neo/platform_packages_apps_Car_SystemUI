@@ -167,6 +167,14 @@ enum class Flag(
     RootTaskCluster(
         "android.car.feature.Flags.rootTaskCluster",
         R.bool.root_task_cluster
+    ),
+
+    /**
+     * Checks if MagicCue is enabled.
+     */
+    MagicCue(
+        "com.android.systemui.car.Flags.magicCue",
+        R.bool.magic_cue
     );
 
     // These properties are now calculated from the fullFlagIdentifier.

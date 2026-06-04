@@ -112,3 +112,10 @@ flag {
     description: "This flag controls the refactored data pipeline of ScalableUI architecture decoupling view logic and threading between SysUI from WMShell."
     bug: "513007325"
 }
+
+flag {
+    name: "magic_cue"
+    namespace: "car_sys_exp"
+    description: "This flag controls enabling the MagicCue feature in Car Notification and Car System UI."
+    bug: "519762458"
+}
