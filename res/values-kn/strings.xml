@@ -20,7 +20,8 @@
     <string name="car_add_user" msgid="6182764665687382136">"ಒಂದು ಪ್ರೊಫೈಲ್ ಸೇರಿಸಿ"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"ಹೊಸ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಸೇರಿಸಬೇಕೇ?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"ನೀವು ಹೊಸ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಸೇರಿಸಿದ ನಂತರ, ಖಾತೆದಾರರು ಅದನ್ನು ಕಸ್ಟಮೈಸ್ ಮಾಡಬಹುದು."</string>
-
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಅನ್ನು ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬಹುದು, ಅದು ನಂತರ ಎಲ್ಲಾ ಪ್ರೊಫೈಲ್‌ಗಳಲ್ಲಿ ಲಭ್ಯ."</string>
+    <string name="car_new_user" msgid="6766334721724989964">"ಹೊಸ ಪ್ರೊಫೈಲ್"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"ಪ್ರೊಫೈಲ್‌ನ ಮಿತಿಯನ್ನು ತಲುಪಿದ್ದೀರಿ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ಒಂದು ಪ್ರೊಫೈಲ್ ಅನ್ನು ಮಾತ್ರ ರಚಿಸಬಹುದು.}one{ನೀವು ಗರಿಷ್ಠ # ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಬಹುದು.}other{ನೀವು ಗರಿಷ್ಠ # ಪ್ರೊಫೈಲ್‌ಗಳನ್ನು ಸೇರಿಸಬಹುದು.}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ಬಳಕೆದಾರರನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ (<xliff:g id="FROM_USER">%1$d</xliff:g> ನಿಂದ <xliff:g id="TO_USER">%2$d</xliff:g> ವರೆಗೆ)"</string>
@@ -37,13 +38,9 @@
     <string name="user_logout_title" msgid="5534754139319586681">"ನೀವು ಲಾಗ್ ಔಟ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಾ?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"ಇದು ಎಲ್ಲಾ ತೆರೆದ ಅಪ್ಲಿಕೇಶನ್‌ಗಳನ್ನು ಮುಚ್ಚುತ್ತದೆ"</string>
     <string name="user_logout" msgid="2934184154258330491">"ಲಾಗ್‌ ಔಟ್‌ ಮಾಡಿ"</string>
-
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"ಪೂರ್ಣ ಸ್ಕ್ರೀನ್"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"ಡಿಸ್‌ಪ್ಲೇ ಗಾತ್ರ"</string>
-
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಅನ್ನು ಯಾವುದೇ ಪ್ರೊಫೈಲ್ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಬಹುದು, ಅದು ನಂತರ ಎಲ್ಲಾ ಪ್ರೊಫೈಲ್‌ಗಳಲ್ಲಿ ಲಭ್ಯ."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"ಹೊಸ ಪ್ರೊಫೈಲ್"</string>
 </resources>

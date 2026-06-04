@@ -20,7 +20,8 @@
     <string name="car_add_user" msgid="6182764665687382136">"புதிய சுயவிவரத்தைச் சேர்த்தல்"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"புதிய சுயவிவரத்தைச் சேர்க்கவா?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"நீங்கள் புதிய சுயவிவரத்தைச் சேர்த்த பிறகு அந்தப் பயனர் அதைப் பிரத்தியேகமாக்கலாம்."</string>
-
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"எந்தச் சுயவிவரமும் ஆப்ஸ் புதுப்பிப்பை நிறுவலாம், பிறகு அதை அனைத்துச் சுயவிவரங்களும் பயன்படுத்தலாம்."</string>
+    <string name="car_new_user" msgid="6766334721724989964">"புதிய சுயவிவரம்"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"சுயவிவர வரம்பை அடைந்துவிட்டீர்கள்"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ஒரு சுயவிவரத்தை மட்டுமே உருவாக்க முடியும்.}other{# சுயவிவரங்கள் வரை சேர்க்க முடியும்.}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"பயனர் தகவலை ஏற்றுகிறது (<xliff:g id="FROM_USER">%1$d</xliff:g>லிருந்து <xliff:g id="TO_USER">%2$d</xliff:g> வரை)"</string>
@@ -37,13 +38,9 @@
     <string name="user_logout_title" msgid="5534754139319586681">"நிச்சயமாக வெளியேற விரும்புகிறீர்களா?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"திறந்திருக்கும் அனைத்து ஆப்ஸையும் இது மூடும்"</string>
     <string name="user_logout" msgid="2934184154258330491">"வெளியேறு"</string>
-
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"முழுத்திரை"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"டிஸ்ப்ளே அளவு"</string>
-
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"எந்தச் சுயவிவரமும் ஆப்ஸ் புதுப்பிப்பை நிறுவலாம், பிறகு அதை அனைத்துச் சுயவிவரங்களும் பயன்படுத்தலாம்."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"புதிய சுயவிவரம்"</string>
 </resources>

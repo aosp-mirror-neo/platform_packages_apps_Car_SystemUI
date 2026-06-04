@@ -20,7 +20,8 @@
     <string name="car_add_user" msgid="6182764665687382136">"ଏକ ପ୍ରୋଫାଇଲ ଯୋଗ କରନ୍ତୁ"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"ନୂଆ ପ୍ରୋଫାଇଲ ଯୋଗ କରିବେ?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"ଆପଣ ଏକ ନୂଆ ପ୍ରୋଫାଇଲ ଯୋଗ କରିବା ପରେ, ଆକାଉଣ୍ଟ ହୋଲ୍ଡର ଏହାକୁ କଷ୍ଟମାଇଜ କରିପାରିବେ।"</string>
-
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"ଯେ କୌଣସି ପ୍ରୋଫାଇଲ ଏକ ଆପ ଅପଡେଟ ଇନଷ୍ଟଲ କରିପାରିବ, ଯାହା ପରେ ସମସ୍ତ ପ୍ରୋଫାଇଲ ପାଇଁ ଉପଲବ୍ଧ ହେବ।"</string>
+    <string name="car_new_user" msgid="6766334721724989964">"ନୂଆ ପ୍ରୋଫାଇଲ"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"ଅଧିକ ପ୍ରୋଫାଇଲ ପାଇଁ ଅନୁମତି ନାହିଁ"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{କେବଳ ଗୋଟିଏ ପ୍ରୋଫାଇଲ ତିଆରି କରାଯାଇପାରିବ।}other{ଆପଣ #ଟି ପର୍ଯ୍ୟନ୍ତ ପ୍ରୋଫାଇଲ ଯୋଗ କରିପାରିବେ।}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ୟୁଜର ଲୋଡ କରାଯାଉଛି (<xliff:g id="FROM_USER">%1$d</xliff:g>ଙ୍କ ଠାରୁ <xliff:g id="TO_USER">%2$d</xliff:g> ପର୍ଯ୍ୟନ୍ତ)"</string>
@@ -37,13 +38,9 @@
     <string name="user_logout_title" msgid="5534754139319586681">"ଆପଣ ଲଗ ଆଉଟ କରିବାକୁ ଚାହୁଁଥିବା ସୁନିଶ୍ଚିତ?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"ଏହା ଖୋଲା ଥିବା ସମସ୍ତ ଆପ୍ଲିକେସନକୁ ବନ୍ଦ କରିଦେବ"</string>
     <string name="user_logout" msgid="2934184154258330491">"ଲଗ ଆଉଟ କରନ୍ତୁ"</string>
-
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନ"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"ଡିସପ୍ଲେ ସାଇଜ"</string>
-
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"ଯେ କୌଣସି ପ୍ରୋଫାଇଲ ଏକ ଆପ ଅପଡେଟ ଇନଷ୍ଟଲ କରିପାରିବ, ଯାହା ପରେ ସମସ୍ତ ପ୍ରୋଫାଇଲ ପାଇଁ ଉପଲବ୍ଧ ହେବ।"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"ନୂଆ ପ୍ରୋଫାଇଲ"</string>
 </resources>
