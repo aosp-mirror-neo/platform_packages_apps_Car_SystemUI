@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"Неправильний PIN-код"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"Неправильний пароль"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{Забагато невдалих спроб. Повторіть спробу через # секунду.}one{Забагато невдалих спроб. Повторіть спробу через # секунду.}few{Забагато невдалих спроб. Повторіть спробу через # секунди.}many{Забагато невдалих спроб. Повторіть спробу через # секунд.}other{Забагато невдалих спроб. Повторіть спробу через # секунди.}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"Ключ вводиться лише на сенсорній панелі"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"Клавіша Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"Введіть пароль"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"Введіть ключ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"Введіть PIN-код"</string>
+    <string name="enter_key" msgid="150938729866921921">"Клавіша Enter"</string>
 </resources>

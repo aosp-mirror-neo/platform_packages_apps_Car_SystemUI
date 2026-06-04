@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"Yanlış PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"Yanlış parol"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{Çoxlu səhv cəhd edildi. # saniyə sonra yenidən cəhd edin.}other{Çoxlu səhv cəhd edildi. # saniyə sonra yenidən cəhd edin.}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"Model fırlanmanı dəstəkləmir; toxunuşdan istifadə edin"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"Backspace düyməsi"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"Parolu daxil edin"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"Modeli daxil edin"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"PIN-i daxil edin"</string>
+    <string name="enter_key" msgid="150938729866921921">"Enter düyməsi"</string>
 </resources>
