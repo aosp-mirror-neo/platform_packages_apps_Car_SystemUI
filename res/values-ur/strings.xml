@@ -20,7 +20,8 @@
     <string name="car_add_user" msgid="6182764665687382136">"ایک پروفائل شامل کریں"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"نئی پروفائل شامل کریں؟"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"نئی پروفائل شامل کرنے کے بعد، اکاؤنٹ کا حامل اسے حسب ضرورت بنا سکتا ہے۔"</string>
-
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"کوئی بھی پروفائل ایپ اپ ڈیٹ انسٹال کر سکتی ہے جو اس کے بعد تمام پروفائلز کے لیے دستیاب ہوگی۔"</string>
+    <string name="car_new_user" msgid="6766334721724989964">"نئی پروفائل"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"پروفائل کی حد مکمل ہوگئی"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{صرف ایک پروفائل تخلیق کی جا سکتی ہے۔}other{آپ # تک پروفائلز شامل کر سکتے ہیں۔}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"صارف کی نئی پروفائل لوڈ ہو رہی ہے (<xliff:g id="FROM_USER">%1$d</xliff:g> سے <xliff:g id="TO_USER">%2$d</xliff:g> کو)"</string>
@@ -37,13 +38,9 @@
     <string name="user_logout_title" msgid="5534754139319586681">"کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"اس سے تمام کھلی ایپلیکیشنز بند ہو جائیں گی"</string>
     <string name="user_logout" msgid="2934184154258330491">"لاگ آؤٹ کریں"</string>
-
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"فُل اسکرین"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"ڈسپلے کا سائز"</string>
-
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"کوئی بھی پروفائل ایپ اپ ڈیٹ انسٹال کر سکتی ہے جو اس کے بعد تمام پروفائلز کے لیے دستیاب ہوگی۔"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"نئی پروفائل"</string>
 </resources>

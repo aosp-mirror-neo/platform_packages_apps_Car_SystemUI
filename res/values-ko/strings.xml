@@ -20,7 +20,8 @@
     <string name="car_add_user" msgid="6182764665687382136">"프로필 추가"</string>
     <string name="user_add_profile_title" msgid="828371911076521952">"새 프로필을 추가하시겠습니까?"</string>
     <string name="user_add_user_message_setup" msgid="1639791240776969175">"새 프로필을 추가한 후 계정 소유자가 맞춤설정할 수 있습니다."</string>
-
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"어느 프로필이든 앱 업데이트를 설치할 수 있으며, 설치하고 나면 모든 프로필에서 사용할 수 있게 됩니다."</string>
+    <string name="car_new_user" msgid="6766334721724989964">"새 프로필"</string>
     <string name="profile_limit_reached_title" msgid="7891779218496729653">"최대 프로필 개수에 도달"</string>
     <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{프로필은 1개만 만들 수 있습니다.}other{프로필은 #개까지 만들 수 있습니다.}}"</string>
     <string name="car_loading_profile_developer_message" msgid="737810794567935702">"사용자 로드 중(<xliff:g id="FROM_USER">%1$d</xliff:g>님에서 <xliff:g id="TO_USER">%2$d</xliff:g>님으로)"</string>
@@ -37,13 +38,9 @@
     <string name="user_logout_title" msgid="5534754139319586681">"로그아웃하시겠습니까?"</string>
     <string name="user_logout_message" msgid="7804089876692575056">"모든 열려 있는 애플리케이션이 닫힙니다."</string>
     <string name="user_logout" msgid="2934184154258330491">"로그아웃"</string>
-
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
     <string name="fullscreen" msgid="7648956467442135844">"전체 화면"</string>
     <string name="display_density_button_description" msgid="5355175016830062352">"디스플레이 크기"</string>
-
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"어느 프로필이든 앱 업데이트를 설치할 수 있으며, 설치하고 나면 모든 프로필에서 사용할 수 있게 됩니다."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"새 프로필"</string>
 </resources>
