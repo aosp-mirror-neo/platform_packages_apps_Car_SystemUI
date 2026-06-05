@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"ਗਲਤ ਪਿੰਨ"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"ਗਲਤ ਪਾਸਵਰਡ"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{ਬਹੁਤ ਸਾਰੀਆਂ ਗਲਤ ਕੋਸ਼ਿਸ਼ਾਂ। # ਸਕਿੰਟ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।}one{ਬਹੁਤ ਸਾਰੀਆਂ ਗਲਤ ਕੋਸ਼ਿਸ਼ਾਂ। # ਸਕਿੰਟ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।}other{ਬਹੁਤ ਸਾਰੀਆਂ ਗਲਤ ਕੋਸ਼ਿਸ਼ਾਂ। # ਸਕਿੰਟਾਂ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"ਪੈਟਰਨ ਰੋਟਰੀ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ; ਕਿਰਪਾ ਕਰਕੇ ਸਪਰਸ਼ ਵਰਤੋ"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"ਬੈਕਸਪੇਸ ਕੁੰਜੀ"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"ਆਪਣਾ ਪਾਸਵਰਡ ਦਾਖਲ ਕਰੋ"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"ਆਪਣਾ ਪੈਟਰਨ ਦਾਖਲ ਕਰੋ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"ਆਪਣਾ ਪਿੰਨ ਦਾਖਲ ਕਰੋ"</string>
+    <string name="enter_key" msgid="150938729866921921">"Enter ਕੁੰਜੀ"</string>
 </resources>

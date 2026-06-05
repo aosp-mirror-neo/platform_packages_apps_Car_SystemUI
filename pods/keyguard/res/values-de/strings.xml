@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"Falsche PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"Falsches Passwort"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{Zu viele fehlgeschlagene Versuche. Versuche es in # Sekunde noch einmal.}other{Zu viele fehlgeschlagene Versuche. Versuche es in # Sekunden noch einmal.}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"Dreheingabe nicht möglich, Touch-Eingabe nutzen"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"Rücktaste"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"Passwort eingeben"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"Muster eingeben"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"PIN eingeben"</string>
+    <string name="enter_key" msgid="150938729866921921">"Schlüssel eingeben"</string>
 </resources>

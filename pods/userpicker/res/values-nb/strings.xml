@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   ~ Copyright (C) 2026 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,28 +13,30 @@
   ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
-  -->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="already_logged_in_message" msgid="3657131706472825219">"For å fortsette må <xliff:g id="USER_NAME">%1$s</xliff:g> logge av <xliff:g id="SEAT_LOCATION">%2$s</xliff:g>-skjermen"</string>
-    <string name="car_guest" msgid="768913000117469596">"Gjest"</string>
-    <string name="confirm_add_user_title" msgid="75853419607883551">"Vil du legge til en ny profil?"</string>
-    <string name="create_user_failed_message" msgid="4539847475822170735">"Kan ikke legge til en ny profil. Prøv på nytt senere."</string>
-    <string name="guest_creation_failed_message" msgid="8198126434029601949">"Kan ikke åpne gjesteprofilen. Prøv på nytt senere."</string>
-    <string name="header_bar_text_in_logged_out_state" msgid="3903097856063608991">"Velg en profil for å komme i gang"</string>
-    <string name="logged_in_text" msgid="742324514947999718">"Pålogget"</string>
-    <string name="max_user_limit_reached_message" msgid="1445188223628919167">"Du kan legge til opptil <xliff:g id="USER_LIMIT">%d</xliff:g> profiler"</string>
-    <string name="max_user_limit_reached_title" msgid="7319012467112549458"></string>
-    <string name="prefix_logged_in_info_for_other_seat" msgid="7438545665671460955">"Pålogget på <xliff:g id="SEAT_LOCATION">%s</xliff:g>-skjermen"</string>
-    <string name="seat_center_side" msgid="6661501442901282386">"i midten"</string>
-    <string name="seat_driver" msgid="4502591979520445677">"for sjåføren"</string>
-    <string name="seat_front" msgid="836133281052793377">"foran"</string>
-    <string name="seat_left_side" msgid="7460757956924015769">"til venstre"</string>
-    <string name="seat_rear" msgid="403133444964528577">"bak"</string>
-    <string name="seat_right_side" msgid="6735434879559763096">"til høyre"</string>
-    <string name="stopping_user_text" msgid="4946464635279894684">"Logger av …"</string>
-    <string name="unavailable_secure_user_message" msgid="4358973342428603745">"Kan ikke starte sikker bruker i passasjervisningen"</string>
-    <string name="unavailable_secure_user_text" msgid="6029519754897637674">"Brukeren er ikke tilgjengelig"</string>
-    <string name="user_adding_message" msgid="4700853604381151415">"Legger til en ny profil …"</string>
-    <string name="user_switching_message" msgid="5346172662613832946">"Bytter profil …"</string>
-    <string name="wait_for_until_stopped_message" msgid="4964287657737020726">"<xliff:g id="USER_NAME">%s</xliff:g> logges av. Prøv på nytt senere."</string>
+   -->
+
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="already_logged_in_message" msgid="139621204720355711">"For å fortsette må <xliff:g id="USER_NAME">%1$s</xliff:g> logge av <xliff:g id="SEAT_LOCATION">%2$s</xliff:g>-skjermen"</string>
+    <string name="car_guest" msgid="4635840040153331584">"Gjest"</string>
+    <string name="confirm_add_user_title" msgid="126203645146447831">"Vil du legge til en ny profil?"</string>
+    <string name="create_user_failed_message" msgid="1614549012525439951">"Kan ikke legge til en ny profil. Prøv på nytt senere."</string>
+    <string name="guest_creation_failed_message" msgid="2570476199126413293">"Kan ikke åpne gjesteprofilen. Prøv på nytt senere."</string>
+    <string name="header_bar_text_in_logged_out_state" msgid="2627053240395897715">"Velg en profil for å komme i gang"</string>
+    <string name="logged_in_text" msgid="2189594641489016346">"Pålogget"</string>
+    <string name="max_user_limit_reached_message" msgid="8770660461166576772">"Du kan legge til opptil <xliff:g id="USER_LIMIT">%d</xliff:g> profiler"</string>
+    <string name="max_user_limit_reached_title" msgid="925207936150369215"></string>
+    <string name="prefix_logged_in_info_for_other_seat" msgid="6529412496060636200">"Pålogget på <xliff:g id="SEAT_LOCATION">%s</xliff:g>-skjermen"</string>
+    <string name="seat_center_side" msgid="4815038530809583853">"i midten"</string>
+    <string name="seat_driver" msgid="2584362015378447062">"for sjåføren"</string>
+    <string name="seat_front" msgid="4413294558396010925">"foran"</string>
+    <string name="seat_left_side" msgid="3865741580317488713">"til venstre"</string>
+    <string name="seat_rear" msgid="4310950457376234319">"bak"</string>
+    <string name="seat_right_side" msgid="5454117240481840993">"til høyre"</string>
+    <string name="stopping_user_text" msgid="8898586848805908901">"Logger av …"</string>
+    <string name="unavailable_secure_user_message" msgid="229080951367550127">"Kan ikke starte sikker bruker i passasjervisningen"</string>
+    <string name="unavailable_secure_user_text" msgid="3367118167744233791">"Brukeren er ikke tilgjengelig"</string>
+    <string name="user_adding_message" msgid="7512878421889325139">"Legger til en ny profil …"</string>
+    <string name="user_switching_message" msgid="3181261561746705991">"Bytter profil …"</string>
+    <string name="wait_for_until_stopped_message" msgid="5704921618683486692">"<xliff:g id="USER_NAME">%s</xliff:g> logges av. Prøv på nytt senere."</string>
 </resources>

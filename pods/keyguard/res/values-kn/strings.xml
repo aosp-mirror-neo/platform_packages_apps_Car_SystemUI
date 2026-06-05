@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"ಪಿನ್‌ ತಪ್ಪಾಗಿದೆ"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"ಪಾಸ್‌ವರ್ಡ್ ತಪ್ಪಾಗಿದೆ"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{ಹಲವು ಬಾರಿ ತಪ್ಪಾಗಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. # ಸೆಕೆಂಡ್‌ನಲ್ಲಿ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.}one{ಹಲವು ಬಾರಿ ತಪ್ಪಾಗಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. # ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.}other{ಹಲವು ಬಾರಿ ತಪ್ಪಾಗಿ ಪ್ರಯತ್ನಿಸಲಾಗಿದೆ. # ಸೆಕೆಂಡ್‌ಗಳಲ್ಲಿ ಪುನಃ ಪ್ರಯತ್ನಿಸಿ.}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"ಪ್ಯಾಟರ್ನ್ ರೋಟರಿಯನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ, ಸ್ಪರ್ಶಿಸಿ"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಕೀ"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"ನಿಮ್ಮ ಪ್ಯಾಟರ್ನ್ ನಮೂದಿಸಿ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"ನಿಮ್ಮ ಪಿನ್ ನಮೂದಿಸಿ"</string>
+    <string name="enter_key" msgid="150938729866921921">"ಕೀಯನ್ನು ನಮೂದಿಸಿ"</string>
 </resources>

@@ -21,16 +21,10 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"PIN ບໍ່ຖືກຕ້ອງ"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}other{ພະຍາຍາມບໍ່ສຳເລັດຫຼາຍເທື່ອເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນອີກ # ວິນາທີ.}}"</string>
-    <!-- no translation found for lockpattern_does_not_support_rotary (3324159034073175958) -->
-    <skip />
-    <!-- no translation found for backspace_key (1029619586525462292) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_password (7646853059582276696) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pattern (7038729905297836844) -->
-    <skip />
-    <!-- no translation found for car_keyguard_enter_your_pin (606471472168882314) -->
-    <skip />
-    <!-- no translation found for enter_key (150938729866921921) -->
-    <skip />
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"ຮູບແບບບໍ່ຮອງຮັບປຸ່ມໝຸນ; ກະລຸນາໃຊ້ໜ້າຈໍສຳຜັດ"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"ປຸ່ມ Backspace"</string>
+    <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"ລະບຸລະຫັດຜ່ານຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"ລະບຸຮູບແບບຂອງທ່ານ"</string>
+    <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"ລະບຸ PIN ຂອງທ່ານ"</string>
+    <string name="enter_key" msgid="150938729866921921">"ປຸ່ມ Enter"</string>
 </resources>
