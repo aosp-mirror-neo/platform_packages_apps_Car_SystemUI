@@ -119,6 +119,45 @@ Other panel configs should:
 2. Be enabled dynamically via `adb shell cmd overlay enable`.
 3. Build on top of `dewd-res-common`, `DewdLand-lib`, or `DewdPort-lib`.
 
+### 🔄 Toggling Configurations at Runtime (for maindynamic config testing)
+
+You can toggle between different screen configurations on a running device using `adb` commands to change rotation and screen size. Note that these instructions are for testing the `maindynamic` configuration, and a SystemUI restart is currently required to apply the changes.
+
+#### Large Portrait (Default)
+* **Orientation**: Portrait (0)
+* **Resolution**: 1080 x 1920
+```bash
+adb shell settings put system user_rotation 0
+adb shell wm size 1080x1920
+adb shell am crash com.android.systemui
+```
+
+#### Large Landscape
+* **Orientation**: Landscape (1)
+* **Resolution**: 1920 x 1080 (1080 x 1920 rotated)
+```bash
+adb shell settings put system user_rotation 1
+adb shell wm size 1080x1920
+adb shell am crash com.android.systemui
+```
+
+#### Legacy Small Landscape
+* **Orientation**: Landscape (1)
+* **Resolution**: 1600 x 800 (800 x 1600 rotated)
+```bash
+adb shell settings put system user_rotation 1
+adb shell wm size 800x1600
+adb shell am crash com.android.systemui
+```
+
+### 💻 Emulator Setup with Specific Dimensions
+
+#### Goldfish Emulator (Gcar)
+Launch the emulator with the appropriate skin dimensions:
+* **Large Portrait**: `emulator -skin 1080x1920`
+* **Large Landscape**: `emulator -skin 1920x1080`
+* **Small Landscape**: `emulator -skin 1600x800`
+
 ---
 
 ## 🔄 Component Name Handling
