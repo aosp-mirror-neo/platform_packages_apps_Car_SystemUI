@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.wm.scalableui;
 
+import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.res.Resources;
@@ -26,9 +27,9 @@ import androidx.annotation.NonNull;
 import com.android.car.scalableui.loader.xml.XmlModelLoader;
 import com.android.car.scalableui.manager.ActionManager;
 import com.android.car.scalableui.model.Action;
-import com.android.systemui.R;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.shared.R;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.util.List;
@@ -40,6 +41,7 @@ public class ActionConfigReader {
     private final Context mContext;
     private final FlagManager mFlagManager;
 
+    @SuppressLint("MissingPermission")
     public ActionConfigReader(@NonNull Context context, @NonNull FlagManager flagManager) {
         debugLog("ActionConfig initialized user: " + ActivityManager.getCurrentUser());
         mContext = context;

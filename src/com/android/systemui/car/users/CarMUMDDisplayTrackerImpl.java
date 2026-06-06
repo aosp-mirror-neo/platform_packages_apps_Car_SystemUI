@@ -19,9 +19,6 @@ package com.android.systemui.car.users;
 import static android.car.CarOccupantZoneManager.DISPLAY_TYPE_MAIN;
 import static android.hardware.display.DisplayManager.EVENT_TYPE_DISPLAY_BRIGHTNESS;
 
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isCurrentSystemUIDisplay;
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isMUMDSystemUI;
-
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
 import android.content.Context;
@@ -52,6 +49,7 @@ public class CarMUMDDisplayTrackerImpl implements DisplayTracker {
     private final DisplayManager mDisplayManager;
     private final UserTracker mUserTracker;
     private final Handler mHandler;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private CarOccupantZoneManager mCarOccupantZoneManager;
     private CarOccupantZoneManager.OccupantZoneInfo mOccupantZone;
     @GuardedBy("mDisplayCallbacks")
@@ -119,17 +117,19 @@ public class CarMUMDDisplayTrackerImpl implements DisplayTracker {
             };
 
     public CarMUMDDisplayTrackerImpl(Context context, UserTracker userTracker,
-            CarServiceProvider carServiceProvider, Handler backgroundHandler) {
+            CarServiceProvider carServiceProvider, Handler backgroundHandler,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mContext = context;
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
         mUserTracker = userTracker;
         mHandler = backgroundHandler;
+        mCarMUMDUserUtil = carMUMDUserUtil;
         carServiceProvider.addListener(mCarServiceOnConnectedListener);
     }
 
     @Override
     public int getDefaultDisplayId() {
-        if (!isMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isMUMDSystemUI()) {
             return Display.DEFAULT_DISPLAY;
         }
         if (mOccupantZone != null) {
@@ -144,7 +144,7 @@ public class CarMUMDDisplayTrackerImpl implements DisplayTracker {
 
     @Override
     public Display[] getAllDisplays() {
-        if (!isMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isMUMDSystemUI()) {
             return mDisplayManager.getDisplays();
         }
         if (mOccupantZone != null) {
@@ -243,10 +243,11 @@ public class CarMUMDDisplayTrackerImpl implements DisplayTracker {
     }
 
     private boolean shouldExecuteDisplayCallback(int displayId) {
-        if (!isMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isMUMDSystemUI()) {
             return true;
         }
-        return mOccupantZone != null && isCurrentSystemUIDisplay(mCarOccupantZoneManager,
+        return mOccupantZone != null
+                && mCarMUMDUserUtil.isCurrentSystemUIDisplay(mCarOccupantZoneManager,
                 mOccupantZone, displayId);
     }
 

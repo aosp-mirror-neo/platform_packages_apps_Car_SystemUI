@@ -30,6 +30,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.car.test.mocks.AndroidMockitoHelper;
@@ -37,14 +38,14 @@ import android.car.user.UserCreationResult;
 import android.content.pm.UserInfo;
 import android.testing.AndroidTestingRunner;
 import android.testing.TestableLooper;
+import android.view.Display;
 import android.view.View;
 
 import androidx.test.filters.SmallTest;
 
-import com.android.systemui.R;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.userpicker.UserPickerController.Callbacks;
-import com.android.systemui.car.userswitcher.UserIconProvider;
+import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.DisplayTracker;
 
 import com.google.android.material.snackbar.Snackbar;
@@ -132,13 +133,17 @@ public class UserPickerControllerTest extends UserPickerTestCase {
         doReturn(INVALID_USER_ID).when(mMockCarServiceMediator)
                 .getUserForDisplay(REAR_PASSENGER_DISPLAY_ID);
 
-        doReturn(displayId).when(mContext).getDisplayId();
+        Display mockDisplay = mock(Display.class);
+        when(mockDisplay.getDisplayId()).thenReturn(displayId);
+        mContext.setDisplay(mockDisplay);
         doReturn(MAIN_DISPLAY_ID).when(mMockDisplayTracker).getDefaultDisplayId();
 
         mSnackbarManager = new SnackbarManager();
         mUserPickerSharedState = new UserPickerSharedState();
-        View rootView = mInflater.inflate(R.layout.test_empty_layout, null);
-        mSnackbarManager.setRootView(rootView, R.id.test_empty_layout_frame);
+        View rootView = mInflater.inflate(
+                com.android.systemui.car.tests.baselib.R.layout.test_empty_layout, null);
+        mSnackbarManager.setRootView(rootView,
+                com.android.systemui.car.tests.baselib.R.id.test_empty_layout_frame);
 
         mUserPickerController = new UserPickerController(mContext, mMockUserEventManager,
                 mMockCarServiceMediator, mMockDialogManager, mSnackbarManager,

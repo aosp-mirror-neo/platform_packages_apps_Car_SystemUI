@@ -17,15 +17,18 @@ package com.android.systemui.car.wm.scalableui.panel.panelupdates;
 
 import android.graphics.Insets;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
 
+import androidx.annotation.GuardedBy;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
+import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 
 import java.util.HashMap;
@@ -49,6 +52,7 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
      * Stores a set of {@link PanelUpdateCallback} listeners for each panel ID.
      * Uses a {@link LinkedHashSet} to maintain insertion order and uniqueness of callbacks.
      */
+    @GuardedBy("mPanelUpdateListenersPerPanelMap")
     private final Map<String, LinkedHashSet<PanelUpdateCallback>> mPanelUpdateListenersPerPanelMap =
             new HashMap<>();
     /**
@@ -61,174 +65,215 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
      * Handler associated with the main application thread (UI thread).
      * Used to ensure that {@link PanelUpdateCallback} methods are invoked on the main thread.
      */
-    private final Handler mMainThreadHandler = new Handler(Looper.getMainLooper());
+    private final Handler mMainThreadHandler;
+
+    public ScalableUIPanelUpdateImpl() {
+        this(new Handler(Looper.getMainLooper()));
+    }
+
+    @VisibleForTesting
+    ScalableUIPanelUpdateImpl(Handler mainHandler) {
+        mMainThreadHandler = mainHandler;
+    }
 
     @Override
     public void registerCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback) {
-        LinkedHashSet<PanelUpdateCallback> callbacks =
-                mPanelUpdateListenersPerPanelMap.getOrDefault(panelId, new LinkedHashSet<>());
-        callbacks.add(callback);
-        mPanelUpdateListenersPerPanelMap.put(panelId, callbacks);
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.computeIfAbsent(panelId,
+                            k -> new LinkedHashSet<>());
+            callbacks.add(callback);
 
-        if (!mLastKnownPanelState.containsKey(panelId)) {
-            return;
+            if (!mLastKnownPanelState.containsKey(panelId)) {
+                return;
+            }
+
+            Rect bounds = getBounds(panelId);
+            if (bounds != null) {
+                callback.onBoundsChange(panelId, bounds);
+            }
+
+            Float alpha = getAlpha(panelId);
+            if (alpha != null) {
+                callback.onAlphaChange(panelId, alpha);
+            }
+
+            Corner radius = getCornerRadius(panelId);
+            if (radius != null) {
+                callback.onCornerRadiusChange(panelId, radius);
+            }
+
+            Boolean visibility = isVisible(panelId);
+            if (visibility != null) {
+                callback.onVisibilityChange(panelId, visibility);
+            }
+
+            Insets insets = getInsets(panelId);
+            if (insets != null) {
+                callback.onInsetsChange(panelId, insets);
+            }
+
+            int gravity = getGravity(panelId);
+            callback.onGravityChange(panelId, gravity);
+
+            Scale scale = getScale(panelId);
+            if (scale != null) {
+                callback.onScaleChange(panelId, scale);
+            }
         }
-
-        Rect bounds = getBounds(panelId);
-        if (bounds != null) {
-            callback.onBoundsChange(panelId, bounds);
-        }
-
-        Float alpha = getAlpha(panelId);
-        if (alpha != null) {
-            callback.onAlphaChange(panelId, alpha);
-        }
-
-        Integer radius = getCornerRadius(panelId);
-        if (radius != null) {
-            callback.onCornerRadiusChange(panelId, radius);
-        }
-
-        Boolean visibility = isVisible(panelId);
-        if (visibility != null) {
-            callback.onVisibilityChange(panelId, visibility);
-        }
-
-        Insets insets = getInsets(panelId);
-        if (insets != null) {
-            callback.onInsetsChange(panelId, insets);
-        }
-
-        Drawable scrim = getScrim(panelId);
-        callback.onScrimChange(panelId, scrim);
-
-        int gravity = getGravity(panelId);
-        callback.onGravityChange(panelId, gravity);
     }
 
     @Override
     public void unregisterCallback(@NonNull PanelUpdateCallback callback) {
-        for (Map.Entry<String, LinkedHashSet<PanelUpdateCallback>> entry :
-                mPanelUpdateListenersPerPanelMap.entrySet()) {
-            unregisterCallback(entry.getKey(), callback);
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            for (Map.Entry<String, LinkedHashSet<PanelUpdateCallback>> entry :
+                    new HashMap<>(mPanelUpdateListenersPerPanelMap).entrySet()) {
+                unregisterCallback(entry.getKey(), callback);
+            }
         }
     }
 
     @Override
     public void unregisterCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback) {
-        LinkedHashSet<PanelUpdateCallback> callbacksSet = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        boolean removed = callbacksSet.remove(callback);
-        if (removed && callbacksSet.isEmpty()) {
-            mPanelUpdateListenersPerPanelMap.remove(panelId); // Clean up map if set becomes empty
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacksSet =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacksSet == null) {
+                return;
+            }
+            boolean removed = callbacksSet.remove(callback);
+            if (removed && callbacksSet.isEmpty()) {
+                // Clean up map if set becomes empty
+                mPanelUpdateListenersPerPanelMap.remove(panelId);
+            }
         }
     }
 
     @Override
     public void postBounds(String panelId, Rect bounds) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setBounds(bounds);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onBoundsChange(panelId, bounds)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                boundsUpdateCallback -> boundsUpdateCallback.onBoundsChange(panelId, bounds)));
     }
 
     @Override
     public void postAlpha(String panelId, float alpha) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setAlpha(alpha);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onAlphaChange(panelId, alpha)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                boundsUpdateCallback -> boundsUpdateCallback.onAlphaChange(panelId, alpha)));
     }
 
     @Override
-    public void postCornerRadius(String panelId, int radius) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+    public void postCornerRadius(String panelId, Corner radius) {
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setRadius(radius);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onCornerRadiusChange(panelId, radius)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                boundsUpdateCallback -> boundsUpdateCallback.onCornerRadiusChange(panelId,
-                        radius)));
     }
 
     @Override
     public void postVisibility(String panelId, boolean isVisible) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setVisible(isVisible);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onVisibilityChange(panelId, isVisible)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                boundsUpdateCallback -> boundsUpdateCallback.onVisibilityChange(panelId,
-                        isVisible)));
     }
 
     @Override
     public void postInsets(String panelId, Insets insets) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setInsets(insets);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onInsetsChange(panelId, insets)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                boundsUpdateCallback -> boundsUpdateCallback.onInsetsChange(panelId, insets)));
     }
 
     @Override
     public void postControllerMetadata(String panelId, PanelControllerMetadata metadata) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
         panelState.setMetadata(metadata);
         mLastKnownPanelState.put(panelId, panelState);
     }
 
     @Override
-    public void postScrim(String panelId, @Nullable Drawable scrim) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
-        panelState.setScrim(scrim);
+    public void postGravity(String panelId, int gravity) {
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
+        panelState.setGravity(gravity);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onGravityChange(panelId, gravity)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                updateCallback -> updateCallback.onScrimChange(panelId, scrim)));
     }
 
     @Override
-    public void postGravity(String panelId, int gravity) {
-        PanelState panelState = mLastKnownPanelState.getOrDefault(panelId, new PanelState());
-        panelState.setGravity(gravity);
+    public void postScale(String panelId, Scale scale) {
+        PanelState panelState =
+                mLastKnownPanelState.computeIfAbsent(panelId, k -> new PanelState());
+        panelState.setScale(scale);
         mLastKnownPanelState.put(panelId, panelState);
-        LinkedHashSet<PanelUpdateCallback> callbacks = mPanelUpdateListenersPerPanelMap.get(
-                panelId);
-        if (callbacks == null) {
-            return;
+        synchronized (mPanelUpdateListenersPerPanelMap) {
+            LinkedHashSet<PanelUpdateCallback> callbacks =
+                    mPanelUpdateListenersPerPanelMap.get(panelId);
+            if (callbacks == null) {
+                return;
+            }
+            mMainThreadHandler.post(() ->
+                    callbacks.forEach(cb -> cb.onScaleChange(panelId, scale)));
         }
-        mMainThreadHandler.post(() -> callbacks.forEach(
-                updateCallback -> updateCallback.onGravityChange(panelId, gravity)));
     }
 
     @Override
@@ -249,7 +294,7 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
     }
 
     @Override
-    public Integer getCornerRadius(String panelId) {
+    public Corner getCornerRadius(String panelId) {
         if (mLastKnownPanelState.get(panelId) != null) {
             return mLastKnownPanelState.get(panelId).getRadius();
         }
@@ -282,21 +327,21 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
         return null;
     }
 
-    @Nullable
-    @Override
-    public Drawable getScrim(String panelId) {
-        if (mLastKnownPanelState.get(panelId) != null) {
-            return mLastKnownPanelState.get(panelId).getScrim();
-        }
-        return null;
-    }
-
     @Override
     public int getGravity(String panelId) {
         if (mLastKnownPanelState.get(panelId) != null) {
             return mLastKnownPanelState.get(panelId).getGravity();
         }
         return Gravity.NO_GRAVITY;
+    }
+
+    @Override
+    @Nullable
+    public Scale getScale(@NonNull String panelId) {
+        if (mLastKnownPanelState.get(panelId) != null) {
+            return mLastKnownPanelState.get(panelId).getScale();
+        }
+        return null;
     }
 
     /**
@@ -307,17 +352,16 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
         private Rect mBounds;
         @Nullable
         private Float mAlpha;
-        @Nullable
-        private Integer mRadius;
+        private Corner mRadius = Corner.DEFAULT_CORNER;
         @Nullable
         private Boolean mIsVisible;
         @Nullable
         private Insets mInsets;
         @Nullable
         private PanelControllerMetadata mMetadata;
-        @Nullable
-        private Drawable mScrim;
         private int mGravity = Gravity.NO_GRAVITY;
+        @Nullable
+        private Scale mScale;
 
         @Nullable
         Float getAlpha() {
@@ -328,12 +372,11 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
             mAlpha = alpha;
         }
 
-        @Nullable
-        Integer getRadius() {
+        Corner getRadius() {
             return mRadius;
         }
 
-        void setRadius(@Nullable Integer radius) {
+        void setRadius(Corner radius) {
             mRadius = radius;
         }
 
@@ -373,21 +416,21 @@ public class ScalableUIPanelUpdateImpl implements PanelUpdatePublisher, PanelUpd
             mBounds = bounds;
         }
 
-        @Nullable
-        Drawable getScrim() {
-            return mScrim;
-        }
-
-        void setScrim(@Nullable Drawable scrim) {
-            mScrim = scrim;
-        }
-
         int getGravity() {
             return mGravity;
         }
 
         void setGravity(int gravity) {
             mGravity = gravity;
+        }
+
+        @Nullable
+        Scale getScale() {
+            return mScale;
+        }
+
+        void setScale(@Nullable Scale scale) {
+            mScale = scale;
         }
     }
 

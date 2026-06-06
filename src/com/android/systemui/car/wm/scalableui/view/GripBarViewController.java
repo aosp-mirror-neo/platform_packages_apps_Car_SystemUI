@@ -15,15 +15,21 @@
  */
 package com.android.systemui.car.wm.scalableui.view;
 
-import static com.android.car.scalableui.model.PanelControllerMetadata.DRAG_DEC_EVENT_ID_TAG;
-import static com.android.car.scalableui.model.PanelControllerMetadata.DRAG_INC_EVENT_ID_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.EVENT_ID_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.FLINGTHRESHOLD_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.HANDLEPOSITION_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.ORIENTATION_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.SNAPTHRESHOLD_TAG;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.PANEL_DRAG_DIRECTION_ID;
 
 import android.annotation.SuppressLint;
-import android.util.Log;
+import android.content.Context;
+import android.os.Trace;
+import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.car.scalableui.model.BreakPoint;
@@ -46,66 +52,115 @@ import java.util.stream.Collectors;
 import javax.inject.Provider;
 
 /**
- * A Controller for the {@link GripBar}
+ * A Controller for the {@link GripBarBase}
  * <p>
- * Configuration for the GripBar is read from a themed attribute, which is
- * expected to be an array resource. The array should contain values defining
- * the behavior of the GripBar. The following indices in the configuration
+ * Configuration for the GripBar is read from the controller metadata. The array should contain
+ * values defining the behavior of the GripBar. The following keys in the configuration
  * array are used:
  * </p>
  * <ul>
- * <li>Index 0: View provider name (String)</li>
- * <li>Index 1: View class name (String)</li>
- * <li>Index 2: Drag event ID (String)</li>
- * <li>Index 3: Orientation (0 for vertical, 1 for horizontal) (Integer)</li>
- * <li>Index 4: Snap threshold (Dimension)</li>
- * <li>Index 5: Resource ID of the breakpoint definition array (Integer)</li>
+ * <li>View provider name (String)</li>
+ * <li>View class name (String)</li>
+ * <li>Drag event ID (String)</li>
+ * <li>Orientation (0 for vertical, 1 for horizontal) (Integer)</li>
+ * <li>Snap threshold (Dimension)</li>
+ * <li>Fling threshold (Dimension)</li>
+ * <li>Breakpoint definition array (Integer)</li>
+ * <li>Handle bar positioning</li>
  * </ul>
  */
 public class GripBarViewController extends DecorPanelControllerBase implements
-        GripBar.GripBarEventHandler {
+        GripBarBase.GripBarEventHandler {
+    static final String DRAG_NO_CHANGE = "noChange";
+    static final String DRAG_INCREASE = "increase";
+    static final String DRAG_DECREASE = "decrease";
+
     private static final String TAG = GripBarViewController.class.getSimpleName();
-    private static final String DRAG_NO_CHANGE = "noChange";
-    private static final String DRAG_INCREASE = "increase";
-    private static final String DRAG_DECREASE = "decrease";
-    private GripBar mGripBar;
-    private boolean mIsHorizontal;
-
-    private String mDragEventId;
-    private String mDragDecreaseEventId;
-    private String mDragIncreaseEventId;
-    private float mSnapThreshold;
-    private float mDragStart;
-
-    private int mState = 0;
-
+    private final EventDispatcher mEventDispatcher;
     private final List<BreakPoint> mBreakPoints;
-    private BreakPoint mStartBreakPoint;
-    private EventDispatcher mEventDispatcher;
-    private float mLastDispatchedProgress;
+    private GripBarBase mGripBar;
+    private boolean mIsHorizontal;
+    private String mDragEventId;
+    private String mHandlePosition;
+    private float mSnapThreshold;
+    private float mFlingThreshold = -1f;
+    private float mDragStart;
+    private float mLastDispatchedProgress = -1;
 
-    @Override
-    public void onClick() {
-        Event event = new Event.Builder((mBreakPoints.get(mState).getEventId())).build();
-        dispatchEvent(event);
-        mState = (mState + 1) % mBreakPoints.size();
-        logIfDebuggable("onclick " + event);
-    }
+    private final GestureDetector mGestureDetector;
+    private final GestureDetector.SimpleOnGestureListener mGestureListener =
+            new GestureDetector.SimpleOnGestureListener() {
+
+                @Override
+                public boolean onSingleTapUp(@NonNull MotionEvent e) {
+                    logIfDebuggable(() -> "onclick " + e);
+
+                    float value = mIsHorizontal ? e.getRawX() : e.getRawY();
+                    int closestIndex = findClosestBreakPointIndex(value);
+                    int nextBreakPoint = (closestIndex + 1) % mBreakPoints.size();
+
+                    Event event = new Event.Builder(mBreakPoints.get(nextBreakPoint).getEventId())
+                            .setPanelId(mPanelId)
+                            .build();
+                    dispatchEvent(event);
+
+                    return true;
+                }
+
+                @Override
+                public boolean onScroll(@Nullable MotionEvent e1, @NonNull MotionEvent e2,
+                        float distanceX, float distanceY) {
+                    float value = mIsHorizontal ? e2.getRawX() : e2.getRawY();
+                    BreakPoint closest = findClosestBreakPoint(value);
+                    value = getSnapValue(value, closest);
+                    float min = mBreakPoints.getFirst().getPoint();
+                    float max = mBreakPoints.getLast().getPoint();
+                    float progress = (value - min) / (max - min);
+                    if (progress < 0 || progress > 1) {
+                        progress = progress < 0 ? 0 : 1;
+                    }
+
+                    dispatchDragEvent(progress, value);
+
+                    return true;
+                }
+
+                @Override
+                public boolean onFling(@Nullable MotionEvent e1, @NonNull MotionEvent e2,
+                        float velocityX, float velocityY) {
+                    float velocity = mIsHorizontal ? velocityX : velocityY;
+                    if (mFlingThreshold < 0 || Math.abs(velocity) < mFlingThreshold) {
+                        logIfDebuggable(() -> "onFling did not meet threshold velocity=" +
+                                velocity);
+                        return false;
+                    }
+                    logIfDebuggable(() -> "onFling velocity=" + velocity);
+                    float value = mIsHorizontal ? e2.getRawX() : e2.getRawY();
+                    BreakPoint closest = findClosestBreakPointInDirection(value, velocity > 0);
+                    dispatchDragEndEvent(value, closest);
+                    return true;
+                }
+            };
 
     @AssistedInject
-    public GripBarViewController(@Assisted PanelControllerMetadata metadata,
+    public GripBarViewController(@Assisted String panelId,
+            @Assisted PanelControllerMetadata metadata,
             @DecorPanelViewMap Map<Class<?>, Provider<View>> decorPanelViewMap,
-            EventDispatcher eventDispatcher) {
-        super(metadata, decorPanelViewMap);
+            @NonNull EventDispatcher eventDispatcher, Context context) {
+        super(panelId, metadata, decorPanelViewMap);
         mEventDispatcher = eventDispatcher;
         mBreakPoints = new ArrayList<>();
+
+        mGestureDetector = new GestureDetector(context, mGestureListener);
+        mGestureDetector.setIsLongpressEnabled(false);
+
         init(metadata);
     }
 
     @AssistedFactory
     public interface Factory extends DecorPanelController.Factory<GripBarViewController> {
         /** Create an instance of GripBarViewController with the provided PanelControllerMetadata */
-        GripBarViewController create(PanelControllerMetadata metadata);
+        GripBarViewController create(String panelId, PanelControllerMetadata metadata);
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -113,33 +168,36 @@ public class GripBarViewController extends DecorPanelControllerBase implements
     @Nullable
     public View getView() {
         View view = super.getView();
-        if (view instanceof GripBar gripBar) {
+        if (view instanceof GripBarBase gripBar) {
             mGripBar = gripBar;
         } else {
-            throw new RuntimeException("GripBarViewController mush have a gripBar view");
+            throw new RuntimeException("GripBarViewController must have a GripBarBase view");
         }
         mGripBar.addGripBarEventHandlers(this);
+        mGripBar.setHandlePosition(mIsHorizontal, mHandlePosition);
         return mGripBar;
     }
 
     private void init(PanelControllerMetadata metadata) {
-        mDragEventId = metadata.getStringConfiguration(PanelControllerMetadata.EVENT_ID_TAG);
-        mDragDecreaseEventId = metadata.getStringConfiguration(DRAG_DEC_EVENT_ID_TAG);
-        mDragIncreaseEventId = metadata.getStringConfiguration(DRAG_INC_EVENT_ID_TAG);
+        mDragEventId = metadata.getStringConfiguration(EVENT_ID_TAG);
         mIsHorizontal = Integer.parseInt(
-                metadata.getStringConfiguration(PanelControllerMetadata.ORIENTATION_TAG)) == 1;
+                metadata.getStringConfiguration(ORIENTATION_TAG)) == 1;
+        mHandlePosition = metadata.getStringConfiguration(HANDLEPOSITION_TAG);
         mSnapThreshold = Integer.parseInt(
-                metadata.getStringConfiguration(PanelControllerMetadata.SNAPTHREADHOLD_TAG));
+                metadata.getStringConfiguration(SNAPTHRESHOLD_TAG));
+        String flingThresholdString = metadata.getStringConfiguration(FLINGTHRESHOLD_TAG);
+        if (flingThresholdString != null) {
+            mFlingThreshold = Integer.parseInt(flingThresholdString);
+        }
         mBreakPoints.clear();
         mBreakPoints.addAll(metadata.getBreakPoints());
-        logIfDebuggable("Parse array: " + this);
+        if (mBreakPoints.size() < 2) {
+            throw new RuntimeException("Invalid breakpoints: " + mBreakPoints.size());
+        }
+        logIfDebuggable(() -> "Parse array: " + this);
     }
 
     private void dispatchEvent(Event event) {
-        if (mEventDispatcher == null) {
-            Log.e(TAG, "EventDispatcher is null");
-            return;
-        }
         mEventDispatcher.executeEvent(event);
     }
 
@@ -148,103 +206,136 @@ public class GripBarViewController extends DecorPanelControllerBase implements
     }
 
     private BreakPoint findClosestBreakPoint(float value) {
-        BreakPoint closest = mBreakPoints.getFirst();
+        return mBreakPoints.get(findClosestBreakPointIndex(value));
+    }
+
+    private int findClosestBreakPointIndex(float value) {
+        int closestIdx = 0;
+        float minDistance = Float.MAX_VALUE;
+        for (int i = 0; i < mBreakPoints.size(); i++) {
+            float distance = getDistance(mBreakPoints.get(i), value);
+            if (distance < minDistance) {
+                minDistance = distance;
+                closestIdx = i;
+            }
+        }
+        return closestIdx;
+    }
+
+    private BreakPoint findClosestBreakPointInDirection(float value, boolean positiveDirection) {
+        BreakPoint closest = null;
         float minDistance = Float.MAX_VALUE;
         for (BreakPoint breakPoint : mBreakPoints) {
             float distance = getDistance(breakPoint, value);
-            if (distance < minDistance) {
+            if (distance < minDistance && (positiveDirection ^ (breakPoint.getPoint() < value))) {
                 minDistance = distance;
                 closest = breakPoint;
             }
         }
+        if (closest == null) {
+            // fallback to actual closest
+            closest = findClosestBreakPoint(value);
+        }
         return closest;
+    }
+
+    private float getSnapValue(float rawValue, BreakPoint closest) {
+        float closestDistance = getDistance(closest, rawValue);
+        if (closestDistance < mSnapThreshold) {
+            return closest.getPoint();
+        }
+        return rawValue;
     }
 
     @Override
     public void onTouch(MotionEvent event) {
-        if (mBreakPoints.size() < 2) {
-            logIfDebuggable("break point not valid " + mBreakPoints.size());
+        Trace.beginSection("GripBar#onTouch " + MotionEvent.actionToString(event.getAction()));
+
+        // Capture the start position immediately on DOWN
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            mDragStart = mIsHorizontal ? event.getRawX() : event.getRawY();
+        }
+
+        boolean consumed = mGestureDetector.onTouchEvent(event);
+        if (consumed) {
+            Trace.endSection();
+            return;
+        }
+
+        if (event.getAction() != MotionEvent.ACTION_CANCEL
+                && event.getAction() != MotionEvent.ACTION_UP) {
+            Trace.endSection();
             return;
         }
 
         float value = mIsHorizontal ? event.getRawX() : event.getRawY();
-        float min = mBreakPoints.getFirst().getPoint();
-        float max = mBreakPoints.getLast().getPoint();
         BreakPoint closest = findClosestBreakPoint(value);
-        float closestDistance = getDistance(closest, value);
-        if (closestDistance < mSnapThreshold) {
-            value = closest.getPoint();
-        }
-
-        if (mStartBreakPoint == null) {
-            mStartBreakPoint = findClosestBreakPoint(value);
-        }
-
-        float progress = (value - min) / (max - min);
-        logIfDebuggable("progress " + progress);
-        if (progress < 0 || progress > 1) {
-            progress = progress < 0 ? 0 : 1;
-        }
-
-        switch (event.getAction()) {
-            case MotionEvent.ACTION_DOWN:
-                mDragStart = mIsHorizontal ? event.getRawX() : event.getRawY();
-                return;
-            case MotionEvent.ACTION_MOVE:
-                dispatchEvent(progress, value, event);
-                break;
-            case MotionEvent.ACTION_CANCEL:
-            case MotionEvent.ACTION_UP:
-                dispatchDirectionEvent(value, closest);
-                mStartBreakPoint = null;
-                break;
-            default:
-        }
+        value = getSnapValue(value, closest);
+        dispatchDragEndEvent(value, closest);
+        Trace.endSection();
     }
 
-    private void dispatchEvent(float progress, float value, MotionEvent event) {
-        if (progress == mLastDispatchedProgress && event.getAction() != MotionEvent.ACTION_UP) {
+    /**
+     * Dispatches an event indicating an ongoing drag.
+     * @param progress The progress of drag between 0 and 1. This value indicates the progress of
+     *                 drag between two adjacent breakpionts.*
+     * @param value The drag value in pixels
+     */
+    private void dispatchDragEvent(float progress, float value) {
+        if (progress == mLastDispatchedProgress) {
             // don't dispatch multiple events from same progress
             return;
         }
-        if (mDragDecreaseEventId != null && value < mDragStart) {
-            KeyFrameEvent keyFrameEvent = new KeyFrameEvent.Builder(mDragDecreaseEventId,
-                    progress).build();
-            dispatchEvent(keyFrameEvent);
-        } else if (mDragIncreaseEventId != null) {
-            KeyFrameEvent keyFrameEvent = new KeyFrameEvent.Builder(mDragIncreaseEventId,
-                    progress).build();
-            dispatchEvent(keyFrameEvent);
-        } else {
-            dispatchEvent(new KeyFrameEvent.Builder(mDragEventId,
-                    progress).build());
-        }
+
+        Event keyFrameEvent = new KeyFrameEvent.Builder(mDragEventId, progress)
+                .setPanelId(mPanelId)
+                .addToken(PANEL_DRAG_DIRECTION_ID, getDragDirection(value))
+                .build();
+        dispatchEvent(keyFrameEvent);
+
         mLastDispatchedProgress = progress;
     }
 
-    private void dispatchDirectionEvent(float value, BreakPoint breakPoin) {
-        String direction;
-        if (mStartBreakPoint.getEventId().equals(breakPoin.getEventId())) {
-            direction = DRAG_NO_CHANGE;
-        } else if (value < mDragStart) {
-            direction = DRAG_DECREASE;
-        } else {
-            direction = DRAG_INCREASE;
-        }
-        dispatchEvent(new Event.Builder(breakPoin.getEventId())
-                .addToken(PANEL_DRAG_DIRECTION_ID, direction)
+    /**
+     * Dispatches an event indicating the end of drag.
+     * @param value The drag value in pixels
+     * @param breakPoint The breakpoint the drag should end on.
+     */
+    private void dispatchDragEndEvent(float value, BreakPoint breakPoint) {
+        dispatchEvent(new Event.Builder(breakPoint.getEventId())
+                .addToken(PANEL_DRAG_DIRECTION_ID, getDragDirection(value))
+                .setPanelId(mPanelId)
                 .build());
+    }
+
+    /**
+     * Specifies the direction of the drag.
+     * @param value The drag value
+     * @return The token value to be used for the <code>direction</code> key.
+     */
+    private String getDragDirection(float value) {
+        if (value < mDragStart) {
+            return DRAG_DECREASE;
+        } else if (value > mDragStart) {
+            return DRAG_INCREASE;
+        } else {
+            return DRAG_NO_CHANGE;
+        }
     }
 
     @Override
     public String toString() {
-        String breakpointsString = (mBreakPoints == null) ? "null" :
-                mBreakPoints.stream()
-                        .map(Object::toString)
-                        .collect(Collectors.joining(", ", "[", "]"));
+        String breakpointsString = mBreakPoints.stream()
+                .map(Object::toString)
+                .collect(Collectors.joining(", ", "[", "]"));
 
-        return "GripBarViewProvider{" + "mGripBar=" + mGripBar + ", mIsHorizontal=" + mIsHorizontal
-                + ", mDragEventId='" + mDragEventId + '\'' + ", mSnapThreshold=" + mSnapThreshold
+        return "GripBarViewProvider {"
+                + "mPanelId=" + mPanelId
+                + ", mGripBar=" + mGripBar
+                + ", mIsHorizontal=" + mIsHorizontal
+                + ", mDragEventId='" + mDragEventId + '\''
+                + ", mSnapThreshold=" + mSnapThreshold
+                + ", mFlingThreshold=" + mFlingThreshold
                 + ", mBreakPoints=" + breakpointsString + '}';
     }
 }

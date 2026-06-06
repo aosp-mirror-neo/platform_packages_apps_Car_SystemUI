@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2025 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<com.android.systemui.car.systembar.base.CarSystemBarView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:systemui="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr"
+    android:paddingTop="@dimen/split_system_bar_padding"
+    android:paddingLeft="@dimen/split_system_bar_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/split_system_bar_background_top"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/system_bar_horizontal_padding"
+        android:paddingEnd="@dimen/system_bar_horizontal_padding">
+
+        <com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView
+            android:id="@+id/user_name"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            style="@style/HorizontalBarButton"
+            android:layout_gravity="center"
+            systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNamePanelViewController"
+            systemui:panelLayoutRes="@layout/qc_profile_switcher"
+            systemui:panelWidthRes="@dimen/car_profile_quick_controls_panel_width"
+            systemui:disabledWhileUnprovisioned="true"
+            systemui:disabledWhileDriving="@bool/config_profile_panel_disabled_while_driving"
+            systemui:systemBarDisable2Flags="quickSettings">
+            <com.android.systemui.car.flexibleui.layout.CarSystemBarImageView
+                android:id="@+id/user_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                systemui:controller="com.android.systemui.car.systembar.usernamepanel.UserNameImageViewController"/>
+        </com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView>
+
+        <include layout="@layout/qc_status_icons_horizontal"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent" />
+
+    </LinearLayout>
+
+</com.android.systemui.car.systembar.base.CarSystemBarView>

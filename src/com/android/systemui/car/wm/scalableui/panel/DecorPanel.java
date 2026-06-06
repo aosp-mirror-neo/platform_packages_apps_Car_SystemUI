@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui.panel;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.os.Trace;
 import android.util.Log;
 import android.view.SurfaceControl;
 import android.view.View;
@@ -25,8 +26,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.android.car.scalableui.manager.StateManager;
-import com.android.car.scalableui.model.PanelState;
+import com.android.car.scalableui.model.Corner;
+import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.Panel;
@@ -38,23 +39,27 @@ import com.android.wm.shell.automotive.AutoSurfaceTransaction;
 import com.android.wm.shell.automotive.AutoSurfaceTransactionFactory;
 import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.shared.annotations.ExternalMainThread;
+import com.android.wm.shell.shared.annotations.ShellBackgroundThread;
+import com.android.wm.shell.shared.annotations.ShellMainThread;
 
 import dagger.assisted.Assisted;
 import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
+import java.io.PrintWriter;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A {@link AutoDecor} based implementation of a {@link Panel}.
  */
-public final class DecorPanel extends BasePanel {
+public final class DecorPanel extends SysUIPanel {
     private static final String TAG = DecorPanel.class.getSimpleName();
 
     private final AutoDecorManager mAutoDecorManager;
     private final PanelUtils mPanelUtils;
     private final PanelControllerInitializer mPanelControllerInitializer;
-    private final ShellExecutor mMainExecutor;
+
     private final AutoSurfaceTransactionFactory mAutoSurfaceTransactionFactory;
     @VisibleForTesting
     AutoDecor mAutoDecor;
@@ -63,6 +68,8 @@ public final class DecorPanel extends BasePanel {
     private View mDecorView;
     @Nullable
     DecorPanelController mDecorPanelController;
+    @Nullable
+    private PanelControllerMetadata mCurrentMetadata;
 
     @AssistedInject
     public DecorPanel(
@@ -71,72 +78,115 @@ public final class DecorPanel extends BasePanel {
             PanelUtils panelUtils,
             PanelControllerInitializer panelControllerInitializer,
             @ExternalMainThread ShellExecutor mainExecutor,
+            @ShellMainThread ShellExecutor shellMainExecutor,
+            @ShellBackgroundThread ShellExecutor shellBgExecutor,
             AutoSurfaceTransactionFactory autoSurfaceTransactionFactory,
             Optional<PanelUpdatePublisher> panelUpdatePublisherOptional,
             @Assisted String id
     ) {
-        super(context, id, panelUpdatePublisherOptional);
+        super(context, id, panelUpdatePublisherOptional, mainExecutor, shellMainExecutor,
+                shellBgExecutor);
         mAutoDecorManager = autoDecorManager;
         mPanelUtils = panelUtils;
         mPanelControllerInitializer = panelControllerInitializer;
-        mMainExecutor = mainExecutor;
         mAutoSurfaceTransactionFactory = autoSurfaceTransactionFactory;
     }
 
     @VisibleForTesting
-    @Nullable
+    @NonNull
     View inflateDecorView() {
-        View view = getRole() != null ? getRole().getView(getContext()) : null;
-        return view != null ? view : initFromController();
-    }
+        PanelControllerMetadata newMetadata = getPanelControllerMetadata();
+        if (mDecorPanelController != null && Objects.equals(mCurrentMetadata, newMetadata)) {
+            View view = mDecorPanelController.getView();
+            if (view == null) {
+                throw new IllegalStateException("View is null for panel: " + getPanelId()
+                        + " with metadata: " + newMetadata);
+            }
+            return view;
+        }
 
-    @Nullable
-    private View initFromController() {
         mDecorPanelController = mPanelControllerInitializer.createDecorPanelController(
-                getPanelControllerMetadata());
-        return mDecorPanelController == null ? null : mDecorPanelController.getView();
+                getPanelId(), newMetadata);
+        if (mDecorPanelController == null) {
+            throw new IllegalStateException(
+                    "DecorPanelController is null for panel: " + getPanelId()
+                            + " with metadata: " + newMetadata);
+        }
+        View view = mDecorPanelController.getView();
+        if (view == null) {
+            throw new IllegalStateException(
+                    "DecorPanelController view is null for panel: " + getPanelId()
+                            + " with metadata: " + newMetadata);
+        }
+        mCurrentMetadata = newMetadata;
+        return view;
     }
 
     @Override
-    public void init() {
-        super.init();
+    public void initInternal() {
+        super.initInternal();
         if (mPanelUtils.isUserUnlocked()) {
-            reset();
+            resetInternal();
         }
     }
 
     @Override
-    public void reset() {
-        super.reset();
-        // Only modify the view and window on the main thread to prevent thread-based exceptions
-        mMainExecutor.execute(() -> {
-            // Remove existing autoDecor that holds the view.
+    public void destroyInternal() {
+        getShellMainExecutor().execute(() -> {
             if (mAutoDecor != null) {
                 mAutoDecorManager.removeAutoDecor(mAutoDecor);
+                mAutoDecor = null;
             }
-            // Reinflate and reattach the view.
-            mDecorView = inflateDecorView();
-            if (mDecorView == null) {
-                Log.e(TAG, "DecorView is null, fail to create AutoDecor, " + getPanelId());
-                return;
-            }
-            mAutoDecor = mAutoDecorManager.createAutoDecor(mDecorView, getLayer(), getBounds(),
-                    getPanelId());
-            mAutoDecorManager.attachAutoDecorToDisplay(mAutoDecor, getDisplayId());
+        });
+        if (mDecorPanelController != null) {
+            mDecorPanelController.destroy();
+        }
+        super.destroyInternal();
+    }
 
-            AutoSurfaceTransaction autoSurfaceTransaction = mAutoSurfaceTransactionFactory
-                    .createTransaction(RESET_TRANSACTION + getPanelId());
+    @Override
+    public void resetInternal() {
+        super.resetInternal();
+        // modify the view on the main thread and AutoDecor on the shell main thread
+        getMainExecutor().execute(() -> {
+            // View inflation has to be on main thread.
+            View newDecorView = inflateDecorView();
 
-            PanelState panelState = StateManager.getPanelState(getPanelId());
-            Variant currentVariant = panelState == null ? null : panelState.getCurrentVariant();
+            // AutoDecorManager related call should be on shellMainThread
+            getShellMainExecutor().execute(() -> {
+                if (mAutoDecor != null) {
+                    mAutoDecorManager.removeAutoDecor(mAutoDecor);
+                    mAutoDecor = null;
+                }
 
-            update(autoSurfaceTransaction, currentVariant, /* updateChildren= */ true);
-            autoSurfaceTransaction.apply();
+                mDecorView = newDecorView;
+                if (mDecorView == null) {
+                    Log.e(TAG, "DecorView is null, fail to create AutoDecor, " + getPanelId());
+                    return;
+                }
+
+                Variant currentVariant = mPanelUtils.getCurrentVariant(getPanelId());
+
+                mAutoDecor = mAutoDecorManager.createAutoDecor(mDecorView,
+                        currentVariant != null ? currentVariant.getLayer() : getLayer(),
+                        currentVariant != null ? currentVariant.getBounds() : getBounds(),
+                        getPanelId());
+
+                mAutoDecorManager.attachAutoDecorToDisplay(mAutoDecor, getDisplayId());
+
+                AutoSurfaceTransaction autoSurfaceTransaction = mAutoSurfaceTransactionFactory
+                        .createTransaction(RESET_TRANSACTION + getPanelId());
+
+                update(autoSurfaceTransaction, currentVariant, /* updateChildren= */ true);
+                autoSurfaceTransaction.apply();
+            });
         });
     }
 
     @Override
+    @ExternalMainThread
     public void refreshTheme() {
+        super.refreshTheme();
         if (mDecorPanelController != null) {
             mDecorPanelController.refreshTheme();
         }
@@ -172,31 +222,32 @@ public final class DecorPanel extends BasePanel {
             Log.e(TAG, "AutoSurfaceTransaction cannot be null for DecorPanel updates");
             return;
         }
+        Trace.beginSection(TAG + "#updateInternal");
         super.updateInternal(autoSurfaceTransaction, tx, variant, updateChildren);
-        logIfDebuggable("updateDecorPanelSurface:" + this);
+        logIfDebuggable(() -> "updateDecorPanelSurface:" + this);
         Rect bounds = variant == null ? getBounds() : variant.getBounds();
         autoSurfaceTransaction.setBounds(getAutoDecor(), bounds);
         autoSurfaceTransaction.setVisibility(getAutoDecor(),
                 variant == null ? isVisible() : variant.isVisible());
         autoSurfaceTransaction.setZOrder(getAutoDecor(),
                 variant == null ? getLayer() : variant.getLayer());
-        autoSurfaceTransaction.setCornerRadius(getAutoDecor(),
-                variant == null ? getCornerRadius() : variant.getCornerRadius());
+        Corner radius = variant == null ? getCornerRadius() : variant.getCornerRadius();
+        if (com.android.graphics.surfaceflinger.flags.Flags.setClientDrawnCornerRadii()) {
+            autoSurfaceTransaction.setCornerRadius(getAutoDecor(),
+                    radius.getTopLeftRadius(), radius.getTopRightRadius(),
+                    radius.getBottomLeftRadius(), radius.getBottomRightRadius());
+        } else {
+            // Per-corner radius is not supported, applying a uniform radius to all corners.
+            // Note: we could use any Corner#getRadius*(), as they will be the same.
+            autoSurfaceTransaction.setCornerRadius(getAutoDecor(), radius.getTopLeftRadius());
+        }
         autoSurfaceTransaction.setCrop(getAutoDecor(),
                 new Rect(0, 0, bounds.width(), bounds.height()));
-        //TODO(b/404959846): replace with autoSurfaceTransaction api if available.
-        if (mDecorView != null) {
-            mDecorView.setAlpha(variant == null ? getAlpha() : variant.getAlpha());
-            mDecorView.post(() -> {
-                int vis;
-                if (variant == null) {
-                    vis = isVisible() ? View.VISIBLE : View.GONE;
-                } else {
-                    vis = variant.isVisible() ? View.VISIBLE : View.GONE;
-                }
-                mDecorView.setVisibility(vis);
-            });
-        }
+        autoSurfaceTransaction.setAlpha(getAutoDecor(),
+                variant == null ? getAlpha() : variant.getAlpha());
+        autoSurfaceTransaction.setVisibility(getAutoDecor(),
+                variant == null ? isVisible() : variant.isVisible());
+        Trace.endSection();
     }
 
     @AssistedFactory
@@ -206,12 +257,17 @@ public final class DecorPanel extends BasePanel {
     }
 
     @Override
+    public void dump(@NonNull PrintWriter pw) {
+        pw.print(this);
+        pw.print(mDecorPanelController);
+    }
+
+    @Override
     public String toString() {
         return "DecorPanel{"
                 + "mId='" + getPanelId() + '\''
                 + ", mBounds=" + getBounds()
                 + ", mLayer=" + getLayer()
-                + ", mRole=" + getRole()
                 + ", mIsVisible=" + isVisible()
                 + ", mAlpha=" + getAlpha()
                 + ", mDisplayId=" + getDisplayId()

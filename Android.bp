@@ -13,6 +13,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 //
+
 package {
     default_applicable_licenses: ["Android-Apache-2.0"],
     default_team: "trendy_team_system_experience",
@@ -26,6 +27,28 @@ genrule {
     out: ["com/android/systemui/car/CarSystemUIStatsLog.java"],
 }
 
+// List of files that need to be available in CarSystemUI-core
+// Because they are
+// - related to dagger initialization
+// - depend on dagger components for initialization
+filegroup {
+    name: "CarSystemUI-application-srcs",
+    srcs: [
+        "src/**/*Module.java",
+        "src/**/*Module.kt",
+        "src/com/android/systemui/CarComponentBinder.java",
+        "src/com/android/systemui/CarGlobalRootComponent.java",
+        "src/com/android/systemui/CarSysUIComponent.java",
+        "src/com/android/systemui/CarSysUIDisplaySubcomponent.kt",
+        "src/com/android/systemui/CarSystemUIActivityBinder.java",
+        "src/com/android/systemui/CarSystemUIAppComponentFactory.java",
+        "src/com/android/systemui/CarSystemUIBinder.java",
+        "src/com/android/systemui/CarSystemUIInitializer.java",
+        "src/com/android/systemui/CarSystemUIServiceBinder.java",
+        "src/com/android/systemui/wmshell/CarWMComponent.java",
+    ],
+}
+
 carsystemui_srcs = [
     "src/**/*.java",
     "src/**/*.kt",
@@ -33,17 +56,76 @@ carsystemui_srcs = [
     ":statslog-carsystemui-java-gen",
 ]
 
+carsysui_pods = [
+    // pods go here
+    "CarSystemUI-Debug",
+    "CarSystemUI-Decor",
+    "CarSystemUI-Hvac-Controller",
+    "CarSystemUI-Hvac-UI",
+    "CarSystemUI-Keyguard",
+    "CarSystemUI-Minimized-Controls",
+    "CarSystemUI-Notification",
+    "CarSystemUI-QC-DataSubscription",
+    "CarSystemUI-QC-Footer-Base",
+    "CarSystemUI-QC-Base",
+    "CarSystemUI-QC-Footer-Logout",
+    "CarSystemUI-QC-Footer-ScreenOff",
+    "CarSystemUI-QC-Footer-UserPicker",
+    "CarSystemUI-QC-ProfileSwitcher",
+    "CarSystemUI-ScalableUI-Controller-PanelOverlay",
+    "CarSystemUI-StatusIcon-Base",
+    "CarSystemUI-StatusIcon-Bluetooth",
+    "CarSystemUI-StatusIcon-Location",
+    "CarSystemUI-StatusIcon-MediaVolume",
+    "CarSystemUI-StatusIcon-Mobile",
+    "CarSystemUI-StatusIcon-PhoneCall",
+    "CarSystemUI-StatusIcon-Connectivity",
+    "CarSystemUI-StatusIcon-Temperature",
+    "CarSystemUI-StatusIcon-Wifi",
+    "CarSystemUI-SystemBar-AaosStudioButton",
+    "CarSystemUI-SystemBar-AppGridButton",
+    "CarSystemUI-SystemBar-AssistantButton",
+    "CarSystemUI-SystemBar-Base-Controller",
+    "CarSystemUI-SystemBar-Base-View",
+    "CarSystemUI-SystemBar-ControlCenterButton",
+    "CarSystemUI-SystemBar-DebugPanel",
+    "CarSystemUI-SystemBar-Dock",
+    "CarSystemUI-SystemBar-Extension",
+    "CarSystemUI-SystemBar-HomeButton",
+    "CarSystemUI-SystemBar-NotificationChip",
+    "CarSystemUI-SystemBar-Panel",
+    "CarSystemUI-SystemBar-PassengerHomeButton",
+    "CarSystemUI-SystemBar-PrivacyChip-Base",
+    "CarSystemUI-SystemBar-PrivacyChip-Camera",
+    "CarSystemUI-SystemBar-PrivacyChip-Cast",
+    "CarSystemUI-SystemBar-PrivacyChip-Mic",
+    "CarSystemUI-SystemBar-PrivacyChip-Share",
+    "CarSystemUI-SystemBar-Standard",
+    "CarSystemUI-SystemBar-Split",
+    "CarSystemUI-SystemBar-UserNamePanel",
+    "CarSystemUI-SystemBar-Volume",
+    "CarSystemUI-SystemDialogs",
+    "CarSystemUI-UserPicker",
+    "CarSystemUI-UserSwitcher",
+    "CarSystemUI-Volume",
+    "CarSystemUI-Window",
+]
+
 java_defaults {
     name: "CarSystemUI-core-defaults",
 
     srcs: carsystemui_srcs,
+    exclude_srcs: [
+        ":CarSystemUI-application-srcs",
+    ],
 
     resource_dirs: [
-        "res-keyguard",
         "res",
     ],
 
     static_libs: [
+        "CarSystemUI-FlexibleUI",
+        "dewd-res-core",
         "SystemUI-application",
         "SystemUI-core",
         "CarNotificationLib",
@@ -81,7 +163,6 @@ java_defaults {
         "//frameworks/libs/systemui:animationlib",
         "CarDockLib",
         "androidx.test.rules",
-        "car-data-subscription-lib",
         "Car-WindowManager-Shell",
         "oem-token-lib",
     ],
@@ -91,14 +172,38 @@ java_defaults {
         "token-shared-lib-prebuilt",
     ],
     enforce_uses_libs: false,
-
-    // TODO(b/319708040): re-enable use_resource_processor
-    use_resource_processor: false,
 }
 
 android_library {
     name: "CarSystemUI-core",
 
+    srcs: [
+        ":CarSystemUI-application-srcs",
+    ],
+
+    resource_dirs: [],
+    manifest: "AndroidManifest.xml",
+
+    static_libs: [
+        "CarSystemUI-Shared",
+    ] + carsysui_pods,
+
+    libs: [
+        "android.car",
+    ],
+    enforce_uses_libs: false,
+
+    javacflags: [
+        "-Adagger.fastInit=enabled",
+    ],
+
+    kotlincflags: ["-J-Xmx16384M"],
+
+    plugins: ["dagger2-compiler"],
+}
+
+android_library {
+    name: "CarSystemUI-Shared",
     defaults: [
         "CarSystemUI-core-defaults",
     ],
@@ -107,13 +212,13 @@ android_library {
         "--no-resource-deduping",
     ],
 
-    javacflags: ["-Adagger.fastInit=enabled"],
+    manifest: "AndroidManifest-shared.xml",
 
-    manifest: "AndroidManifest.xml",
+    javacflags: [
+        "-Adagger.fastInit=enabled",
+    ],
 
     plugins: ["dagger2-compiler"],
-    // TODO(b/319708040): re-enable use_resource_processor
-    use_resource_processor: false,
 }
 
 android_app {
@@ -151,11 +256,8 @@ android_app {
         proguard_flags_files: [
             "proguard.flags",
         ],
+        included_proguard_flags_files: [":sysui_proguard_common_and_kotlin"],
     },
-    // TODO(b/301283770): Compiling CarSystemUI should not require -J-Xmx8192M
-    javacflags: [
-        "-J-Xmx8192M",
-    ],
     dxflags: ["--multi-dex"],
 
     aaptflags: [
@@ -171,9 +273,6 @@ android_app {
         "privapp_whitelist_com.android.systemui",
         "allowed_privapp_com.android.carsystemui",
     ],
-
-    // TODO(b/319708040): re-enable use_resource_processor
-    use_resource_processor: false,
 }
 
 // Begin daggervis
@@ -202,6 +301,11 @@ android_library {
     defaults: [
         "CarSystemUI-core-defaults",
     ],
+    srcs: [
+        ":CarSystemUI-application-srcs",
+    ],
+    manifest: "AndroidManifest-shared.xml",
+    static_libs: carsysui_pods,
     plugins: [
         "car-systemui-binding-graph-plugin",
         "dagger2-compiler",
@@ -215,10 +319,10 @@ android_library {
     manifest: "tests/AndroidManifest-base.xml",
     resource_dirs: [
         "tests/res",
-        "res-keyguard",
         "res",
     ],
     static_libs: [
+        "CarSystemUI-Shared",
         "SystemUI-tests-base",
         "CarNotificationLib",
         "android.car.test.utils",
@@ -233,35 +337,27 @@ android_library {
         "com_android_systemui_car_flags_lib",
         "com_android_car_scalableui_flags_lib",
         "CarDockLib",
-        "car-data-subscription-lib",
         "testng",
         "//external/kotlinc:kotlin-annotations",
         "Car-WindowManager-Shell",
         "oem-token-lib",
-    ],
+    ] + carsysui_pods,
 
     libs: [
         "token-shared-lib-prebuilt",
     ],
     enforce_uses_libs: false,
-
 }
 
 android_library {
     name: "CarSystemUI-tests",
-    manifest: "tests/AndroidManifest-base.xml",
-    additional_manifests: ["tests/AndroidManifest.xml"],
+    manifest: "tests/AndroidManifest-tests.xml",
     srcs: [
         "tests/src/**/*.java",
         "tests/src/**/*.kt",
         ":CarSystemUI-tests-multivalent",
-        "src/**/*.java",
-        "src/**/*.kt",
-        "src/**/I*.aidl",
-        ":statslog-carsystemui-java-gen",
+        ":CarSystemUI-application-srcs",
     ],
-
-    kotlin_lang_version: "1.9",
 
     static_libs: [
         "SystemUI-tests",
@@ -292,8 +388,6 @@ android_library {
     errorprone: {
         enabled: false,
     },
-    // TODO(b/319708040): re-enable use_resource_processor
-    use_resource_processor: false,
 }
 
 android_app {
@@ -305,13 +399,8 @@ android_app {
     ],
     manifest: "tests/AndroidManifest-base.xml",
 
-    srcs: [
-        "src/**/*.java",
-        "src/**/*.kt",
-        "src/**/I*.aidl",
-    ],
     static_libs: [
-        "//frameworks/libs/systemui:compilelib",
+        "//frameworks/libs/systemui:SystemUI-compile-constants",
         "CarSystemUI-tests-base",
         "androidx.compose.runtime_runtime",
         "CarSystemUI-core",
@@ -338,23 +427,21 @@ android_app {
         shrink_resources: false,
         optimized_shrink_resources: false,
         proguard_flags_files: ["proguard.flags"],
+        included_proguard_flags_files: [":sysui_proguard_common_and_kotlin"],
     },
 
     plugins: ["dagger2-compiler"],
-
-    // TODO(b/319708040): re-enable use_resource_processor
-    use_resource_processor: false,
 }
 
 android_robolectric_test {
     name: "CarSystemUIRoboTests",
     srcs: [
         ":SystemUI-robotest-utils",
-        ":SystemUI-tests-utils",
         ":CarSystemUI-tests-multivalent",
     ],
     static_libs: [
         "RoboTestLibraries",
+        "SystemUI_test_fixtures",
     ],
     libs: [
         "android.car",
@@ -378,18 +465,19 @@ android_robolectric_test {
 android_ravenwood_test {
     name: "CarSystemUIRavenTests",
     srcs: [
-        ":SystemUI-tests-utils",
         ":CarSystemUI-tests-multivalent",
-        ":CarSystemUIRobo-stub{.aapt.srcjar}",
     ],
     static_libs: [
         "CarSystemUI-core",
         "CarSystemUI-tests-base",
+        "CarSystemUIRobo-stub",
+        "androidx.compose.ui_ui-test-junit4",
         "androidx.test.uiautomator_uiautomator",
         "androidx.core_core-animation-testing",
         "androidx.test.ext.junit",
         "kosmos",
         "mockito-kotlin-nodeps",
+        "SystemUI_test_fixtures",
     ],
     libs: [
         "android.car",
@@ -411,6 +499,14 @@ filegroup {
     srcs: [
         "multivalentTests/src/**/*.kt",
         "multivalentTests/src/**/*.java",
-        "tests/utils/src/com/android/systemui/*.java",
+        "tests/utils/src/com/**/*.java",
+    ],
+}
+
+filegroup {
+    name: "CarSystemUI-proguard-deps",
+    srcs: [
+        "proguard.flags",
+        ":sysui_proguard_common_and_kotlin",
     ],
 }

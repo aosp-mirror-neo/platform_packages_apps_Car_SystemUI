@@ -53,17 +53,6 @@
          CarHeadsUpNotificationBottomAnimationHelper. -->
     <bool name="config_showHeadsUpNotificationOnBottom">true</bool>
 
-    <!-- Determines which system bar to use for display compat toolbar. -->
-    <!-- 0 disabled -->
-    <!-- 1 left -->
-    <!-- 2 right -->
-    <integer name="config_showDisplayCompatToolbarOnSystemBar">0</integer>
-
-    <!-- Determines the orientation of the status icon. -->
-    <!-- 0 horizontal. -->
-    <!-- 1 vertical -->
-    <integer name="config_statusIconLayoutOrientation">1</integer>
-
     <string name="config_notificationPanelViewMediator" translatable="false">
         com.android.systemui.car.notification.NotificationPanelViewMediator</string>
 

@@ -26,3 +26,28 @@ PRODUCT_PACKAGES += \
     CarSystemUIRightRRO \
     CarSystemUIStatusBarTranslucent \
     CarSystemUINavBarTranslucent
+
+# DEWD samples
+PRODUCT_PACKAGES += \
+    DewdLandAospRRO \
+    DewdPortAospRRO \
+    DewdDynamicAospRRO \
+    DewdSplitAospRRO \
+    DewdSplitTwoWayAospRRO \
+    MinimizedControlsDynamicRRO \
+
+# Reference sample RROs
+PRODUCT_PACKAGES += \
+    CarReferenceLargePortRRO \
+    CarReferenceLargeLandRRO \
+    CarReferenceSmallLandRRO \
+    CarReferenceDynamicRRO
+
+ifeq ($(RELEASE_CAR_SYS_EXP_PRISM_V1),true)
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.boot.car.dewd.config=maindynamic
+else
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.boot.car.dewd.config=dynamic
+endif
+

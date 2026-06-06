@@ -15,6 +15,8 @@
  */
 package com.android.systemui.car.wm.scalableui.view;
 
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_TAG;
+
 import android.util.Log;
 import android.view.View;
 
@@ -25,29 +27,31 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.DecorPanelController;
 
 import java.util.Map;
+import java.util.function.Supplier;
 
 import javax.inject.Provider;
 
 public abstract class DecorPanelControllerBase implements DecorPanelController {
     private static final String TAG = DecorPanelControllerBase.class.getSimpleName();
     private static final boolean DEBUG = true;
-    @Nullable
     private final Provider<View> mViewProvider;
+    protected final String mPanelId;
     @Nullable
     private View mView;
     protected final PanelControllerMetadata mMetadata;
 
-    protected DecorPanelControllerBase(PanelControllerMetadata metadata,
+    protected DecorPanelControllerBase(@NonNull String panelId, PanelControllerMetadata metadata,
             Map<Class<?>, Provider<View>> decorPanelViewMap) {
+        mPanelId = panelId;
         mMetadata = metadata;
-        String viewName = metadata.getStringConfiguration(PanelControllerMetadata.VIEW_TAG);
+        String viewName = metadata.getStringConfiguration(VIEW_TAG);
         if (viewName == null) {
             throw new RuntimeException("ViewName must be set " + metadata);
         }
         mViewProvider = getViewProvider(decorPanelViewMap, viewName);
     }
 
-    @Nullable
+    @NonNull
     private Provider<View> getViewProvider(Map<Class<?>, Provider<View>> decorPanelViewMap,
             @NonNull String viewName) {
         try {
@@ -55,26 +59,36 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
             return decorPanelViewMap.get(clazz);
         } catch (ClassNotFoundException e) {
             // Handle the case where the class is not found
-            Log.e(TAG, "Class not found: " + viewName, e);
+            Log.e(TAG, "Unable to create DecorPanelView: " + viewName);
+            throw new IllegalArgumentException(
+                    "View Provider could not be found for view " + viewName, e);
         }
-        Log.e(TAG, "Unable to create DecorPanelView: " + viewName);
-        return null;
     }
 
-    @Nullable
-    private View initView() {
-        if (mViewProvider != null) {
-            return mViewProvider.get();
-        }
-
-        return null;
+    @NonNull
+    protected View initView() {
+        View view = mViewProvider.get();
+        logIfDebuggable(() -> "Get View " + view + ", with panel provider " + mViewProvider);
+        return view;
     }
 
     @Override
-    @Nullable
+    public String toString() {
+        return mMetadata.toString();
+    }
+
+    @Override
+    @NonNull
     public View getView() {
         mView = mView == null ? initView() : mView;
+        logIfDebuggable(() -> "getView =" + mView);
         return mView;
+    }
+
+    @Override
+    public void destroy() {
+        mView = null;
+        logIfDebuggable(() -> mPanelId + ", getView =" + mView);
     }
 
     @Override
@@ -82,9 +96,9 @@ public abstract class DecorPanelControllerBase implements DecorPanelController {
         mView = initView();
     }
 
-    protected static void logIfDebuggable(String msg) {
+    protected void logIfDebuggable(Supplier<String> msg) {
         if (DEBUG) {
-            Log.d(TAG, msg);
+            Log.d(TAG, mPanelId + ", " + msg.get());
         }
     }
 }

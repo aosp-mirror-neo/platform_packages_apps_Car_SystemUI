@@ -28,9 +28,14 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
+import com.android.car.scalableui.manager.StateManager;
+import com.android.car.scalableui.model.Event;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.PanelState;
+import com.android.car.scalableui.model.Transition;
+import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.PanelPool;
-import com.android.systemui.car.users.CarSystemUIUserUtil;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.util.HashSet;
@@ -47,11 +52,13 @@ import javax.inject.Inject;
 public class PanelUtils {
     private static final String TAG = PanelUtils.class.getSimpleName();
     private final Context mContext;
+    private final CarMUMDUserUtil mMUMDUserUtil;
     private final UserManager mUserManager;
 
     @Inject
-    public PanelUtils(Context context) {
+    public PanelUtils(Context context, CarMUMDUserUtil mumdUserUtil) {
         mContext = context;
+        mMUMDUserUtil = mumdUserUtil;
         mUserManager = mContext.getSystemService(UserManager.class);
     }
 
@@ -90,22 +97,34 @@ public class PanelUtils {
     }
 
     /**
-     * Retrieves a {@link BasePanel} that satisfies the given {@link Predicate}.
+     * Retrieves a {@link SysUIPanel} that satisfies the given {@link Predicate}.
      *
-     * @param predicate The predicate to test against potential {@link BasePanel} instances.
-     * @return The matching {@link BasePanel}, or null if none is found.
+     * @param predicate The predicate to test against potential {@link SysUIPanel} instances.
+     * @return The matching {@link SysUIPanel}, or null if none is found.
      */
     @Nullable
-    public BasePanel getBasePanel(Predicate<BasePanel> predicate) {
-        return (BasePanel) PanelPool.getInstance().getPanel(
-                p -> (p instanceof BasePanel basePanel) && predicate.test(basePanel));
+    public SysUIPanel getSysUiPanel(Predicate<SysUIPanel> predicate) {
+        return (SysUIPanel) PanelPool.getInstance().getPanel(
+                p -> (p instanceof SysUIPanel sysUiPanel) && predicate.test(sysUiPanel));
+    }
+
+    /**
+     * Retrieve the current variant set on the PanelState for a particular panel id.
+     */
+    @Nullable
+    public Variant getCurrentVariant(String panelId) {
+        PanelState panelState = StateManager.getPanelState(panelId);
+        if (panelState == null) {
+            return null;
+        }
+        return panelState.getCurrentVariant();
     }
 
     /**
      * Checks if the user is unlocked.
      */
     public boolean isUserUnlocked() {
-        int userId = CarSystemUIUserUtil.isSecondaryMUMDSystemUI()
+        int userId = mMUMDUserUtil.isSecondaryMUMDSystemUI()
                 ? mContext.getUserId()
                 : ActivityManager.getCurrentUser();
 
@@ -216,8 +235,7 @@ public class PanelUtils {
             // User may not be unlocked when parsing package info - use MATCH_DIRECT_BOOT_AWARE
             // and MATCH_DIRECT_BOOT_UNAWARE to retrieve activities regardless of user state.
             PackageInfo packageInfo = pm.getPackageInfoAsUser(packageName,
-                    PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DIRECT_BOOT_AWARE
-                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE,
+                    PackageManager.GET_ACTIVITIES | PackageManager.MATCH_ALL,
                     ActivityManager.getCurrentUser());
             if (packageInfo != null && packageInfo.activities != null) {
                 for (ActivityInfo ai : packageInfo.activities) {
@@ -228,5 +246,19 @@ public class PanelUtils {
             Log.e(TAG, "Fail to find package Info for " + packageName + ", e=" + e);
         }
         return set;
+    }
+
+    /**
+     * Retrieves the {@link Transition} for a given {@link Event} applied to a specific panelId
+     * without triggering any changes to the state.
+     */
+    @Nullable
+    public Transition peekPanelTransitionForEvent(@NonNull Event event, @NonNull String panelId) {
+        PanelState state = StateManager.getPanelState(panelId);
+        if (state == null) {
+            Log.e(TAG, "panel state is null");
+            return null;
+        }
+        return state.getTransition(event);
     }
 }

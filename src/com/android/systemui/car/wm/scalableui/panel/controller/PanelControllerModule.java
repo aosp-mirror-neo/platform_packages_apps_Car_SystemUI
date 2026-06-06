@@ -21,10 +21,14 @@ import android.view.View;
 
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.TaskPanelController;
-import com.android.systemui.car.wm.scalableui.view.GripBar;
+import com.android.systemui.car.minimizedcontrols.MinimizedControlsPanelModule;
+import com.android.systemui.car.wm.scalableui.view.AppStyledViewController;
+import com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim;
 import com.android.systemui.car.wm.scalableui.view.GripBarViewController;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlay;
-import com.android.systemui.car.wm.scalableui.view.PanelOverlayController;
+import com.android.systemui.car.wm.scalableui.view.HorizontalGripBar;
+import com.android.systemui.car.wm.scalableui.view.ReferenceGripBar;
+import com.android.systemui.car.wm.scalableui.view.VerticalGripBar;
+import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayModule;
 
 import dagger.Binds;
 import dagger.Module;
@@ -35,7 +39,7 @@ import dagger.multibindings.IntoMap;
 /**
  * Module to inject instance related to panel controllers.
  */
-@Module
+@Module(includes = { MinimizedControlsPanelModule.class, PanelOverlayModule.class })
 public abstract class PanelControllerModule {
     /** Binds MapsPanelController.Factory. */
     @Binds
@@ -51,35 +55,68 @@ public abstract class PanelControllerModule {
     public abstract TaskPanelController.Factory bindsBaseTaskPanelControllerFactory(
             BaseTaskPanelController.Factory factory);
 
+    /** Binds SetupPanelController.Factory. */
+    @Binds
+    @IntoMap
+    @ClassKey(SetupPanelController.class)
+    public abstract TaskPanelController.Factory bindsSetupPanelControllerFactory(
+            SetupPanelController.Factory factory);
+
     /** Binds GripBarViewController.Factory. */
     @Binds
     @IntoMap
     @ClassKey(GripBarViewController.class)
-    public abstract DecorPanelController.Factory bindGripBarControllerFactory(
+    public abstract DecorPanelController.Factory<?> bindGripBarControllerFactory(
             GripBarViewController.Factory factory);
 
-    /** Binds PanelOverlayController.Factory. */
+    /** Binds AppStyledViewController.Factory. */
     @Binds
     @IntoMap
-    @ClassKey(PanelOverlayController.class)
-    public abstract DecorPanelController.Factory bindPanelOverlayControllerFactory(
-            PanelOverlayController.Factory factory);
+    @ClassKey(AppStyledViewController.class)
+    public abstract DecorPanelController.Factory<?> bindAppStyledViewControllerFactory(
+            AppStyledViewController.Factory factory);
 
-    /** Binds {@link GripBar} as a decor panel view. */
+    /** Binds TaskToolBarController.Factory. */
+    @Binds
+    @IntoMap
+    @ClassKey(CompatibilityToolbarController.class)
+    public abstract TaskToolbarController.Factory bindTCompatibilityToolBarControllerFactory(
+            CompatibilityToolbarController.Factory factory
+    );
+
+    /** Binds {@link HorizontalGripBar} as a decor panel view. */
     @Provides
     @IntoMap
-    @ClassKey(GripBar.class)
+    @ClassKey(HorizontalGripBar.class)
     @DecorPanelViewMap
-    static View bindGripBarView(Context context) {
-        return new GripBar(context);
+    static View bindHorizontalGripBarView(Context context) {
+        return new HorizontalGripBar(context);
     }
 
-    /** Binds {@link PanelOverlay} as a decor panel view. */
+    /** Binds {@link VerticalGripBar} as a decor panel view. */
     @Provides
     @IntoMap
-    @ClassKey(PanelOverlay.class)
+    @ClassKey(VerticalGripBar.class)
     @DecorPanelViewMap
-    static View bindPanelOverlayView(Context context) {
-        return new PanelOverlay(context);
+    static View bindVerticalGripBarView(Context context) {
+        return new VerticalGripBar(context);
+    }
+
+    /** Binds {@link ReferenceGripBar} as a decor panel view. */
+    @Provides
+    @IntoMap
+    @ClassKey(ReferenceGripBar.class)
+    @DecorPanelViewMap
+    static View bindReferenceGripBarView(Context context) {
+        return new ReferenceGripBar(context);
+    }
+
+    /** Binds {@link AppStyledViewScrim} as a decor panel view. */
+    @Provides
+    @IntoMap
+    @ClassKey(AppStyledViewScrim.class)
+    @DecorPanelViewMap
+    static View bindAppStyledScrimView(Context context) {
+        return new AppStyledViewScrim(context);
     }
 }

@@ -2,13 +2,6 @@ package: "com.android.systemui.car"
 container: "system_ext"
 
 flag {
-    name: "config_aware_systemui"
-    namespace: "car_sys_exp"
-    description: "Flag to make car system ui react to runtime resource overlay change at the runtime."
-    bug: "304293383"
-}
-
-flag {
     name: "config_app_blocking_activities"
     namespace: "car_sys_exp"
     description: "Flag controlling the launch of app specific driving optimized blocking activities"
@@ -30,13 +23,6 @@ flag {
 }
 
 flag {
-    name: "daview_based_windowing"
-    namespace: "car_framework"
-    description: "Flag controlling the use of DaView and DaViewTransitions to implement windowing structure"
-    bug: "348502619"
-}
-
-flag {
     name: "show_qc_sound_panel"
     namespace: "car_sys_exp"
     description: "Flag that shows the quick controls panel for sound."
@@ -45,6 +31,13 @@ flag {
 
 flag {
     name: "display_compatibility_v2"
+    namespace: "car_sys_exp"
+    description: "This flag controls v2 development to enable display compatibility feature."
+    bug: "364382110"
+}
+
+flag {
+    name: "display_compat_v2"
     namespace: "car_sys_exp"
     description: "This flag controls v2 development to enable display compatibility feature."
     bug: "364382110"
@@ -62,13 +55,6 @@ flag {
     namespace: "car_sys_exp"
     description: "This flag controls the development to enable scalable UI feature."
     bug: "382109339"
-}
-
-flag {
-    name: "auto_task_stack_windowing"
-    namespace: "car_framework"
-    description: "Flag to enable the AutoTaskStackController in WmShell."
-    bug: "384082238"
 }
 
 flag {
@@ -99,3 +85,37 @@ flag {
     bug: "423995605"
 }
 
+flag {
+    name: "scalable_ui_no_suw_home"
+    namespace: "car_sys_exp"
+    description: "This flag controls removing SUW as the home activity and launching through alternative means."
+    bug: "435347522"
+}
+
+flag {
+    name: "scalable_ui_minimized_controls"
+    namespace: "car_sys_exp"
+    description: "This flag controls enabling minimized controls"
+    bug: "465164732"
+}
+
+flag {
+    name: "promoted_notifications"
+    namespace: "car_sys_exp"
+    description: "This flag controls enabling special handling of promoted notifications"
+    bug: "478878478"
+}
+
+flag {
+    name: "scalable_ui_data_pipeline"
+    namespace: "car_sys_exp"
+    description: "This flag controls the refactored data pipeline of ScalableUI architecture decoupling view logic and threading between SysUI from WMShell."
+    bug: "513007325"
+}
+
+flag {
+    name: "magic_cue"
+    namespace: "car_sys_exp"
+    description: "This flag controls enabling the MagicCue feature in Car Notification and Car System UI."
+    bug: "519762458"
+}

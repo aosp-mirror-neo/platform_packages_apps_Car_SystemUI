@@ -16,8 +16,9 @@
 
 package com.android.systemui.car.wm.taskview;
 
-import static android.car.feature.Flags.taskViewTaskReordering;
+import static android.view.WindowManager.TRANSIT_CHANGE;
 import static android.view.WindowManager.TRANSIT_TO_FRONT;
+import static android.window.TransitionInfo.FLAG_MOVED_TO_TOP;
 
 import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
@@ -94,8 +95,7 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
         WindowContainerTransaction wct = null;
         // TODO(b/333923667): Plumb some API and get the host activity from CarSystemUiProxyImpl
         //  on a per taskview basis and remove the ACTIVITY_TYPE_HOME check.
-        if (isHome(request.getTriggerTask())
-                && TransitionUtil.isOpeningType(request.getType())) {
+        if (isHomeComingToTop(request.getTriggerTask(), request.getType(), request.getFlags())) {
             wct = reorderEmbeddedTasksToTop(
                     request.getTriggerTask().displayId, /* includeOtherTasksAboveHome= */false);
             mLastReorderedTransitionInHandleRequest = transition;
@@ -104,8 +104,7 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
         // TODO(b/333923667): Think of moving this to CarUiPortraitSystemUI instead.
         if (mContext.getPackageManager().hasSystemFeature(
                 PackageManager.FEATURE_CAR_SPLITSCREEN_MULTITASKING)) {
-            if (isHome(request.getTriggerTask())
-                    && TransitionUtil.isOpeningType(request.getType())
+            if (isHomeComingToTop(request.getTriggerTask(), request.getType(), request.getFlags())
                     && isInFullScreenMode(request.getTriggerTask())) {
                 Slog.e(TAG, "A non-home task (" + request.getTriggerTask().taskId + ") "
                         + "shouldn't appear in fullscreen mode on automotive split-screen.");
@@ -114,6 +113,20 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
             }
         }
         return wct;
+    }
+
+    /**
+     * Returns {@code true} if the transition is an opening type or a change that moves the home
+     * activity to the top.
+     * <p>Note that a {@link android.view.WindowManager#TRANSIT_CHANGE} and
+     * {@link TransitionInfo#FLAG_MOVED_TO_TOP} is sent when an activity is on top but a transition
+     * is sent again to bring it to the top.
+     */
+    private static boolean isHomeComingToTop(ActivityManager.RunningTaskInfo taskInfo, int type,
+            int flags) {
+        return isHome(taskInfo)
+                && (TransitionUtil.isOpeningType(type)
+                || (type == TRANSIT_CHANGE && (flags & FLAG_MOVED_TO_TOP) != 0));
     }
 
     private static boolean isHome(ActivityManager.RunningTaskInfo taskInfo) {
@@ -142,6 +155,12 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
                 Slog.d(TAG, "Adding transition work to bring the embedded " + task.topActivity
                         + " to top");
             }
+            // Enforce multi window windowing mode for the task view task. This is required because
+            // a task view task can be launched in fullscreen mode and may not be in multi window
+            // mode. This can happen when the task is launched from a source activity which is in
+            // fullscreen mode. This source activity windowing mode is then inherited by the task
+            // view task.
+            wct.setWindowingMode(task.token, WindowConfiguration.WINDOWING_MODE_MULTI_WINDOW);
             wct.reorder(task.token, /* onTop= */true);
             reorderedEmbeddedTasks = true;
         }
@@ -185,12 +204,6 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
             @NonNull SurfaceControl.Transaction startTransaction,
             @NonNull SurfaceControl.Transaction finishTransaction,
             @NonNull Transitions.TransitionFinishCallback finishCallback) {
-        if (!taskViewTaskReordering()) {
-            if (DBG) {
-                Slog.d(TAG, "Not implementing task view task reordering, as flag is disabled");
-            }
-            return false;
-        }
         if (mLastReorderedTransitionInHandleRequest != transition) {
             // This is to handle the case where when some activity on top of home goes away by
             // pressing back, a handleRequest is not sent for the home due to which the home
@@ -199,8 +212,8 @@ public final class RemoteCarTaskViewTransitions implements Transitions.Transitio
             // be sent out for each home activity if the TransitionInfo.Change contains multiple
             // home activities.
             for (TransitionInfo.Change chg : info.getChanges()) {
-                if (chg.getTaskInfo() != null && isHome(chg.getTaskInfo())
-                        && TransitionUtil.isOpeningType(chg.getMode())) {
+                if (chg.getTaskInfo() != null
+                        && isHomeComingToTop(chg.getTaskInfo(), chg.getMode(), chg.getFlags())) {
                     WindowContainerTransaction wct = reorderEmbeddedTasksToTop(
                             chg.getEndDisplayId(), /* includeOtherTasksAboveHome= */true);
                     if (wct != null) {

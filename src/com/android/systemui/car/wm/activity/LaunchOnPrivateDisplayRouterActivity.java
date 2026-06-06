@@ -24,7 +24,7 @@ import android.util.Log;
 import android.util.Slog;
 
 import com.android.internal.annotations.VisibleForTesting;
-import com.android.systemui.R;
+import com.android.systemui.car.shared.R;
 
 /**
  * Router activity used to launch the intended activity on the desired private display.
@@ -41,6 +41,9 @@ public class LaunchOnPrivateDisplayRouterActivity extends Activity {
     @VisibleForTesting
     static final String LAUNCH_ACTIVITY_DISPLAY_ID =
             NAMESPACE_KEY + ".launch_activity_display_id";
+    @VisibleForTesting
+    static final String LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH =
+            NAMESPACE_KEY + ".launch_container_for_redirected_launch";
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -49,21 +52,25 @@ public class LaunchOnPrivateDisplayRouterActivity extends Activity {
 
         Intent launchIntent = getIntent();
         if (launchIntent != null && launchIntent.hasExtra(LAUNCH_ACTIVITY)) {
-            int launchDisplayId = launchIntent.getExtras().getInt(LAUNCH_ACTIVITY_DISPLAY_ID);
             Intent appIntent = (Intent) launchIntent.getExtras().get(LAUNCH_ACTIVITY);
+            String containerName = launchIntent.getStringExtra(
+                LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH);
+
+            // Forward the container name to the app intent for LaunchParamsModifier
+            appIntent.putExtra(LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH, containerName);
+
             Bundle options;
             if (launchIntent.hasExtra(LAUNCH_ACTIVITY_OPTIONS)) {
                 options = launchIntent.getBundleExtra(LAUNCH_ACTIVITY_OPTIONS);
             } else {
                 options = ActivityOptions.makeBasic().toBundle();
             }
-            ActivityOptions activityOptions = ActivityOptions.fromBundle(options);
-            activityOptions.setLaunchDisplayId(launchDisplayId);
+
             appIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             if (DBG) {
-                Slog.d(TAG, "launchDisplayId: " + launchDisplayId + ", appIntent: " + appIntent);
+                Slog.d(TAG, "containerName: " + containerName + ", appIntent: " + appIntent);
             }
-            startActivity(appIntent, activityOptions.toBundle());
+            startActivity(appIntent, options);
         } else {
             Slog.e(TAG, "failed to dispatch intent " + getIntent()
                     + " since key for launching on the private display does not exist.");

@@ -17,14 +17,15 @@
 package com.android.systemui.car.wm;
 
 import static com.android.systemui.car.Flags.displayCompatibilityAutoDecorSafeRegion;
-import static com.android.systemui.car.users.CarSystemUIUserUtil.isSecondaryMUMDSystemUI;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.os.UserManager;
 import android.util.SparseArray;
 import android.window.DisplayAreaInfo;
 
-import com.android.systemui.R;
+import com.android.systemui.car.shared.R;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.automotive.AutoCaptionController;
@@ -38,7 +39,7 @@ import com.android.wm.shell.common.DisplayController;
 public class AutoCaptionPerDisplayInitializer implements
         DisplayController.OnDisplaysChangedListener {
     private final AutoCaptionController mAutoCaptionController;
-    private final AutoCaptionBarViewFactoryImpl mAutoCaptionBarViewFactoryImpl;
+    private final AutoCaptionBarViewControllerImpl mAutoCaptionBarViewControllerImpl;
     private final boolean mEnableSafeAreaAndToolbarPerDisplay;
     private final Rect mSafeRegion;
     private final Rect mCaptionRegion;
@@ -46,6 +47,7 @@ public class AutoCaptionPerDisplayInitializer implements
     private final SparseArray<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener>
             mDisplayIdToListenerMap = new SparseArray<>();
     private final AutoLayoutManager mAutoLayoutManager;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
 
     public AutoCaptionPerDisplayInitializer(
             Context context,
@@ -53,12 +55,16 @@ public class AutoCaptionPerDisplayInitializer implements
             AutoCaptionController autoCaptionController,
             DisplayController displayController,
             RootTaskDisplayAreaOrganizer rootTaskDisplayAreaOrganizer,
-            AutoLayoutManager autoLayoutManager) {
+            AutoLayoutManager autoLayoutManager,
+            CarMUMDUserUtil carMUMDUserUtil) {
         mAutoCaptionController = autoCaptionController;
-        mAutoCaptionBarViewFactoryImpl =
-                new AutoCaptionBarViewFactoryImpl(context, shellTaskOrganizer);
+        mAutoCaptionBarViewControllerImpl =
+                new AutoCaptionBarViewControllerImpl(context, shellTaskOrganizer);
+        mCarMUMDUserUtil = carMUMDUserUtil;
+        // TODO(b/443340830): enable safe region for mumd
         mEnableSafeAreaAndToolbarPerDisplay = context.getResources().getBoolean(
-                R.bool.config_enableSafeAreaAndToolbarPerDisplay);
+                R.bool.config_enableSafeAreaAndToolbarPerDisplay)
+                && !UserManager.isVisibleBackgroundUsersEnabled();
         mSafeRegion = new Rect(
                 context.getResources().getDimensionPixelSize(R.dimen.safe_region_left),
                 context.getResources().getDimensionPixelSize(R.dimen.safe_region_top),
@@ -76,7 +82,7 @@ public class AutoCaptionPerDisplayInitializer implements
         if (!displayCompatibilityAutoDecorSafeRegion() || !mEnableSafeAreaAndToolbarPerDisplay) {
             return;
         }
-        if (!isSecondaryMUMDSystemUI()) {
+        if (!mCarMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             displayController.addDisplayWindowListener(this);
         }
     }
@@ -119,7 +125,7 @@ public class AutoCaptionPerDisplayInitializer implements
             mAutoLayoutManager.setOrUpdateSafeRegion(displayAreaInfo.displayId, mSafeRegion);
             mAutoCaptionController.setCaptionRegion(displayAreaInfo.displayId,
                     mCaptionRegion,
-                    mAutoCaptionBarViewFactoryImpl
+                    mAutoCaptionBarViewControllerImpl
             );
         }
     }

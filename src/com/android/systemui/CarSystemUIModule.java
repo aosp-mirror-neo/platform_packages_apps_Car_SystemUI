@@ -21,25 +21,30 @@ import static com.android.systemui.Dependency.LEAK_REPORT_EMAIL_NAME;
 
 import android.content.Context;
 import android.hardware.SensorPrivacyManager;
+import android.view.InsetsFrameProvider;
 import android.window.DisplayAreaOrganizer;
 
 import com.android.car.datasubscription.DataSubscriptionMessageCreator;
 import com.android.keyguard.KeyguardViewController;
-import com.android.keyguard.dagger.KeyguardDisplayModule;
 import com.android.systemui.accessibility.AccessibilityModule;
 import com.android.systemui.accessibility.data.repository.AccessibilityRepositoryModule;
 import com.android.systemui.biometrics.dagger.BiometricsModule;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarDeviceProvisionedControllerImpl;
 import com.android.systemui.car.decor.CarPolicyModule;
+import com.android.systemui.car.decor.CarPrivacyChipBarType;
 import com.android.systemui.car.decor.CarPrivacyChipDecorProviderFactory;
 import com.android.systemui.car.decor.CarPrivacyChipViewController;
 import com.android.systemui.car.displayconfig.ExternalDisplayController;
-import com.android.systemui.car.drivemode.DriveModeModule;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.hvac.HvacControllerModule;
+import com.android.systemui.car.hvac.HvacUiModule;
 import com.android.systemui.car.keyguard.CarKeyguardViewController;
+import com.android.systemui.car.notification.NotificationModule;
 import com.android.systemui.car.notification.NotificationShadeWindowControllerImpl;
+import com.android.systemui.car.shared.R;
 import com.android.systemui.car.statusbar.DozeServiceHost;
+import com.android.systemui.car.systembar.base.SystemBarConfigs;
 import com.android.systemui.car.users.CarMultiUserUtilsModule;
 import com.android.systemui.car.volume.CarVolumeModule;
 import com.android.systemui.car.wm.activity.window.ActivityWindowModule;
@@ -53,6 +58,7 @@ import com.android.systemui.dock.DockManager;
 import com.android.systemui.dock.DockManagerImpl;
 import com.android.systemui.doze.DozeHost;
 import com.android.systemui.dreams.suppression.dagger.NoOpActivityRecognitionModule;
+import com.android.systemui.inputmethod.ImeSwitcherMenuModule;
 import com.android.systemui.lowlight.dagger.NoopAmbientLightModeMonitorModule;
 import com.android.systemui.media.muteawait.MediaMuteAwaitConnectionCli;
 import com.android.systemui.media.nearby.NearbyMediaDevicesManager;
@@ -69,7 +75,6 @@ import com.android.systemui.recents.RecentsImplementation;
 import com.android.systemui.recents.RecentsModule;
 import com.android.systemui.screenshot.ReferenceScreenshotModule;
 import com.android.systemui.settings.UserTracker;
-import com.android.systemui.settings.brightness.dagger.BrightnessSliderModule;
 import com.android.systemui.shade.ShadeEmptyImplModule;
 import com.android.systemui.statusbar.CommandQueue;
 import com.android.systemui.statusbar.NotificationLockscreenUserManager;
@@ -82,6 +87,8 @@ import com.android.systemui.statusbar.policy.IndividualSensorPrivacyController;
 import com.android.systemui.statusbar.policy.IndividualSensorPrivacyControllerImpl;
 import com.android.systemui.statusbar.policy.SensorPrivacyController;
 import com.android.systemui.statusbar.policy.SensorPrivacyControllerImpl;
+import com.android.systemui.statusbar.policy.dagger.SmartRepliesInflationModule;
+import com.android.systemui.statusbar.quickactions.av.data.QuickActionsAvDataModule;
 import com.android.systemui.unfold.SysUIUnfoldStartableModule;
 import com.android.systemui.wallpapers.dagger.NoopWallpaperModule;
 import com.android.systemui.window.dagger.WindowRootViewBlurNotSupportedModule;
@@ -102,15 +109,15 @@ import javax.inject.Provider;
                 AccessibilityRepositoryModule.class,
                 ActivityWindowModule.class,
                 BiometricsModule.class,
-                BrightnessSliderModule.class,
                 CarMultiUserUtilsModule.class,
                 CarPolicyModule.class,
                 CarVolumeModule.class,
+                ImeSwitcherMenuModule.class,
                 ExternalDisplayController.StartableModule.class,
-                DriveModeModule.class,
                 GestureModule.class,
                 HeadsUpEmptyImplModule.class,
-                KeyguardDisplayModule.class,
+                HvacControllerModule.class,
+                HvacUiModule.class,
                 MediaMuteAwaitConnectionCli.StartableModule.class,
                 NearbyMediaDevicesManager.StartableModule.class,
                 NoOpActivityRecognitionModule.class,
@@ -118,20 +125,27 @@ import javax.inject.Provider;
                 NoopPosturingModule.class,
                 NoopAmbientLightModeMonitorModule.class,
                 NoopWallpaperModule.class,
+                NotificationModule.class,
                 PowerModule.class,
                 QSModule.class,
                 RecentsModule.class,
                 ReferenceScreenshotModule.class,
                 ScreenDecorationsModule.class,
                 ShadeEmptyImplModule.class,
+                SmartRepliesInflationModule.class,
                 SysUIUnfoldStartableModule.class,
-                WindowRootViewBlurNotSupportedModule.class
+                WindowRootViewBlurNotSupportedModule.class,
+                QuickActionsAvDataModule.class
         },
         subcomponents = {
-                SystemUIDisplaySubcomponent.class
+                CarSysUIDisplaySubcomponent.class
         }
 )
 abstract class CarSystemUIModule {
+
+    @Binds
+    abstract SystemUIDisplaySubcomponent.Factory displaySubComponentFactory(
+            CarSysUIDisplaySubcomponent.Factory factory);
 
     @SysUISingleton
     @Provides
@@ -245,5 +259,13 @@ abstract class CarSystemUIModule {
     @SysUISingleton
     static FlagManager provideFlagManager(Context context) {
         return new FlagManager(context);
+    }
+
+    @Provides
+    @CarPrivacyChipBarType
+    static int provideCarPrivacyChipBarType(Context context, SystemBarConfigs systemBarConfigs) {
+        InsetsFrameProvider provider = systemBarConfigs.getInsetsFrameProviderByName(
+                context.getResources().getString(R.string.config_privacyIndicatorLocation));
+        return provider != null ? provider.getType() : -1;
     }
 }

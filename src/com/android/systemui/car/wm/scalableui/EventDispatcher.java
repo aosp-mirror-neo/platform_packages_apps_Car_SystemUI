@@ -21,11 +21,13 @@ import com.android.car.scalableui.manager.ActionManager;
 import com.android.car.scalableui.manager.StateManager;
 import com.android.car.scalableui.model.Event;
 import com.android.car.scalableui.model.PanelTransaction;
-import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import dagger.Lazy;
+
+import java.util.Collections;
+import java.util.List;
 
 import javax.inject.Inject;
 
@@ -46,18 +48,11 @@ public class EventDispatcher {
             FlagManager flagManager) {
         mContext = context;
         mFlagManager = flagManager;
-        if (mFlagManager.isEnabled(Flag.ScalableUIEnabled)) {
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
             mPanelTransitionCoordinator = panelTransitionCoordinator.get();
         } else {
             mPanelTransitionCoordinator = null;
         }
-    }
-
-    /**
-     * See {@link #getTransaction(Event)}
-     */
-    public static PanelTransaction getTransaction(String event) {
-        return getTransaction(new Event.Builder(event).build());
     }
 
     /**
@@ -68,6 +63,13 @@ public class EventDispatcher {
     }
 
     /**
+     * Retrieve a panel transaction describing the provided events.
+     */
+    public static PanelTransaction getTransaction(List<Event> events) {
+        return StateManager.handleEvents(events);
+    }
+
+    /**
      * See {@link #executeEvent(Event)}
      */
     public void executeEvent(String event) {
@@ -75,14 +77,23 @@ public class EventDispatcher {
     }
 
     /**
-     * Executes the {@link Event} by getting a linked {@link PanelTransaction} and sending
-     * an Action.
+     * See {@link #executeEvents}
      */
     public void executeEvent(Event event) {
-        if (!mFlagManager.isEnabled(Flag.ScalableUIEnabled)) {
+        executeEvents(Collections.singletonList(event));
+    }
+
+    /**
+     * Executes one or more {@link Event} by getting a linked {@link PanelTransaction} and sending
+     * an Action.
+     */
+    public void executeEvents(List<Event> events) {
+        if (!ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
             throw new IllegalStateException("ScalableUI disabled - cannot execute transaction");
         }
-        mPanelTransitionCoordinator.startTransition(getTransaction(event));
-        ActionManager.handleEvent(mContext, event);
+        mPanelTransitionCoordinator.startTransition(getTransaction(events));
+        for (Event event : events) {
+            ActionManager.handleEvent(mContext, event);
+        }
     }
 }

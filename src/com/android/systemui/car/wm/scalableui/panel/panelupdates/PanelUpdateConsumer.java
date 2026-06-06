@@ -15,16 +15,16 @@
  */
 package com.android.systemui.car.wm.scalableui.panel.panelupdates;
 
-import android.annotation.FlaggedApi;
+
 import android.graphics.Insets;
 import android.graphics.Rect;
-import android.graphics.drawable.Drawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.android.car.scalableui.Flags;
+import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 
 /**
  * Defines a contract for components that need to be notified about updates to a panel
@@ -38,7 +38,6 @@ public interface PanelUpdateConsumer {
      * @param panelId  The ID of the panel to register for.
      * @param callback The callback to be notified of future updates.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void registerCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback);
 
     /**
@@ -46,7 +45,6 @@ public interface PanelUpdateConsumer {
      *
      * @param callback The callback to remove.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void unregisterCallback(@NonNull PanelUpdateCallback callback);
 
     /**
@@ -55,7 +53,6 @@ public interface PanelUpdateConsumer {
      * @param panelId  The ID of the panel to unregister for.
      * @param callback The callback to remove.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     void unregisterCallback(@NonNull String panelId, @NonNull PanelUpdateCallback callback);
 
     /**
@@ -65,7 +62,6 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link Rect} for the panel, or {@code null} if no bounds has
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     Rect getBounds(String panelId);
 
@@ -76,7 +72,6 @@ public interface PanelUpdateConsumer {
      * @return The last known alpha for the panel, or {@code null} if no alpha has
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     Float getAlpha(String panelId);
 
     /**
@@ -86,8 +81,7 @@ public interface PanelUpdateConsumer {
      * @return The last known corner radius for the panel, or {@code null} if no bounds have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
-    Integer getCornerRadius(String panelId);
+    Corner getCornerRadius(String panelId);
 
     /**
      * Returns the last known visibility for a given panel ID.
@@ -96,7 +90,6 @@ public interface PanelUpdateConsumer {
      * @return The last known visibility for the panel, or {@code null} if no visibility have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     Boolean isVisible(String panelId);
 
     /**
@@ -106,7 +99,6 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link Insets} for the panel, or {@code null} if no bounds have
      * been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     Insets getInsets(String panelId);
 
@@ -117,30 +109,27 @@ public interface PanelUpdateConsumer {
      * @return The last known {@link PanelControllerMetadata} for the panel, or {@code null} if no
      * {@link PanelControllerMetadata} have been recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     @Nullable
     PanelControllerMetadata getPanelControllerMetadata(String panelId);
-
-    /**
-     * Returns the last known scrim drawable for a given panel ID.
-     *
-     * @param panelId The ID of the panel to query.
-     * @return The last known scrim {@link Drawable} for the panel, or {@code null} if no scrim has
-     * been recorded yet or the panel ID is unknown.
-     */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
-    @Nullable
-    Drawable getScrim(@NonNull String panelId);
 
     /**
      * Returns the last known gravity value for a given panel ID.
      *
      * @param panelId The ID of the panel to query.
-     * @return The last known gravity value for the panel, or {@code null} if no gravity has been
+     * @return The last known gravity value for the panel, or No_Gravity if no gravity has been
      * recorded yet or the panel ID is unknown.
      */
-    @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
     int getGravity(@NonNull String panelId);
+
+    /**
+     * Returns the last known scale for a given panel ID.
+     *
+     * @param panelId The ID of the panel to query.
+     * @return The last known {@link Scale} for the panel, or {@code null} if the panel ID is
+     * unknown.
+     */
+    @Nullable
+    Scale getScale(@NonNull String panelId);
 
     /**
      * Callback interface for receiving notifications about panel updates.
@@ -154,8 +143,17 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the bounds change
          * @param rect    The new (or last known replayed) bounds of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onBoundsChange(@NonNull String panelId, @NonNull Rect rect) {
+            // Default implementation does nothing, allowing selective overriding.
+        }
+
+        /**
+         * Called when the panel's task toolbar bounds are updated.
+         *
+         * @param panelId The associated panelId for the bounds change
+         * @param rect    The new (or last known replayed) bounds of the panel.
+         */
+        default void onTaskToolbarBoundsChange(@NonNull String panelId, @NonNull Rect rect) {
             // Default implementation does nothing, allowing selective overriding.
         }
 
@@ -165,7 +163,6 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the alpha change
          * @param alpha   The new (or last known replayed) alpha of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onAlphaChange(@NonNull String panelId, float alpha) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -176,8 +173,7 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the corner radius change
          * @param radius  The new (or last known replayed) corner radius of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
-        default void onCornerRadiusChange(@NonNull String panelId, int radius) {
+        default void onCornerRadiusChange(@NonNull String panelId, Corner radius) {
             // Default implementation does nothing, allowing selective overriding.
         }
 
@@ -187,7 +183,6 @@ public interface PanelUpdateConsumer {
          * @param panelId   The associated panelId for the visibility change
          * @param isVisible The new (or last known replayed) visibility of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onVisibilityChange(@NonNull String panelId, boolean isVisible) {
             // Default implementation does nothing, allowing selective overriding.
         }
@@ -198,18 +193,8 @@ public interface PanelUpdateConsumer {
          * @param panelId The associated panelId for the insets change
          * @param insets  The new (or last known replayed) insets of the panel.
          */
-        @FlaggedApi(Flags.FLAG_ENABLE_EXT_PANEL_UPDATES)
         default void onInsetsChange(@NonNull String panelId, @NonNull Insets insets) {
             // Default implementation does nothing, allowing selective overriding.
-        }
-
-        /**
-         * Called when the panel's scrim is updated.
-         *
-         * @param panelId The associated panelId for the scrim change.
-         * @param scrim   The new (or last known replayed) scrim of the panel.
-         */
-        default void onScrimChange(@NonNull String panelId, @Nullable Drawable scrim) {
         }
 
         /**
@@ -219,6 +204,16 @@ public interface PanelUpdateConsumer {
          * @param gravity The new (or last known replayed) gravity of the panel.
          */
         default void onGravityChange(@NonNull String panelId, int gravity) {
+        }
+
+        /**
+         * Called when the panel's scale is updated.
+         *
+         * @param panelId The associated panelId for the scale change.
+         * @param scale   The new (or last known replayed) scale of the panel.
+         */
+        default void onScaleChange(@NonNull String panelId, @NonNull Scale scale) {
+            // Default implementation does nothing, allowing selective overriding.
         }
     }
 }

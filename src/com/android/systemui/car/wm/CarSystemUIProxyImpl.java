@@ -37,13 +37,16 @@ import android.view.Display;
 import androidx.annotation.NonNull;
 
 import com.android.systemui.Dumpable;
-import com.android.systemui.R;
 import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewServerImpl;
 import com.android.systemui.dump.DumpManager;
 import com.android.wm.shell.ShellTaskOrganizer;
+import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.common.SyncTransactionQueue;
 import com.android.wm.shell.dagger.WMSingleton;
+import com.android.wm.shell.shared.annotations.ShellMainThread;
 import com.android.wm.shell.taskview.TaskViewTransitions;
 import com.android.wm.shell.windowdecor.WindowDecorViewModel;
 
@@ -63,32 +66,26 @@ public final class CarSystemUIProxyImpl
     private static final String TAG = CarSystemUIProxyImpl.class.getSimpleName();
 
     private final Context mContext;
+    private final FlagManager mFlagManager;
     private final SyncTransactionQueue mSyncQueue;
     private final ShellTaskOrganizer mTaskOrganizer;
     private final TaskViewTransitions mTaskViewTransitions;
     private final ArraySet<RemoteCarTaskViewServerImpl> mRemoteCarTaskViewServerSet =
             new ArraySet<>();
     private final DisplayManager mDisplayManager;
+    private final ShellExecutor mMainExecutor;
     private final Optional<WindowDecorViewModel> mWindowDecorViewModelOptional;
 
     private boolean mConnected;
     private CarActivityManager mCarActivityManager;
 
     /**
-     * Returns true if {@link CarSystemUIProxyImpl} should be registered, false otherwise.
-     * This could be false because of reasons like:
-     * <ul>
-     *     <li>Current user is not a system user.</li>
-     *     <li>Or {@code config_registerCarSystemUIProxy} is disabled.</li>
-     * </ul>
+     * Returns true if {@link CarSystemUIProxyImpl} should be registered, false
+     * if current user is not a system user.
      */
     public static boolean shouldRegisterCarSystemUIProxy(Context context) {
         if (!Process.myUserHandle().isSystem()) {
             Slog.i(TAG, "Non system user.");
-            return false;
-        }
-        if (!context.getResources().getBoolean(R.bool.config_registerCarSystemUIProxy)) {
-            Slog.i(TAG, "config_registerCarSystemUIProxy disabled");
             return false;
         }
         return true;
@@ -97,16 +94,20 @@ public final class CarSystemUIProxyImpl
     @Inject
     public CarSystemUIProxyImpl(
             Context context,
+            FlagManager flagManager,
             CarServiceProvider carServiceProvider,
             SyncTransactionQueue syncTransactionQueue,
             ShellTaskOrganizer taskOrganizer,
             TaskViewTransitions taskViewTransitions,
             DumpManager dumpManager,
+            @ShellMainThread ShellExecutor mainExecutor,
             Optional<WindowDecorViewModel> windowDecorViewModelOptional) {
         mContext = context;
+        mFlagManager = flagManager;
         mTaskOrganizer = taskOrganizer;
         mSyncQueue = syncTransactionQueue;
         mTaskViewTransitions = taskViewTransitions;
+        mMainExecutor = mainExecutor;
         mWindowDecorViewModelOptional = windowDecorViewModelOptional;
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
         dumpManager.registerDumpable(this);
@@ -141,6 +142,13 @@ public final class CarSystemUIProxyImpl
     @Override
     public CarTaskViewHost createCarTaskView(CarTaskViewClient carTaskViewClient) {
         ensureManageSystemUIPermission(mContext);
+
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
+            throw new IllegalStateException("CarTaskView is not available when "
+                    + "ScalableUI is enabled. Use the new "
+                    + "ScalableUI + car-wm-shell for windowing.");
+        }
+
         RemoteCarTaskViewServerImpl remoteCarTaskViewServerImpl =
                 new RemoteCarTaskViewServerImpl(
                         mContext,
@@ -150,6 +158,7 @@ public final class CarSystemUIProxyImpl
                         this,
                         mTaskViewTransitions,
                         mCarActivityManager,
+                        mMainExecutor,
                         mWindowDecorViewModelOptional);
         mRemoteCarTaskViewServerSet.add(remoteCarTaskViewServerImpl);
         return remoteCarTaskViewServerImpl.getHostImpl();
@@ -182,6 +191,9 @@ public final class CarSystemUIProxyImpl
     }
 
     private void removeExistingTaskViewTasks() {
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
+            return;
+        }
         Display[] displays = mDisplayManager.getDisplays();
         for (int i = 0; i < displays.length; i++) {
             List<ActivityManager.RunningTaskInfo> taskInfos =

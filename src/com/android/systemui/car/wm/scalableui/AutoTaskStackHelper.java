@@ -16,6 +16,8 @@
 
 package com.android.systemui.car.wm.scalableui;
 
+import static com.android.car.scalableui.model.TaskBehavior.TASK_PROPERTY_UNTRIMMABLE;
+
 import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -25,7 +27,9 @@ import android.window.WindowContainerTransaction;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.android.systemui.R;
+import com.android.car.scalableui.manager.StateManager;
+import com.android.car.scalableui.model.PanelState;
+import com.android.systemui.car.shared.R;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.dagger.WMSingleton;
 
@@ -51,6 +55,14 @@ public final class AutoTaskStackHelper {
         mContext = context;
         mNonTrimmableComponentSet = new HashSet<>();
         mDefaultComponentsMap = new HashMap<>();
+        initUntrimmableTaskSet();
+        initDefaultTaskMap();
+    }
+
+    /**
+     * Reloads the untrimmable task set and default task map.
+     */
+    public void reloadTaskConfigs() {
         initUntrimmableTaskSet();
         initDefaultTaskMap();
     }
@@ -92,6 +104,7 @@ public final class AutoTaskStackHelper {
      * 2. panel_id;com.example.app/.activity
      */
     private void initDefaultTaskMap() {
+        mDefaultComponentsMap.clear();
         String[] configStrings = mContext.getResources().getStringArray(
                 R.array.config_default_activities);
         for (int i = configStrings.length - 1; i >= 0; i--) {
@@ -113,6 +126,7 @@ public final class AutoTaskStackHelper {
      * config_untrimmable_activities string array resource.
      */
     private void initUntrimmableTaskSet() {
+        mNonTrimmableComponentSet.clear();
         String[] componentNameStrings = mContext.getResources().getStringArray(
                 R.array.config_untrimmable_activities);
         for (int i = componentNameStrings.length - 1; i >= 0; i--) {
@@ -128,8 +142,18 @@ public final class AutoTaskStackHelper {
      * is considered according to config_untrimmable_activities. If the task is *not*
      * trimmable, it explicitly sets the task's trimmable state to `false`.
      */
-    public void setTaskUntrimmableIfNeeded(@NonNull ActivityManager.RunningTaskInfo taskInfo) {
+    public void setTaskUntrimmableIfNeeded(@NonNull String panelId,
+            @NonNull ActivityManager.RunningTaskInfo taskInfo) {
         if (!isTrimmable(taskInfo)) {
+            setTaskTrimmable(taskInfo, /* trimmable= */ false);
+            return;
+        }
+        PanelState panelState = StateManager.getPanelState(panelId);
+        if (panelState == null || panelState.getTaskBehavior() == null) {
+            return;
+        }
+        String untrimmablePolicy = panelState.getTaskBehavior().getTaskProperties();
+        if (TASK_PROPERTY_UNTRIMMABLE.equals(untrimmablePolicy)) {
             setTaskTrimmable(taskInfo, /* trimmable= */ false);
         }
     }

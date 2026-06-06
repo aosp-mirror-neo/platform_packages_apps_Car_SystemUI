@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<resources>
+    <dimen name="widget_panel_width">594dp</dimen>
+
+    <dimen name="app_panel_corners">32dp</dimen>
+    <dimen name="app_panel_padding">16dp</dimen>
+
+    <!-- System bar dimens -->
+    <dimen name="bottom_system_bar_height">144dp</dimen>
+    <!-- bottom_system_bar_height + 16dp padding -->
+    <dimen name="bottom_system_bar_height_plus_padding">160dp</dimen>
+    <dimen name="bottom_left_system_bar_width">321dp</dimen>
+    <dimen name="bottom_center_system_bar_width">500dp</dimen>
+    <!-- Left offset should be half of the width (negative) -->
+    <dimen name="bottom_center_system_bar_left_offset">-244dp</dimen>
+    <dimen name="bottom_right_system_bar_width">321dp</dimen>
+
+    <dimen name="top_system_bar_height">96dp</dimen>
+    <dimen name="top_system_bar_height_plus_padding">112dp</dimen>
+    <dimen name="top_left_system_bar_width">400dp</dimen>
+    <dimen name="top_center_system_bar_width">236dp</dimen>
+    <!-- Left offset should be half of the width (negative) -->
+    <dimen name="top_center_system_bar_left_offset">-118dp</dimen>
+    <dimen name="top_right_system_bar_width">844dp</dimen>
+
+    <dimen name="toolbar_height">76dp</dimen>
+</resources>

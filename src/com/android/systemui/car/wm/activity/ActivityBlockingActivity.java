@@ -48,12 +48,13 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.android.systemui.R;
 import com.android.systemui.car.ndo.BlockerViewModel;
 import com.android.systemui.car.ndo.NdoViewModelFactory;
+import com.android.systemui.car.shared.R;
 import com.android.systemui.car.wm.activity.blurredbackground.BlurredSurfaceRenderer;
 
 import java.util.concurrent.Executor;
@@ -70,6 +71,7 @@ public class ActivityBlockingActivity extends FragmentActivity {
     // Copy of FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING in androidx
     private static final String FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING =
             "com.android.car.background_audio_while_driving";
+    private static final String EXTRA_SHOW_INCOMING_CALL = "show_incoming_call";
     private static final int EGL_CONTEXT_VERSION = 2;
     private static final int EGL_CONFIG_SIZE = 8;
     private static final int INVALID_TASK_ID = -1;
@@ -176,9 +178,18 @@ public class ActivityBlockingActivity extends FragmentActivity {
             blockerViewModel.getBlockingTypeLiveData().observe(this, blockingType -> {
                 switch (blockingType) {
                     case DIALER -> startBlockingActivity(
-                            getString(R.string.config_dialerBlockingActivity));
+                            getString(R.string.config_dialerBlockingActivity),
+                            /* extras= */ null);
+                    case DIALER_RINGING -> {
+                        Bundle extras = new Bundle();
+                        extras.putBoolean(EXTRA_SHOW_INCOMING_CALL, true);
+                        startBlockingActivity(
+                                getString(R.string.config_dialerBlockingActivity),
+                                extras);
+                    }
                     case MEDIA -> startBlockingActivity(
-                            getString(R.string.config_mediaBlockingActivity));
+                            getString(R.string.config_mediaBlockingActivity),
+                            /* extras= */ null);
                     case NONE -> displayBlockingContent();
                 }
             });
@@ -491,8 +502,17 @@ public class ActivityBlockingActivity extends FragmentActivity {
         }
     }
 
-    private void startBlockingActivity(String blockingActivity) {
+    private void startBlockingActivity(@Nullable String blockingActivity, @Nullable Bundle extras) {
         if (isFinishing()) {
+            return;
+        }
+
+        if (blockingActivity == null) {
+            if (Log.isLoggable(TAG, Log.DEBUG)) {
+                Slog.d(TAG, String.format("Attempting to show null blocking activity, default to "
+                        + "standard ui instead"));
+            }
+            displayBlockingContent();
             return;
         }
 
@@ -507,6 +527,9 @@ public class ActivityBlockingActivity extends FragmentActivity {
         Intent intent = new Intent();
         intent.setComponent(componentName);
         intent.putExtra(Intent.EXTRA_COMPONENT_NAME, mBlockedActivityName);
+        if (extras != null) {
+            intent.putExtras(extras);
+        }
         try {
             startActivityAsUser(intent, UserHandle.of(userOnDisplay));
             finish();

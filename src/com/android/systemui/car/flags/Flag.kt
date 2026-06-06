@@ -16,7 +16,7 @@
 package com.android.systemui.car.flags
 
 import android.annotation.BoolRes
-import com.android.car.scalableui.R
+import com.android.systemui.car.shared.R
 
 /**
  * An enum to represent all supported feature flags.
@@ -80,14 +80,6 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the animation end event feature is enabled.
-     */
-    EnableAnimationEndEvent(
-        "com.android.car.scalableui.Flags.enableAnimationEndEvent",
-        R.bool.enable_animation_end_event
-    ),
-
-    /**
      * Checks if the Scalable UI design compose feature is enabled.
      */
     ScalableUiDesignCompose(
@@ -109,14 +101,6 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the Scalable UI task auto restart feature is enabled.
-     */
-    ScalableUiTaskAutoRestart(
-        "com.android.car.scalableui.Flags.scalableUiTaskAutoRestart",
-        R.bool.scalable_ui_task_auto_restart
-    ),
-
-    /**
      * Checks if the Scalable UI actions feature is enabled.
      */
     ScalableUiActions(
@@ -125,27 +109,72 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the external panel updates feature is enabled.
+     * Checks if the Scalable UI Data Pipeline feature is enabled.
      */
-    EnableExtPanelUpdates(
-        "com.android.car.scalableui.Flags.enableExtPanelUpdates",
-        R.bool.enable_ext_panel_updates
+    ScalableUiDataPipeline(
+        "com.android.systemui.car.Flags.scalableUiDataPipeline",
+        R.bool.scalable_ui_data_pipeline
     ),
 
-    /**
-     * Checks if the Scalable UI task focus feature is enabled.
-     */
-    ScalableUiTaskFocus(
-        "com.android.car.scalableui.Flags.scalableUiTaskFocus",
-        R.bool.scalable_ui_task_focus
-    ),
-
-    /**
-     * Checks if the Scalable UI task focus feature is enabled.
-     */
     ScalableUiHandleConfigurationChange(
         "com.android.car.scalableui.Flags.scalableUiHandleConfigurationChange",
         R.bool.scalable_ui_handle_configuration_change
+    ),
+
+    /**
+     * Checks if the DisplayCompatibilityV2 is enabled.
+     */
+    DisplayCompatibilityV2(
+        "com.android.systemui.car.Flags.displayCompatibilityV2",
+        R.bool.display_compatibility_v2
+    ),
+
+    /**
+     * Checks if the DisplayCompatibilityV2 is enabled.
+     */
+    DisplayCompatV2(
+        "com.android.systemui.car.Flags.displayCompatV2",
+        R.bool.display_compat_v2
+    ),
+
+    /**
+     * Checks if the SUW as non-home feature is enabled.
+     */
+    ScalableUiNoSuwHome(
+        "com.android.systemui.car.Flags.scalableUiNoSuwHome",
+        R.bool.scalable_ui_no_suw_home
+    ),
+
+    /**
+     * Checks if Minimized Controls is enabled.
+     */
+    ScalableUiMinimizedControls(
+        "com.android.systemui.car.Flags.scalableUiMinimizedControls",
+        R.bool.scalable_ui_minimized_controls
+    ),
+
+    /**
+     * Checks if special handling of promoted notifications is enabled.
+     */
+    PromotedNotifications(
+        "com.android.systemui.car.Flags.promotedNotifications",
+        R.bool.promoted_notifications
+    ),
+
+    /**
+     * Checks if root task cluster is enabled.
+     */
+    RootTaskCluster(
+        "android.car.feature.Flags.rootTaskCluster",
+        R.bool.root_task_cluster
+    ),
+
+    /**
+     * Checks if MagicCue is enabled.
+     */
+    MagicCue(
+        "com.android.systemui.car.Flags.magicCue",
+        R.bool.magic_cue
     );
 
     // These properties are now calculated from the fullFlagIdentifier.

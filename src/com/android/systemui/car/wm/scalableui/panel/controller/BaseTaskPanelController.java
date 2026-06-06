@@ -15,6 +15,13 @@
  */
 package com.android.systemui.car.wm.scalableui.panel.controller;
 
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_COMPONENT_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_INTENT_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.DEFAULT_TASK_USER_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_ACTIVITY_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_PACKAGE_TAG;
+import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.UPDATABLE_INTENT_FILTER_TAG;
+
 import android.annotation.NonNull;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
@@ -26,8 +33,10 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.os.Build;
+import android.os.UserHandle;
 import android.util.Log;
 
+import androidx.annotation.CallSuper;
 import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
@@ -35,6 +44,8 @@ import androidx.annotation.VisibleForTesting;
 import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.TaskPanelController;
 import com.android.car.scalableui.panel.TaskPanelHandler;
+import com.android.systemui.car.flags.Flag;
+import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.scalableui.panel.PanelUtils;
 
 import dagger.assisted.Assisted;
@@ -44,7 +55,9 @@ import dagger.assisted.AssistedInject;
 import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -59,18 +72,27 @@ import java.util.stream.Collectors;
 public class BaseTaskPanelController implements TaskPanelController {
     private static final String TAG = BaseTaskPanelController.class.getSimpleName();
     protected static final boolean DEBUG = Build.isDebuggable();
+    private static final String DEFAULT_TASK_USER_SYSTEM = "SYSTEM";
+    private static final String DEFAULT_TASK_USER_VISIBLE = "VISIBLE";
     private static final String PACKAGE_DATA_SCHEME = "package";
     protected final Context mContext;
     @NonNull
     private final Object mLock = new Object();
+    @NonNull
+    private final String mPanelId;
     @NonNull
     private final PanelControllerMetadata mPanelControllerMetadata;
     @NonNull
     private final Set<ComponentName> mPersistentActivities;
     @NonNull
     private final PanelUtils mPanelUtils;
+    protected final FlagManager mFlagManager;
     @Nullable
     private ComponentName mDefaultComponent;
+    @NonNull
+    private UserHandle mDefaultTaskUser = UserHandle.CURRENT;
+    @Nullable
+    private Intent mDefaultIntent;
     @Nullable
     private Intent mUpdateFilter;
     @GuardedBy("mLock")
@@ -85,46 +107,79 @@ public class BaseTaskPanelController implements TaskPanelController {
      *                                containing configuration information.
      */
     @AssistedInject
-    public BaseTaskPanelController(@NonNull Context context,
+    public BaseTaskPanelController(@NonNull Context context, @Assisted String panelId,
             @NonNull @Assisted PanelControllerMetadata panelControllerMetadata,
-            @NonNull PanelUtils panelUtils) {
+            @NonNull PanelUtils panelUtils,
+            @NonNull FlagManager flagManager) {
         mContext = context;
+        mPanelId = panelId;
         mPanelControllerMetadata = panelControllerMetadata;
         mPersistentActivities = new HashSet<>();
         mPanelUtils = panelUtils;
-        init(panelControllerMetadata);
+        mFlagManager = flagManager;
     }
 
-    /**
-     * Creates an instance of BaseTaskPanelController using the provided PanelControllerMetadata.
-     */
     @AssistedFactory
     public interface Factory extends TaskPanelController.Factory<BaseTaskPanelController> {
-        BaseTaskPanelController create(PanelControllerMetadata metadata);
+        /**
+         * Creates an instance of BaseTaskPanelController using the provided
+         * PanelControllerMetadata.
+         */
+        BaseTaskPanelController create(String panelId, PanelControllerMetadata metadata);
     }
 
-    private void init(PanelControllerMetadata metadata) {
-        mDefaultComponent = parseDefaultComponent(metadata);
-        mUpdateFilter = parseUpdateFilter(metadata);
+    @Override
+    @CallSuper
+    public void init() {
+        mDefaultComponent = parseDefaultComponent(mPanelControllerMetadata);
+        if (mFlagManager.isEnabled(Flag.RootTaskCluster)) {
+            parseDefaultTaskUser(mPanelControllerMetadata);
+        }
+        mDefaultIntent = parseDefaultIntent(mPanelControllerMetadata);
+        mUpdateFilter = parseUpdateFilter(mPanelControllerMetadata);
         if (mUpdateFilter != null) {
             registerApplicationInstallUninstallReceiver();
         }
         updatePersistentActivities();
-        logIfDebuggable("Panel Controller init: " + this);
+        logIfDebuggable(() -> "Panel Controller init: " + this);
+    }
+
+    @Override
+    public void destroy() {
+        logIfDebuggable(() -> "Panel Controller destroyed");
     }
 
     private Intent parseUpdateFilter(@NonNull PanelControllerMetadata metadata) {
         String intentString = metadata.getStringConfiguration(
-                PanelControllerMetadata.UPDATABLE_INTENT_FILTER);
+                UPDATABLE_INTENT_FILTER_TAG);
         return getIntentFromString(intentString);
     }
 
     private ComponentName parseDefaultComponent(@NonNull PanelControllerMetadata metadata) {
         String defaultIntentString =
-                metadata.getStringConfiguration(
-                        PanelControllerMetadata.DEFAULT_COMPONENT);
+                metadata.getStringConfiguration(DEFAULT_COMPONENT_TAG);
         return defaultIntentString == null ? null : ComponentName.unflattenFromString(
                 defaultIntentString);
+    }
+
+
+    private void parseDefaultTaskUser(@NonNull PanelControllerMetadata metadata) {
+        String defaultTaskUser = metadata.getStringConfiguration(DEFAULT_TASK_USER_TAG);
+        if (defaultTaskUser == null) return;
+
+        // Supported values of DEFAULT_TASK_USER_TAG are "SYSTEM" and "VISIBLE".
+        if (defaultTaskUser.equals(DEFAULT_TASK_USER_SYSTEM)) {
+            mDefaultTaskUser = UserHandle.SYSTEM;
+        } else if (!defaultTaskUser.equals(DEFAULT_TASK_USER_VISIBLE)) {
+            throw new IllegalArgumentException("Invalid value specified for <"
+                    + DEFAULT_TASK_USER_TAG + "> tag: " + defaultTaskUser);
+        }
+    }
+
+    private Intent parseDefaultIntent(@NonNull PanelControllerMetadata metadata) {
+        String intentString = metadata.getStringConfiguration(
+                DEFAULT_INTENT_TAG);
+        return getIntentFromString(intentString);
     }
 
     private void registerApplicationInstallUninstallReceiver() {
@@ -132,13 +187,21 @@ public class BaseTaskPanelController implements TaskPanelController {
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
         filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
         filter.addDataScheme(PACKAGE_DATA_SCHEME);
-        mContext.registerReceiver(new BroadcastReceiver() {
+        BroadcastReceiver mAppsUpdateReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
                 updatePersistentActivities();
             }
-        }, filter, Context.RECEIVER_EXPORTED);
+        };
+        mContext.registerReceiverAsUser(
+                mAppsUpdateReceiver,
+                UserHandle.ALL, // Necessary because CarSystemUi lives in User 0
+                filter,
+                /* broadcastPermission= */ null,
+                /* scheduler= */ null,
+                Context.RECEIVER_EXPORTED);
     }
 
     @SuppressLint("MissingPermission")
@@ -147,8 +210,7 @@ public class BaseTaskPanelController implements TaskPanelController {
         mPersistentActivities.clear();
         if (mUpdateFilter != null) {
             List<ResolveInfo> result = mContext.getPackageManager().queryIntentActivitiesAsUser(
-                    mUpdateFilter, PackageManager.MATCH_DIRECT_BOOT_AWARE
-                            | PackageManager.MATCH_DIRECT_BOOT_UNAWARE,
+                    mUpdateFilter, PackageManager.MATCH_ALL,
                     ActivityManager.getCurrentUser());
             for (ResolveInfo info : result) {
                 if (info == null || info.activityInfo == null
@@ -156,16 +218,16 @@ public class BaseTaskPanelController implements TaskPanelController {
                     continue;
                 }
                 if (mPersistentActivities.add(info.activityInfo.getComponentName())) {
-                    logIfDebuggable("adding the following component to show on fullscreen: "
+                    logIfDebuggable(() -> "adding the following component to show on fullscreen: "
                             + info.activityInfo.getComponentName());
                 }
             }
         }
         mPersistentActivities.addAll(
                 mPanelUtils.parsePersistentActivitiesFromPackages(mPanelControllerMetadata,
-                        PanelControllerMetadata.PERSISTENT_PACKAGE));
+                        PERSISTENT_PACKAGE_TAG));
         mPersistentActivities.addAll(parsePersistentActivities(mPanelControllerMetadata,
-                PanelControllerMetadata.PERSISTENT_ACTIVITY));
+                PERSISTENT_ACTIVITY_TAG));
         synchronized (mLock) {
             if (mTaskPanelHandler != null) {
                 mTaskPanelHandler.onApplicationChanged();
@@ -173,9 +235,14 @@ public class BaseTaskPanelController implements TaskPanelController {
         }
     }
 
-    protected void logIfDebuggable(String s) {
+    @NonNull
+    protected String getPanelId() {
+        return mPanelId;
+    }
+
+    protected void logIfDebuggable(Supplier<String> s) {
         if (DEBUG) {
-            Log.d(TAG, s);
+            Log.d(TAG, mPanelId + ", " + s.get());
         }
     }
 
@@ -185,7 +252,7 @@ public class BaseTaskPanelController implements TaskPanelController {
             return null;
         }
         try {
-            return Intent.parseUri(string, Intent.URI_ANDROID_APP_SCHEME);
+            return Intent.parseUri(string, Intent.URI_INTENT_SCHEME);
         } catch (URISyntaxException e) {
             Log.e(TAG, "Fail to parse intent string" + string + ", e=" + e);
             return null;
@@ -218,10 +285,23 @@ public class BaseTaskPanelController implements TaskPanelController {
 
     @Override
     public Intent getDefaultComponent() {
-        Intent intent = new Intent();
-        intent.setComponent(mDefaultComponent);
-        logIfDebuggable("getDefaultComponent =  " + intent);
+        final Intent intent;
+        if (mDefaultComponent != null) {
+            intent = new Intent();
+            intent.setComponent(mDefaultComponent);
+        } else if (mDefaultIntent != null) {
+            intent = new Intent(mDefaultIntent); // make a copy for safety
+        } else {
+            intent = null;
+        }
+        logIfDebuggable(() -> "getDefaultComponent =  " + intent);
         return intent;
+    }
+
+    @Override
+    @NonNull
+    public UserHandle getDefaultTaskUser() {
+        return mDefaultTaskUser;
     }
 
     @Override
@@ -244,13 +324,17 @@ public class BaseTaskPanelController implements TaskPanelController {
 
     @Override
     public String toString() {
-        String persistentActivities = mPersistentActivities.stream().map(
-                ComponentName::toString).collect(Collectors.joining(","));
+        String persistentActivities = mPersistentActivities.stream()
+                .filter(Objects::nonNull)
+                .map(ComponentName::toString)
+                .collect(Collectors.joining("\n,"));
         return "PanelController{"
                 + "mPanelControllerMetadata=" + mPanelControllerMetadata
-                + ", mPersistentActivities=" + persistentActivities
-                + ", mDefaultComponent=" + getDefaultComponent()
-                + ", mUpdateFilter=" + mUpdateFilter
+                + "\n, mPersistentActivities=" + persistentActivities
+                + "\n, mDefaultComponent=" + getDefaultComponent()
+                + (mFlagManager.isEnabled(Flag.RootTaskCluster)
+                        ? ("\n, mDefaultTaskUser=" + getDefaultTaskUser()) : "")
+                + "\n, mUpdateFilter=" + mUpdateFilter
                 + '}';
     }
 }

@@ -37,6 +37,7 @@ import android.os.Bundle;
 import android.os.DeadSystemRuntimeException;
 import android.util.Slog;
 import android.util.SparseArray;
+import android.view.InsetsBoundingRect;
 import android.view.InsetsSource;
 import android.view.SurfaceControl;
 import android.window.WindowContainerTransaction;
@@ -44,7 +45,9 @@ import android.window.WindowContainerTransaction;
 import com.android.internal.annotations.Keep;
 import com.android.systemui.car.wm.CarSystemUIProxyImpl;
 import com.android.wm.shell.ShellTaskOrganizer;
+import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.common.SyncTransactionQueue;
+import com.android.wm.shell.shared.annotations.ShellMainThread;
 import com.android.wm.shell.taskview.TaskViewBase;
 import com.android.wm.shell.taskview.TaskViewTaskController;
 import com.android.wm.shell.taskview.TaskViewTransitions;
@@ -66,6 +69,7 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
     private final CarActivityManager mCarActivityManager;
     private final TaskViewTransitions mTaskViewTransitions;
     private final Optional<WindowDecorViewModel> mWindowDecorViewModelOptional;
+    private final ShellExecutor mMainExecutor;
 
     private RootTaskMediator mRootTaskMediator;
     private boolean mReleased;
@@ -202,8 +206,9 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
             if (taskInfo == null) {
                 return;
             }
-            mTaskViewTransitions.setTaskViewVisible(mTaskViewTaskController, /* visible= */
-                    true, /* reorder= */ true);
+            mMainExecutor.execute(() ->
+                    mTaskViewTransitions.setTaskViewVisible(mTaskViewTaskController, /* visible= */
+                    true, /* reorder= */ true));
         }
 
         @Override
@@ -217,7 +222,8 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
             if (taskInfo == null) {
                 return;
             }
-            mTaskViewTransitions.setTaskViewVisible(mTaskViewTaskController, visibility);
+            mMainExecutor.execute(() ->
+                    mTaskViewTransitions.setTaskViewVisible(mTaskViewTaskController, visibility));
         }
 
         @Override
@@ -232,7 +238,8 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
                 return;
             }
 
-            mTaskViewTransitions.reorderTaskViewTask(mTaskViewTaskController, onTop);
+            mMainExecutor.execute(() ->
+                    mTaskViewTransitions.reorderTaskViewTask(mTaskViewTaskController, onTop));
         }
 
         @Override
@@ -246,8 +253,15 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
                 return;
             }
             WindowContainerTransaction wct = new WindowContainerTransaction();
-            wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
-                    mInsetsOwner, index, type, frame, /* boundingRects = */ null, /* flags = */ 0);
+            if (com.android.window.flags.Flags.improveFluidResizingPerformance()) {
+                wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
+                        mInsetsOwner, index, type, frame,
+                        /* boundingRects = */ (InsetsBoundingRect[]) null, /* flags = */ 0);
+            } else {
+                wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
+                        mInsetsOwner, index, type, frame,
+                        /* boundingRects = */ (Rect[]) null, /* flags = */ 0);
+            }
             mShellTaskOrganizer.applyTransaction(wct);
         }
 
@@ -285,6 +299,7 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
             CarSystemUIProxyImpl carSystemUIProxy,
             TaskViewTransitions taskViewTransitions,
             CarActivityManager carActivityManager,
+            @ShellMainThread ShellExecutor mainExecutor,
             Optional<WindowDecorViewModel> windowDecorViewModelOptional) {
         mContext = context;
         mCarTaskViewClient = carTaskViewClient;
@@ -292,6 +307,7 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
         mShellTaskOrganizer = organizer;
         mCarActivityManager = carActivityManager;
         mTaskViewTransitions = taskViewTransitions;
+        mMainExecutor = mainExecutor;
         mWindowDecorViewModelOptional = windowDecorViewModelOptional;
 
         mTaskViewTaskController =
@@ -387,9 +403,15 @@ public class RemoteCarTaskViewServerImpl implements TaskViewBase {
         for (int i = 0; i < mInsets.size(); i++) {
             final int id = mInsets.keyAt(i);
             final Rect frame = mInsets.valueAt(i);
-            wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
-                    mInsetsOwner, InsetsSource.getIndex(id), InsetsSource.getType(id), frame,
-                    null /* boundingRects */, 0 /* flags */);
+            if (com.android.window.flags.Flags.improveFluidResizingPerformance()) {
+                wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
+                        mInsetsOwner, InsetsSource.getIndex(id), InsetsSource.getType(id), frame,
+                        (InsetsBoundingRect[]) null /* boundingRects */, 0 /* flags */);
+            } else {
+                wct.addInsetsSource(mTaskViewTaskController.getTaskInfo().token,
+                        mInsetsOwner, InsetsSource.getIndex(id), InsetsSource.getType(id), frame,
+                        (Rect []) null /* boundingRects */, 0 /* flags */);
+            }
         }
         mShellTaskOrganizer.applyTransaction(wct);
     }

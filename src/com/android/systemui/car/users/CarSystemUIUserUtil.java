@@ -17,13 +17,10 @@
 package com.android.systemui.car.users;
 
 import android.app.ActivityManager;
-import android.car.CarOccupantZoneManager;
 import android.content.Context;
-import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.systemui.settings.UserTracker;
@@ -55,57 +52,5 @@ public final class CarSystemUIUserUtil {
         }
         // SystemUI is running as a non-headless system user - this is probably the correct user
         return UserHandle.of(context.getUserId());
-    }
-
-    /**
-     * Helper function that returns {@code true} if the current system supports MUMD.
-     */
-    public static boolean isMUMDSystemUI() {
-        return UserManager.isVisibleBackgroundUsersEnabled();
-    }
-
-    /**
-     * Helper function that returns {@code true} if the current SystemUI instance is the driver
-     * (primary) SystemUI on an MUMD system.
-     */
-    public static boolean isDriverMUMDSystemUI() {
-        UserHandle myUserHandle = Process.myUserHandle();
-        return isMUMDSystemUI() && !UserManager.isVisibleBackgroundUsersOnDefaultDisplayEnabled()
-                && myUserHandle.isSystem();
-    }
-
-    /**
-     * Helper function that returns {@code true} if the current instance of SystemUI is running as
-     * a secondary user on MUMD system.
-     */
-    public static boolean isSecondaryMUMDSystemUI() {
-        UserHandle myUserHandle = Process.myUserHandle();
-        return isMUMDSystemUI()
-                && !myUserHandle.isSystem()
-                && myUserHandle.getIdentifier() != ActivityManager.getCurrentUser();
-    }
-
-    /**
-     * Helper function that returns {@code true} if the current instance of SystemUI is running as
-     * the system user on a MUPAND system.
-     */
-    public static boolean isMUPANDSystemUI() {
-        return UserManager.isVisibleBackgroundUsersOnDefaultDisplayEnabled()
-                && Process.myUserHandle().isSystem();
-    }
-
-    /**
-     * Helper function that returns {@code true} if the specified displayId is associated with the
-     * current SystemUI instance.
-     */
-    public static boolean isCurrentSystemUIDisplay(
-            @NonNull CarOccupantZoneManager carOccupantZoneManager,
-            @NonNull CarOccupantZoneManager.OccupantZoneInfo occupantZone,
-            int displayId) {
-        if (!isMUMDSystemUI()) {
-            return true;
-        }
-        return carOccupantZoneManager.getAllDisplaysForOccupant(occupantZone).stream().anyMatch(
-                d -> d.getDisplayId() == displayId);
     }
 }

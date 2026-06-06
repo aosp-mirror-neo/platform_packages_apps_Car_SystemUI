@@ -29,7 +29,6 @@ import androidx.annotation.GuardedBy;
 
 import com.android.systemui.CoreStartable;
 import com.android.systemui.broadcast.BroadcastDispatcher;
-import com.android.systemui.car.userswitcher.UserIconProvider;
 import com.android.systemui.dagger.SysUISingleton;
 import com.android.systemui.dagger.qualifiers.Main;
 import com.android.systemui.settings.UserTracker;

@@ -31,7 +31,6 @@ import android.view.View;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.filters.SmallTest;
 
-import com.android.systemui.R;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.userpicker.UserPickerController.Callbacks;
 
@@ -132,7 +131,8 @@ public class UserPickerPassengerHeaderTest extends UserPickerTestCase {
         mActivityRule.getScenario().onActivity(activity -> {
             activity.setupHeaderBar(mHeaderstate);
 
-            View powerBtn = activity.findViewById(R.id.power_button_icon_view);
+            View powerBtn = activity.findViewById(
+                    R.id.power_button_icon_view);
             powerBtn.performClick();
 
             assertThat(powerBtn.getVisibility()).isEqualTo(View.VISIBLE);
