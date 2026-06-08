@@ -60,6 +60,8 @@ carsysui_pods = [
     // pods go here
     "CarSystemUI-Debug",
     "CarSystemUI-Decor",
+    "CarSystemUI-GlobalGestures-Base",
+    "CarSystemUI-GlobalGestures-Reference",
     "CarSystemUI-Hvac-Controller",
     "CarSystemUI-Hvac-UI",
     "CarSystemUI-Keyguard",

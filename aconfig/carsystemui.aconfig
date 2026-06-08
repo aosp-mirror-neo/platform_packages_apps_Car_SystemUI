@@ -119,3 +119,10 @@ flag {
     description: "This flag controls enabling the MagicCue feature in Car Notification and Car System UI."
     bug: "519762458"
 }
+
+flag {
+    name: "global_gestures"
+    namespace: "car_sys_exp"
+    description: "This flag controls the enablement of Car SystemUI global gesture handling"
+    bug: "517276403"
+}
