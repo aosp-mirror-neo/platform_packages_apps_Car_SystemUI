@@ -218,7 +218,7 @@ final class UserPickerController {
     private void updateTexts() {
         mDefaultGuestName = mContext.getString(R.string.car_guest);
         mAddUserButtonName =
-                mContext.getString(com.android.systemui.car.shared.R.string.car_add_user);
+                mContext.getString(com.android.systemui.car.users.R.string.car_add_user);
 
         mDialogManager.updateTexts(mContext);
         mCarServiceMediator.updateTexts();
@@ -387,7 +387,7 @@ final class UserPickerController {
                 /* isStartGuestSession= */ false, /* isAddUser= */ true,
                 /* isForeground= */ false,
                 /* icon= */ mContext.getDrawable(
-                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* listenerMaker= */ new OnClickListenerCreator());
     }
 

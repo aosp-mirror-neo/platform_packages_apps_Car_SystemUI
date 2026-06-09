@@ -95,17 +95,17 @@ final class DialogManager {
         mConfirmAddUserTitle = context.getString(R.string.confirm_add_user_title);
         mConfirmAddUserMessage =
                 context.getString(
-                                com.android.systemui.car.shared.R.string
+                                com.android.systemui.car.users.R.string
                                         .user_add_user_message_setup)
                         .concat(lineSeparator)
                         .concat(lineSeparator)
                         .concat(context.getString(
-                                com.android.systemui.car.shared.R.string
+                                com.android.systemui.car.users.R.string
                                         .user_add_user_message_update));
         mConfirmLogoutTitle =
-                context.getString(com.android.systemui.car.shared.R.string.user_logout_title);
+                context.getString(com.android.systemui.car.users.R.string.user_logout_title);
         mConfirmLogoutMessage =
-                context.getString(com.android.systemui.car.shared.R.string.user_logout_message);
+                context.getString(com.android.systemui.car.users.R.string.user_logout_message);
     }
 
     void showDialog(@DialogType int type) {

@@ -31,6 +31,7 @@ android_library {
         "CarSystemUI-Keyguard",
         "CarSystemUI-SystemBar-Base-View",
         "CarSystemUI-Window",
+        "CarSystemUI-Users",
     ],
     libs: [
         "android.car",

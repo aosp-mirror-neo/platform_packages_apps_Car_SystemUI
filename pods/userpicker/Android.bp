@@ -25,6 +25,7 @@ android_library {
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-SystemBar-Base-Controller",
+        "CarSystemUI-Users",
     ],
     libs: [
         "android.car",

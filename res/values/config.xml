@@ -15,10 +15,6 @@
   ~ limitations under the License
   -->
 <resources>
-    <!-- How many milliseconds to wait before force hiding the UserSwitchTransitionView -->
-    <integer name="config_userSwitchTransitionViewShownTimeoutMs" translatable="false">5000
-    </integer>
-
     <!-- If set to false, requests CarSystemBarViews to not intercept touch events to make it easier
         to touch the buttons without accidentally expanding the notification panel.-->
     <bool name="config_systemBarButtonsDraggable">false</bool>

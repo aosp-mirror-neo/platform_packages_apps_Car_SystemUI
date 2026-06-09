@@ -28,6 +28,7 @@ android_library {
         "CarSystemUI-Shared",
         "CarSystemUI-FlexibleUI",
         "CarSystemUI-Window",
+        "CarSystemUI-Users",
     ],
     libs: [
         "android.car",
