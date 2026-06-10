@@ -29,7 +29,7 @@
         other {Too many incorrect attempts. Try again in # seconds.}
         }
     </string>
-    <!-- Message shown when the lock pattern is focused. [CHAR LIMIT=40] -->
+    <!-- Message shown when the lock pattern is focused. [CHAR LIMIT=61] -->
     <string name="lockpattern_does_not_support_rotary">Pattern does not support rotary; please use touch</string>
 
     <!-- Accessibility description for the backspace key in the PIN pad [CHAR LIMIT=NONE] -->
