@@ -55,7 +55,7 @@ import com.android.systemui.car.wm.scalableui.panel.panelupdates.ScalableUIPanel
 import com.android.systemui.car.wm.scalableui.systemwindow.HunWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.qualifiers.Main;
-import com.android.systemui.wm.DisplaySystemBarsController;
+import com.android.systemui.wm.systembar.DisplaySystemBarsController;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.automotive.AutoCaptionController;

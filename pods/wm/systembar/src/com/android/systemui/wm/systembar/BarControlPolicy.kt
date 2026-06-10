@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.android.systemui.wm
+package com.android.systemui.wm.systembar
 
 import android.car.settings.CarSettings
 import android.content.Context
@@ -27,7 +27,6 @@ import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowInsets.Type.InsetsType
 import com.android.systemui.car.Flags.packageLevelSystemBarVisibility
-import com.android.systemui.car.shared.R
 import com.android.systemui.car.systembar.SystemBarConstants.SYSTEM_BAR_PERSISTENCY_CONFIG_BARPOLICY
 import java.io.PrintWriter
 import java.io.StringWriter

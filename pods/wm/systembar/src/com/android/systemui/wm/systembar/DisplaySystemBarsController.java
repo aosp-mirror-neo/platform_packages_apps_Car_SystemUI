@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.wm;
+package com.android.systemui.wm.systembar;
 
 import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED;
@@ -76,7 +76,6 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.Event;
 import com.android.systemui.car.CarServiceProvider;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;

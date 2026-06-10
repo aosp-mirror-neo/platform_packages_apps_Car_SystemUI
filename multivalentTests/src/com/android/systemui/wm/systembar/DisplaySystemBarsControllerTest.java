@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.systemui.wm;
+package com.android.systemui.wm.systembar;
 
 import static com.google.common.truth.Truth.assertThat;
 
