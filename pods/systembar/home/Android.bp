@@ -27,6 +27,8 @@ android_library {
         "CarSystemUI-SystemBar-Base-Controller",
         "CarSystemUI-SystemBar-Base-View",
         "CarSystemUI-Users",
+
+        "CarSystemUI-WM-Base",
     ],
     plugins: [
         "dagger2-compiler",

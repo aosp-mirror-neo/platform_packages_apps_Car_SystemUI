@@ -674,6 +674,7 @@ public final class TaskPanel extends SysUIPanel {
         return mLeash;
     }
 
+    /** Returns the running task info of the top visible task on this panel. */
     @Nullable
     public ActivityManager.RunningTaskInfo getTopTaskInfo() {
         if (mRootTaskStack == null || isRootTaskEmpty()) {

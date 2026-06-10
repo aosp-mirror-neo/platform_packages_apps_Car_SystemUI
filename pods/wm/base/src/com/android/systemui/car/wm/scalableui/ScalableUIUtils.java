@@ -27,6 +27,7 @@ public class ScalableUIUtils {
 
     private ScalableUIUtils() {}
 
+    /** Returns whether the Scalable UI feature is enabled. */
     public static boolean isScalableUIEnabled(Context context, FlagManager flagManager) {
         return flagManager.isEnabled(Flag.ScalableUIEnabled)
                 && context.getResources().getBoolean(R.bool.config_enableScalableUI)

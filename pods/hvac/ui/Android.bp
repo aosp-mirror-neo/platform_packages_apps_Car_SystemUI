@@ -28,6 +28,8 @@ android_library {
         "CarSystemUI-SystemBar-Base-Controller",
         "CarSystemUI-SystemBar-Base-View",
         "CarSystemUI-Window",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",
