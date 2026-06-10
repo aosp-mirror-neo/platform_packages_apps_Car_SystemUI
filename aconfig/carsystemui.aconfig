@@ -126,3 +126,10 @@ flag {
     description: "This flag controls the enablement of Car SystemUI global gesture handling"
     bug: "517276403"
 }
+
+flag {
+    name: "automotive_scene_container_bouncer"
+    namespace: "car_sys_exp"
+    description: "This flag controls the enablement of the SceneContainer (flexiglass) bouncer for AAOS"
+    bug: "522418459"
+}
