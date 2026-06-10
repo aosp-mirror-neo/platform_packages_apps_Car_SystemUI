@@ -22,9 +22,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import android.app.trust.TrustManager;
-import android.car.feature.Flags;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
@@ -36,7 +33,6 @@ import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.settings.UserTracker;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
@@ -45,14 +41,10 @@ import org.mockito.MockitoAnnotations;
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
 @SmallTest
-@EnableFlags(Flags.FLAG_SUPPORTS_SECURE_PASSENGER_USERS)
 public class PassengerKeyguardOverlayViewMediatorTest extends CarSysuiTestCase {
     private static final int TEST_USER_ID = 1000;
 
     private PassengerKeyguardOverlayViewMediator mMediator;
-
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Mock
     private PassengerKeyguardOverlayViewController mViewController;

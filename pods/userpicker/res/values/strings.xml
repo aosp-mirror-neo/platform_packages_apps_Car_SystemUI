@@ -46,8 +46,6 @@
     <string name="seat_right_side">right</string>
     <!-- User Picker: text when user is stopping -->
     <string name="stopping_user_text">Signing out…</string>
-    <!-- User Picker: snack bar message when clicking unavailable secure user -->
-    <string name="unavailable_secure_user_message">Unable to start secure user on passenger display</string>
     <!-- User Picker: text when user is unavailable because they're secure -->
     <string name="unavailable_secure_user_text">User currently unavailable</string>
     <!-- User Picker: user adding message -->

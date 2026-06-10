@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"í aftursæti"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"hægra megin"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"Skráir út…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"Ekki tókst að ræsa öruggan notanda á skjá farþega"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"Notandi ekki tiltækur sem stendur"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"Bætir við nýjum prófíl…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"Skiptir um prófíl…"</string>

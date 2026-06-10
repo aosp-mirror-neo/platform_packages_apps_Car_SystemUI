@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 
+<!--
   ~ Copyright (C) 2026 The Android Open Source Project
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"پیچھے"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"دائیں"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"سائن آؤٹ ہو رہا ہے…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"مسافر ڈسپلے پر صارف کی محفوظ پروفائل شروع کرنے سے قاصر ہے"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"صارف فی الحال دستیاب نہیں ہے"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"نئی پروفائل شامل ہو رہی ہے…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"پروفائل سوئچ ہو رہی ہے…"</string>

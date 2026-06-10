@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"පසුපස"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"දකුණ"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"වරනය වෙමින්…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"මගී සංදර්ශකය මත සුරක්ෂිත පරිශීලකයා ආරම්භ කළ නොහැකි වේ"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"පරිශීලක දැනට නොමැත"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"නව පැතිකඩ එක් කරමින්…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"පැතිකඩ මාරු කරමින්…"</string>

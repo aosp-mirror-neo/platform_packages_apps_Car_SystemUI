@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"traseiro"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"direito"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"Saindo…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"Não é possível acessar perfis de usuário protegidos na tela do passageiro"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"Usuário indisponível no momento"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"Adicionando novo perfil…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"Alternando entre perfis..."</string>
