@@ -87,6 +87,8 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
     private final View.OnTouchListener mDragOpenTouchListener;
     private final View.OnTouchListener mDragCloseTouchListener;
+    private final GestureDetector mOpenGestureDetector;
+    private final GestureDetector mCloseGestureDetector;
 
     protected int mAnimateDirection = POSITIVE_DIRECTION;
 
@@ -121,16 +123,17 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
         mCarDeviceProvisionedController = carDeviceProvisionedController;
 
         // Attached to a navigation bar to open the overlay panel
-        GestureDetector openGestureDetector = new GestureDetector(context,
+        mOpenGestureDetector = new GestureDetector(context,
                 new OpenGestureListener() {
                     @Override
                     protected void open() {
                         animateExpandPanel();
                     }
                 });
+        mOpenGestureDetector.setIsLongpressEnabled(false);
 
         // Attached to the other navigation bars to close the overlay panel
-        GestureDetector closeGestureDetector = new GestureDetector(context,
+        mCloseGestureDetector = new GestureDetector(context,
                 new SystemBarCloseGestureListener() {
                     @Override
                     protected void close() {
@@ -140,43 +143,8 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
                     }
                 });
 
-        mDragOpenTouchListener = (v, event) -> {
-            boolean shouldAnimate = shouldAnimateExpandPanel();
-            boolean isUserSetup = mCarDeviceProvisionedController.isCurrentUserFullySetup();
-
-            if (!shouldAnimate || !isUserSetup) {
-                return true;
-            }
-            if (!isInflated()) {
-                getOverlayViewGlobalStateController().ensureInflated(this);
-            }
-
-            boolean consumed = openGestureDetector.onTouchEvent(event);
-            if (consumed) {
-                return true;
-            }
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_UP) {
-                maybeCompleteAnimation(event);
-            }
-
-            return true;
-        };
-
-        mDragCloseTouchListener = (v, event) -> {
-            if (!isInflated()) {
-                return true;
-            }
-            boolean consumed = closeGestureDetector.onTouchEvent(event);
-            if (consumed) {
-                return true;
-            }
-            int action = event.getActionMasked();
-            if (action == MotionEvent.ACTION_UP) {
-                maybeCompleteAnimation(event);
-            }
-            return true;
-        };
+        mDragOpenTouchListener = (v, event) -> onDragOpenEvent(event);
+        mDragCloseTouchListener = (v, event) -> onDragCloseEvent(event);
     }
 
     /** Sets the overlay panel animation direction along the x or y axis. */
@@ -254,6 +222,50 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
     /* ***************************************************************************************** *
      * Panel Animation
      * ***************************************************************************************** */
+
+    /**
+     * Handle a system MotionEvent for dragging open the panel.
+     */
+    public boolean onDragOpenEvent(MotionEvent event) {
+        boolean shouldAnimate = shouldAnimateExpandPanel();
+        boolean isUserSetup = mCarDeviceProvisionedController.isCurrentUserFullySetup();
+
+        if (!shouldAnimate || !isUserSetup) {
+            return true;
+        }
+        if (!isInflated()) {
+            getOverlayViewGlobalStateController().ensureInflated(this);
+        }
+
+        boolean consumed = mOpenGestureDetector.onTouchEvent(event);
+        if (consumed) {
+            return true;
+        }
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_UP) {
+            maybeCompleteAnimation(event);
+        }
+
+        return true;
+    }
+
+    /**
+     * Handle a system MotionEvent for potentially dragging closed the panel.
+     */
+    public boolean onDragCloseEvent(MotionEvent event) {
+        if (!isInflated()) {
+            return true;
+        }
+        boolean consumed = mCloseGestureDetector.onTouchEvent(event);
+        if (consumed) {
+            return true;
+        }
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_UP) {
+            maybeCompleteAnimation(event);
+        }
+        return true;
+    }
 
     /** Animates the closing of the panel. */
     protected void animateCollapsePanel() {

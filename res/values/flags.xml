@@ -39,6 +39,8 @@
     <bool name="scalable_ui_minimized_controls">true</bool>
     <!-- Controls enabling special handling of promoted notifications. -->
     <bool name="promoted_notifications">true</bool>
+    <!-- Controls enabling global gesture handling. -->
+    <bool name="global_gestures">true</bool>
     <!-- Controls enabling root task cluster. -->
     <bool name="root_task_cluster">false</bool>
     <!-- Controls enabling the MagicCue feature. -->

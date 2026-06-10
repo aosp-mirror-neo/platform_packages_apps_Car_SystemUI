@@ -162,6 +162,14 @@ enum class Flag(
     ),
 
     /**
+     * Checks if global gesture handling is enabled.
+     */
+    GlobalGestures(
+        "com.android.systemui.car.Flags.globalGestures",
+        R.bool.global_gestures
+    ),
+
+    /**
      * Checks if root task cluster is enabled.
      */
     RootTaskCluster(
