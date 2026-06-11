@@ -19,12 +19,12 @@ package {
     default_team: "trendy_team_system_experience",
 }
 
-genrule {
-    name: "statslog-carsystemui-java-gen",
-    tools: ["stats-log-api-gen"],
-    cmd: "$(location stats-log-api-gen) --java $(out) --module carsystemui" +
-        " --javaPackage com.android.systemui --javaClass CarSystemUIStatsLog",
-    out: ["com/android/systemui/car/CarSystemUIStatsLog.java"],
+java_stats_log_library {
+    name: "statslog-carsystemui",
+    module_name: "carsystemui",
+    package_name: "com.android.systemui",
+    class_name: "CarSystemUIStatsLog",
+    sdk_version: "system_current",
 }
 
 // List of files that need to be available in CarSystemUI-core
@@ -53,7 +53,6 @@ carsystemui_srcs = [
     "src/**/*.java",
     "src/**/*.kt",
     "src/**/I*.aidl",
-    ":statslog-carsystemui-java-gen",
 ]
 
 carsysui_pods = [
