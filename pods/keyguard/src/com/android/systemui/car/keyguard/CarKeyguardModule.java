@@ -63,6 +63,7 @@ import com.android.systemui.keyguard.data.repository.KeyguardRepositoryModule;
 import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor;
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionBootInteractor;
 import com.android.systemui.keyguard.domain.interactor.StartKeyguardTransitionModule;
+import com.android.systemui.keyguard.ui.binder.KeyguardDismissBinder;
 import com.android.systemui.log.SessionTracker;
 import com.android.systemui.navigationbar.NavigationBarController;
 import com.android.systemui.navigationbar.NavigationModeController;
@@ -279,4 +280,10 @@ public interface CarKeyguardModule {
     @IntoMap
     @ClassKey(PassengerKeyguardLoadingDialog.class)
     CoreStartable bindsPassengerKeyguardLoadingDialog(PassengerKeyguardLoadingDialog dialog);
+
+    /** Binds {@link KeyguardDismissBinder} as a {@link CoreStartable}. */
+    @Binds
+    @IntoMap
+    @ClassKey(KeyguardDismissBinder.class)
+    CoreStartable bindKeyguardDismissBinder(KeyguardDismissBinder impl);
 }
