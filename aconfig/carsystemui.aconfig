@@ -2,13 +2,6 @@ package: "com.android.systemui.car"
 container: "system_ext"
 
 flag {
-    name: "config_app_blocking_activities"
-    namespace: "car_sys_exp"
-    description: "Flag controlling the launch of app specific driving optimized blocking activities"
-    bug: "329532895"
-}
-
-flag {
     name: "user_switch_keyguard_shown_timeout"
     namespace: "car_sys_exp"
     description: "Flag that sets a keyguard showing timeout to ensure keyguard is shown on user switch"
@@ -125,4 +118,11 @@ flag {
     namespace: "car_sys_exp"
     description: "This flag controls the enablement of Car SystemUI global gesture handling"
     bug: "517276403"
+}
+
+flag {
+    name: "automotive_scene_container_bouncer"
+    namespace: "car_sys_exp"
+    description: "This flag controls the enablement of the SceneContainer (flexiglass) bouncer for AAOS"
+    bug: "522418459"
 }

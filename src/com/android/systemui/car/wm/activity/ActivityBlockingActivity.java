@@ -15,7 +15,6 @@
  */
 package com.android.systemui.car.wm.activity;
 
-import static com.android.systemui.car.Flags.configAppBlockingActivities;
 
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
@@ -158,8 +157,7 @@ public class ActivityBlockingActivity extends FragmentActivity {
 
         setupGLSurface();
 
-        if (!configAppBlockingActivities()
-                || !getResources().getBoolean(R.bool.config_enableAppBlockingActivities)
+        if (!getResources().getBoolean(R.bool.config_enableAppBlockingActivities)
                 || !getPackageManager().hasSystemFeature(FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING)) {
             Slog.d(TAG, "Ignoring app blocking activity feature");
             displayBlockingContent();
