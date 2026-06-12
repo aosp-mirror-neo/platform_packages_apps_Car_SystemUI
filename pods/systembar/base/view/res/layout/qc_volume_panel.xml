@@ -49,6 +49,11 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center"
+                        app:remoteQCProvider="content://com.android.car.settings.qc/media_car_speakers"/>
+                    <com.android.systemui.car.qc.base.SystemUIQCView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
                         app:remoteQCProvider="content://com.android.car.settings.qc/media_audio_selector"/>
                     <com.android.systemui.car.qc.base.SystemUIQCView
                         android:layout_width="match_parent"
