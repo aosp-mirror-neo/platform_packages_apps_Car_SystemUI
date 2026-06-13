@@ -43,11 +43,16 @@ PRODUCT_PACKAGES += \
     CarReferenceSmallLandRRO \
     CarReferenceDynamicRRO
 
+# Determine the value for ro.boot.car.dewd.config
+DEWD_CONFIG := dynamic
 ifeq ($(RELEASE_CAR_SYS_EXP_PRISM_V1),true)
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.boot.car.dewd.config=maindynamic
-else
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.boot.car.dewd.config=dynamic
+# TODO(b/522917621): remove the check below when rollouting out prism to md and cw.
+  ifeq ($(findstring cw,$(TARGET_PRODUCT))$(findstring md,$(TARGET_PRODUCT)),)
+    # "cw" or "md" is NOT found in TARGET_PRODUCT
+    DEWD_CONFIG := maindynamic
+  endif
 endif
 
+# Append the property
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.boot.car.dewd.config=$(DEWD_CONFIG)
