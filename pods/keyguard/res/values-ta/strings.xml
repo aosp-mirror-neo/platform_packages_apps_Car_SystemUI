@@ -21,7 +21,7 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"தவறான பின்"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"தவறான கடவுச்சொல்"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{பல தவறான முயற்சிகள். # வினாடியில் மீண்டும் முயலவும்.}other{பல தவறான முயற்சிகள். # வினாடிகளில் மீண்டும் முயலவும்.}}"</string>
-    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"தொடுதல் முறையைப் பயன்படுத்தவும்"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"ரோட்டரி இயங்காது, தொடுதல் பயன்படுத்தவும்"</string>
     <string name="backspace_key" msgid="1029619586525462292">"Backspace பட்டன்"</string>
     <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"கடவுச்சொல்லை டைப் செய்யவும்"</string>
     <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"உங்கள் பேட்டர்னை உள்ளிடவும்"</string>

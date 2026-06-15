@@ -24,7 +24,7 @@
     <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"קו פתיחת נעילה לא אפשרי בחוגה, רק במגע"</string>
     <string name="backspace_key" msgid="1029619586525462292">"מקש Backspace"</string>
     <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"צריך להקליד את הסיסמה"</string>
-    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"צריך להקליד את קו פתיחת הנעילה"</string>
+    <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"צריך לצייר את קו פתיחת הנעילה"</string>
     <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"צריך למלא את הקוד הסודי"</string>
     <string name="enter_key" msgid="150938729866921921">"מקש Enter"</string>
 </resources>
