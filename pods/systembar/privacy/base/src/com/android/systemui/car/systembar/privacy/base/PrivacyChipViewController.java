@@ -22,7 +22,6 @@ import static android.hardware.SensorPrivacyManager.TOGGLE_TYPE_SOFTWARE;
 import android.annotation.LayoutRes;
 import android.content.Context;
 import android.hardware.SensorPrivacyManager;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
 
@@ -197,10 +196,13 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
 
                         @Override
                         public int getXOffsetPx() {
-                            return -mContext.getResources()
-                                    .getDimensionPixelOffset(
-                                            com.android.systemui.car.shared.R.dimen
-                                                    .privacy_chip_horizontal_padding);
+                            int[] anchorScreenLocation = mView.getLocationOnScreen();
+                            // Calculate x position as the position of the right side of the anchor
+                            // (screen position + width) minus the width of the panel to align the
+                            // panel's right side with the chip.
+                            int x = anchorScreenLocation[0] + mView.getWidth() - getPanelWidthPx();
+                            // Ensure the x position is positive
+                            return Math.max(0, x);
                         }
 
                         @Override
@@ -212,8 +214,8 @@ public abstract class PrivacyChipViewController extends CarSystemBarElementContr
                         }
 
                         @Override
-                        public int getPanelGravity() {
-                            return Gravity.TOP | Gravity.END;
+                        public boolean getShowAsDropDown() {
+                            return false;
                         }
                     };
             PanelViewController panelViewController =
