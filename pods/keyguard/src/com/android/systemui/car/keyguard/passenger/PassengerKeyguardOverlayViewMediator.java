@@ -64,8 +64,6 @@ public class PassengerKeyguardOverlayViewMediator implements OverlayViewMediator
             mTrustManager.reportEnabledTrustAgentsChanged(mUserTracker.getUserId());
             return;
         }
-        if (Flags.supportsSecurePassengerUsers()) {
-            mViewController.start();
-        }
+        mViewController.start();
     }
 }

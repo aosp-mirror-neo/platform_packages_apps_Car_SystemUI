@@ -410,16 +410,11 @@ final class UserPickerController {
 
             // Second, check user has been already logged-in in another display or is stopping.
             if ((userRecord.mIsLoggedIn && userRecord.mLoggedInDisplay != mDisplayId)
-                    || mUserPickerSharedState.isStoppingUser(userId)
-                    || (!Flags.supportsSecurePassengerUsers() && userRecord.mIsSecure
-                    && !isFgUserStart)) {
+                    || mUserPickerSharedState.isStoppingUser(userId)) {
                 String message;
                 if (userRecord.mIsStopping) {
                     message = mContext.getString(R.string.wait_for_until_stopped_message,
                             userRecord.mName);
-                } else if (!Flags.supportsSecurePassengerUsers() && userRecord.mIsSecure
-                        && !isFgUserStart) {
-                    message = mContext.getString(R.string.unavailable_secure_user_message);
                 } else {
                     message = mContext.getString(R.string.already_logged_in_message,
                             userRecord.mName, userRecord.mSeatLocationName);

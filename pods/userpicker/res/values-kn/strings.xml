@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"ಹಿಂಭಾಗ"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"ಬಲ"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"ಸೈನ್ ಔಟ್ ಆಗುತ್ತಿದೆ…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"ಪ್ರಯಾಣಿಕರ ಡಿಸ್‌ಪ್ಲೇನಲ್ಲಿ ಸುರಕ್ಷಿತ ಬಳಕೆದಾರರನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"ಬಳಕೆದಾರರು ಪ್ರಸ್ತುತ ಲಭ್ಯವಿಲ್ಲ"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"ಹೊಸ ಪ್ರೊಫೈಲ್ ಸೇರಿಸಲಾಗುತ್ತಿದೆ…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"ಪ್ರೊಫೈಲ್ ಬದಲಿಸಲಾಗುತ್ತಿದೆ…"</string>

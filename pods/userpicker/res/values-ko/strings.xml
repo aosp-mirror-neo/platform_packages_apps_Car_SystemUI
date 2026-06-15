@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"후면"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"오른쪽"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"로그아웃 중…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"승객 디스플레이에서 보안 사용자를 선택할 수 없음"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"사용자를 현재 선택할 수 없음"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"새 프로필 추가 중…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"프로필 전환 중…"</string>

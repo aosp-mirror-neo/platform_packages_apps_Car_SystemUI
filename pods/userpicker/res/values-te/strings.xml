@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"వెనుక భాగం"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"కుడి"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"సైన్ అవుట్ అవుతోంది…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"ప్యాసింజర్ డిస్‌ప్లేలో సురక్షిత యూజర్‌ను ప్రారంభించడం సాధ్యం కాలేదు"</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"యూజర్ ప్రస్తుతం అందుబాటులో లేరు"</string>
     <string name="user_adding_message" msgid="7512878421889325139">"కొత్త ప్రొఫైల్‌ను జోడిస్తోంది…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"ప్రొఫైల్ స్విచ్ అవుతోంది…"</string>
