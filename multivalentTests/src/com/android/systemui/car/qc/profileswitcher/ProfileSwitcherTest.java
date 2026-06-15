@@ -59,8 +59,8 @@ import com.android.car.qc.QCList;
 import com.android.car.qc.QCRow;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.shared.R;
 import com.android.systemui.car.users.CarMUMDUserUtil;
+import com.android.systemui.car.users.R;
 import com.android.systemui.car.users.UserIconProvider;
 import com.android.systemui.settings.UserTracker;
 

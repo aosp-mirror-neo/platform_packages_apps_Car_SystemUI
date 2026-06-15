@@ -15,6 +15,8 @@
   limitations under the License.
 -->
 <resources>
+    <!-- Specifies the panel visibilities that comprise the home scene -->
     <string name="config_homePanelVisibilities" translatable="false"></string>
+    <!-- Specifies the visibility state of the home button -->
     <integer name="config_homeButtonVisibility">0</integer>
 </resources>

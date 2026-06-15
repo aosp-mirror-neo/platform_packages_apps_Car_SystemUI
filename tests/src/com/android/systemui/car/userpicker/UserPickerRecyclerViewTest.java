@@ -168,7 +168,7 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
                 /* mIcon= */ mContext.getDrawable(
-                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {
@@ -222,7 +222,7 @@ public class UserPickerRecyclerViewTest extends UserPickerTestCase {
                 /* mIsStartGuestSession= */ false, /* mIsAddUser= */ true,
                 /* mIsForeground= */ false,
                 /* mIcon= */ mContext.getDrawable(
-                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* OnClickListenerMaker */ new OnClickListenerCreator());
         mUserList = List.of(mDriver, mFront, mRear, mGuest, mAddUser);
         mActivityRule.getScenario().onActivity(activity -> {

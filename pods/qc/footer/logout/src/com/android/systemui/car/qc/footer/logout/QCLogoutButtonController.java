@@ -141,11 +141,11 @@ public class QCLogoutButtonController extends QCFooterViewController {
                                 null);
         return new AlertDialog.Builder(
                         context, com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(com.android.systemui.car.shared.R.string.user_logout_title)
-                .setMessage(com.android.systemui.car.shared.R.string.user_logout_message)
+                .setTitle(com.android.systemui.car.users.R.string.user_logout_title)
+                .setMessage(com.android.systemui.car.users.R.string.user_logout_message)
                 .setNegativeButton(android.R.string.cancel, mOnDialogClickListener)
                 .setPositiveButton(
-                        com.android.systemui.car.shared.R.string.user_logout,
+                        com.android.systemui.car.users.R.string.user_logout,
                         mOnDialogClickListener)
                 .create();
     }

@@ -24,6 +24,7 @@ android_library {
     resource_dirs: ["res"],
     static_libs: [
         "CarSystemUI-Shared",
+        "CarSystemUI-Users",
         "CarSystemUI-Window",
     ],
     libs: [

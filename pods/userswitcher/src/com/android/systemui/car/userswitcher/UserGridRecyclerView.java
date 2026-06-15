@@ -264,7 +264,7 @@ public class UserGridRecyclerView extends RecyclerView {
             updateUsers(users);
             mGuestName = mRes.getString(com.android.internal.R.string.guest_name);
             mNewUserName = mRes.getString(
-                    com.android.systemui.car.shared.R.string.car_new_user);
+                    com.android.systemui.car.users.R.string.car_new_user);
         }
 
         /**
@@ -367,10 +367,10 @@ public class UserGridRecyclerView extends RecyclerView {
         private void showMaxUserLimitReachedDialog() {
             AlertDialog maxUsersDialog = new Builder(mContext,
                     com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(com.android.systemui.car.shared
+                    .setTitle(com.android.systemui.car.users
                             .R.string.profile_limit_reached_title)
                     .setMessage(StringUtil.getIcuPluralsString(mContext, getMaxSupportedRealUsers(),
-                            com.android.systemui.car.shared.R.string
+                            com.android.systemui.car.users.R.string
                                     .profile_limit_reached_message))
                     .setPositiveButton(android.R.string.ok, null)
                     .create();
@@ -381,16 +381,16 @@ public class UserGridRecyclerView extends RecyclerView {
 
         private void showConfirmAddUserDialog() {
             String message = mRes.getString(
-                    com.android.systemui.car.shared.R.string.user_add_user_message_setup)
+                    com.android.systemui.car.users.R.string.user_add_user_message_setup)
                     .concat(System.getProperty("line.separator"))
                     .concat(System.getProperty("line.separator"))
                     .concat(mRes.getString(
-                            com.android.systemui.car.shared.R.string
+                            com.android.systemui.car.users.R.string
                                     .user_add_user_message_update));
 
             AlertDialog addUserDialog = new Builder(getKeyguardDialogWindowContext(),
                     com.android.internal.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(com.android.systemui.car.shared.R.string.user_add_profile_title)
+                    .setTitle(com.android.systemui.car.users.R.string.user_add_profile_title)
                     .setMessage(message)
                     .setNegativeButton(android.R.string.cancel, this)
                     .setPositiveButton(android.R.string.ok, this)
@@ -453,7 +453,7 @@ public class UserGridRecyclerView extends RecyclerView {
                     break;
                 case UserRecord.ADD_USER:
                     recordName = mContext.getString(
-                            com.android.systemui.car.shared.R.string.car_add_user);
+                            com.android.systemui.car.users.R.string.car_add_user);
                     break;
                 default:
                     recordName = userRecord.mInfo.name;

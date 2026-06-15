@@ -17,14 +17,6 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"Dodaj profil"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"Dodać nowy profil?"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"Gdy dodasz nowy profil, właściciel konta może go dostosować."</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"Każdy profil może instalować aktualizację aplikacji, która będzie dostępna na wszystkich profilach."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"Nowy profil"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"Osiągnięto limit liczby profili"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Możesz utworzyć tylko 1 profil.}few{Możesz dodać maksymalnie # profile.}many{Możesz dodać maksymalnie # profili.}other{Możesz dodać maksymalnie # profilu.}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Ładuję użytkownika (od <xliff:g id="FROM_USER">%1$d</xliff:g> do <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"Włączyć mikrofon pojazdu?"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"Aby kontynuować, włącz system multimedialno-rozrywkowy. Spowoduje to włączenie mikrofonu dla wszystkich aplikacji, które mają uprawnienia."</string>
     <string name="sensor_privacy_start_use_camera_dialog_title" msgid="4787836783010823885">"Włączyć kamerę w pojeździe?"</string>
@@ -35,9 +27,6 @@
     <string name="display_input_lock_text" msgid="1671197665816822205">"Ekran jest zablokowany"</string>
     <string name="display_input_lock_started_text" msgid="2434054522800802134">"Twój ekran został zablokowany"</string>
     <string name="display_input_lock_stopped_text" msgid="5944577827512246808">"Ekran jest odblokowany"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"Czy na pewno chcesz się wylogować?"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"Spowoduje to zamknięcie wszystkich otwartych aplikacji"</string>
-    <string name="user_logout" msgid="2934184154258330491">"Wyloguj się"</string>
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>
