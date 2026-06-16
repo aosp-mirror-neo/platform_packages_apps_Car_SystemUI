@@ -37,7 +37,9 @@ import android.view.WindowManager;
 import androidx.annotation.Nullable;
 
 import com.android.systemui.car.shared.R;
+import com.android.systemui.compose.ComposeInitializer;
 import com.android.systemui.dagger.SysUISingleton;
+import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -116,6 +118,9 @@ public class SystemUIOverlayWindowController {
             @Override
             public void onViewAttachedToWindow(View v) {
                 mIsAttaching = false;
+                if (SceneContainerFlag.isEnabled()) {
+                    ComposeInitializer.INSTANCE.onAttachedToWindow(v);
+                }
                 if (mIsUpdatePendingAttach) {
                     updateWindow();
                     mIsUpdatePendingAttach = false;
@@ -125,6 +130,9 @@ public class SystemUIOverlayWindowController {
             @Override
             public void onViewDetachedFromWindow(View v) {
                 mIsAttaching = false;
+                if (SceneContainerFlag.isEnabled()) {
+                    ComposeInitializer.INSTANCE.onDetachedFromWindow(v);
+                }
             }
         });
         // Pre-populate the cache
