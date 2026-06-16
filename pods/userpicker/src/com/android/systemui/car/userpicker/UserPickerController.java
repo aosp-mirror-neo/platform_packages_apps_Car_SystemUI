@@ -218,7 +218,7 @@ final class UserPickerController {
     private void updateTexts() {
         mDefaultGuestName = mContext.getString(R.string.car_guest);
         mAddUserButtonName =
-                mContext.getString(com.android.systemui.car.shared.R.string.car_add_user);
+                mContext.getString(com.android.systemui.car.users.R.string.car_add_user);
 
         mDialogManager.updateTexts(mContext);
         mCarServiceMediator.updateTexts();
@@ -387,7 +387,7 @@ final class UserPickerController {
                 /* isStartGuestSession= */ false, /* isAddUser= */ true,
                 /* isForeground= */ false,
                 /* icon= */ mContext.getDrawable(
-                        com.android.systemui.car.shared.R.drawable.car_add_circle_round),
+                        com.android.systemui.car.users.R.drawable.car_add_circle_round),
                 /* listenerMaker= */ new OnClickListenerCreator());
     }
 
@@ -410,16 +410,11 @@ final class UserPickerController {
 
             // Second, check user has been already logged-in in another display or is stopping.
             if ((userRecord.mIsLoggedIn && userRecord.mLoggedInDisplay != mDisplayId)
-                    || mUserPickerSharedState.isStoppingUser(userId)
-                    || (!Flags.supportsSecurePassengerUsers() && userRecord.mIsSecure
-                    && !isFgUserStart)) {
+                    || mUserPickerSharedState.isStoppingUser(userId)) {
                 String message;
                 if (userRecord.mIsStopping) {
                     message = mContext.getString(R.string.wait_for_until_stopped_message,
                             userRecord.mName);
-                } else if (!Flags.supportsSecurePassengerUsers() && userRecord.mIsSecure
-                        && !isFgUserStart) {
-                    message = mContext.getString(R.string.unavailable_secure_user_message);
                 } else {
                     message = mContext.getString(R.string.already_logged_in_message,
                             userRecord.mName, userRecord.mSeatLocationName);

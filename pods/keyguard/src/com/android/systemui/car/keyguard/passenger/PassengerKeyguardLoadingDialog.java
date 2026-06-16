@@ -142,10 +142,6 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
 
     @Override
     public void start() {
-        if (!Flags.supportsSecurePassengerUsers()) {
-            return;
-        }
-
         if (!mCarMUMDUserUtil.isDriverMUMDSystemUI()) {
             // only start for user 0 SysUI on MUMD system
             return;

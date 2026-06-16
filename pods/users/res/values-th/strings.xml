@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+  -->
+
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6182764665687382136">"เพิ่มโปรไฟล์"</string>
+    <string name="user_add_profile_title" msgid="828371911076521952">"เพิ่มโปรไฟล์ใหม่ใช่ไหม"</string>
+    <string name="user_add_user_message_setup" msgid="1639791240776969175">"หลังจากที่คุณเพิ่มโปรไฟล์ใหม่แล้ว เจ้าของบัญชีดังกล่าวจะปรับแต่งได้"</string>
+    <string name="user_add_user_message_update" msgid="4507063398890966360">"ทุกโปรไฟล์สามารถติดตั้งอัปเดตแอป ซึ่งจะพร้อมให้โปรไฟล์ทั้งหมดใช้งานได้ในภายหลัง"</string>
+    <string name="car_new_user" msgid="6766334721724989964">"โปรไฟล์ใหม่"</string>
+    <string name="profile_limit_reached_title" msgid="7891779218496729653">"มีโปรไฟล์ถึงขีดจำกัดแล้ว"</string>
+    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{สร้างได้เพียงโปรไฟล์เดียวเท่านั้น}other{คุณเพิ่มโปรไฟล์ได้สูงสุด # โปรไฟล์}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"กำลังโหลดผู้ใช้ (จาก <xliff:g id="FROM_USER">%1$d</xliff:g> ถึง <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
+    <string name="user_logout_title" msgid="5534754139319586681">"คุณแน่ใจไหมว่าต้องการออกจากระบบ"</string>
+    <string name="user_logout_message" msgid="7804089876692575056">"การดำเนินการนี้จะปิดแอปพลิเคชันที่เปิดอยู่ทั้งหมด"</string>
+    <string name="user_logout" msgid="2934184154258330491">"ออกจากระบบ"</string>
+</resources>

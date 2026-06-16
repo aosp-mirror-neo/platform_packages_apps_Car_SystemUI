@@ -95,8 +95,7 @@ public class UserSwitchTransitionViewController extends OverlayViewController {
         mActivityManager = activityManager;
         mUserIconProvider = userIconProvider;
         mWindowShownTimeoutMs = mResources.getInteger(
-                com.android.systemui.car.shared.R.integer
-                        .config_userSwitchTransitionViewShownTimeoutMs);
+                R.integer.config_userSwitchTransitionViewShownTimeoutMs);
     }
 
     @Override
@@ -187,7 +186,7 @@ public class UserSwitchTransitionViewController extends OverlayViewController {
         if (showInfo && mPreviousUserId != UserHandle.USER_NULL) {
             msgView.setText(
                     mResources.getString(
-                            com.android.systemui.car.shared.R.string
+                            com.android.systemui.car.users.R.string
                                     .car_loading_profile_developer_message,
                             previousUserId, newUserId));
         } else {

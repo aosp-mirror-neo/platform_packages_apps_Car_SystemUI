@@ -108,8 +108,10 @@ carsysui_pods = [
     "CarSystemUI-SystemDialogs",
     "CarSystemUI-UserPicker",
     "CarSystemUI-UserSwitcher",
+    "CarSystemUI-Users",
     "CarSystemUI-Volume",
     "CarSystemUI-Window",
+    "CarSystemUI-WM-SystemBar",
 ]
 
 java_defaults {

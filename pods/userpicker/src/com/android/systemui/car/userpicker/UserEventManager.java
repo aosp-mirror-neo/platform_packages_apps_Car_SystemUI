@@ -258,7 +258,7 @@ public final class UserEventManager {
     UserCreationResult createNewUser() {
         CarUserManager carUserManager = mCarServiceMediator.getCarUserManager();
         AsyncFuture<UserCreationResult> future = carUserManager.createUser(
-                mContext.getString(com.android.systemui.car.shared.R.string.car_new_user), 0);
+                mContext.getString(com.android.systemui.car.users.R.string.car_new_user), 0);
         return getUserCreationResult(future);
     }
 

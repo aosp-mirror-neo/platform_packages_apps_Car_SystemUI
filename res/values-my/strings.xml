@@ -17,14 +17,6 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"ပရိုဖိုင် ထည့်ရန်"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"ပရိုဖိုင်အသစ် ထည့်မလား။"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"သင်ပရိုဖိုင်အသစ် ထည့်ပြီးနောက် အကောင့်ပိုင်ရှင်က ၎င်းကို စိတ်ကြိုက်လုပ်နိုင်သည်။"</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"မည်သည့်ပရိုဖိုင်မဆို အက်ပ်အပ်ဒိတ်အသစ် ထည့်သွင်းနိုင်ပြီး ၎င်းကို ပရိုဖိုင်အားလုံးတွင် ရနိုင်မည်။"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"ပရိုဖိုင်အသစ်"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"ပရိုဖိုင်ကန့်သတ်ချက် ပြည့်သွားပါပြီ"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{ပရိုဖိုင်တစ်ခုသာ ပြုလုပ်နိုင်သည်။}other{ပရိုဖိုင် # ခုအထိ ထည့်နိုင်သည်။}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"အသုံးပြုသူကို ဖွင့်နေသည် (<xliff:g id="FROM_USER">%1$d</xliff:g> မှ <xliff:g id="TO_USER">%2$d</xliff:g> သို့)"</string>
     <string name="sensor_privacy_start_use_mic_dialog_title" msgid="8774244900043105266">"ယာဉ်၏မိုက်ခရိုဖုန်း ဖွင့်မလား။"</string>
     <string name="sensor_privacy_start_use_mic_dialog_content" msgid="8382980879434990801">"ရှေ့ဆက်ရန် သတင်းနှင့်ဖျော်ဖြေရေး စနစ် မိုက်ခရိုဖုန်း ဖွင့်ပါ။ ၎င်းသည် ခွင့်ပြုချက်ရှိသော အက်ပ်အားလုံးအတွက် မိုက်ခရိုဖုန်းကို ဖွင့်ပါမည်။"</string>
     <string name="sensor_privacy_start_use_camera_dialog_title" msgid="4787836783010823885">"ယာဉ်၏ကင်မရာ ဖွင့်မလား။"</string>
@@ -35,9 +27,6 @@
     <string name="display_input_lock_text" msgid="1671197665816822205">"သင့်ဖန်သားပြင် ပိတ်ထားသည်"</string>
     <string name="display_input_lock_started_text" msgid="2434054522800802134">"စခရင် လော့ခ်ချထားသည်"</string>
     <string name="display_input_lock_stopped_text" msgid="5944577827512246808">"သင့်ဖန်သားပြင် ယခု ဖွင့်ထားသည်"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"စနစ်မှထွက်လိုသည်မှာ သေချာပါသလား။"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"၎င်းက ဖွင့်ထားသော အပလီကေးရှင်းအားလုံးကို ပိတ်မည်"</string>
-    <string name="user_logout" msgid="2934184154258330491">"စနစ်မှထွက်ရန်"</string>
     <string name="keyguard_enter_your_pin" msgid="141736439348916894"></string>
     <string name="keyguard_enter_your_pattern" msgid="4004401928097798697"></string>
     <string name="keyguard_enter_your_password" msgid="1345546935461513721"></string>

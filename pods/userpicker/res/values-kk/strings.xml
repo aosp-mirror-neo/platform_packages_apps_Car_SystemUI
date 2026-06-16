@@ -34,7 +34,6 @@
     <string name="seat_rear" msgid="4310950457376234319">"артқы"</string>
     <string name="seat_right_side" msgid="5454117240481840993">"оң жақ"</string>
     <string name="stopping_user_text" msgid="8898586848805908901">"Аккаунттан шығып жатырсыз…"</string>
-    <string name="unavailable_secure_user_message" msgid="229080951367550127">"Жолаушы дисплейінде қауіпсіз пайдаланушыны іске қосу мүмкін емес."</string>
     <string name="unavailable_secure_user_text" msgid="3367118167744233791">"Пайдаланушы қазіргі уақытта қолжетімді емес."</string>
     <string name="user_adding_message" msgid="7512878421889325139">"Жаңа профиль қосылып жатыр…"</string>
     <string name="user_switching_message" msgid="3181261561746705991">"Профиль ауысып жатыр…"</string>

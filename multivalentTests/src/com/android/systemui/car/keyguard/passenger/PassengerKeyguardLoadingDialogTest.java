@@ -32,15 +32,12 @@ import android.annotation.Nullable;
 import android.car.Car;
 import android.car.CarOccupantZoneManager;
 import android.car.VehicleAreaSeat;
-import android.car.feature.Flags;
 import android.car.user.CarUserManager;
 import android.content.Context;
 import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.UserHandle;
 import android.os.UserManager;
-import android.platform.test.annotations.EnableFlags;
-import android.platform.test.flag.junit.SetFlagsRule;
 import android.testing.TestableLooper;
 import android.view.Display;
 
@@ -55,7 +52,6 @@ import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.utils.os.FakeHandler;
 
 import org.junit.Before;
-import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
@@ -69,7 +65,6 @@ import java.util.concurrent.Executor;
 @RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
 @SmallTest
-@EnableFlags(Flags.FLAG_SUPPORTS_SECURE_PASSENGER_USERS)
 public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
     private static final int TEST_USER_ID = 1000;
     private static final int TEST_DRIVER_DISPLAY_ID = 100;
@@ -82,9 +77,6 @@ public class PassengerKeyguardLoadingDialogTest extends CarSysuiTestCase {
     private CarUserManager.UserLifecycleListener mUserLifecycleListener;
     @Nullable
     private DisplayManager.DisplayListener mDisplayListener;
-
-    @Rule
-    public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
 
     @Mock
     private CarServiceProvider mCarServiceProvider;

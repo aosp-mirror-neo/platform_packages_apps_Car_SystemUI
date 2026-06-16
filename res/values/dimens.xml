@@ -93,10 +93,6 @@
     <!-- The height of the divider between the individual notifications in a notification group. -->
     <dimen name="notification_children_container_divider_height">1dp</dimen>
 
-    <dimen name="car_user_badge_size">@*android:dimen/car_large_avatar_badge_size</dimen>
-    <dimen name="car_user_avatar_size">@*android:dimen/car_large_avatar_size</dimen>
-    <dimen name="car_user_badge_margin">1dp</dimen>
-
     <!-- Text size in ActivityBlockingActivity. -->
     <dimen name="blocking_text_size">@*android:dimen/car_body1_size</dimen>
     <dimen name="blocking_text_width">706dp</dimen>

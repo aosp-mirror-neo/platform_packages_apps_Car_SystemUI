@@ -25,7 +25,7 @@ import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
 import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewTransitions;
-import com.android.systemui.wm.DisplaySystemBarsController;
+import com.android.systemui.wm.systembar.DisplaySystemBarsController;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.automotive.mumd.host.CarWmShellHostInjector;
 import com.android.wm.shell.dagger.BaseWMComponent;
