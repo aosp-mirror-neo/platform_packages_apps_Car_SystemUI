@@ -47,6 +47,7 @@ import com.android.systemui.car.flexibleui.CarSystemBarElementStatusBarDisableCo
 import com.android.systemui.car.systembar.base.ButtonSelectionStateController;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.shared.system.ActivityManagerWrapper;
 import com.android.systemui.shared.system.TaskStackChangeListener;
 import com.android.systemui.shared.system.TaskStackChangeListeners;
 
@@ -83,6 +84,8 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
     private EventDispatcher mEventDispatcher;
     @Mock
     private ButtonSelectionStateController mButtonSelectionStateController;
+    @Mock
+    private ActivityManagerWrapper mActivityManagerWrapper;
 
     @Mock
     private InputManager mInputManager;
@@ -128,7 +131,8 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
         when(mAppGridButton.getDefaultButtonClickListener()).thenReturn(mOnClickListener);
 
         mAppGridButtonController = new AppGridButtonController(mAppGridButton, mDisableController,
-                mStateController, mUserTracker, mEventDispatcher, mButtonSelectionStateController);
+                mStateController, mUserTracker, mEventDispatcher, mButtonSelectionStateController,
+                mActivityManagerWrapper);
 
         mAppGridButtonController.onInit();
         mAppGridButtonController.onViewAttached();
@@ -145,7 +149,8 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
         org.mockito.Mockito.clearInvocations(mAppGridButton);
 
         mAppGridButtonController = new AppGridButtonController(mAppGridButton, mDisableController,
-                mStateController, mUserTracker, mEventDispatcher, mButtonSelectionStateController);
+                mStateController, mUserTracker, mEventDispatcher, mButtonSelectionStateController,
+                mActivityManagerWrapper);
         mAppGridButtonController.onInit();
         mAppGridButtonController.onViewAttached();
 
@@ -218,19 +223,32 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
         mTestableResources.addOverride(R.bool.config_enableRecentsEntryPoint, false);
         AppGridButtonController controller = new AppGridButtonController(mAppGridButton,
                 mDisableController, mStateController, mUserTracker, mEventDispatcher,
-                mButtonSelectionStateController);
+                mButtonSelectionStateController, mActivityManagerWrapper);
         controller.onInit();
         controller.onViewAttached();
         verify(mAppGridButton, times(2))
                 .setOnLongClickListener(mOnLongClickListenerCaptor.capture());
 
-        TaskStackChangeListener listener = mAppGridButtonController.mTaskStackChangeListener;
+        TaskStackChangeListener listener = controller.mTaskStackChangeListener;
         listener.onTaskMovedToFront(mDialerRunningTaskInfo);
 
         boolean result = mOnLongClickListenerCaptor.getValue().onLongClick(mAppGridButton);
 
         assertThat(result).isFalse();
         verify(mInputManager, never()).injectInputEvent(argThat(this::isRecentsKeyEvent), anyInt());
+    }
+
+    @Test
+    public void recentsActiveOnInit_setsIsRecentsActiveTrue() {
+        when(mActivityManagerWrapper.getRunningTask()).thenReturn(mRecentsRunningTaskInfo);
+
+        AppGridButtonController controller = new AppGridButtonController(mAppGridButton,
+                mDisableController, mStateController, mUserTracker, mEventDispatcher,
+                mButtonSelectionStateController, mActivityManagerWrapper);
+        controller.onInit();
+        controller.onViewAttached();
+
+        verify(mAppGridButton).setIsRecentsActive(true);
     }
 
     @Test
@@ -265,6 +283,28 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
         verify(mOnClickListener, never()).onClick(any());
         verify(mInputManager, times(1))
                 .injectInputEvent(argThat(this::isRecentsKeyEvent), anyInt());
+    }
+
+    @Test
+    public void recents_taskStackChanged_recentsActive() {
+        when(mActivityManagerWrapper.getRunningTask()).thenReturn(mRecentsRunningTaskInfo);
+
+        TaskStackChangeListener listener = mAppGridButtonController.mTaskStackChangeListener;
+        listener.onTaskStackChanged();
+
+        verify(mAppGridButton).setIsRecentsActive(true);
+    }
+
+    @Test
+    public void dialer_taskStackChanged_recentsNotActive() {
+        when(mActivityManagerWrapper.getRunningTask()).thenReturn(mRecentsRunningTaskInfo);
+        TaskStackChangeListener listener = mAppGridButtonController.mTaskStackChangeListener;
+        listener.onTaskStackChanged();
+
+        when(mActivityManagerWrapper.getRunningTask()).thenReturn(mDialerRunningTaskInfo);
+        listener.onTaskStackChanged();
+
+        verify(mAppGridButton).setIsRecentsActive(false);
     }
 
     private boolean isRecentsKeyEvent(InputEvent event) {

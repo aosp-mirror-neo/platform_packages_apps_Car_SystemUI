@@ -21,7 +21,7 @@
     <string name="passenger_keyguard_wrong_pin" msgid="2219368930386723635">"Napačna koda PIN"</string>
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"Napačno geslo"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{Preveč napačnih poskusov. Poskusite znova čez # sekundo.}one{Preveč napačnih poskusov. Poskusite znova čez # sekundo.}two{Preveč napačnih poskusov. Poskusite znova čez # sekundi.}few{Preveč napačnih poskusov. Poskusite znova čez # sekunde.}other{Preveč napačnih poskusov. Poskusite znova čez # sekund.}}"</string>
-    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"Vzorec ne podpira sukanja; uporabite dotik"</string>
+    <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"Vzorec ne omogoča vnosa z vrtljivim gumbom, uporabite dotik"</string>
     <string name="backspace_key" msgid="1029619586525462292">"Vračalka"</string>
     <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"Vnesite geslo"</string>
     <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"Vnesite vzorec"</string>

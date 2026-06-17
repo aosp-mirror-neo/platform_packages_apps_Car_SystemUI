@@ -35,6 +35,7 @@ import com.android.systemui.car.systembar.base.CarSystemBarButton;
 import com.android.systemui.car.systembar.base.CarSystemBarButtonController;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.settings.UserTracker;
+import com.android.systemui.shared.system.ActivityManagerWrapper;
 import com.android.systemui.shared.system.TaskStackChangeListener;
 import com.android.systemui.shared.system.TaskStackChangeListeners;
 
@@ -49,6 +50,7 @@ public class AppGridButtonController extends CarSystemBarButtonController {
     private final InputManager mInputManager;
     private final ComponentName mRecentsComponentName;
     private final boolean mIsRecentsEntryPointEnabled;
+    private final ActivityManagerWrapper mActivityManagerWrapper;
     @VisibleForTesting TaskStackChangeListener mTaskStackChangeListener;
     private boolean mIsRecentsActive;
 
@@ -59,7 +61,8 @@ public class AppGridButtonController extends CarSystemBarButtonController {
             CarSystemBarElementStateController stateController,
             UserTracker userTracker,
             EventDispatcher eventDispatcher,
-            ButtonSelectionStateController buttonSelectionStateController) {
+            ButtonSelectionStateController buttonSelectionStateController,
+            ActivityManagerWrapper activityManagerWrapper) {
         super(
                 appGridButton,
                 disableController,
@@ -77,6 +80,7 @@ public class AppGridButtonController extends CarSystemBarButtonController {
                                 com.android.internal.R.string.config_recentsComponentName));
         mIsRecentsEntryPointEnabled =
                 context.getResources().getBoolean(R.bool.config_enableRecentsEntryPoint);
+        mActivityManagerWrapper = activityManagerWrapper;
     }
 
     @Override
@@ -88,24 +92,39 @@ public class AppGridButtonController extends CarSystemBarButtonController {
                 new TaskStackChangeListener() {
                     @Override
                     public void onTaskMovedToFront(ActivityManager.RunningTaskInfo taskInfo) {
-                        if (mRecentsComponentName == null) {
-                            return;
+                        checkRecentsActive(taskInfo);
+                    }
+
+                    @Override
+                    public void onTaskStackChanged() {
+                        ActivityManager.RunningTaskInfo runningTask =
+                                mActivityManagerWrapper.getRunningTask();
+                        if (runningTask != null) {
+                            checkRecentsActive(runningTask);
                         }
-                        ComponentName topComponent =
-                                taskInfo.topActivity != null
-                                        ? taskInfo.topActivity
-                                        : taskInfo.baseIntent.getComponent();
-                        if (topComponent != null
-                                && mRecentsComponentName
-                                        .getClassName()
-                                        .equals(topComponent.getClassName())) {
-                            mIsRecentsActive = true;
-                        } else {
-                            mIsRecentsActive = false;
-                        }
-                        mAppGridButton.setIsRecentsActive(mIsRecentsActive);
                     }
                 };
+
+        ActivityManager.RunningTaskInfo runningTask =
+                mActivityManagerWrapper.getRunningTask();
+        if (runningTask != null) {
+            checkRecentsActive(runningTask);
+        }
+    }
+
+    private void checkRecentsActive(ActivityManager.RunningTaskInfo taskInfo) {
+        if (mRecentsComponentName == null) {
+            return;
+        }
+        ComponentName topComponent =
+                taskInfo.topActivity != null
+                        ? taskInfo.topActivity
+                        : taskInfo.baseIntent.getComponent();
+        boolean isRecentsActive = mRecentsComponentName.equals(topComponent);
+        if (mIsRecentsActive != isRecentsActive) {
+            mIsRecentsActive = isRecentsActive;
+            mAppGridButton.setIsRecentsActive(mIsRecentsActive);
+        }
     }
 
     @Override

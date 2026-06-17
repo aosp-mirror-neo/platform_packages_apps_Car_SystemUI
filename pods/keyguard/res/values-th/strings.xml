@@ -22,7 +22,7 @@
     <string name="passenger_keyguard_wrong_password" msgid="2096654272724662729">"รหัสผ่านไม่ถูกต้อง"</string>
     <string name="passenger_keyguard_too_many_failed_attempts" msgid="4623205556482028105">"{count,plural, =1{ลองผิดหลายครั้งมากเกินไป ลองใหม่ในอีก # วินาที}other{ลองผิดหลายครั้งมากเกินไป ลองใหม่ในอีก # วินาที}}"</string>
     <string name="lockpattern_does_not_support_rotary" msgid="3324159034073175958">"รูปแบบไม่รองรับปุ่มหมุน โปรดใช้หน้าจอสัมผัส"</string>
-    <string name="backspace_key" msgid="1029619586525462292">"ปุ่มลบถอยหลัง"</string>
+    <string name="backspace_key" msgid="1029619586525462292">"ปุ่ม Backspace"</string>
     <string name="car_keyguard_enter_your_password" msgid="7646853059582276696">"ป้อนรหัสผ่าน"</string>
     <string name="car_keyguard_enter_your_pattern" msgid="7038729905297836844">"ป้อนรูปแบบ"</string>
     <string name="car_keyguard_enter_your_pin" msgid="606471472168882314">"ป้อน PIN"</string>
