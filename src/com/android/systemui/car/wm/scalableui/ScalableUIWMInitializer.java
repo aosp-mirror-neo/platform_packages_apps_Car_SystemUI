@@ -18,8 +18,9 @@ package com.android.systemui.car.wm.scalableui;
 
 import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 
-import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isDriverMUMDScalableUIEnabled;
-import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isSecondaryMUMDScalableUIEnabled;
+import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isDriverMUMDScalableUIEnabled;
+import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isMUMDScalableUIEnabled;
+import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isSecondaryMUMDScalableUIEnabled;
 
 import android.content.Context;
 import android.content.pm.ActivityInfo;
@@ -63,6 +64,7 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
     private final CarWmShellProxyController mProxyController;
     private final CarWMUserHelper mCarWMUserHelper;
     private final AutoTransitionHandlerMediator mAutoTransitionHandlerMediator;
+    private final FlagManager mFlagManager;
 
     private Runnable mInitRunnable = this::init;
     private OccupantZoneChangeListener mOccupantZoneChangeListener = this::updateDisplayIdsForUser;
@@ -89,6 +91,7 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
         mProxyController = proxyController;
         mCarWMUserHelper = carWMUserHelper;
         mAutoTransitionHandlerMediator = autoTransitionHandlerMediator;
+        mFlagManager = flagManager;
     }
 
     /**
@@ -109,6 +112,14 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
         mPanelConfigReader.init();
         mActionConfigReader.init();
         mScalableUIDumpsys.init();
+
+        if (mFlagManager.isEnabled(Flag.ScalableUIMainDisplayConfig)
+                && isMUMDScalableUIEnabled()) {
+            // When ScalableUIMainDisplayConfig is enabled, panel configuration depends on
+            // occupant zone information. We need to reload panels once CarService is connected
+            // and CarWMUserHelper is ready to provide display mapping information.
+            mCarWMUserHelper.addCarServiceLifecycleListener(car -> reloadPanels());
+        }
 
         if (isSecondaryMUMDScalableUIEnabled()) {
             updateDisplayIdsForUser();
