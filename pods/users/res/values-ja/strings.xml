@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,18 +13,19 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
-  -->
+   -->
 
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"プロフィールを追加"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"新しいプロファイルの追加"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"新しいプロファイルを追加すると、アカウント所有者がそのプロファイルをカスタマイズできます。"</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"どのプロファイルでもアプリ アップデートをインストールでき、すべてのプロファイルに適用されます。"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"新しいプロフィール"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"プロファイル数の上限に達しました"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{作成できるプロファイルは 1 件のみです。}other{追加できるプロファイルは # 件までです。}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"ユーザーを読み込んでいます（<xliff:g id="FROM_USER">%1$d</xliff:g>～<xliff:g id="TO_USER">%2$d</xliff:g>）"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"ログアウトしてもよろしいですか？"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"開いているアプリケーションをすべて閉じます"</string>
-    <string name="user_logout" msgid="2934184154258330491">"ログアウト"</string>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"プロファイルを追加"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"新規プロファイルを追加しますか？"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"新しいプロファイルを追加すると、アカウント所有者がそのプロファイルをカスタマイズできます。"</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"どのプロファイルでもアプリ アップデートをインストールでき、すべてのプロファイルに適用されます。"</string>
+    <string name="car_new_user" msgid="1217741346419316625">"新しいプロファイル"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"プロファイル数の上限に達しました"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{作成できるプロファイルは 1 件のみです。}other{追加できるプロファイルは # 件までです。}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"ユーザーを読み込んでいます（<xliff:g id="FROM_USER">%1$d</xliff:g> - <xliff:g id="TO_USER">%2$d</xliff:g>）"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"ログアウトしてもよろしいですか？"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"開いているアプリはすべて閉じます"</string>
+    <string name="user_logout" msgid="3525826808806578302">"ログアウト"</string>
 </resources>

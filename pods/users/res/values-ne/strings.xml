@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,18 +13,19 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
-  -->
+   -->
 
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"कुनै प्रोफाइल थप्नुहोस्"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"नयाँ प्रोफाइल हाल्ने हो?"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"तपाईंले नयाँ प्रोफाइल हालेपछि खातावाला उक्त प्रोफाइल कस्टमाइज गर्न सक्नुहुन्छ।"</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"जुनसुकै प्रोफाइलबाट एपको अपडेट इन्स्टल गर्न मिल्छ र अपडेट गरिएको एप सबै प्रोफाइलमा उपलब्ध हुन्छ।"</string>
-    <string name="car_new_user" msgid="6766334721724989964">"नयाँ प्रोफाइल"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"योभन्दा बढी प्रोफाइल थप्न मिल्दैन"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{तपाईं एउटा मात्र प्रोफाइल बनाउन सक्नुहुन्छ।}other{तपाईं बढीमा # वटा प्रोफाइल थप्न सक्नुहुन्छ।}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"प्रयोगकर्तासम्बन्धी जानकारी लोड गरिँदै (<xliff:g id="FROM_USER">%1$d</xliff:g> बाट <xliff:g id="TO_USER">%2$d</xliff:g> मा)"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"तपाईंले लग आउट गर्न खोज्नुभएकै हो?"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"यसो गर्दा सबै खुला एपहरू बन्द हुने छन्"</string>
-    <string name="user_logout" msgid="2934184154258330491">"लग आउट गर्नुहोस्"</string>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"कुनै प्रोफाइल थप्नुहोस्"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"नयाँ प्रोफाइल हाल्ने हो?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"तपाईंले नयाँ प्रोफाइल हालेपछि खातावाला उक्त प्रोफाइल कस्टमाइज गर्न सक्नुहुन्छ।"</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"जुनसुकै प्रोफाइलबाट एपको अपडेट इन्स्टल गर्न मिल्छ र अपडेट गरिएको एप सबै प्रोफाइलमा उपलब्ध हुन्छ।"</string>
+    <string name="car_new_user" msgid="1217741346419316625">"नयाँ प्रोफाइल"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"योभन्दा बढी प्रोफाइल हाल्न मिल्दैन"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{तपाईं एउटा मात्र प्रोफाइल बनाउन सक्नुहुन्छ।}other{तपाईं बढीमा # वटा प्रोफाइल हाल्न सक्नुहुन्छ।}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"प्रयोगकर्तासम्बन्धी जानकारी लोड गरिँदै छ (<xliff:g id="FROM_USER">%1$d</xliff:g> बाट <xliff:g id="TO_USER">%2$d</xliff:g> मा)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"तपाईंले लग आउट गर्न खोज्नुभएकै हो?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"यसो गर्दा सबै खुला एपहरू बन्द हुने छन्"</string>
+    <string name="user_logout" msgid="3525826808806578302">"लग आउट गर्नुहोस्"</string>
 </resources>
