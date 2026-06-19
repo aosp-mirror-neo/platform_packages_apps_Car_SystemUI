@@ -183,6 +183,14 @@ enum class Flag(
     MagicCue(
         "com.android.systemui.car.Flags.magicCue",
         R.bool.magic_cue
+    ),
+
+    /**
+     * Checks if Main display configuration is enabled.
+     */
+    ScalableUIMainDisplayConfig(
+        "com.android.car.scalableui.Flags.scalableUIMainDisplayConfig",
+        R.bool.scalable_ui_main_display_config
     );
 
     // These properties are now calculated from the fullFlagIdentifier.

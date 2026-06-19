@@ -51,6 +51,9 @@ public class CarWMUserHelper {
     private final boolean mIsMUMDSystem;
     @GuardedBy("mListeners")
     private final Set<OccupantZoneChangeListener> mListeners = new ArraySet<>();
+    @GuardedBy("mServiceLifecycleListeners")
+    private final Set<CarServiceProvider.CarServiceOnConnectedListener>
+            mServiceLifecycleListeners = new ArraySet<>();
     private CarOccupantZoneManager mCarOccupantZoneManager;
     private boolean mIsOccupantListenerRegistered = false;
     private final CarOccupantZoneManager.OccupantZoneConfigChangeListener
@@ -74,6 +77,12 @@ public class CarWMUserHelper {
                     mCarOccupantZoneManager.registerOccupantZoneConfigChangeListener(
                             mOccupantZoneConfigChangeListener);
                     mIsOccupantListenerRegistered = true;
+                }
+            }
+            synchronized (mServiceLifecycleListeners) {
+                for (CarServiceProvider.CarServiceOnConnectedListener listener :
+                        mServiceLifecycleListeners) {
+                    listener.onConnected(car);
                 }
             }
         };
@@ -167,6 +176,26 @@ public class CarWMUserHelper {
                         mOccupantZoneConfigChangeListener);
                 mIsOccupantListenerRegistered = false;
             }
+        }
+    }
+
+    /**
+     * Add a listener for CarService lifecycle events.
+     */
+    public void addCarServiceLifecycleListener(
+            CarServiceProvider.CarServiceOnConnectedListener listener) {
+        synchronized (mServiceLifecycleListeners) {
+            mServiceLifecycleListeners.add(listener);
+        }
+    }
+
+    /**
+     * Remove a listener for CarService lifecycle events.
+     */
+    public void removeCarServiceLifecycleListener(
+            CarServiceProvider.CarServiceOnConnectedListener listener) {
+        synchronized (mServiceLifecycleListeners) {
+            mServiceLifecycleListeners.remove(listener);
         }
     }
 
