@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,18 +13,19 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
-  -->
+   -->
 
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"Weka wasifu"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"Ungependa kuweka wasifu mpya?"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"Baada ya kuweka wasifu mpya, mmiliki wa akaunti anaweza kuuwekea mapendeleo."</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"Wasifu wowote unaweza kusakinisha sasisho la programu, litakalopatikana katika wasifu wote."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"Wasifu Mpya"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"Umefikisha kikomo cha wasifu"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Unaweza kuweka wasifu mmoja pekee.}other{Unaweza kuweka hadi wasifu #.}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Inapakia wasifu wa mtumiaji (kutoka <xliff:g id="FROM_USER">%1$d</xliff:g> kuwa <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"Una uhakika unataka kuondoka kwenye programu?"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"Hali hii itafunga programu zote zilizo wazi"</string>
-    <string name="user_logout" msgid="2934184154258330491">"Ondoka"</string>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"Weka wasifu"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"Ungependa kuweka wasifu mpya?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"Baada ya kuweka wasifu mpya, mmiliki wa akaunti anaweza kuuwekea mapendeleo."</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"Mtumiaji wa wasifu wowote anaweza kuweka sasisho la programu, litakalopatikana katika wasifu wote."</string>
+    <string name="car_new_user" msgid="1217741346419316625">"Wasifu Mpya"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"Umefikia kikomo cha wasifu"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{Unaweza kuweka wasifu mmoja pekee.}other{Unaweza kuweka hadi wasifu #.}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"Inapakia wasifu wa mtumiaji (kutoka <xliff:g id="FROM_USER">%1$d</xliff:g> kuwa <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"Una uhakika unataka kuondoka?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"Kufanya hivi kutafunga programu zote zilizofunguliwa"</string>
+    <string name="user_logout" msgid="3525826808806578302">"Ondoka"</string>
 </resources>

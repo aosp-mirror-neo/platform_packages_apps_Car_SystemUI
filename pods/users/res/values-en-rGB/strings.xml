@@ -1,5 +1,5 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
   Copyright (C) 2026 The Android Open Source Project
 
   Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,18 +13,19 @@
   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
   See the License for the specific language governing permissions and
   limitations under the License.
-  -->
+   -->
 
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6182764665687382136">"Add a profile"</string>
-    <string name="user_add_profile_title" msgid="828371911076521952">"Add new profile?"</string>
-    <string name="user_add_user_message_setup" msgid="1639791240776969175">"After you add a new profile, the account holder can customise it."</string>
-    <string name="user_add_user_message_update" msgid="4507063398890966360">"Any profile can install an app update, which will then be available to all profiles."</string>
-    <string name="car_new_user" msgid="6766334721724989964">"New profile"</string>
-    <string name="profile_limit_reached_title" msgid="7891779218496729653">"Profile limit reached"</string>
-    <string name="profile_limit_reached_message" msgid="1534369584753840606">"{count,plural, =1{Only one profile can be created.}other{You can add up to # profiles.}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="737810794567935702">"Loading user (from <xliff:g id="FROM_USER">%1$d</xliff:g> to <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
-    <string name="user_logout_title" msgid="5534754139319586681">"Are you sure that you want to log out?"</string>
-    <string name="user_logout_message" msgid="7804089876692575056">"This will close all open applications"</string>
-    <string name="user_logout" msgid="2934184154258330491">"Log out"</string>
+<resources xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="car_add_user" msgid="6545642773936078477">"Add a profile"</string>
+    <string name="user_add_profile_title" msgid="770307936917653723">"Add new profile?"</string>
+    <string name="user_add_user_message_setup" msgid="8393400615457142354">"After you add a new profile, the account holder can customise it."</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"Any profile can install an app update, which will then be available to all profiles."</string>
+    <string name="car_new_user" msgid="1217741346419316625">"New profile"</string>
+    <string name="profile_limit_reached_title" msgid="7740367563341860859">"Profile limit reached"</string>
+    <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{Only one profile can be created.}other{You can add up to # profiles.}}"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"Loading user (from <xliff:g id="FROM_USER">%1$d</xliff:g> to <xliff:g id="TO_USER">%2$d</xliff:g>)"</string>
+    <string name="user_logout_title" msgid="6979291488625686112">"Are you sure that you want to log out?"</string>
+    <string name="user_logout_message" msgid="6132412996935053451">"This will close all open applications"</string>
+    <string name="user_logout" msgid="3525826808806578302">"Log out"</string>
 </resources>
