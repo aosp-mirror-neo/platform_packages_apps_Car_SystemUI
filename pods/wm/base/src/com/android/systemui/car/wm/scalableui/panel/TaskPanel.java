@@ -492,9 +492,6 @@ public final class TaskPanel extends SysUIPanel {
     void updateDecors(@NonNull AutoSurfaceTransaction autoSurfaceTransaction,
             @Nullable Variant variant, Map<String, View> decorViewMap) {
         logIfDebuggable(() -> "Update " + getPanelId() + " decors, with variant" + variant);
-        if (!mFlagManager.isEnabled(Flag.EnableDecor)) {
-            return;
-        }
 
         if (getRootStack() == null) {
             return;

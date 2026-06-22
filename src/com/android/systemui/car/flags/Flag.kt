@@ -88,11 +88,6 @@ enum class Flag(
     ),
 
     /**
-     * Checks if the decor feature is enabled.
-     */
-    EnableDecor("com.android.car.scalableui.Flags.enableDecor", R.bool.enable_decor),
-
-    /**
      * Checks if the display compatibility auto decor safe region feature is enabled.
      */
     DisplayCompatibilityAutoDecorSafeRegion(

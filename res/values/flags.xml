@@ -19,8 +19,6 @@
     <bool name="scalable_ui">true</bool>
     <!-- Enables the Design Compose-based design for the Scalable UI. -->
     <bool name="scalable_ui_design_compose">true</bool>
-    <!-- Controls enabling optional decor on the task panel. -->
-    <bool name="enable_decor">true</bool>
     <!-- Ensures that automatically added decorations for compatibility mode respect the panel's safe region. -->
     <bool name="display_compatibility_auto_decor_safe_region">true</bool>
     <!-- Enables actions within the Scalable UI. -->
