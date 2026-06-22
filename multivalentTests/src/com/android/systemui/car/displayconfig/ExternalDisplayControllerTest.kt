@@ -110,4 +110,7 @@ class FakeDisplayRepository(
     override val isMirroringEnabled: StateFlow<Boolean> = MutableStateFlow(false),
 ) : DisplayRepository {
     override fun getDisplay(displayId: Int): Display? = null
+    override fun isMirroringEnabledForUser(
+        userId: Int
+    ): StateFlow<Boolean> = MutableStateFlow(false)
 }
