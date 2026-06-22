@@ -116,11 +116,6 @@ enum class Flag(
         R.bool.scalable_ui_data_pipeline
     ),
 
-    ScalableUiHandleConfigurationChange(
-        "com.android.car.scalableui.Flags.scalableUiHandleConfigurationChange",
-        R.bool.scalable_ui_handle_configuration_change
-    ),
-
     /**
      * Checks if the DisplayCompatibilityV2 is enabled.
      */
