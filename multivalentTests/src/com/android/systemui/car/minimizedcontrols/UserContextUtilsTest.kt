@@ -28,8 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.CarSystemUiTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
+import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,13 +62,13 @@ class UserContextUtilsTest : CarSysuiTestCase() {
     @Test
     fun testCreateWrappedUserContext_returnsContextWrapper() {
         val mixedContext = UserContextUtils.createWrappedUserContext(baseContext, TEST_USER_ID)
-        assertTrue(mixedContext is ContextWrapper)
+        assertThat(mixedContext is ContextWrapper).isTrue()
     }
 
     @Test
     fun testGetApplicationContext_returnsSelf() {
         val mixedContext = UserContextUtils.createWrappedUserContext(baseContext, TEST_USER_ID)
-        assertEquals(mixedContext, mixedContext.applicationContext)
+        assertThat(mixedContext.applicationContext).isEqualTo(mixedContext)
     }
 
     @Test
@@ -102,8 +101,8 @@ class UserContextUtilsTest : CarSysuiTestCase() {
         // So even for userId 0, it wraps 'appContext' (which is passed as userContext in the else block).
 
         val wrappedContext = UserContextUtils.createWrappedUserContext(baseContext, 0)
-        assertTrue(wrappedContext is ContextWrapper)
-        assertEquals(wrappedContext, wrappedContext.applicationContext)
+        assertThat(wrappedContext is ContextWrapper).isTrue()
+        assertThat(wrappedContext.applicationContext).isEqualTo(wrappedContext)
 
         // Verify it binds as user 0
         val intent = Intent("action")

@@ -16,6 +16,7 @@
 
 package com.android.systemui.car.minimizedcontrols
 
+import android.app.IActivityTaskManager
 import android.testing.TestableLooper
 import android.view.Display
 import android.view.View
@@ -32,14 +33,13 @@ import com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_T
 import com.android.car.scalableui.model.PanelControllerMetadata
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.ShellSyncExecutor
-import com.android.systemui.car.minimizedcontrols.R
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.minimizedcontrols.MinimizedMediaControlsPanelController.PlaybackCardViewModelFactory
-import com.android.systemui.lifecycle.InstantTaskExecutorRule
-import android.app.IActivityTaskManager
 import com.android.systemui.car.wm.scalableui.EventDispatcher
+import com.android.systemui.lifecycle.InstantTaskExecutorRule
 import com.android.wm.shell.sysui.ShellController
 import com.android.wm.shell.sysui.UserChangeListener
+import com.google.common.truth.Truth.assertWithMessage
 import javax.inject.Provider
 import org.junit.Before
 import org.junit.Rule
@@ -103,7 +103,8 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         `when`(view.context).thenReturn(application)
         `when`(application.applicationContext).thenReturn(application)
         `when`(application.getString(R.string.app_panel_id)).thenReturn("app_panel")
-        `when`(application.getString(R.string.car_media_package)).thenReturn("com.android.car.media")
+        `when`(application.getString(R.string.car_media_package))
+            .thenReturn("com.android.car.media")
         `when`(view.display).thenReturn(display)
         `when`(display.displayId).thenReturn(Display.DEFAULT_DISPLAY)
 
@@ -236,11 +237,9 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         TestableLooper.get(this).processAllMessages()
 
         // We can check the controller's lifecycle directly as it implements LifecycleOwner
-        org.junit.Assert.assertEquals(
-            "Lifecycle should be RESUMED",
-            androidx.lifecycle.Lifecycle.State.RESUMED,
-            controller.lifecycle.currentState
-        )
+        assertWithMessage("Lifecycle should be RESUMED")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(androidx.lifecycle.Lifecycle.State.RESUMED)
     }
 
     @Test
@@ -251,10 +250,8 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         controller.destroy()
         TestableLooper.get(this).processAllMessages()
 
-        org.junit.Assert.assertEquals(
-            "Lifecycle should be DESTROYED",
-            androidx.lifecycle.Lifecycle.State.DESTROYED,
-            controller.lifecycle.currentState
-        )
+        assertWithMessage("Lifecycle should be DESTROYED")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(androidx.lifecycle.Lifecycle.State.DESTROYED)
     }
 }

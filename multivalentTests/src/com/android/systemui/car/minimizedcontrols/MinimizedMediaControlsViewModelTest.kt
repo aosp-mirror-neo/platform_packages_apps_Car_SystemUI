@@ -23,8 +23,7 @@ import com.android.car.media.common.source.MediaModels
 import com.android.car.media.common.source.MediaSourceViewModel
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.CarSystemUiTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,7 +61,7 @@ class MinimizedMediaControlsViewModelTest : CarSysuiTestCase() {
     @Test
     fun testInit_createsMediaModels() {
         // verify properties are accessible immediately
-        assertEquals(playbackViewModel, viewModel.playbackViewModel)
+        assertThat(viewModel.playbackViewModel).isEqualTo(playbackViewModel)
         verify(mediaModels).playbackViewModel // Check property access on mock
     }
 
@@ -71,6 +70,6 @@ class MinimizedMediaControlsViewModelTest : CarSysuiTestCase() {
         viewModel.cleanUp()
 
         verify(mediaModels).onCleared()
-        assertNull(viewModel.playbackViewModel)
+        assertThat(viewModel.playbackViewModel).isNull()
     }
 }

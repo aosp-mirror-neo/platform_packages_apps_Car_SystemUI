@@ -23,11 +23,8 @@ import static com.android.systemui.car.systembar.SystemBarConstants.LEFT_BAR_NAM
 import static com.android.systemui.car.systembar.SystemBarConstants.RIGHT_BAR_NAME;
 import static com.android.systemui.car.systembar.SystemBarConstants.TOP_BAR_NAME;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static com.google.common.truth.Truth.assertThat;
+
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
@@ -113,7 +110,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
         expectedOrder.add(TOP_BAR_NAME);
         expectedOrder.add(BOTTOM_BAR_NAME);
 
-        assertTrue(actualOrder.equals(expectedOrder));
+        assertThat(actualOrder).isEqualTo(expectedOrder);
     }
 
     @Test(expected = RuntimeException.class)
@@ -210,7 +207,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         WindowManager.LayoutParams lp = mSystemBarConfigs.getLayoutParamsByName(TOP_BAR_NAME);
 
-        assertNotNull(lp);
+        assertThat(lp).isNotNull();
     }
 
     @Test
@@ -225,8 +222,8 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         WindowManager.LayoutParams lp = mSystemBarConfigs.getLayoutParamsByName(TOP_BAR_NAME);
 
-        assertNotNull(lp);
-        assertEquals(lp.layoutInDisplayCutoutMode, LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS);
+        assertThat(lp).isNotNull();
+        assertThat(lp.layoutInDisplayCutoutMode).isEqualTo(LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS);
     }
 
     @Test
@@ -245,7 +242,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         WindowManager.LayoutParams lp = mSystemBarConfigs.getLayoutParamsByName(TOP_BAR_NAME);
 
-        assertNull(lp);
+        assertThat(lp).isNull();
     }
 
     @Test
@@ -264,7 +261,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         boolean hideKeyboard = mSystemBarConfigs.getHideForKeyboardByName(TOP_BAR_NAME);
 
-        assertTrue(hideKeyboard);
+        assertThat(hideKeyboard).isTrue();
     }
 
     @Test
@@ -283,7 +280,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         boolean hideKeyboard = mSystemBarConfigs.getHideForKeyboardByName(TOP_BAR_NAME);
 
-        assertFalse(hideKeyboard);
+        assertThat(hideKeyboard).isFalse();
     }
 
     @Test
@@ -297,7 +294,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mWindowSupplierMap, mDisplayTracker);
         boolean isEnabled = mSystemBarConfigs.isDragOpenNotificationEnabledByName(TOP_BAR_NAME);
 
-        assertTrue(isEnabled);
+        assertThat(isEnabled).isTrue();
     }
 
     @Test
@@ -307,7 +304,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mWindowSupplierMap, mDisplayTracker);
         boolean isEnabled = mSystemBarConfigs.isDragOpenNotificationEnabledByName(TOP_BAR_NAME);
 
-        assertFalse(isEnabled);
+        assertThat(isEnabled).isFalse();
     }
 
     @Test
@@ -321,7 +318,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mWindowSupplierMap, mDisplayTracker);
         boolean isEnabled = mSystemBarConfigs.isDragCloseNotificationEnabledByName(TOP_BAR_NAME);
 
-        assertTrue(isEnabled);
+        assertThat(isEnabled).isTrue();
     }
 
     @Test
@@ -331,7 +328,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mWindowSupplierMap, mDisplayTracker);
         boolean isEnabled = mSystemBarConfigs.isDragCloseNotificationEnabledByName(TOP_BAR_NAME);
 
-        assertFalse(isEnabled);
+        assertThat(isEnabled).isFalse();
     }
 
     @Test
@@ -350,7 +347,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         WindowManager.LayoutParams lp = mSystemBarConfigs.getLayoutParamsByName(TOP_BAR_NAME);
 
-        assertEquals(lp.type, WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
+        assertThat(lp.type).isEqualTo(WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
     }
 
     @Test
@@ -369,7 +366,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
                         mDisplayTracker);
         WindowManager.LayoutParams lp = mSystemBarConfigs.getLayoutParamsByName(TOP_BAR_NAME);
 
-        assertEquals(lp.type, WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL);
+        assertThat(lp.type).isEqualTo(WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL);
     }
 
     @Test
@@ -392,7 +389,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
         mSystemBarConfigs.updateInsetPaddings(LEFT_BAR_NAME, visibilities);
         mSystemBarConfigs.insetSystemBar(LEFT_BAR_NAME, leftBar);
 
-        assertEquals(0, leftBar.getPaddingTop());
+        assertThat(leftBar.getPaddingTop()).isEqualTo(0);
     }
 
     @Test
@@ -418,7 +415,7 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
         mSystemBarConfigs.updateInsetPaddings(LEFT_BAR_NAME, visibilities);
         mSystemBarConfigs.insetSystemBar(LEFT_BAR_NAME, leftBar);
 
-        assertEquals(SYSTEM_BAR_GIRTH, leftBar.getPaddingTop());
+        assertThat(leftBar.getPaddingTop()).isEqualTo(SYSTEM_BAR_GIRTH);
     }
 
     @Test
@@ -540,14 +537,14 @@ public class SystemBarConfigsTest extends CarSysuiTestCase {
         mSystemBarConfigs.updateInsetPaddings(RIGHT_BAR_NAME, visibilities);
         mSystemBarConfigs.insetSystemBar(RIGHT_BAR_NAME, rightBar);
 
-        assertEquals(horizontalBarHorizontalPadding, bottomBar.getPaddingLeft());
-        assertEquals(horizontalBarHorizontalPadding, bottomBar.getPaddingRight());
-        assertEquals(horizontalBarHorizontalPadding, topBar.getPaddingRight());
-        assertEquals(SYSTEM_BAR_GIRTH, topBar.getPaddingLeft());
-        assertEquals(verticalBarVerticalPadding, leftBar.getPaddingTop());
-        assertEquals(SYSTEM_BAR_GIRTH, leftBar.getPaddingBottom());
-        assertEquals(SYSTEM_BAR_GIRTH, rightBar.getPaddingTop());
-        assertEquals(SYSTEM_BAR_GIRTH, rightBar.getPaddingBottom());
+        assertThat(bottomBar.getPaddingLeft()).isEqualTo(horizontalBarHorizontalPadding);
+        assertThat(bottomBar.getPaddingRight()).isEqualTo(horizontalBarHorizontalPadding);
+        assertThat(topBar.getPaddingRight()).isEqualTo(horizontalBarHorizontalPadding);
+        assertThat(topBar.getPaddingLeft()).isEqualTo(SYSTEM_BAR_GIRTH);
+        assertThat(leftBar.getPaddingTop()).isEqualTo(verticalBarVerticalPadding);
+        assertThat(leftBar.getPaddingBottom()).isEqualTo(SYSTEM_BAR_GIRTH);
+        assertThat(rightBar.getPaddingTop()).isEqualTo(SYSTEM_BAR_GIRTH);
+        assertThat(rightBar.getPaddingBottom()).isEqualTo(SYSTEM_BAR_GIRTH);
     }
 
     // Set valid config where all system bars are enabled.
