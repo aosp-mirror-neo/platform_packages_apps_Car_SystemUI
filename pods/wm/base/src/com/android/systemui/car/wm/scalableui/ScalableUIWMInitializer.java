@@ -84,9 +84,7 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
         mPanelAutoTaskStackTransitionHandlerDelegate = delegate;
         mScalableUIDumpsys = scalableUIDumpsys;
         mAutoTaskStackHelper = autoTaskStackHelper;
-        if (flagManager.isEnabled(Flag.ScalableUiHandleConfigurationChange)) {
-            shellController.addConfigurationChangeListener(this);
-        }
+        shellController.addConfigurationChangeListener(this);
         mConfiguration = new Configuration(context.getResources().getConfiguration());
         mProxyController = proxyController;
         mCarWMUserHelper = carWMUserHelper;
