@@ -5,5 +5,7 @@
 -keep class com.android.systemui.DaggerCarGlobalRootComponent { *; }
 -keep class com.android.systemui.DaggerCarGlobalRootComponent$CarSysUIComponentImpl { *; }
 
+-keep class com.android.systemui.statusbar.policy.DateView { *; }
+
 -keep class com.android.systemui.car.Flags { *; }
 -keep class com.android.car.scalableui.Flags { *; }
