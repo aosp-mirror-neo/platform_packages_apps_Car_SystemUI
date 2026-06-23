@@ -31,6 +31,8 @@ android_library {
         "CarSystemUI-SystemBar-PrivacyChip-Base",
         "CarSystemUI-SystemBar-Panel",
         "CarSystemUI-Window",
+
+        "CarSystemUI-WM-Base",
     ],
     plugins: ["dagger2-compiler"],
     manifest: "AndroidManifest.xml",

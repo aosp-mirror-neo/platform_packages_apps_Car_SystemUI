@@ -21,14 +21,12 @@ import android.view.View;
 
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.TaskPanelController;
-import com.android.systemui.car.minimizedcontrols.MinimizedControlsPanelModule;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewController;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim;
 import com.android.systemui.car.wm.scalableui.view.GripBarViewController;
 import com.android.systemui.car.wm.scalableui.view.HorizontalGripBar;
 import com.android.systemui.car.wm.scalableui.view.ReferenceGripBar;
 import com.android.systemui.car.wm.scalableui.view.VerticalGripBar;
-import com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayModule;
 
 import dagger.Binds;
 import dagger.Module;
@@ -39,7 +37,7 @@ import dagger.multibindings.IntoMap;
 /**
  * Module to inject instance related to panel controllers.
  */
-@Module(includes = { MinimizedControlsPanelModule.class, PanelOverlayModule.class })
+@Module
 public abstract class PanelControllerModule {
     /** Binds MapsPanelController.Factory. */
     @Binds

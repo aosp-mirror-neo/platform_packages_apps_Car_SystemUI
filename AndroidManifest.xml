@@ -86,35 +86,7 @@
         android:name=".CarSystemUIApplication"
         android:appComponentFactory="com.android.systemui.CarSystemUIAppComponentFactory">
         <uses-library android:name="com.android.oem.tokens" android:required="false"/>
-        <activity
-            android:name=".car.wm.activity.ActivityBlockingActivity"
-            android:documentLaunchMode="always"
-            android:excludeFromRecents="true"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:exported="false"
-            android:showForAllUsers="true"
-            android:theme="@style/Theme.ActivityBlockingActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".car.wm.activity.ContinuousBlankActivity"
-            android:excludeFromRecents="true"
-            android:theme="@style/Theme.ContinuousBlankActivity"
-            android:exported="false"
-            android:launchMode="singleTask">
-            <meta-data android:name="distractionOptimized" android:value="true"/>
-        </activity>
-        <activity
-            android:name=".car.wm.activity.LaunchOnPrivateDisplayRouterActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:label="LaunchOnPrivateDisplayRouterActivity"
-            android:launchMode="singleInstance"
-            android:noHistory="true"
-            android:permission="android.car.permission.ACCESS_PRIVATE_DISPLAY_ID"
-            android:theme="@style/Theme.LaunchOnPrivateDisplayRouterActivity"/>
+
         <activity
             android:name=".car.userpicker.UserPickerActivity"
             android:label="UserPicker"

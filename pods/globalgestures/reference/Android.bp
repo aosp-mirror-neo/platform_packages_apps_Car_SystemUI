@@ -26,6 +26,8 @@ android_library {
         "CarSystemUI-Shared",
         "CarSystemUI-GlobalGestures-Base",
         "CarSystemUI-Notification",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",

@@ -130,8 +130,8 @@ public class GripBarViewController extends DecorPanelControllerBase implements
                         float velocityX, float velocityY) {
                     float velocity = mIsHorizontal ? velocityX : velocityY;
                     if (mFlingThreshold < 0 || Math.abs(velocity) < mFlingThreshold) {
-                        logIfDebuggable(() -> "onFling did not meet threshold velocity=" +
-                                velocity);
+                        logIfDebuggable(() -> "onFling did not meet threshold velocity="
+                                + velocity);
                         return false;
                     }
                     logIfDebuggable(() -> "onFling velocity=" + velocity);

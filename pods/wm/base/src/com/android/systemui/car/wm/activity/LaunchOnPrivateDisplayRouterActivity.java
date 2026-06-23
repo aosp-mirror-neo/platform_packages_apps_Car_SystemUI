@@ -54,7 +54,7 @@ public class LaunchOnPrivateDisplayRouterActivity extends Activity {
         if (launchIntent != null && launchIntent.hasExtra(LAUNCH_ACTIVITY)) {
             Intent appIntent = (Intent) launchIntent.getExtras().get(LAUNCH_ACTIVITY);
             String containerName = launchIntent.getStringExtra(
-                LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH);
+                    LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH);
 
             // Forward the container name to the app intent for LaunchParamsModifier
             appIntent.putExtra(LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH, containerName);
