@@ -47,6 +47,26 @@
         <Background color="@color/app_panel_background_color" />
     </Variant>
 
+    <Variant id="@+id/opened_no_minimized" parent="@id/base">
+        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_height">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </Bounds>
+        <SafeBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_height_safe">
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+        </SafeBounds>
+        <TaskToolbarBounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/toolbar_height" > 
+            <Offset right="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/app_height_safe"/>
+        </TaskToolbarBounds>
+        <Background color="@color/app_panel_background_color" />
+    </Variant>
+
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
         <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height"/>
@@ -86,6 +106,17 @@
             <Event id="_System_BeforeUserSwitch"/>
             <Event id="_System_OnHomeEvent"/>
         </Transition>
+
+        <Transition fromVariant="@id/opened_no_minimized" toVariant="@id/closed">
+            <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
+            <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
+            <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
+            <Event id="_System_BeforeUserSwitch"/>
+            <Event id="_System_OnHomeEvent"/>
+        </Transition>
+
+        <Transition onEvent="_Same_Media_Source" fromVariant="@id/opened" toVariant="@id/opened_no_minimized"/>
+        <Transition onEvent="_Not_Same_Media_Source" fromVariant="@id/opened_no_minimized" toVariant="@id/opened"/>
 
         <Transition toVariant="@id/closed">
             <Event id="_System_TaskOpenEvent" panel="suw_panel"/>

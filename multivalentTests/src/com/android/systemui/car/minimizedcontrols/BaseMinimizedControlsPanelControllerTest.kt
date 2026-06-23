@@ -26,9 +26,9 @@ import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.ShellSyncExecutor
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.lifecycle.InstantTaskExecutorRule
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import javax.inject.Provider
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotSame
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -97,57 +97,53 @@ class BaseMinimizedControlsPanelControllerTest : CarSysuiTestCase() {
     fun testGetView_initializesLifecycleAndCallsOnViewCreated() {
         val returnedView = controller.view
 
-        assertEquals("getView should return the injected view", view, returnedView)
-        assertEquals("onViewCreated should be called", true, controller.onViewCreatedCalled)
-        assertEquals("onViewCreated should receive the view", view, controller.capturedView)
-        assertEquals(
-            "Lifecycle should be RESUMED after getView",
-            Lifecycle.State.RESUMED,
-            controller.lifecycle.currentState
-        )
+        assertWithMessage("getView should return the injected view")
+            .that(returnedView)
+            .isEqualTo(view)
+        assertWithMessage("onViewCreated should be called")
+            .that(controller.onViewCreatedCalled)
+            .isTrue()
+        assertWithMessage("onViewCreated should receive the view")
+            .that(controller.capturedView)
+            .isEqualTo(view)
+        assertWithMessage("Lifecycle should be RESUMED after getView")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(Lifecycle.State.RESUMED)
     }
 
     @Test
     fun testResetLifecycle_transitionsStateToCreatedTwice_cleansUpOldLifecycle() {
         // Trigger initialization
         controller.view
-        assertEquals(Lifecycle.State.RESUMED, controller.lifecycle.currentState)
+        assertThat(controller.lifecycle.currentState).isEqualTo(Lifecycle.State.RESUMED)
 
         val initialLifecycle = controller.lifecycle
 
         // Reset lifecycle
         controller.publicResetLifecycle()
 
-        assertNotSame(
-            "A new LifecycleRegistry should have been created",
-            initialLifecycle,
-            controller.lifecycle
-        )
-        assertEquals(
-            "New lifecycle should be in CREATED state",
-            Lifecycle.State.CREATED,
-            controller.lifecycle.currentState
-        )
-        assertEquals(
-            "Old lifecycle should be DESTROYED",
-            Lifecycle.State.DESTROYED,
-            initialLifecycle.currentState
-        )
+        assertWithMessage("A new LifecycleRegistry should have been created")
+            .that(controller.lifecycle)
+            .isNotSameInstanceAs(initialLifecycle)
+        assertWithMessage("New lifecycle should be in CREATED state")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(Lifecycle.State.CREATED)
+        assertWithMessage("Old lifecycle should be DESTROYED")
+            .that(initialLifecycle.currentState)
+            .isEqualTo(Lifecycle.State.DESTROYED)
     }
 
     @Test
     fun testDestroy_transitionsLifecycleToDestroyed() {
         // Trigger initialization
         controller.view
-        assertEquals(Lifecycle.State.RESUMED, controller.lifecycle.currentState)
+        assertThat(controller.lifecycle.currentState).isEqualTo(Lifecycle.State.RESUMED)
 
         // Destroy the controller
         controller.destroy()
 
-        assertEquals(
-            "Lifecycle should be DESTROYED after controller is destroyed",
-            Lifecycle.State.DESTROYED,
-            controller.lifecycle.currentState
-        )
+        assertWithMessage("Lifecycle should be DESTROYED after controller is destroyed")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(Lifecycle.State.DESTROYED)
     }
 }

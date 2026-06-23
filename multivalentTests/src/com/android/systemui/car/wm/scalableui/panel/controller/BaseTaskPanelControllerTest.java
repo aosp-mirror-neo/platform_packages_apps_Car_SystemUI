@@ -20,11 +20,8 @@ import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.PERSISTENT_ACTIVITY_TAG;
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.UPDATABLE_INTENT_FILTER_TAG;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static com.google.common.truth.Truth.assertThat;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -100,8 +97,8 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 DEFAULT_ACTIVITY.flattenToString());
         BaseTaskPanelController controller = createBaseTaskPanelController();
         Intent defaultIntent = controller.getDefaultComponent();
-        assertNotNull(defaultIntent);
-        assertEquals(DEFAULT_ACTIVITY, defaultIntent.getComponent());
+        assertThat(defaultIntent).isNotNull();
+        assertThat(defaultIntent.getComponent()).isEqualTo(DEFAULT_ACTIVITY);
     }
 
     @Test
@@ -110,7 +107,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 DEFAULT_COMPONENT_TAG)).thenReturn(null);
         BaseTaskPanelController controller = createBaseTaskPanelController();
         Intent defaultIntent = controller.getDefaultComponent();
-        assertNull(defaultIntent);
+        assertThat(defaultIntent).isNull();
     }
 
     @Test
@@ -122,9 +119,9 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 PERSISTENT_ACTIVITY_TAG)).thenReturn(true);
         BaseTaskPanelController controller = createBaseTaskPanelController();
         Set<ComponentName> persistentActivities = controller.getPersistentActivities();
-        assertEquals(2, persistentActivities.size());
-        assertTrue(persistentActivities.contains(ACTIVITY_1));
-        assertTrue(persistentActivities.contains(ACTIVITY_2));
+        assertThat(persistentActivities.size()).isEqualTo(2);
+        assertThat(persistentActivities.contains(ACTIVITY_1)).isTrue();
+        assertThat(persistentActivities.contains(ACTIVITY_2)).isTrue();
     }
 
     @Test
@@ -133,7 +130,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 PERSISTENT_ACTIVITY_TAG)).thenReturn(null);
         BaseTaskPanelController controller = createBaseTaskPanelController();
         Set<ComponentName> persistentActivities = controller.getPersistentActivities();
-        assertTrue(persistentActivities.isEmpty());
+        assertThat(persistentActivities.isEmpty()).isTrue();
     }
 
     @Test
@@ -153,12 +150,12 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 eq(Context.RECEIVER_EXPORTED));
 
         IntentFilter filter = filterCaptor.getValue();
-        assertEquals(4, filter.countActions());
-        assertTrue(filter.hasAction(Intent.ACTION_PACKAGE_ADDED));
-        assertTrue(filter.hasAction(Intent.ACTION_PACKAGE_REMOVED));
-        assertTrue(filter.hasAction(Intent.ACTION_PACKAGE_CHANGED));
-        assertTrue(filter.hasAction(Intent.ACTION_PACKAGE_REPLACED));
-        assertEquals("package", filter.getDataScheme(0));
+        assertThat(filter.countActions()).isEqualTo(4);
+        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_ADDED)).isTrue();
+        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_REMOVED)).isTrue();
+        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_CHANGED)).isTrue();
+        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_REPLACED)).isTrue();
+        assertThat(filter.getDataScheme(0)).isEqualTo("package");
     }
 
     @Test
@@ -182,8 +179,8 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         // Trigger update (e.g., after package event)
         controller.updatePersistentActivities();
         Set<ComponentName> updatedPersistent = controller.getPersistentActivities();
-        assertEquals(1, updatedPersistent.size());
-        assertTrue(updatedPersistent.contains(ACTIVITY_1));
+        assertThat(updatedPersistent.size()).isEqualTo(1);
+        assertThat(updatedPersistent.contains(ACTIVITY_1)).isTrue();
         verify(mTaskPanelHandler, times(1)).onApplicationChanged();
     }
 
@@ -193,7 +190,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 PERSISTENT_ACTIVITY_TAG,
                 ACTIVITY_1.flattenToString()).build();
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertTrue(controller.handles(ACTIVITY_1));
+        assertThat(controller.handles(ACTIVITY_1)).isTrue();
     }
 
     @Test
@@ -203,7 +200,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 ACTIVITY_1.flattenToString()).build();
 
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertFalse(controller.handles(ACTIVITY_2));
+        assertThat(controller.handles(ACTIVITY_2)).isFalse();
     }
 
     @Test
@@ -213,8 +210,8 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 DEFAULT_ACTIVITY.flattenToString());
         BaseTaskPanelController controller = createBaseTaskPanelController();
         Intent intent = controller.getDefaultComponent();
-        assertNotNull(intent);
-        assertEquals(DEFAULT_ACTIVITY, intent.getComponent());
+        assertThat(intent).isNotNull();
+        assertThat(intent.getComponent()).isEqualTo(DEFAULT_ACTIVITY);
     }
 
     private BaseTaskPanelController createBaseTaskPanelController() {
@@ -230,7 +227,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         when(mPanelControllerMetadata.getStringConfiguration(
                 DEFAULT_TASK_USER_TAG)).thenReturn("SYSTEM");
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertEquals(controller.getDefaultTaskUser(), UserHandle.SYSTEM);
+        assertThat(controller.getDefaultTaskUser()).isEqualTo(UserHandle.SYSTEM);
     }
 
     @Test
@@ -239,7 +236,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         when(mPanelControllerMetadata.getStringConfiguration(
                 DEFAULT_TASK_USER_TAG)).thenReturn("VISIBLE");
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertEquals(controller.getDefaultTaskUser(), UserHandle.CURRENT);
+        assertThat(controller.getDefaultTaskUser()).isEqualTo(UserHandle.CURRENT);
     }
 
     @Test
@@ -248,6 +245,6 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         when(mPanelControllerMetadata.getStringConfiguration(
                 DEFAULT_TASK_USER_TAG)).thenReturn("SYSTEM");
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertEquals(controller.getDefaultTaskUser(), UserHandle.CURRENT);
+        assertThat(controller.getDefaultTaskUser()).isEqualTo(UserHandle.CURRENT);
     }
 }

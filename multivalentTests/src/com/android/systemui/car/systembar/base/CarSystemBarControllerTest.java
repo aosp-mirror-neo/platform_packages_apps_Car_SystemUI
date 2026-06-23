@@ -26,7 +26,6 @@ import static com.android.systemui.car.systembar.SystemBarConstants.TOP_BAR_NAME
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -943,7 +942,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
 
         View bluetoothPanelButton = topLeftPanel.findViewById(
                 com.android.systemui.car.systembar.panel.R.id.bluetooth_panel_button);
-        assertNotNull(bluetoothPanelButton);
+        assertThat(bluetoothPanelButton).isNotNull();
     }
 
     @Test
@@ -954,7 +953,7 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.split.R.layout.car_top_center_system_bar,
                         null);
 
-        assertNotNull(topCenterPanel.findViewById(R.id.clock));
+        assertThat((View) topCenterPanel.findViewById(R.id.clock)).isNotNull();
     }
 
     @Test
@@ -965,16 +964,17 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                         com.android.systemui.car.systembar.split.R.layout.car_top_right_system_bar,
                         null);
 
-        assertNotNull(
+        assertThat((View)
                 topRightPanel.findViewById(
-                        com.android.systemui.car.notification.R.id.notifications));
-        assertNotNull(
+                        com.android.systemui.car.notification.R.id.notifications)).isNotNull();
+        assertThat((View)
                 topRightPanel.findViewById(
-                        com.android.systemui.car.systembar.privacy.mic.R.id.mic_privacy_chip));
-        assertNotNull(
+                        com.android.systemui.car.systembar.privacy.mic.R.id.mic_privacy_chip))
+                .isNotNull();
+        assertThat((View)
                 topRightPanel.findViewById(
                         com.android.systemui.car.systembar.privacy.camera.R.id
-                                .camera_privacy_chip));
+                                .camera_privacy_chip)).isNotNull();
     }
 
     @Test
@@ -986,8 +986,10 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 .car_bottom_left_system_bar,
                         null);
 
-        assertNotNull(
-                bottomLeftPanel.findViewById(com.android.systemui.car.hvac.ui.R.id.driver_hvac));
+        assertThat((View)
+                bottomLeftPanel.findViewById(
+                        com.android.systemui.car.hvac.ui.R.id.driver_hvac))
+                .isNotNull();
     }
 
     @Test
@@ -999,13 +1001,15 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 .car_bottom_center_system_bar,
                         null);
 
-        assertNotNull(
+        assertThat((View)
                 bottomCenterPanel.findViewById(
-                        com.android.systemui.car.systembar.split.R.id.grid_nav));
-        assertNotNull(
-                bottomCenterPanel.findViewById(com.android.systemui.car.systembar.dock.R.id.dock));
-        assertNotNull(bottomCenterPanel.findViewById(
-                        com.android.systemui.car.systembar.split.R.id.assistant));
+                        com.android.systemui.car.systembar.split.R.id.grid_nav)).isNotNull();
+        assertThat((View)
+                bottomCenterPanel.findViewById(
+                        com.android.systemui.car.systembar.dock.R.id.dock))
+                .isNotNull();
+        assertThat((View) bottomCenterPanel.findViewById(
+                        com.android.systemui.car.systembar.split.R.id.assistant)).isNotNull();
     }
 
     @Test
@@ -1017,9 +1021,9 @@ public class CarSystemBarControllerTest extends CarSysuiTestCase {
                                 .car_bottom_right_system_bar,
                         null);
 
-        assertNotNull(
+        assertThat((View)
                 bottomRightPanel.findViewById(
-                        com.android.systemui.car.systembar.split.R.id.passenger_hvac));
+                        com.android.systemui.car.systembar.split.R.id.passenger_hvac)).isNotNull();
     }
 
     private void clearSystemBarStates() {
