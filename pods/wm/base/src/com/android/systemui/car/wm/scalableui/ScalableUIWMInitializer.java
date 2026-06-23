@@ -163,9 +163,13 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
             int diff = mConfiguration.updateFrom(newConfig);
             boolean orientationChanged = ((diff & ActivityInfo.CONFIG_ORIENTATION) != 0);
             boolean assetPathChanged = (diff & ActivityInfo.CONFIG_ASSETS_PATHS) != 0;
+            boolean densityChanged = (diff & ActivityInfo.CONFIG_DENSITY) != 0;
+            boolean screenSizeChanged = (diff & ActivityInfo.CONFIG_SCREEN_SIZE) != 0;
             debugLog("onConfigurationChanged: orientationChanged=" + orientationChanged
-                    + " assetPathChanged=" + assetPathChanged);
-            if (orientationChanged || assetPathChanged) {
+                    + " assetPathChanged=" + assetPathChanged
+                    + " densityChanged=" + densityChanged
+                    + " screenSizeChanged=" + screenSizeChanged);
+            if (orientationChanged || assetPathChanged || densityChanged || screenSizeChanged) {
                 reloadPanels();
             }
         }
