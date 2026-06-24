@@ -22,12 +22,12 @@ import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STARTING
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_STOPPED;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_VISIBLE;
+import static android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
 import static android.view.WindowManager.LayoutParams.TYPE_SYSTEM_DIALOG;
 
 import android.app.ActivityManager;
 import android.app.Presentation;
 import android.car.CarOccupantZoneManager;
-import android.car.feature.Flags;
 import android.car.user.CarUserManager;
 import android.content.Context;
 import android.hardware.display.DisplayManager;
@@ -210,6 +210,11 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
         }
         LoadingPresentation presentation = createLoadingPresentation(display);
         mPresentations.put(userId, presentation);
+        presentation.setOnDismissListener(dialog -> {
+            if (mPresentations.get(userId) == presentation) {
+                mPresentations.remove(userId);
+            }
+        });
         presentation.show();
     }
 
@@ -244,6 +249,10 @@ public class PassengerKeyguardLoadingDialog implements CoreStartable {
             super.onCreate(savedInstanceState);
 
             setContentView(R.layout.passenger_keyguard_loading_dialog);
+            setCancelable(false);
+            if (getWindow() != null) {
+                getWindow().addFlags(FLAG_NOT_FOCUSABLE);
+            }
         }
     }
 }
