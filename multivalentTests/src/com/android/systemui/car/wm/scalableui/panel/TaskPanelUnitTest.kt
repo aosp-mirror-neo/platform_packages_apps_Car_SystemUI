@@ -190,7 +190,6 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
     fun refreshTheme_clearsExistingDecorsAndUpdates() {
         val decor = mock(AutoDecor::class.java)
         taskPanel.mExistingAutoDecors["decor1"] = decor
-        `when`(flagManager.isEnabled(Flag.EnableDecor)).thenReturn(true)
 
         // Create a real map for the decor views, as getDecorViewMap will be called.
         val decorViewMap = hashMapOf<String, View>()
@@ -214,7 +213,6 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
 
     @Test
     fun updateDecors_addNewDecor() {
-        `when`(flagManager.isEnabled(Flag.EnableDecor)).thenReturn(true)
         val decorModel = mock(Decor::class.java)
         val decorView = mock(View::class.java)
         val newAutoDecor = mock(AutoDecor::class.java)
@@ -238,7 +236,6 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
 
     @Test
     fun updateDecors_removesObsoleteDecor() {
-        `when`(flagManager.isEnabled(Flag.EnableDecor)).thenReturn(true)
         val existingDecor = mock(AutoDecor::class.java)
         val decorViewMap = hashMapOf<String, View>()
         taskPanel.mExistingAutoDecors["obsolete_decor"] = existingDecor

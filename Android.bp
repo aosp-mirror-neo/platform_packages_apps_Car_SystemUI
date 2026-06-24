@@ -111,6 +111,7 @@ carsysui_pods = [
     "CarSystemUI-Users",
     "CarSystemUI-Volume",
     "CarSystemUI-Window",
+    "CarSystemUI-WM-Base",
     "CarSystemUI-WM-SystemBar",
 ]
 

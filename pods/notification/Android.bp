@@ -30,10 +30,15 @@ android_library {
         "CarSystemUI-SystemBar-Base-View",
         "CarSystemUI-Window",
         "CarSystemUI-Users",
+
+        "CarSystemUI-WM-Base",
     ],
     libs: [
         "android.car",
     ],
     manifest: "AndroidManifest.xml",
     plugins: ["dagger2-compiler"],
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
 }
