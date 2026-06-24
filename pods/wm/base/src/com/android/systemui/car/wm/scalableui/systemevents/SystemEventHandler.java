@@ -226,10 +226,9 @@ public class SystemEventHandler implements CoreStartable,
                 }
             };
 
-    // In MUMD ScalableUI, for a passenger user, SystemEventHandler can start before the panel is
-    // loaded. As a result, the SUW_ENTER event may be triggered before the Setup panel has even
-    // started. This listener is added to align the panel load timing with the timing of launching
-    // the SUW activity.
+    // SystemEventHandler can start before the panel is loaded. As a result, the SUW_ENTER event
+    // may be triggered before the Setup panel has even started. This listener is added to align
+    // the panel load timing with the timing of launching the SUW activity.
     private final PanelConfigReadStateMonitor.Listener mPanelConfigReadStateListener =
             new PanelConfigReadStateMonitor.Listener() {
                 @Override
@@ -239,7 +238,9 @@ public class SystemEventHandler implements CoreStartable,
                         Log.d(TAG, "PanelConfigReadStateMonitor onReady : userId=" + userId
                                 + " displayId=" + mDisplayTracker.getDefaultDisplayId());
                     }
+                    resetPanelsIfNecessary("panel config read state change");
                     handleSuwLaunchIfNecessary(userId);
+
                     if (mIsKeyguardShowing) {
                         return;
                     }
@@ -299,13 +300,7 @@ public class SystemEventHandler implements CoreStartable,
                     () -> "User setup state changed setupInProgress=" + isUserSetupInProgress);
             mIsUserSetupInProgress = isUserSetupInProgress;
             notifySuwStateEvent();
-            if (mUserManager.isUserUnlocked(mUserTracker.getUserId())
-                    && shouldResetPanels()) {
-                logIfDebuggable(
-                        () -> "Resetting panels during user setup state change");
-                StateManager.handlePanelReset();
-                addUserFlag(mUserTracker.getUserId(), USER_FLAG_RESET);
-            }
+            resetPanelsIfNecessary("user setup state change");
         }
     }
 
@@ -325,10 +320,7 @@ public class SystemEventHandler implements CoreStartable,
             mDisplayStateHelper.get().addListener(mDisplayStateListener);
             registerKeyguardStateListener();
             registerUxrListener();
-
-            if (isSecondaryMUMDScalableUIEnabled()) {
-                mPanelConfigReadStateMonitor.addListener(mPanelConfigReadStateListener);
-            }
+            mPanelConfigReadStateMonitor.addListener(mPanelConfigReadStateListener);
         }
     }
 
@@ -355,18 +347,7 @@ public class SystemEventHandler implements CoreStartable,
         }
         int userId = userHandle.getIdentifier();
 
-        if (shouldResetPanels()) {
-            logIfDebuggable(() -> "Resetting panels during user unlock");
-            StateManager.handlePanelReset();
-            addUserFlag(userId, USER_FLAG_RESET);
-        } else {
-            logIfDebuggable(() ->"Received user unlock while user is not setup");
-        }
-
-        if (isSecondaryMUMDScalableUIEnabled()) {
-            return;
-        }
-
+        resetPanelsIfNecessary("user unlocked");
         handleSuwLaunchIfNecessary(userId);
 
         if (mIsKeyguardShowing) {
@@ -378,6 +359,14 @@ public class SystemEventHandler implements CoreStartable,
 
     private void handleSuwLaunchIfNecessary(int userId) {
         if (!mFlagManager.isEnabled(Flag.ScalableUiNoSuwHome)) {
+            return;
+        }
+        if (!mUserManager.getVisibleUsers().contains(UserHandle.of(userId))) {
+            // user is not visible yet - don't launch SUW
+            return;
+        }
+        if (!mPanelConfigReadStateMonitor.isReady()) {
+            // panel configuration is not ready yet - don't launch SUW
             return;
         }
         if (isUserFlagSet(userId, USER_FLAG_SUW_LAUNCHED)) {
@@ -411,6 +400,16 @@ public class SystemEventHandler implements CoreStartable,
                 mContext.startActivityAsUser(suwHomeIntent,
                         mUserTracker.getUserHandle());
             }
+        }
+    }
+
+    private void resetPanelsIfNecessary(String logStage) {
+        if (mUserManager.isUserUnlocked(mUserTracker.getUserId())
+                && shouldResetPanels()) {
+            logIfDebuggable(
+                    () -> "Resetting panels during " + logStage);
+            StateManager.handlePanelReset();
+            addUserFlag(mUserTracker.getUserId(), USER_FLAG_RESET);
         }
     }
 
@@ -497,7 +496,8 @@ public class SystemEventHandler implements CoreStartable,
 
     private boolean shouldResetPanels() {
         return mCarDeviceProvisionedController.isUserSetup(mUserTracker.getUserId())
-                && !isUserFlagSet(mUserTracker.getUserId(), USER_FLAG_RESET);
+                && !isUserFlagSet(mUserTracker.getUserId(), USER_FLAG_RESET)
+                && mPanelConfigReadStateMonitor.isReady();
     }
 
     private Event getEventWithDisplays(Event.Builder builder) {

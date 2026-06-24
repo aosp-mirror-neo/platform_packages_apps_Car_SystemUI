@@ -165,10 +165,9 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void start_onSecondarySystemUI_addPanelConfigReadStateMonitor() {
+    public void start_addPanelConfigReadStateMonitor() {
         // Arrange
         mSystemEventHandler = spy(mSystemEventHandler);
-        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
 
         // Act
         mSystemEventHandler.start();
@@ -178,19 +177,11 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void start_onNotSecondarySystemUI_doesNotAddPanelConfigReadStateMonitor() {
-        // Act
-        mSystemEventHandler.start();
-
-        // Assert
-        verify(mPanelConfigReadStateMonitor, never()).addListener(any());
-    }
-
-    @Test
     public void onReady_onSecondarySystemUI_whenSetupNotComplete_triggersSuwLaunch() {
         // Arrange
         mSystemEventHandler = spy(mSystemEventHandler);
         doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
+        doReturn(true).when(mPanelConfigReadStateMonitor).isReady();
 
         mSystemEventHandler.start();
         ArgumentCaptor<PanelConfigReadStateMonitor.Listener> listenerCaptor =
@@ -202,19 +193,6 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
 
         // Verify event dispatcher was called
         verify(mEventDispatcher).executeEvent(any(Event.class));
-    }
-
-    @Test
-    public void start_onNotSecondarySystemUI_handleUserUnlocked_noTriggersSuwLaunch() {
-        // Arrange
-        mSystemEventHandler = spy(mSystemEventHandler);
-        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
-
-        // Act
-        mSystemEventHandler.handleUserUnlocked(UserHandle.of(TEST_USER_ID));
-
-        // Assert
-        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
     }
 
     @Test
