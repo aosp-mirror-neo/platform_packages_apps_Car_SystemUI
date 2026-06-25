@@ -114,3 +114,13 @@ flag {
     description: "This flag controls the enablement of the SceneContainer (flexiglass) bouncer for AAOS"
     bug: "522418459"
 }
+
+flag {
+    name: "scalable_ui_user_switch_panel_reset"
+    namespace: "car_sys_exp"
+    description: "Guard the panel reset and state recovery logic during user switching in ScalableUI."
+    bug: "449706119"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}

@@ -18,7 +18,9 @@ package com.android.systemui.car.wm.scalableui.panel;
 
 import android.app.ActivityManager;
 import android.content.ComponentName;
+import android.os.Build;
 import android.util.ArraySet;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -41,6 +43,7 @@ import javax.inject.Inject;
 
 @WMSingleton
 public class TaskPanelInfoRepository {
+    private static final boolean DEBUG = Build.isDebuggable();
     private final Object mLock = new Object();
     @GuardedBy("mLock")
     private final Map<String, LinkedHashMap<Integer, ActivityManager.RunningTaskInfo>>
@@ -269,6 +272,38 @@ public class TaskPanelInfoRepository {
                 }
             }
             return changedComponents;
+        }
+    }
+
+    /**
+     * Query if a specific panel is empty for a specific user.
+     */
+    public boolean isPanelEmptyForUser(String panelId, int userId) {
+        synchronized (mLock) {
+            LinkedHashMap<Integer, ActivityManager.RunningTaskInfo> map =
+                    mPanelTaskMap.get(panelId);
+            if (map == null || map.isEmpty()) {
+                if (DEBUG) {
+                    Log.d("TaskPanelInfoRepository",
+                            "isPanelEmptyForUser: panel=" + panelId + " -> empty (no tasks)");
+                }
+                return true;
+            }
+            StringBuilder sb = new StringBuilder();
+            boolean found = false;
+            for (ActivityManager.RunningTaskInfo taskInfo : map.values()) {
+                sb.append("[taskId=").append(taskInfo.taskId)
+                  .append(" u=").append(taskInfo.userId).append("] ");
+                if (taskInfo.userId == userId) {
+                    found = true;
+                }
+            }
+            if (DEBUG) {
+                Log.d("TaskPanelInfoRepository",
+                        "isPanelEmptyForUser: panel=" + panelId + " userId=" + userId
+                                + " tasks=" + sb + " -> isEmpty=" + !found);
+            }
+            return !found;
         }
     }
 

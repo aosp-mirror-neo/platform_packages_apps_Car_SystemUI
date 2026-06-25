@@ -29,9 +29,12 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 
 import com.android.car.scalableui.manager.StateManager;
+import com.android.car.scalableui.model.Event;
 import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.PanelState;
+import com.android.car.scalableui.model.Transition;
 import com.android.car.scalableui.model.Variant;
+import com.android.car.scalableui.panel.Panel;
 import com.android.car.scalableui.panel.PanelPool;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.dagger.WMSingleton;
@@ -52,12 +55,15 @@ public class PanelUtils {
     private final Context mContext;
     private final CarMUMDUserUtil mMUMDUserUtil;
     private final UserManager mUserManager;
+    private final ScalableUiUserRepository mUserRepository;
 
     @Inject
-    public PanelUtils(Context context, CarMUMDUserUtil mumdUserUtil) {
+    public PanelUtils(Context context, CarMUMDUserUtil mumdUserUtil,
+            ScalableUiUserRepository userRepository) {
         mContext = context;
         mMUMDUserUtil = mumdUserUtil;
         mUserManager = mContext.getSystemService(UserManager.class);
+        mUserRepository = userRepository;
     }
 
     /**
@@ -126,7 +132,46 @@ public class PanelUtils {
                 ? mContext.getUserId()
                 : ActivityManager.getCurrentUser();
 
+        return isUserUnlocked(userId);
+    }
+
+    /**
+     * Checks if the given user is unlocked.
+     */
+    public boolean isUserUnlocked(int userId) {
         return mUserManager != null && mUserManager.isUserUnlocked(userId);
+    }
+    /**
+     * Checks if a user is setup complete, with a guest user bypass.
+     */
+    public boolean isUserSetupComplete(int userId) {
+        return mUserRepository.isUserSetupComplete(userId) || mUserManager.isGuestUser(userId);
+    }
+
+    /**
+     * Unified helper to decide if an app should be launched in a panel for a given user.
+     *
+     * <p>Normally, app launches are blocked until the user is fully setup (i.e., setup wizard is
+     * complete) to prevent standard applications from running during the onboarding flow. However,
+     * the Setup Wizard panel itself must be allowed to launch before setup is complete so that
+     * the onboarding flow can run and complete the setup.
+     *
+     * @param userId The ID of the user owning the panel.
+     * @param isSuwPanel True if the panel is the designated Setup Wizard panel.
+     */
+    public boolean shouldLaunchAppForPanel(int userId, boolean isSuwPanel) {
+        boolean isReady = isUserReady(userId);
+        boolean isSetup = isUserSetupComplete(userId);
+
+        // mUserManager.isUserUnlocked caches false for a while. isReady implies unlocked.
+        return isReady && (isSetup || isSuwPanel);
+    }
+
+    /**
+     * Checks if a user is ready for app launches.
+     */
+    public boolean isUserReady(int userId) {
+        return mUserRepository.isUserReady(userId);
     }
 
     /**
@@ -244,5 +289,29 @@ public class PanelUtils {
             Log.e(TAG, "Fail to find package Info for " + packageName + ", e=" + e);
         }
         return set;
+    }
+
+    /**
+     * Retrieves the {@link Transition} for a given {@link Event} applied to a specific panelId
+     * without triggering any changes to the state.
+     */
+    @Nullable
+    public Transition peekPanelTransitionForEvent(@NonNull Event event, @NonNull String panelId) {
+        PanelState state = StateManager.getPanelState(panelId);
+        if (state == null) {
+            Log.e(TAG, "panel state is null");
+            return null;
+        }
+        return state.getTransition(event);
+    }
+
+    /**
+     * Checks if the given panel is the Setup Wizard panel.
+     *
+     * @param panel The panel to check.
+     * @return True if the panel is a TaskPanel and is the designated Setup Wizard panel.
+     */
+    public static boolean isSetupPanel(@Nullable Panel panel) {
+        return panel instanceof TaskPanel && ((TaskPanel) panel).isSetupPanel();
     }
 }

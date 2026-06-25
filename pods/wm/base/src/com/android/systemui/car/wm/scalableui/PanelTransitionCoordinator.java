@@ -54,6 +54,7 @@ import com.android.car.scalableui.model.Transition;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.Panel;
 import com.android.car.scalableui.panel.PanelPool;
+import com.android.systemui.car.Flags;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
@@ -1153,8 +1154,18 @@ public class PanelTransitionCoordinator {
                     safeBounds);
         }
 
-        if (isVisible && taskPanel.isRootTaskEmpty()
-                && mPanelUtils.isUserUnlocked()) {
+        boolean shouldReset;
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            boolean isEmpty = taskPanel.isRootTaskEmptyForTargetUser();
+            int targetUser = taskPanel.getAssociatedUserId();
+            boolean isSuwPanel = taskPanel.isSetupPanel();
+            boolean shouldLaunchApp = mPanelUtils.shouldLaunchAppForPanel(targetUser, isSuwPanel);
+            shouldReset = isVisible && isEmpty && shouldLaunchApp;
+        } else {
+            shouldReset = isVisible && taskPanel.isRootTaskEmpty() && mPanelUtils.isUserUnlocked();
+        }
+
+        if (shouldReset) {
             taskPanel.setBaseIntent(autoTaskStackTransaction);
             logIfDebuggable(() -> "Set base intent for " + taskPanel.getPanelId());
         }

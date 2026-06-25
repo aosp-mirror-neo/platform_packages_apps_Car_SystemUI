@@ -171,6 +171,11 @@ public class SetupPanelController extends BaseTaskPanelController {
         }
     }
 
+    @Override
+    public boolean isProvisionStateController() {
+        return true;
+    }
+
     @VisibleForTesting
     boolean isUserSetupInProgress() {
         int userId = mUserHelper.getUserIdForDisplay(mSetupPanelDisplayId);
