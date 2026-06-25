@@ -29,7 +29,6 @@ import androidx.annotation.NonNull;
 import androidx.test.InstrumentationRegistry;
 
 import com.android.car.oem.tokens.Token;
-import com.android.systemui.Flags;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 

@@ -120,20 +120,18 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
     protected final ContentObserver mSuwSettingsObserver;
     protected final CarMUMDUserUtil mCarMUMDUserUtil;
 
-    private final int[] mDefaultVisibilities =
-            new int[]{WindowInsets.Type.systemBars(), 0};
-    private final int[] mImmersiveWithNavBarVisibilities = new int[]{
+    private final int[] mDefaultVisibilities = {WindowInsets.Type.systemBars(), 0};
+    private final int[] mImmersiveWithNavBarVisibilities = {
             WindowInsets.Type.navigationBars() | WindowInsets.Type.captionBar()
                     | WindowInsets.Type.systemOverlays(),
             WindowInsets.Type.statusBars()
     };
-    private final int[] mImmersiveWithStatusBarVisibilities = new int[]{
+    private final int[] mImmersiveWithStatusBarVisibilities = {
             WindowInsets.Type.statusBars() | WindowInsets.Type.captionBar()
                     | WindowInsets.Type.systemOverlays(),
             WindowInsets.Type.navigationBars()
     };
-    private final int[] mImmersiveVisibilities =
-            new int[]{0, WindowInsets.Type.systemBars()};
+    private final int[] mImmersiveVisibilities = {0, WindowInsets.Type.systemBars()};
     private static final String OVERLAY_FILTER_DATA_SCHEME = "package";
 
     private final Object mPerDisplaySparseArrayLock = new Object();
