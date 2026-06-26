@@ -23,6 +23,8 @@ import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
@@ -35,7 +37,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.UserHandle;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -138,6 +142,10 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         String updateFilterString = "android-app://com.example.package/path";
         when(mPanelControllerMetadata.getStringConfiguration(
                 UPDATABLE_INTENT_FILTER_TAG)).thenReturn(updateFilterString);
+        when(mPanelControllerMetadata.getListConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(null);
+        when(mPanelControllerMetadata.hasConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(true);
 
         createBaseTaskPanelController();
 
@@ -246,5 +254,52 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 DEFAULT_TASK_USER_TAG)).thenReturn("SYSTEM");
         BaseTaskPanelController controller = createBaseTaskPanelController();
         assertThat(controller.getDefaultTaskUser()).isEqualTo(UserHandle.CURRENT);
+    }
+
+    @Test
+    public void updatePersistentActivities_resolvesMultipleUpdateFilters()
+            throws URISyntaxException {
+        String filter1 = "intent:#Intent;action=ACTION_1;end";
+        String filter2 = "intent:#Intent;action=ACTION_2;end";
+        when(mPanelControllerMetadata.hasConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(true);
+        when(mPanelControllerMetadata.getListConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG))
+                .thenReturn(List.of(filter1, filter2));
+
+        Intent intent1 = Intent.parseUri(filter1, Intent.URI_INTENT_SCHEME);
+        Intent intent2 = Intent.parseUri(filter2, Intent.URI_INTENT_SCHEME);
+
+        ResolveInfo resolveInfo1 = new ResolveInfo();
+        resolveInfo1.activityInfo = new ActivityInfo();
+        resolveInfo1.activityInfo.packageName = ACTIVITY_1.getPackageName();
+        resolveInfo1.activityInfo.name = ACTIVITY_1.getClassName();
+
+        ResolveInfo resolveInfo2 = new ResolveInfo();
+        resolveInfo2.activityInfo = new ActivityInfo();
+        resolveInfo2.activityInfo.packageName = ACTIVITY_2.getPackageName();
+        resolveInfo2.activityInfo.name = ACTIVITY_2.getClassName();
+
+        when(mPackageManager.queryIntentActivitiesAsUser(
+                argThat(intent -> intent != null && intent.filterEquals(intent1)),
+                eq(PackageManager.MATCH_ALL),
+                anyInt()))
+                .thenReturn(List.of(resolveInfo1));
+        when(mPackageManager.queryIntentActivitiesAsUser(
+                argThat(intent -> intent != null && intent.filterEquals(intent2)),
+                eq(PackageManager.MATCH_ALL),
+                anyInt()))
+                .thenReturn(List.of(resolveInfo2));
+
+        BaseTaskPanelController controller = createBaseTaskPanelController();
+        controller.registerTaskPanelHandler(mTaskPanelHandler);
+
+        controller.updatePersistentActivities();
+
+        Set<ComponentName> persistentActivities = controller.getPersistentActivities();
+        assertThat(persistentActivities.size()).isEqualTo(2);
+        assertThat(persistentActivities.contains(ACTIVITY_1)).isTrue();
+        assertThat(persistentActivities.contains(ACTIVITY_2)).isTrue();
+        verify(mTaskPanelHandler, times(1)).onApplicationChanged();
     }
 }

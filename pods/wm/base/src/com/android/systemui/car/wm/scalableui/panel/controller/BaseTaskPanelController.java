@@ -53,6 +53,7 @@ import dagger.assisted.AssistedFactory;
 import dagger.assisted.AssistedInject;
 
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -93,8 +94,8 @@ public class BaseTaskPanelController implements TaskPanelController {
     private UserHandle mDefaultTaskUser = UserHandle.CURRENT;
     @Nullable
     private Intent mDefaultIntent;
-    @Nullable
-    private Intent mUpdateFilter;
+    @NonNull
+    private final List<Intent> mUpdateFilters = new ArrayList<>();
     @GuardedBy("mLock")
     @Nullable
     private TaskPanelHandler mTaskPanelHandler;
@@ -136,8 +137,8 @@ public class BaseTaskPanelController implements TaskPanelController {
             parseDefaultTaskUser(mPanelControllerMetadata);
         }
         mDefaultIntent = parseDefaultIntent(mPanelControllerMetadata);
-        mUpdateFilter = parseUpdateFilter(mPanelControllerMetadata);
-        if (mUpdateFilter != null) {
+        mUpdateFilters.addAll(parseUpdateFilters(mPanelControllerMetadata));
+        if (!mUpdateFilters.isEmpty()) {
             registerApplicationInstallUninstallReceiver();
         }
         updatePersistentActivities();
@@ -149,10 +150,29 @@ public class BaseTaskPanelController implements TaskPanelController {
         logIfDebuggable(() -> "Panel Controller destroyed");
     }
 
-    private Intent parseUpdateFilter(@NonNull PanelControllerMetadata metadata) {
-        String intentString = metadata.getStringConfiguration(
-                UPDATABLE_INTENT_FILTER_TAG);
-        return getIntentFromString(intentString);
+    private List<Intent> parseUpdateFilters(@NonNull PanelControllerMetadata metadata) {
+        List<Intent> intents = new ArrayList<>();
+        if (!metadata.hasConfiguration(UPDATABLE_INTENT_FILTER_TAG)) {
+            return intents;
+        }
+        List<String> intentStrings = metadata.getListConfiguration(UPDATABLE_INTENT_FILTER_TAG);
+        if (intentStrings == null) {
+            String value = metadata.getStringConfiguration(UPDATABLE_INTENT_FILTER_TAG);
+            if (value != null) {
+                Intent intent = getIntentFromString(value);
+                if (intent != null) {
+                    intents.add(intent);
+                }
+            }
+        } else {
+            for (String s : intentStrings) {
+                Intent intent = getIntentFromString(s);
+                if (intent != null) {
+                    intents.add(intent);
+                }
+            }
+        }
+        return intents;
     }
 
     private ComponentName parseDefaultComponent(@NonNull PanelControllerMetadata metadata) {
@@ -208,9 +228,9 @@ public class BaseTaskPanelController implements TaskPanelController {
     @VisibleForTesting
     void updatePersistentActivities() {
         mPersistentActivities.clear();
-        if (mUpdateFilter != null) {
+        for (Intent filter : mUpdateFilters) {
             List<ResolveInfo> result = mContext.getPackageManager().queryIntentActivitiesAsUser(
-                    mUpdateFilter, PackageManager.MATCH_ALL,
+                    filter, PackageManager.MATCH_ALL,
                     ActivityManager.getCurrentUser());
             for (ResolveInfo info : result) {
                 if (info == null || info.activityInfo == null
@@ -328,13 +348,17 @@ public class BaseTaskPanelController implements TaskPanelController {
                 .filter(Objects::nonNull)
                 .map(ComponentName::toString)
                 .collect(Collectors.joining("\n,"));
+        String updateFilters = mUpdateFilters.stream()
+                .filter(Objects::nonNull)
+                .map(Intent::toString)
+                .collect(Collectors.joining("\n,"));
         return "PanelController{"
                 + "mPanelControllerMetadata=" + mPanelControllerMetadata
                 + "\n, mPersistentActivities=" + persistentActivities
                 + "\n, mDefaultComponent=" + getDefaultComponent()
                 + (mFlagManager.isEnabled(Flag.RootTaskCluster)
                         ? ("\n, mDefaultTaskUser=" + getDefaultTaskUser()) : "")
-                + "\n, mUpdateFilter=" + mUpdateFilter
+                + "\n, mUpdateFilters=" + updateFilters
                 + '}';
     }
 }

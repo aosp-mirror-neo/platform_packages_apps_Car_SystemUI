@@ -25,6 +25,5 @@
         <item>@xml/nav_bar</item>
         <item>@xml/hun_panel</item>
         <item>@xml/projected_panel</item>
-        <item>@xml/widget_picker_panel</item>
     </array>
 </resources>
