@@ -147,11 +147,15 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
 
     private void reloadPanels() {
         mAutoTaskStackHelper.reloadTaskConfigs();
+        reloadDecorPanels();
+        mActionConfigReader.init();
+        mScalableUIDumpsys.init();
+    }
+
+    private void reloadDecorPanels() {
         synchronized (mLock) {
             mPanelConfigReader.reloadConfig(mConfiguration);
         }
-        mActionConfigReader.init();
-        mScalableUIDumpsys.init();
     }
 
     @Override
@@ -163,12 +167,18 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
             boolean assetPathChanged = (diff & ActivityInfo.CONFIG_ASSETS_PATHS) != 0;
             boolean densityChanged = (diff & ActivityInfo.CONFIG_DENSITY) != 0;
             boolean screenSizeChanged = (diff & ActivityInfo.CONFIG_SCREEN_SIZE) != 0;
+            boolean uiModeChanged = (diff & ActivityInfo.CONFIG_UI_MODE) != 0;
             debugLog("onConfigurationChanged: orientationChanged=" + orientationChanged
                     + " assetPathChanged=" + assetPathChanged
                     + " densityChanged=" + densityChanged
-                    + " screenSizeChanged=" + screenSizeChanged);
-            if (orientationChanged || assetPathChanged || densityChanged || screenSizeChanged) {
+                    + " screenSizeChanged=" + screenSizeChanged
+                    + " uiModeChanged=" + uiModeChanged);
+            boolean structuralChanged = orientationChanged || assetPathChanged
+                    || densityChanged || screenSizeChanged;
+            if (structuralChanged) {
                 reloadPanels();
+            } else if (uiModeChanged) {
+                reloadDecorPanels();
             }
         }
     }
