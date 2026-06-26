@@ -18,10 +18,14 @@ package com.android.systemui.car.wm.activity;
 
 import android.app.Activity;
 import android.app.ActivityOptions;
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Slog;
+import android.view.Display;
 
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.systemui.car.shared.R;
@@ -33,6 +37,9 @@ public class LaunchOnPrivateDisplayRouterActivity extends Activity {
     private static final String TAG = "LaunchRouterActivity";
     private static final boolean DBG = Log.isLoggable(TAG, Log.DEBUG);
     private static final String NAMESPACE_KEY = "com.android.car.app.launch_redirect";
+    @VisibleForTesting
+    static final String LAUNCH_PENDING_INTENT =
+            NAMESPACE_KEY + ".launch_pending_intent";
     @VisibleForTesting
     static final String LAUNCH_ACTIVITY = NAMESPACE_KEY + ".launch_activity";
     @VisibleForTesting
@@ -51,30 +58,106 @@ public class LaunchOnPrivateDisplayRouterActivity extends Activity {
         setContentView(R.layout.launch_on_private_display_router_activity);
 
         Intent launchIntent = getIntent();
-        if (launchIntent != null && launchIntent.hasExtra(LAUNCH_ACTIVITY)) {
-            Intent appIntent = (Intent) launchIntent.getExtras().get(LAUNCH_ACTIVITY);
+        if (launchIntent != null) {
             String containerName = launchIntent.getStringExtra(
                     LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH);
 
-            // Forward the container name to the app intent for LaunchParamsModifier
-            appIntent.putExtra(LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH, containerName);
+            // Build ActivityOptions and only allow the desired display ID.
+            Bundle optionsBundle = launchIntent.getBundleExtra(LAUNCH_ACTIVITY_OPTIONS);
+            ActivityOptions options = optionsBundle != null
+                    ? ActivityOptions.fromBundle(optionsBundle)
+                    : ActivityOptions.makeBasic();
+            int launchDisplayId = launchIntent.getIntExtra(LAUNCH_ACTIVITY_DISPLAY_ID,
+                    Display.INVALID_DISPLAY);
+            if (launchDisplayId != Display.INVALID_DISPLAY) {
+                options.setLaunchDisplayId(launchDisplayId);
+            }
 
-            Bundle options;
-            if (launchIntent.hasExtra(LAUNCH_ACTIVITY_OPTIONS)) {
-                options = launchIntent.getBundleExtra(LAUNCH_ACTIVITY_OPTIONS);
+            Object pendingIntentExtra = launchIntent.getParcelableExtra(
+                    LAUNCH_PENDING_INTENT, PendingIntent.class);
+            if (pendingIntentExtra instanceof PendingIntent) {
+                PendingIntent pendingIntent = (PendingIntent) pendingIntentExtra;
+                if (!isCreatorSafe(pendingIntent)) {
+                    Slog.e(TAG, "Aborting launch; PendingIntent creator "
+                            + "does not have required permissions");
+                    finish();
+                    return;
+                }
+                try {
+                    Intent fillInIntent = new Intent();
+                    fillInIntent.putExtra(LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH, containerName);
+                    if (DBG) {
+                        Slog.d(TAG, "Launching pendingIntent for display: " + launchDisplayId);
+                    }
+                    pendingIntent.send(this, 0, fillInIntent, null, null, null, options.toBundle());
+                } catch (PendingIntent.CanceledException e) {
+                    Slog.e(TAG, "PendingIntent was canceled", e);
+                }
+            } else if (launchIntent.hasExtra(LAUNCH_ACTIVITY)) {
+                Object launchActivityExtra = launchIntent.getExtras().get(LAUNCH_ACTIVITY);
+                if (!(launchActivityExtra instanceof Intent)) {
+                    Slog.e(TAG, "Aborting launch; LAUNCH_ACTIVITY extra is not an Intent");
+                    finish();
+                    return;
+                }
+                Intent appIntent = (Intent) launchActivityExtra;
+
+                // Forward the container name to the app intent for LaunchParamsModifier
+                appIntent.putExtra(LAUNCH_CONTAINER_FOR_REDIRECTED_LAUNCH, containerName);
+                appIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+                if (DBG) {
+                    Slog.d(TAG, "containerName: " + containerName + ", appIntent: " + appIntent);
+                }
+
+                if (isSafeToStart(appIntent)) {
+                    startActivity(appIntent, options.toBundle());
+                }
             } else {
-                options = ActivityOptions.makeBasic().toBundle();
+                Slog.e(TAG, "failed to dispatch intent " + getIntent()
+                        + " since key for launching on the private display does not exist.");
             }
-
-            appIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (DBG) {
-                Slog.d(TAG, "containerName: " + containerName + ", appIntent: " + appIntent);
-            }
-            startActivity(appIntent, options);
-        } else {
-            Slog.e(TAG, "failed to dispatch intent " + getIntent()
-                    + " since key for launching on the private display does not exist.");
         }
         finish();
+    }
+
+    private boolean isSafeToStart(Intent intent) {
+        if (intent.getComponent() == null) {
+            Slog.e(TAG, "Aborting launch; target intent must be explicit: " + intent);
+            return false;
+        }
+
+        ResolveInfo ri = getPackageManager().resolveActivity(intent,
+                PackageManager.MATCH_DEFAULT_ONLY);
+        if (ri == null || ri.activityInfo == null) {
+            Slog.e(TAG, "Aborting launch; target activity not found: " + intent);
+            return false;
+        }
+
+        if (!ri.activityInfo.exported) {
+            Slog.e(TAG, "Aborting launch; target activity is not exported: " + intent);
+            return false;
+        }
+
+        if (ri.activityInfo.permission != null) {
+            Slog.e(TAG, "Aborting launch; target activity requires permission: "
+                    + ri.activityInfo.permission
+                    + ". Use PendingIntent flow to launch protected activities.");
+            return false;
+        }
+        return true;
+    }
+
+    private boolean isCreatorSafe(PendingIntent pendingIntent) {
+        String creatorPackage = pendingIntent.getCreatorPackage();
+        if (creatorPackage == null) {
+            return false;
+        }
+        if (getPackageManager().checkPermission(
+                "android.car.permission.ACCESS_PRIVATE_DISPLAY_ID",
+                creatorPackage) != PackageManager.PERMISSION_GRANTED) {
+            return false;
+        }
+        return true;
     }
 }
