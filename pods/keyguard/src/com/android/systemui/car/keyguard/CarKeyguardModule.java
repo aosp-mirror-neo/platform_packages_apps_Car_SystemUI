@@ -36,6 +36,7 @@ import com.android.systemui.CoreStartable;
 import com.android.systemui.animation.ActivityTransitionAnimator;
 import com.android.systemui.bouncer.domain.interactor.AlternateBouncerInteractor;
 import com.android.systemui.broadcast.BroadcastDispatcher;
+import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerStartable;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardLoadingDialog;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
@@ -289,4 +290,10 @@ public interface CarKeyguardModule {
     @IntoMap
     @ClassKey(KeyguardDismissBinder.class)
     CoreStartable bindKeyguardDismissBinder(KeyguardDismissBinder impl);
+
+    /** Binds {@link CarBouncerSceneContainerStartable} as a {@link CoreStartable}. */
+    @Binds
+    @IntoMap
+    @ClassKey(CarBouncerSceneContainerStartable.class)
+    CoreStartable bindCarBouncerSceneContainerStartable(CarBouncerSceneContainerStartable impl);
 }
