@@ -49,6 +49,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.android.systemui.car.ndo.BlockerViewModel;
@@ -94,6 +95,26 @@ public class ActivityBlockingActivity extends FragmentActivity {
     private String mBlockedActivityName;
     private final NdoViewModelFactory mViewModelFactory;
 
+    private final Observer<BlockerViewModel.BlockingType> mBlockingTypeObserver =
+            blockingType -> {
+                switch (blockingType) {
+                    case DIALER -> startBlockingActivity(
+                            getString(R.string.config_dialerBlockingActivity),
+                            /* extras= */ null);
+                    case DIALER_RINGING -> {
+                        Bundle extras = new Bundle();
+                        extras.putBoolean(EXTRA_SHOW_INCOMING_CALL, true);
+                        startBlockingActivity(
+                                getString(R.string.config_dialerBlockingActivity),
+                                extras);
+                    }
+                    case MEDIA -> startBlockingActivity(
+                            getString(R.string.config_mediaBlockingActivity),
+                            /* extras= */ null);
+                    case NONE -> displayBlockingContent();
+                }
+            };
+
     private final View.OnClickListener mOnExitButtonClickedListener =
             v -> {
                 if (isExitOptionCloseApplication()) {
@@ -129,6 +150,10 @@ public class ActivityBlockingActivity extends FragmentActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_blocking);
         mExitButton = findViewById(R.id.exit_button);
+        boolean isAppBlockingActivitiesEnabled =
+                getResources().getBoolean(R.bool.config_enableAppBlockingActivities)
+                        && getPackageManager().hasSystemFeature(
+                                FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING);
         // Listen to the CarUxRestrictions so this blocking activity can be dismissed when the
         // restrictions are lifted.
         // This Activity should be launched only after car service is initialized. Currently this
@@ -145,6 +170,9 @@ public class ActivityBlockingActivity extends FragmentActivity {
                     mUxRManager = (CarUxRestrictionsManager) car.getCarManager(
                             Car.CAR_UX_RESTRICTION_SERVICE);
                     mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager.class);
+                    if (isAppBlockingActivitiesEnabled) {
+                        initializeBlockerViewModel();
+                    }
                     // This activity would have been launched only in a restricted state.
                     // But ensuring when the service connection is established, that we are still
                     // in a restricted state.
@@ -157,41 +185,26 @@ public class ActivityBlockingActivity extends FragmentActivity {
 
         setupGLSurface();
 
-        if (!getResources().getBoolean(R.bool.config_enableAppBlockingActivities)
-                || !getPackageManager().hasSystemFeature(FEATURE_BACKGROUND_AUDIO_WHILE_DRIVING)) {
+        if (!isAppBlockingActivitiesEnabled) {
             Slog.d(TAG, "Ignoring app blocking activity feature");
             displayBlockingContent();
-        } else {
-            mBlockedActivityName = getIntent().getStringExtra(
-                    CarPackageManager.BLOCKING_INTENT_EXTRA_BLOCKED_ACTIVITY_NAME);
-            BlockerViewModel blockerViewModel = new ViewModelProvider(this, mViewModelFactory)
-                    .get(BlockerViewModel.class);
-            int userOnDisplay = getUserForCurrentDisplay();
-            if (userOnDisplay == CarOccupantZoneManager.INVALID_USER_ID) {
-                Slog.w(TAG, "Can't find user on display " + getDisplayId()
-                        + " defaulting to current user");
-                userOnDisplay = UserHandle.USER_CURRENT;
-            }
-            blockerViewModel.initialize(mBlockedActivityName, UserHandle.of(userOnDisplay));
-            blockerViewModel.getBlockingTypeLiveData().observe(this, blockingType -> {
-                switch (blockingType) {
-                    case DIALER -> startBlockingActivity(
-                            getString(R.string.config_dialerBlockingActivity),
-                            /* extras= */ null);
-                    case DIALER_RINGING -> {
-                        Bundle extras = new Bundle();
-                        extras.putBoolean(EXTRA_SHOW_INCOMING_CALL, true);
-                        startBlockingActivity(
-                                getString(R.string.config_dialerBlockingActivity),
-                                extras);
-                    }
-                    case MEDIA -> startBlockingActivity(
-                            getString(R.string.config_mediaBlockingActivity),
-                            /* extras= */ null);
-                    case NONE -> displayBlockingContent();
-                }
-            });
         }
+    }
+
+    private void initializeBlockerViewModel() {
+        mBlockedActivityName = getIntent().getStringExtra(
+                CarPackageManager.BLOCKING_INTENT_EXTRA_BLOCKED_ACTIVITY_NAME);
+        BlockerViewModel blockerViewModel = new ViewModelProvider(this, mViewModelFactory)
+                .get(BlockerViewModel.class);
+        int userOnDisplay = getUserForCurrentDisplay();
+        if (userOnDisplay == CarOccupantZoneManager.INVALID_USER_ID) {
+            Slog.w(TAG, "Can't find user on display " + getDisplayId()
+                    + " defaulting to current user");
+            userOnDisplay = UserHandle.USER_CURRENT;
+        }
+        blockerViewModel.initialize(mBlockedActivityName, UserHandle.of(userOnDisplay));
+        blockerViewModel.getBlockingTypeLiveData().removeObserver(mBlockingTypeObserver);
+        blockerViewModel.getBlockingTypeLiveData().observe(this, mBlockingTypeObserver);
     }
 
     @Override
@@ -439,7 +452,9 @@ public class ActivityBlockingActivity extends FragmentActivity {
         if (mUxRManager != null) {
             mUxRManager.unregisterListener();
         }
-        mCarPackageManager.unregisterBlockingUiCommandListener(mBlockingUiCommandListener);
+        if (mCarPackageManager != null) {
+            mCarPackageManager.unregisterBlockingUiCommandListener(mBlockingUiCommandListener);
+        }
         if (mToggleDebug != null) {
             mToggleDebug.getViewTreeObserver().removeOnGlobalLayoutListener(
                     mOnGlobalLayoutListener);

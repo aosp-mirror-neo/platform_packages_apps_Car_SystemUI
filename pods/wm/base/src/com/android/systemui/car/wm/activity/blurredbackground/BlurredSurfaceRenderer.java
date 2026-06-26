@@ -166,6 +166,10 @@ public class BlurredSurfaceRenderer implements GLSurfaceView.Renderer {
             }
             final ScreenshotHardwareBuffer screenshotHardwareBuffer =
                     syncScreenCapture.getBuffer();
+            if (screenshotHardwareBuffer == null) {
+                Slog.e(TAG, "Screenshot failed: screenshotHardwareBuffer is null");
+                return false;
+            }
 
             mSurface.attachAndQueueBufferWithColorSpace(
                     screenshotHardwareBuffer.getHardwareBuffer(),
