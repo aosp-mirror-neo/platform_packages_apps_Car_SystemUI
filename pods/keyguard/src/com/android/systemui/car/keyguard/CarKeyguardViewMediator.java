@@ -35,6 +35,7 @@ import com.android.keyguard.KeyguardUpdateMonitor;
 import com.android.keyguard.KeyguardViewController;
 import com.android.keyguard.mediator.ScreenOnCoordinator;
 import com.android.systemui.animation.ActivityTransitionAnimator;
+import com.android.systemui.bouncer.domain.interactor.AlternateBouncerInteractor;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
@@ -151,6 +152,7 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
             KeyguardTransitionBootInteractor transitionBootInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
             Lazy<LegacySceneInteractor> sceneInteractor,
+            Lazy<AlternateBouncerInteractor> alternateBouncerInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
         super(context, uiEventLogger, sessionTracker,
                 userTracker, falsingCollector, lockPatternUtils, broadcastDispatcher,
@@ -180,7 +182,8 @@ public class CarKeyguardViewMediator extends KeyguardViewMediator {
                 transitionBootInteractor,
                 wmOcclusionManager,
                 /* uiLatencyStatsManager= */ Optional.empty(),
-                sceneInteractor);
+                sceneInteractor,
+                alternateBouncerInteractor);
         mContext = context;
         mTrustManager = trustManager;
         mUserTracker = userTracker;

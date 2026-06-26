@@ -34,6 +34,7 @@ import com.android.keyguard.dagger.KeyguardStatusBarViewComponent;
 import com.android.keyguard.mediator.ScreenOnCoordinator;
 import com.android.systemui.CoreStartable;
 import com.android.systemui.animation.ActivityTransitionAnimator;
+import com.android.systemui.bouncer.domain.interactor.AlternateBouncerInteractor;
 import com.android.systemui.broadcast.BroadcastDispatcher;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardLoadingDialog;
 import com.android.systemui.car.users.CarMUMDUserUtil;
@@ -178,6 +179,7 @@ public interface CarKeyguardModule {
             KeyguardTransitionBootInteractor transitionBootInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
             Lazy<LegacySceneInteractor> sceneInteractor,
+            Lazy<AlternateBouncerInteractor> alternateBouncerInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
         return new CarKeyguardViewMediator(
                 context,
@@ -231,6 +233,7 @@ public interface CarKeyguardModule {
                 transitionBootInteractor,
                 wmOcclusionManager,
                 sceneInteractor,
+                alternateBouncerInteractor,
                 carMUMDUserUtil);
     }
 
