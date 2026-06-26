@@ -34,6 +34,8 @@ import android.view.ViewRootImpl;
 import android.view.WindowManager;
 
 import androidx.annotation.MainThread;
+import androidx.annotation.Nullable;
+import androidx.compose.ui.platform.ComposeView;
 
 import com.android.car.ui.FocusParkingView;
 import com.android.internal.widget.LockPatternView;
@@ -51,6 +53,8 @@ import com.android.systemui.bouncer.domain.interactor.PrimaryBouncerInteractor;
 import com.android.systemui.bouncer.ui.BouncerView;
 import com.android.systemui.bouncer.ui.binder.KeyguardBouncerViewBinder;
 import com.android.systemui.bouncer.ui.viewmodel.KeyguardBouncerViewModel;
+import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerBinder;
+import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerViewModel;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.window.SystemUIOverlayWindowController;
@@ -61,6 +65,11 @@ import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToDreamingTransi
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToGoneTransitionViewModel;
 import com.android.systemui.log.BouncerLogger;
 import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+import com.android.systemui.scene.shared.model.SceneDataSourceDelegator;
+import com.android.systemui.scene.ui.composable.Overlay;
+import com.android.systemui.scene.ui.view.WindowRootView;
+import com.android.systemui.scene.ui.view.WindowRootViewKeyEventHandler;
+import com.android.systemui.scene.ui.viewmodel.ToBouncerTransitionViewModel;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.shade.ShadeExpansionStateManager;
 import com.android.systemui.shade.domain.interactor.ShadeLockscreenInteractor;
@@ -74,13 +83,14 @@ import com.android.systemui.user.domain.interactor.SelectedUserInteractor;
 import com.android.systemui.util.concurrency.DelayableExecutor;
 import com.android.systemui.util.kotlin.JavaAdapter;
 
-import dagger.Lazy;
-
-import kotlinx.coroutines.CoroutineDispatcher;
-
 import java.util.Optional;
+import java.util.Set;
 
 import javax.inject.Inject;
+
+import dagger.Lazy;
+import kotlinx.coroutines.CoroutineDispatcher;
+import kotlinx.coroutines.DisposableHandle;
 
 /**
  * Automotive implementation of the {@link KeyguardViewController}. It controls the Keyguard View
@@ -161,7 +171,16 @@ public class CarKeyguardViewController extends OverlayViewController implements
             mGlanceableHubToPrimaryBouncerTransitionViewModel;
     private final Optional<KeyguardSystemBarPresenter> mKeyguardSystemBarPresenter;
     private final StatusBarKeyguardViewManagerInteractor mStatusBarKeyguardViewManagerInteractor;
+    private final Lazy<CarBouncerSceneContainerViewModel> mBouncerViewModelLazy;
+    private final SceneDataSourceDelegator mSceneDataSourceDelegator;
+    private final Lazy<Set<Overlay>> mOverlaySetLazy;
+    private final ToBouncerTransitionViewModel.Factory mToBouncerTransitionViewModelFactory;
+    private final WindowRootViewKeyEventHandler mSceneRootKeyHandler;
     private final JavaAdapter mJavaAdapter;
+    // DisposableHandle to the Compose bouncer - should be disposed of if the layout is ever
+    // re-inflated in the future.
+    @Nullable
+    private DisposableHandle mBouncerBinderHandle;
 
     @Inject
     public CarKeyguardViewController(
@@ -193,6 +212,11 @@ public class CarKeyguardViewController extends OverlayViewController implements
             Optional<KeyguardSystemBarPresenter> keyguardSystemBarPresenter,
             StatusBarKeyguardViewManagerInteractor statusBarKeyguardViewManagerInteractor,
             @Main CoroutineDispatcher mainDispatcher,
+            Lazy<CarBouncerSceneContainerViewModel> bouncerViewModelLazy,
+            Lazy<Set<Overlay>> overlaySetLazy,
+            ToBouncerTransitionViewModel.Factory toBouncerTransitionViewModelFactory,
+            WindowRootViewKeyEventHandler sceneRootKeyHandler,
+            SceneDataSourceDelegator sceneDataSourceDelegator,
             JavaAdapter javaAdapter) {
         super(overlayViewGlobalStateController);
 
@@ -225,6 +249,11 @@ public class CarKeyguardViewController extends OverlayViewController implements
         primaryBouncerCallbackInteractor.addBouncerExpansionCallback(mExpansionCallback);
         mKeyguardSystemBarPresenter = keyguardSystemBarPresenter;
         mStatusBarKeyguardViewManagerInteractor = statusBarKeyguardViewManagerInteractor;
+        mBouncerViewModelLazy = bouncerViewModelLazy;
+        mSceneDataSourceDelegator = sceneDataSourceDelegator;
+        mOverlaySetLazy = overlaySetLazy;
+        mToBouncerTransitionViewModelFactory = toBouncerTransitionViewModelFactory;
+        mSceneRootKeyHandler = sceneRootKeyHandler;
         mJavaAdapter = javaAdapter;
         mMainDispatcher = mainDispatcher;
 
@@ -236,6 +265,16 @@ public class CarKeyguardViewController extends OverlayViewController implements
             mJavaAdapter.alwaysCollectFlow(
                     mStatusBarKeyguardViewManagerInteractor.getKeyguardViewOcclusionState(),
                     this::setOccluded);
+            mJavaAdapter.alwaysCollectFlow(
+                    mStatusBarKeyguardViewManagerInteractor
+                            .getNotifyKeyguardStateControllerKeyguardWillBeShowing(),
+                    (event) -> {
+                        if (DEBUG) {
+                            Log.d(TAG, "Notifying keyguardShowing=true due to a lockNow event.");
+                        }
+                        mKeyguardStateController.notifyKeyguardState(true,
+                                mKeyguardStateController.isOccluded());
+                    });
         }
     }
 
@@ -252,7 +291,19 @@ public class CarKeyguardViewController extends OverlayViewController implements
         mLayout = inflater.inflate(R.layout.keyguard_container,
                 /* root= */ null, /* attachToRoot= */ false);
 
-        mKeyguardContainer = mLayout.findViewById(
+        if (SceneContainerFlag.isEnabled()) {
+            bindSceneBouncer(mLayout, inflater);
+        } else {
+            bindLegacyBouncer(mLayout);
+        }
+
+        mBiometricUnlockControllerLazy.get().setKeyguardViewController(this);
+
+        return mLayout;
+    }
+
+    private void bindLegacyBouncer(View layout) {
+        mKeyguardContainer = layout.findViewById(
                 R.id.keyguard_container);
         KeyguardBouncerViewBinder.bind(mMainDispatcher, mKeyguardContainer,
                 mKeyguardBouncerViewModel, mPrimaryBouncerToDreamingTransitionViewModel,
@@ -263,14 +314,36 @@ public class CarKeyguardViewController extends OverlayViewController implements
                 mBouncerMessageInteractor,
                 mBouncerLogger,
                 mSelectedUserInteractor, null /* plugins */);
-        mBiometricUnlockControllerLazy.get().setKeyguardViewController(this);
 
         KeyguardSecurityContainer securityContainer =
-                mLayout.findViewById(com.android.systemui.res.R.id.keyguard_security_container);
+                layout.findViewById(com.android.systemui.res.R.id.keyguard_security_container);
         if (securityContainer != null) {
             securityContainer.enableTransparentMode();
         }
-        return mLayout;
+    }
+
+    private void bindSceneBouncer(View layout, LayoutInflater inflater) {
+        if (!(layout instanceof ViewGroup viewGroup)) {
+            return;
+        }
+        inflater.inflate(R.layout.keyguard_scene_container, viewGroup);
+        WindowRootView sceneRoot = layout.findViewById(R.id.scene_window_root);
+        if (sceneRoot != null) {
+            sceneRoot.setWindowRootViewKeyEventHandler(mSceneRootKeyHandler);
+        }
+
+        ComposeView composeView = layout.findViewById(R.id.car_bouncer_compose_root);
+        if (composeView != null) {
+            mBouncerBinderHandle = CarBouncerSceneContainerBinder.bind(
+                    composeView,
+                    mBouncerViewModelLazy.get(),
+                    mOverlaySetLazy.get(),
+                    mToBouncerTransitionViewModelFactory,
+                    mSceneDataSourceDelegator
+            );
+        } else {
+            Log.e(TAG, "car_bouncer_compose_root not found in layout");
+        }
     }
 
     @Override

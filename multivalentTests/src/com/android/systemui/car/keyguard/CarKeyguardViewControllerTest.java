@@ -47,12 +47,16 @@ import com.android.systemui.bouncer.domain.interactor.PrimaryBouncerInteractor;
 import com.android.systemui.bouncer.ui.BouncerView;
 import com.android.systemui.bouncer.ui.viewmodel.KeyguardBouncerViewModel;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerViewModel;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.window.SystemUIOverlayWindowController;
 import com.android.systemui.keyguard.ui.viewmodel.GlanceableHubToPrimaryBouncerTransitionViewModel;
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToDreamingTransitionViewModel;
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToGoneTransitionViewModel;
 import com.android.systemui.log.BouncerLogger;
+import com.android.systemui.scene.shared.model.SceneDataSourceDelegator;
+import com.android.systemui.scene.ui.view.WindowRootViewKeyEventHandler;
+import com.android.systemui.scene.ui.viewmodel.ToBouncerTransitionViewModel;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.statusbar.domain.interactor.StatusBarKeyguardViewManagerInteractor;
 import com.android.systemui.statusbar.phone.BiometricUnlockController;
@@ -63,8 +67,6 @@ import com.android.systemui.util.concurrency.FakeExecutor;
 import com.android.systemui.util.kotlin.JavaAdapter;
 import com.android.systemui.util.time.FakeSystemClock;
 
-import kotlinx.coroutines.CoroutineDispatcher;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -73,7 +75,10 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
+import java.util.Collections;
 import java.util.Optional;
+
+import kotlinx.coroutines.CoroutineDispatcher;
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
@@ -162,6 +167,11 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
                 Optional.of(mKeyguardSystemBarPresenter),
                 mock(StatusBarKeyguardViewManagerInteractor.class),
                 mock(CoroutineDispatcher.class),
+                () -> mock(CarBouncerSceneContainerViewModel.class),
+                Collections::emptySet,
+                mock(ToBouncerTransitionViewModel.Factory.class),
+                mock(WindowRootViewKeyEventHandler.class),
+                mock(SceneDataSourceDelegator.class),
                 mock(JavaAdapter.class)
         );
         mCarKeyguardViewController.inflate();

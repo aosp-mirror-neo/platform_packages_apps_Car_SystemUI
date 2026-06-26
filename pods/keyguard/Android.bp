@@ -20,12 +20,15 @@ android_library {
     name: "CarSystemUI-Keyguard",
     srcs: [
         "src/**/*.java",
+        "src/**/*.kt",
     ],
     resource_dirs: ["res"],
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-Users",
         "CarSystemUI-Window",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.ui_ui",
     ],
     libs: [
         "android.car",

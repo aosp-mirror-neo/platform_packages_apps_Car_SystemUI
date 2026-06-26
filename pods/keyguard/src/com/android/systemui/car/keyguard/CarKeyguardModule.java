@@ -34,7 +34,9 @@ import com.android.keyguard.dagger.KeyguardStatusBarViewComponent;
 import com.android.keyguard.mediator.ScreenOnCoordinator;
 import com.android.systemui.CoreStartable;
 import com.android.systemui.animation.ActivityTransitionAnimator;
+import com.android.systemui.bouncer.domain.interactor.AlternateBouncerInteractor;
 import com.android.systemui.broadcast.BroadcastDispatcher;
+import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerStartable;
 import com.android.systemui.car.keyguard.passenger.PassengerKeyguardLoadingDialog;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.classifier.FalsingCollector;
@@ -63,6 +65,7 @@ import com.android.systemui.keyguard.data.repository.KeyguardRepositoryModule;
 import com.android.systemui.keyguard.domain.interactor.KeyguardInteractor;
 import com.android.systemui.keyguard.domain.interactor.KeyguardTransitionBootInteractor;
 import com.android.systemui.keyguard.domain.interactor.StartKeyguardTransitionModule;
+import com.android.systemui.keyguard.ui.binder.KeyguardDismissBinder;
 import com.android.systemui.log.SessionTracker;
 import com.android.systemui.navigationbar.NavigationBarController;
 import com.android.systemui.navigationbar.NavigationModeController;
@@ -178,6 +181,7 @@ public interface CarKeyguardModule {
             KeyguardTransitionBootInteractor transitionBootInteractor,
             WindowManagerOcclusionManager wmOcclusionManager,
             Lazy<LegacySceneInteractor> sceneInteractor,
+            Lazy<AlternateBouncerInteractor> alternateBouncerInteractor,
             CarMUMDUserUtil carMUMDUserUtil) {
         return new CarKeyguardViewMediator(
                 context,
@@ -231,6 +235,7 @@ public interface CarKeyguardModule {
                 transitionBootInteractor,
                 wmOcclusionManager,
                 sceneInteractor,
+                alternateBouncerInteractor,
                 carMUMDUserUtil);
     }
 
@@ -279,4 +284,16 @@ public interface CarKeyguardModule {
     @IntoMap
     @ClassKey(PassengerKeyguardLoadingDialog.class)
     CoreStartable bindsPassengerKeyguardLoadingDialog(PassengerKeyguardLoadingDialog dialog);
+
+    /** Binds {@link KeyguardDismissBinder} as a {@link CoreStartable}. */
+    @Binds
+    @IntoMap
+    @ClassKey(KeyguardDismissBinder.class)
+    CoreStartable bindKeyguardDismissBinder(KeyguardDismissBinder impl);
+
+    /** Binds {@link CarBouncerSceneContainerStartable} as a {@link CoreStartable}. */
+    @Binds
+    @IntoMap
+    @ClassKey(CarBouncerSceneContainerStartable.class)
+    CoreStartable bindCarBouncerSceneContainerStartable(CarBouncerSceneContainerStartable impl);
 }
