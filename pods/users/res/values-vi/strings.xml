@@ -20,7 +20,7 @@
     <string name="car_add_user" msgid="6545642773936078477">"Thêm hồ sơ"</string>
     <string name="user_add_profile_title" msgid="770307936917653723">"Thêm hồ sơ mới?"</string>
     <string name="user_add_user_message_setup" msgid="8393400615457142354">"Sau khi bạn thêm hồ sơ mới, chủ tài khoản có thể tuỳ chỉnh hồ sơ đó."</string>
-    <string name="user_add_user_message_update" msgid="2703200549686489438">"Mọi hồ sơ đều có thể cài đặt bản cập nhật ứng dụng và sau đó tất cả hồ sơ đều nhận được."</string>
+    <string name="user_add_user_message_update" msgid="2703200549686489438">"Hồ sơ nào cũng cài đặt được bản cập nhật ứng dụng, sau đó bản cập nhật này sẽ áp dụng cho mọi hồ sơ."</string>
     <string name="car_new_user" msgid="1217741346419316625">"Hồ sơ mới"</string>
     <string name="profile_limit_reached_title" msgid="7740367563341860859">"Đã đạt số lượng hồ sơ tối đa"</string>
     <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{Chỉ có thể tạo một hồ sơ.}other{Bạn có thể thêm tối đa # hồ sơ.}}"</string>

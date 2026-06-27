@@ -24,7 +24,7 @@
     <string name="car_new_user" msgid="1217741346419316625">"ନୂଆ ପ୍ରୋଫାଇଲ"</string>
     <string name="profile_limit_reached_title" msgid="7740367563341860859">"ଅଧିକ ପ୍ରୋଫାଇଲ ପାଇଁ ଅନୁମତି ନାହିଁ"</string>
     <string name="profile_limit_reached_message" msgid="124672007424200877">"{count,plural, =1{କେବଳ ଗୋଟିଏ ପ୍ରୋଫାଇଲ ତିଆରି କରାଯାଇପାରିବ।}other{ଆପଣ #ଟି ପର୍ଯ୍ୟନ୍ତ ପ୍ରୋଫାଇଲ ଯୋଗ କରିପାରିବେ।}}"</string>
-    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"ୟୁଜରଙ୍କୁ ଲୋଡ୍ କରାଯାଉଛି (<xliff:g id="FROM_USER">%1$d</xliff:g>ଙ୍କ ଠାରୁ <xliff:g id="TO_USER">%2$d</xliff:g> ପର୍ଯ୍ୟନ୍ତ)"</string>
+    <string name="car_loading_profile_developer_message" msgid="4942545775733696602">"ୟୁଜରଙ୍କୁ ଲୋଡ କରାଯାଉଛି (<xliff:g id="FROM_USER">%1$d</xliff:g>ଙ୍କଠାରୁ <xliff:g id="TO_USER">%2$d</xliff:g> ପର୍ଯ୍ୟନ୍ତ)"</string>
     <string name="user_logout_title" msgid="6979291488625686112">"ଆପଣ ଲଗ ଆଉଟ କରିବାକୁ ଚାହୁଁଥିବା ନିଶ୍ଚିତ କି?"</string>
     <string name="user_logout_message" msgid="6132412996935053451">"ଏହା ଖୋଲା ଥିବା ସମସ୍ତ ଆପ୍ଲିକେସନକୁ ବନ୍ଦ କରିଦେବ"</string>
     <string name="user_logout" msgid="3525826808806578302">"ଲଗ ଆଉଟ କରନ୍ତୁ"</string>
