@@ -103,7 +103,7 @@ public class AutoDisplayCompatWindowDecorViewModel extends CarWindowDecorViewMod
         return displayCompatibilityCaptionBar()
                 && taskInfo != null
                 && requiresDisplayCompat(
-                getPackageName(taskInfo), taskInfo.userId, mCarPackageManager)
+                        getPackageName(taskInfo), taskInfo.userId, mCarPackageManager)
                 && taskInfo.displayId == DEFAULT_DISPLAY;
     }
 }
