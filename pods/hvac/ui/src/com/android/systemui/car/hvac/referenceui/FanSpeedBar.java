@@ -48,7 +48,6 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
     private int mHvacGlobalAreaId;
 
 
-
     private TextView mMaxButton;
     private TextView mOffButton;
 
@@ -166,6 +165,17 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
         return mHvacGlobalAreaId;
     }
 
+    private static final int[] STATE_HVAC_UNAVAILABLE = {R.attr.hvacStateUnavailable};
+
+    @Override
+    public int[] onCreateDrawableState(int extraSpace) {
+        final int[] drawableState = super.onCreateDrawableState(extraSpace + 1);
+        if (!shouldAllowControl()) {
+            mergeDrawableStates(drawableState, STATE_HVAC_UNAVAILABLE);
+        }
+        return drawableState;
+    }
+
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
@@ -218,11 +228,14 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
             mMaxButton.setSelected(fanSpeed == mMaxFanSpeedSupportedByUi);
         });
     }
-
     private OnClickListener getOnClickListener(int fanSpeed) {
         return v -> {
             if (shouldAllowControl()) {
                 mHvacPropertySetter.setHvacProperty(HVAC_FAN_SPEED, getAreaId(), fanSpeed);
+            } else {
+                if (mHvacPropertySetter != null) {
+                    mHvacPropertySetter.setHvacProperty(HVAC_POWER_ON, mHvacGlobalAreaId, true);
+                }
             }
         };
     }
@@ -230,6 +243,7 @@ public class FanSpeedBar extends RelativeLayout implements HvacView {
     private void updateViewPerAvailability() {
         mContext.getMainExecutor().execute(() -> {
             setAlpha(shouldAllowControl() ? mOnAlpha : mOffAlpha);
+            refreshDrawableState();
         });
     }
 

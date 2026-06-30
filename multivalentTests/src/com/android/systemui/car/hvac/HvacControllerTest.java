@@ -126,11 +126,19 @@ public class HvacControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void registerHvacView_skipHvacPropertiesToGetOnInit() {
+    public void registerHvacView_retrieveHvacPropertiesToGetOnInit_Global() {
         when(mTestHvacView1.getAreaId()).thenReturn(AREA_1);
         when(mTestHvacView1.getHvacPropertyToView()).thenReturn(HVAC_TEMPERATURE_SET);
-        when(mCarPropertyManager.getCarPropertyConfig(HVAC_TEMPERATURE_SET).getAreaType())
-                .thenReturn(VEHICLE_AREA_TYPE_GLOBAL);
+        when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenReturn(mCarPropertyConfig);
+        when(mCarPropertyConfig.getAreaType()).thenReturn(VEHICLE_AREA_TYPE_GLOBAL);
+
+        when(mCarPropertyConfig.getAreaIds()).thenReturn(new int[] {AREA_1});
+        when(mCarPropertyManager.getProperty(HVAC_TEMPERATURE_SET, AREA_1))
+                .thenReturn(mCarPropertyValue);
+        when(mCarPropertyManager.getProperty(HVAC_AUTO_ON, AREA_1))
+                .thenReturn(mCarPropertyValue);
+        when(mCarPropertyManager.getProperty(HVAC_POWER_ON, AREA_1))
+                .thenReturn(mCarPropertyValue);
 
         mHvacController.registerHvacViews(mTestHvacView1);
         mExecutor.advanceClockToLast();
@@ -139,7 +147,9 @@ public class HvacControllerTest extends CarSysuiTestCase {
         assertThat(mHvacController.getHvacPropertyViewMap().get(HVAC_TEMPERATURE_SET).get(
                 AREA_1)).contains(mTestHvacView1);
 
-        verify(mTestHvacView1, never()).onPropertyChanged(mCarPropertyValue);
+        // onPropertyChanged should be called for HVAC_TEMPERATURE_SET only,
+        // because global views no longer retrieve HVAC_PROPERTIES_TO_GET_ON_INIT.
+        verify(mTestHvacView1, times(1)).onPropertyChanged(mCarPropertyValue);
     }
 
     @Test
@@ -147,11 +157,9 @@ public class HvacControllerTest extends CarSysuiTestCase {
         when(mTestHvacView1.getAreaId()).thenReturn(AREA_1);
         when(mTestHvacView1.getHvacPropertyToView()).thenReturn(HVAC_TEMPERATURE_SET);
         when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenReturn(mCarPropertyConfig);
-        when(mCarPropertyManager.getCarPropertyConfig(anyInt()).getAreaType())
-                .thenReturn(VEHICLE_AREA_TYPE_SEAT);
+        when(mCarPropertyConfig.getAreaType()).thenReturn(VEHICLE_AREA_TYPE_SEAT);
 
-        when(mCarPropertyManager.getCarPropertyConfig(anyInt()).getAreaIds())
-                .thenReturn(new int[] {AREA_1});
+        when(mCarPropertyConfig.getAreaIds()).thenReturn(new int[] {AREA_1});
         when(mCarPropertyManager.getProperty(HVAC_TEMPERATURE_SET, AREA_1))
                 .thenReturn(mCarPropertyValue);
         when(mCarPropertyManager.getProperty(HVAC_AUTO_ON, AREA_1))
