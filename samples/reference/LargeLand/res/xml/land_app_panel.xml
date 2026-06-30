@@ -22,8 +22,10 @@
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="50%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
         <SafeBounds left="0" top="0" right="50%" bottom="100%">
-            <Offset left="@dimen/app_panel_padding" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
+            <Offset left="@dimen/app_panel_padding" />
+            <Offset bottom="@dimen/bottom_system_bar_height_plus_padding" />
             <Offset top="@dimen/toolbar_height" />
+            <Offset top="@dimen/top_system_bar_height_plus_padding" />
         </SafeBounds>
         <Visibility isVisible="true"/>
         <Alpha alpha="1.0"/>
@@ -31,12 +33,15 @@
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Bounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
-        <SafeBounds left="-50%" top="0" right="0" bottom="100%" >
-            <Offset left="@dimen/app_panel_padding" top="@dimen/top_system_bar_height_plus_padding" bottom="@dimen/bottom_system_bar_height_plus_padding"/>
+        <SafeBounds left="-50%" top="0" right="0" bottom="100%">
+            <Offset left="@dimen/app_panel_padding" />
+            <Offset bottom="@dimen/bottom_system_bar_height_plus_padding" />
+            <Offset top="@dimen/toolbar_height" />
+            <Offset top="@dimen/top_system_bar_height_plus_padding" />
         </SafeBounds>
         <Visibility isVisible="false"/>
         <Alpha alpha="0.0"/>
-        <TaskToolbarBounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0"  height="@dimen/toolbar_height"/>
+        <TaskToolbarBounds left="-50%" leftOffset="@dimen/app_panel_padding" top="0" topOffset="@dimen/top_system_bar_height_plus_padding" right="0" height="@dimen/toolbar_height"/>
     </Variant>
 
     <Variant id="@+id/suw_open" parent="@id/opened">
