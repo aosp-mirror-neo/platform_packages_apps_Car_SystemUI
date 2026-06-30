@@ -17,7 +17,7 @@
 
 <resources xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="car_add_user" msgid="6545642773936078477">"कुनै प्रोफाइल थप्नुहोस्"</string>
+    <string name="car_add_user" msgid="6545642773936078477">"प्रोफाइल हाल्नुहोस्"</string>
     <string name="user_add_profile_title" msgid="770307936917653723">"नयाँ प्रोफाइल हाल्ने हो?"</string>
     <string name="user_add_user_message_setup" msgid="8393400615457142354">"तपाईंले नयाँ प्रोफाइल हालेपछि खातावाला उक्त प्रोफाइल कस्टमाइज गर्न सक्नुहुन्छ।"</string>
     <string name="user_add_user_message_update" msgid="2703200549686489438">"जुनसुकै प्रोफाइलबाट एपको अपडेट इन्स्टल गर्न मिल्छ र अपडेट गरिएको एप सबै प्रोफाइलमा उपलब्ध हुन्छ।"</string>
