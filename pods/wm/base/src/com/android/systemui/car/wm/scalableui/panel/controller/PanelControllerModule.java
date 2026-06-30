@@ -24,9 +24,7 @@ import com.android.car.scalableui.panel.TaskPanelController;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewController;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim;
 import com.android.systemui.car.wm.scalableui.view.GripBarViewController;
-import com.android.systemui.car.wm.scalableui.view.HorizontalGripBar;
 import com.android.systemui.car.wm.scalableui.view.ReferenceGripBar;
-import com.android.systemui.car.wm.scalableui.view.VerticalGripBar;
 
 import dagger.Binds;
 import dagger.Module;
@@ -81,24 +79,6 @@ public abstract class PanelControllerModule {
     public abstract TaskToolbarController.Factory bindTCompatibilityToolBarControllerFactory(
             CompatibilityToolbarController.Factory factory
     );
-
-    /** Binds {@link HorizontalGripBar} as a decor panel view. */
-    @Provides
-    @IntoMap
-    @ClassKey(HorizontalGripBar.class)
-    @DecorPanelViewMap
-    static View bindHorizontalGripBarView(Context context) {
-        return new HorizontalGripBar(context);
-    }
-
-    /** Binds {@link VerticalGripBar} as a decor panel view. */
-    @Provides
-    @IntoMap
-    @ClassKey(VerticalGripBar.class)
-    @DecorPanelViewMap
-    static View bindVerticalGripBarView(Context context) {
-        return new VerticalGripBar(context);
-    }
 
     /** Binds {@link ReferenceGripBar} as a decor panel view. */
     @Provides
