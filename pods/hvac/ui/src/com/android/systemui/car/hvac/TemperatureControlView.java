@@ -26,6 +26,7 @@ import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -42,8 +43,9 @@ import java.util.List;
 public class TemperatureControlView extends LinearLayout implements HvacView, CarSystemBarElement {
     protected static final int BUTTON_REPEAT_INTERVAL_MS = 500;
     protected TextView mTempTextView;
-    protected View mIncreaseButton;
-    protected View mDecreaseButton;
+    protected TextView mOffTextView;
+    protected ImageView mIncreaseButton;
+    protected ImageView mDecreaseButton;
 
     private static final int INVALID_ID = -1;
 
@@ -53,8 +55,6 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
     private static final int HVAC_TEMPERATURE_SET_CONFIG_ARRAY_SIZE = 6;
 
     private final int mAreaId;
-    private final int mAvailableTextColor;
-    private final int mUnavailableTextColor;
 
     private final Class<?> mElementControllerClassAttr;
     private final int mSystemBarDisableFlags;
@@ -81,6 +81,7 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         super(context, attrs);
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.HvacView);
         mAreaId = typedArray.getInt(R.styleable.HvacView_hvacAreaId, INVALID_ID);
+
         mTemperatureFormatCelsius =
                 getResources().getString(R.string.hvac_temperature_format_celsius);
         mTemperatureFormatFahrenheit =
@@ -93,18 +94,6 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         mMinTempC = getResources().getFloat(R.dimen.hvac_min_value_celsius);
         mMinTempF = getResources().getFloat(R.dimen.hvac_min_value_fahrenheit);
         mMaxTempC = getResources().getFloat(R.dimen.hvac_max_value_celsius);
-        mAvailableTextColor =
-                getResources()
-                        .getColor(
-                                com.android.systemui.car.systembar.base.view.R.color
-                                        .system_bar_text_color,
-                                getContext().getTheme());
-        mUnavailableTextColor =
-                getResources()
-                        .getColor(
-                                com.android.systemui.car.hvac.ui.R.color
-                                        .system_bar_text_unavailable_color,
-                                getContext().getTheme());
 
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
@@ -123,8 +112,10 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
     public void onFinishInflate() {
         super.onFinishInflate();
         mTempTextView = requireViewById(R.id.hvac_temperature_text);
+        mOffTextView = requireViewById(R.id.hvac_off_text);
         mIncreaseButton = requireViewById(R.id.hvac_increase_button);
         mDecreaseButton = requireViewById(R.id.hvac_decrease_button);
+
         initButtons();
         updateTemperatureView();
     }
@@ -195,9 +186,9 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
                 && mHvacPropertySetter != null;
     }
 
-    /** Set the {@link OnClickListener} for the temperature TextView. */
-    public void setTemperatureTextClickListener(OnClickListener onClickListener) {
-        mTempTextView.setOnClickListener(onClickListener);
+    /** Set the {@link OnClickListener} for the temperature view. */
+    public void setTemperatureButtonClickListener(OnClickListener onClickListener) {
+        this.setOnClickListener(onClickListener);
     }
 
     @Override
@@ -223,14 +214,14 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         return mDisableForLockTaskModeLocked;
     }
 
-    /** Updates the temperature view logic on the UI thread. */
     protected void updateTemperatureViewUiThread() {
         mTempTextView.setText(mTempInDisplay);
+
         boolean canChangeTemperature = isTemperatureAvailableForChange();
-        mTempTextView.setTextColor(
-                canChangeTemperature ? mAvailableTextColor : mUnavailableTextColor);
-        mIncreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
-        mDecreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
+        mTempTextView.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
+        mIncreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
+        mDecreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
+        mOffTextView.setVisibility(canChangeTemperature ? View.GONE : View.VISIBLE);
     }
 
     protected String getTempInDisplay() {
@@ -284,15 +275,17 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
     }
 
     private void updateTemperatureView() {
-        float tempToDisplayUnformatted =
-                mDisplayInFahrenheit ? celsiusToFahrenheit(mCurrentTempC) : mCurrentTempC;
+        if (mPowerOn) {
+            float tempToDisplayUnformatted =
+                    mDisplayInFahrenheit ? celsiusToFahrenheit(mCurrentTempC) : mCurrentTempC;
 
-        mTempInDisplay =
-                String.format(
-                        mDisplayInFahrenheit
-                                ? mTemperatureFormatFahrenheit
-                                : mTemperatureFormatCelsius,
-                        tempToDisplayUnformatted);
+            mTempInDisplay =
+                    String.format(
+                            mDisplayInFahrenheit
+                                    ? mTemperatureFormatFahrenheit
+                                    : mTemperatureFormatCelsius,
+                            tempToDisplayUnformatted);
+        }
         mContext.getMainExecutor().execute(this::updateTemperatureViewUiThread);
     }
 
