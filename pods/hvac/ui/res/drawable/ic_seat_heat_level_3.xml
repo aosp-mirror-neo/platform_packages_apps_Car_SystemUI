@@ -34,14 +34,14 @@
                         android:strokeWidth="1"
                         android:pathData="M 0 0 L 56 0 L 56 56 L 0 56 Z" />
                     <path
-                        android:fillColor="@color/hvac_icon_color"
+                        android:fillColor="@color/hvac_seat_heater_icon_color"
                         android:strokeWidth="1"
                         android:pathData="M30.8533333,41.3329281 C34.8,41.3329281 38.16,38.4529281 38.7466667,34.5595948
 L44,9.33292815 L49.3333333,9.33292815 L44.0266667,35.3595948
 C43.0133333,41.8662615 37.4133333,46.6662615 30.8266667,46.6662615
 L12,46.6662615 L12,41.3329281 L30.8533333,41.3329281 Z" />
                     <path
-                        android:fillColor="@color/hvac_icon_color"
+                        android:fillColor="@color/hvac_seat_heater_icon_color"
                         android:strokeWidth="1"
                         android:pathData="M14.017,37.0162 C14.017,36.1012 13.805,35.7422 13.429,35.1382 C12.988,34.3862
 12.384,33.3742 12.384,31.5612 C12.384,29.7482 12.988,28.7352 13.429,28.0002
@@ -53,7 +53,7 @@ C15.65,21.5812 15.863,21.9402 16.238,22.5452 C16.679,23.2962 17.284,24.3092
 C16.679,34.1902 17.284,35.2032 17.284,37.0162 C17.284,37.0442 14.017,37.0562
 14.017,37.0162" />
                     <path
-                        android:fillColor="@color/hvac_icon_color"
+                        android:fillColor="@color/hvac_seat_heater_icon_color"
                         android:strokeWidth="1"
                         android:pathData="M22.517,37.0162 C22.517,36.1012 22.305,35.7422 21.929,35.1382 C21.488,34.3862
 20.884,33.3742 20.884,31.5612 C20.884,29.7482 21.488,28.7352 21.929,28.0002
@@ -65,7 +65,7 @@ C24.15,21.5812 24.363,21.9402 24.738,22.5452 C25.179,23.2962 25.784,24.3092
 C25.179,34.1902 25.784,35.2032 25.784,37.0162 C25.784,37.0442 22.517,37.0562
 22.517,37.0162" />
                     <path
-                        android:fillColor="@color/hvac_icon_color"
+                        android:fillColor="@color/hvac_seat_heater_icon_color"
                         android:strokeWidth="1"
                         android:pathData="M30.8002,37.0162 C30.8002,36.1012 30.5882,35.7422 30.2122,35.1382
 C29.7712,34.3862 29.1672,33.3742 29.1672,31.5612 C29.1672,29.7482
@@ -80,7 +80,7 @@ C33.4622,34.1902 34.0672,35.2032 34.0672,37.0162 C34.0672,37.0442
                 </group>
             </group>
             <path
-                android:fillColor="@color/hvac_seat_heat_level_drawable_on_fill_color"
+                android:fillColor="@color/hvac_seat_heater_heat_level_color"
                 android:strokeWidth="1"
                 android:pathData="M96.2360712,28.8658223 C95.25103,28.8658223 94.2833779,28.3876215
 93.6901028,27.5014524 C91.9767653,24.9400312 90.0097515,22.5335347

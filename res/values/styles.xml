@@ -65,17 +65,18 @@
     </style>
 
     <style name="CarSystemUIThemeOverlay">
+        <item name="android:disabledAlpha">0.2</item>
         <item name="systemBarPillRadius">?oemShapeCornerFull</item>
         <item name="systemBarPillSelectedRadius">?oemShapeCornerSmall</item>
         <item name="appPanelBackgroundRadius">?oemShapeCornerExtraLarge</item>
-        <item name="hvacPanelBackgroundRadius">?oemShapeCornerExtraLarge</item>
+        <item name="hvacPanelBackgroundRadius">?oemShapeCornerLarge</item>
         <item name="notificationShadeHandleBarRadius">?oemShapeCornerMedium</item>
         <item name="notificationShadowRadius">?oemShapeCornerSmall</item>
         <item name="carStatusIconPanelBorderRadius">?oemShapeCornerLarge</item>
         <item name="carNavBarButtonSelectedCornerRadius">?oemShapeCornerMedium</item>
         <item name="hvacPanelHandleBarRadius">?oemShapeCornerMedium</item>
-        <item name="temperatureBarBgRadius">?oemShapeCornerExtraLarge</item>
         <item name="hvacPanelButtonRadius">?oemShapeCornerExtraLarge</item>
+        <item name="hvacPanelButtonSelectedRadius">?oemShapeCornerSmall</item>
         <item name="hvacFanSpeedBarCornerRadius">?oemShapeCornerLarge</item>
         <item name="activityBlockingActionButtonCornerRadius">?oemShapeCornerLarge</item>
         <item name="displayInputLockBackgroundRadius">?oemShapeCornerExtraSmall</item>

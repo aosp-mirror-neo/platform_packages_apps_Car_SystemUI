@@ -32,4 +32,8 @@
     <dimen name="app_grid_grip_height">1120dp</dimen>
 
     <dimen name="grip_bar_top_offset">-35dp</dimen>
+
+    <dimen name="hvac_panel_margin_bottom">16dp</dimen>
+    <dimen name="hvac_panel_margin_start">24dp</dimen>
+    <dimen name="hvac_panel_margin_end">24dp</dimen>
 </resources>
