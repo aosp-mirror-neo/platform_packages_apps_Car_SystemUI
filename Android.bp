@@ -45,6 +45,7 @@ filegroup {
         "src/com/android/systemui/CarSystemUIBinder.java",
         "src/com/android/systemui/CarSystemUIInitializer.java",
         "src/com/android/systemui/CarSystemUIServiceBinder.java",
+        "src/com/android/systemui/PodModuleCar.java",
         "src/com/android/systemui/wmshell/CarWMComponent.java",
     ],
 }
@@ -130,7 +131,6 @@ java_defaults {
     static_libs: [
         "CarSystemUI-FlexibleUI",
         "dewd-res-core",
-        "SystemUI-application",
         "SystemUI-core",
         "CarNotificationLib",
         "SystemUIPluginLib",
@@ -144,6 +144,7 @@ java_defaults {
         "car-scalable-ui-lib",
         "car-scalable-ui-designcompose-lib",
         "car-tos-lib",
+        "com.android.systemui.bundle.core_dagger",
         "com_android_systemui_car_flags_lib",
         "androidx.annotation_annotation",
         "androidx.legacy_legacy-support-v4",
@@ -408,6 +409,7 @@ android_app {
         "CarSystemUI-tests-base",
         "androidx.compose.runtime_runtime",
         "CarSystemUI-core",
+        "SystemUI-application",
         "ravenwood-junit",
     ],
     libs: [
