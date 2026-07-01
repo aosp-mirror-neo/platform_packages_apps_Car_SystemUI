@@ -158,28 +158,31 @@ public class BlurTextureProgram {
      * rendering passes on the captured screenshot to produce a blur.
      */
     public void render() {
-        setupProgram(mHorizontalBlurProgram, mScreenshotTextureId,
-                GLES11Ext.GL_TEXTURE_EXTERNAL_OES);
-        setHorizontalUniformsAndAttributes();
+        try {
+            setupProgram(mHorizontalBlurProgram, mScreenshotTextureId,
+                    GLES11Ext.GL_TEXTURE_EXTERNAL_OES);
+            setHorizontalUniformsAndAttributes();
 
-        // Create the framebuffer that will hold the texture we render to
-        // for the first shader pass
-        mFrameBufferId = GLHelper.createAndBindFramebuffer(mFrameBuffer);
+            // Create the framebuffer that will hold the texture we render to
+            // for the first shader pass
+            mFrameBufferId = GLHelper.createAndBindFramebuffer(mFrameBuffer);
 
-        // Create the empty texture that will store the output of the first shader pass (this'll
-        // be held in the Framebuffer Object)
-        mFirstPassTextureId = GLHelper.createAndBindTextureObject(mFirstPassTextureBuffer,
-                GLES30.GL_TEXTURE_2D);
+            // Create the empty texture that will store the output of the first shader pass (this'll
+            // be held in the Framebuffer Object)
+            mFirstPassTextureId = GLHelper.createAndBindTextureObject(mFirstPassTextureBuffer,
+                    GLES30.GL_TEXTURE_2D);
 
-        setupTextureForFramebuffer(mFirstPassTextureId);
-        assertValidFramebufferStatus();
-        renderToFramebuffer(mFrameBufferId);
+            setupTextureForFramebuffer(mFirstPassTextureId);
+            assertValidFramebufferStatus();
+            renderToFramebuffer(mFrameBufferId);
 
-        setupProgram(mVerticalBlurProgram, mFirstPassTextureId, GLES30.GL_TEXTURE_2D);
-        setVerticalUniformsAndAttributes();
+            setupProgram(mVerticalBlurProgram, mFirstPassTextureId, GLES30.GL_TEXTURE_2D);
+            setVerticalUniformsAndAttributes();
 
-        renderToSurface();
-        cleanupResources();
+            renderToSurface();
+        } finally {
+            cleanupResources();
+        }
     }
 
     /**
@@ -219,8 +222,8 @@ public class BlurTextureProgram {
      * Deletes the frame buffers.
      */
     private void deleteFrameBuffer() {
-        GLES30.glDeleteBuffers(1, mFrameBuffer);
-        GLHelper.checkGlErrors("glDeleteBuffers");
+        GLES30.glDeleteFramebuffers(1, mFrameBuffer);
+        GLHelper.checkGlErrors("glDeleteFramebuffers");
     }
 
     /**
