@@ -77,20 +77,6 @@ public class SetupPanelController extends BaseTaskPanelController {
                         return;
                     }
                     boolean isVisible = state.getCurrentVariant().isVisible();
-
-                    // Validate if the panel state has already changed due to conflict
-                    PanelState currState = StateManager.getPanelState(getPanelId());
-                    if (currState != null && currState.getCurrentVariant() != null) {
-                        boolean isCurrVisible = currState.getCurrentVariant().isVisible();
-                        if (isCurrVisible != isVisible) {
-                            Log.e(TAG, "Current visibility is not the same as callback - "
-                                    + "ignoring change for future callback"
-                                    + " callbackVisibility=" + isVisible
-                                    + " currentVisibility=" + isCurrVisible);
-                            return;
-                        }
-                    }
-
                     onPanelVisibilityChanged(isVisible);
                 }
             };
@@ -153,6 +139,20 @@ public class SetupPanelController extends BaseTaskPanelController {
             mWasSetupPanelVisible = false;
             return;
         }
+
+        // Validate if the panel state has already changed due to conflict
+        PanelState currState = StateManager.getPanelState(getPanelId());
+        if (currState != null && currState.getCurrentVariant() != null) {
+            boolean isCurrVisible = currState.getCurrentVariant().isVisible();
+            if (isCurrVisible != isVisible) {
+                Log.e(TAG, "Current visibility is not the same as callback - "
+                        + "ignoring change for future callback"
+                        + " callbackVisibility=" + isVisible
+                        + " currentVisibility=" + isCurrVisible);
+                return;
+            }
+        }
+
         // Setup panel has become invisible while user setup is still in progress - send home
         // intent directly to SUW to notify of exit.
         mWasSetupPanelVisible = false;

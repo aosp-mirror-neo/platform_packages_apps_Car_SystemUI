@@ -327,7 +327,7 @@ android_library {
     ],
     static_libs: [
         "CarSystemUI-Shared",
-        "SystemUI-tests-base",
+        "SystemUI-tests-res",
         "CarNotificationLib",
         "android.car.test.utils",
         "car-admin-ui-lib",
@@ -408,6 +408,7 @@ android_app {
         "CarSystemUI-tests-base",
         "androidx.compose.runtime_runtime",
         "CarSystemUI-core",
+        "ravenwood-junit",
     ],
     libs: [
         "keepanno-annotations",
@@ -452,6 +453,8 @@ android_robolectric_test {
         "android.test.runner.impl",
         "android.test.base.impl",
         "android.test.mock.impl",
+        "flag-junit",
+        "testables",
         "truth",
         "token-shared-lib-prebuilt",
     ],
@@ -479,8 +482,11 @@ android_ravenwood_test {
         "androidx.test.uiautomator_uiautomator",
         "androidx.core_core-animation-testing",
         "androidx.test.ext.junit",
+        "flag-junit",
         "kosmos",
         "mockito-kotlin-nodeps",
+        "platform-test-annotations",
+        "testables",
         "SystemUI_test_fixtures",
     ],
     libs: [
