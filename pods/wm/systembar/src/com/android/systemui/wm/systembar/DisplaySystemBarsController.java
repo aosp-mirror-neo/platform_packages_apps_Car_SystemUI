@@ -24,7 +24,6 @@ import static android.view.WindowInsets.Type.navigationBars;
 import static android.view.WindowInsets.Type.statusBars;
 import static android.view.WindowInsets.Type.systemBars;
 
-import static com.android.systemui.car.Flags.packageLevelSystemBarVisibility;
 import static com.android.systemui.car.systembar.SystemBarConstants.INVISIBLE_BAR_VISIBILITIES_TYPES_INDEX;
 import static com.android.systemui.car.systembar.SystemBarConstants.NAVIGATION_BAR;
 import static com.android.systemui.car.systembar.SystemBarConstants.STATUS_BAR;
@@ -461,8 +460,8 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
             String packageName = component != null ? component.getPackageName() : null;
 
             if (mBehavior == SYSTEM_BAR_PERSISTENCY_CONFIG_BARPOLICY) {
-                if (Objects.equals(mPackageName, packageName) && (!packageLevelSystemBarVisibility()
-                        || mWindowRequestedVisibleTypes == requestedVisibleTypes)) {
+                if (Objects.equals(mPackageName, packageName)
+                        && mWindowRequestedVisibleTypes == requestedVisibleTypes) {
                     return;
                 }
             } else {
@@ -544,10 +543,8 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
             if (mIsSuwInProgress && mSuwBehavior != SYSTEM_BAR_SUW_PERSISTENCY_CONFIG_DISABLED) {
                 barVisibilities = getBarVisibilitiesForSuw();
             } else if (mBehavior == SYSTEM_BAR_PERSISTENCY_CONFIG_BARPOLICY) {
-                BarVisibility barVis = packageLevelSystemBarVisibility()
-                        ? mBarControlPolicy.getBarVisibilities(
-                        mPackageName, mWindowRequestedVisibleTypes)
-                        : mBarControlPolicy.getBarVisibilities(mPackageName);
+                BarVisibility barVis = mBarControlPolicy.getBarVisibilities(
+                        mPackageName, mWindowRequestedVisibleTypes);
                 barVisibilities =
                         new int[]{barVis.getShowTypes(), barVis.getHideTypes()};
             } else if (immersiveState == STATE_IMMERSIVE_WITH_NAV_BAR) {

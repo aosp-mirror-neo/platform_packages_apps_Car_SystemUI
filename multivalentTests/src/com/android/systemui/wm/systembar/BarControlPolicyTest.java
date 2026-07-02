@@ -19,13 +19,9 @@ package com.android.systemui.wm.systembar;
 import static android.view.WindowInsets.Type.navigationBars;
 import static android.view.WindowInsets.Type.statusBars;
 
-import static com.android.systemui.car.Flags.FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import android.car.settings.CarSettings;
-import android.platform.test.annotations.DisableFlags;
-import android.platform.test.annotations.EnableFlags;
 import android.provider.Settings;
 import android.testing.TestableLooper.RunWithLooper;
 import android.testing.TestableResources;
@@ -74,17 +70,7 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_nullPackageName_showsSystemBars() {
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(null);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_nullPackageName_showsSystemBars() {
         BarVisibility visibilities =
                 mBarControlPolicy.getBarVisibilities(null, REQUESTED_VISIBILITY_IRRELEVANT);
 
@@ -121,83 +107,75 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_policyControlNotSet_showsSystemBars() {
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
         assertThat(visibilities.getHideTypes()).isEqualTo(0);
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveStatusForAppAndMatchingApp_hidesStatusBar() {
         configureBarPolicy("immersive.status=" + PACKAGE_NAME);
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(navigationBars());
         assertThat(visibilities.getHideTypes()).isEqualTo(statusBars());
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveStatusForAppAndNonMatchingApp_showsSystemBars() {
         configureBarPolicy("immersive.status=" + PACKAGE_NAME);
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2,
+                        REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
         assertThat(visibilities.getHideTypes()).isEqualTo(0);
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveStatusForAppsAndNonApp_showsSystemBars() {
         configureBarPolicy("immersive.status=apps");
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
         assertThat(visibilities.getHideTypes()).isEqualTo(0);
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveFullForAppAndMatchingApp_hidesSystemBars() {
         configureBarPolicy("immersive.full=" + PACKAGE_NAME);
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(0);
         assertThat(visibilities.getHideTypes()).isEqualTo(statusBars() | navigationBars());
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveFullForAppAndNonMatchingApp_showsSystemBars() {
         configureBarPolicy("immersive.full=" + PACKAGE_NAME);
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2);
+        BarVisibility visibilities =
+                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2,
+                        REQUESTED_VISIBILITY_IRRELEVANT);
 
         assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
         assertThat(visibilities.getHideTypes()).isEqualTo(0);
     }
 
     @Test
-    @DisableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveFullForAppsAndNonApp_showsSystemBars() {
         configureBarPolicy("immersive.full=apps");
 
-        BarVisibility visibilities = mBarControlPolicy.getBarVisibilities(PACKAGE_NAME);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_policyControlNotSet_showsSystemBars() {
         BarVisibility visibilities =
                 mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
 
@@ -206,81 +184,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveStatusForAppAndMatchingApp_hidesStatusBar() {
-        configureBarPolicy("immersive.status=" + PACKAGE_NAME);
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(statusBars());
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveStatusForAppAndNonMatchingApp_showsSystemBars() {
-        configureBarPolicy("immersive.status=" + PACKAGE_NAME);
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2,
-                        REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveStatusForAppsAndNonApp_showsSystemBars() {
-        configureBarPolicy("immersive.status=apps");
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveFullForAppAndMatchingApp_hidesSystemBars() {
-        configureBarPolicy("immersive.full=" + PACKAGE_NAME);
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(0);
-        assertThat(visibilities.getHideTypes()).isEqualTo(statusBars() | navigationBars());
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveFullForAppAndNonMatchingApp_showsSystemBars() {
-        configureBarPolicy("immersive.full=" + PACKAGE_NAME);
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME2,
-                        REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
-    public void getBarVisibilities2_immersiveFullForAppsAndNonApp_showsSystemBars() {
-        configureBarPolicy("immersive.full=apps");
-
-        BarVisibility visibilities =
-                mBarControlPolicy.getBarVisibilities(PACKAGE_NAME, REQUESTED_VISIBILITY_IRRELEVANT);
-
-        assertThat(visibilities.getShowTypes()).isEqualTo(statusBars() | navigationBars());
-        assertThat(visibilities.getHideTypes()).isEqualTo(0);
-    }
-
-    @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveStatusWithAllowPolicy_allowsShowStatus() {
         configureBarPolicy("immersive.status=+" + PACKAGE_NAME);
 
@@ -298,7 +201,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveStatusWithAllowPolicy_allowsHideStatus() {
         configureBarPolicy("immersive.status=+" + PACKAGE_NAME);
 
@@ -316,7 +218,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveNavigationWithAllowPolicy_allowsShowNavigation() {
         configureBarPolicy("immersive.navigation=+" + PACKAGE_NAME);
 
@@ -334,7 +235,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveNavigationWithAllowPolicy_allowsHideNavigation() {
         configureBarPolicy("immersive.navigation=+" + PACKAGE_NAME);
 
@@ -352,7 +252,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_immersiveFullWithAllowPolicy_allowsShowAndHideBars() {
         configureBarPolicy("immersive.full=+" + PACKAGE_NAME);
 
@@ -370,7 +269,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_combinedImmersiveStatusWithAllowPolicy_hidesSelectively() {
         configureBarPolicy(String.format("immersive.status=%s,+%s", PACKAGE_NAME, PACKAGE_NAME2));
 
@@ -388,7 +286,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void getBarVisibilities_combinedImmersiveNavigationWithAllowPolicy_hidesSelectively() {
         configureBarPolicy(
                 String.format("immersive.navigation=+%s,%s", PACKAGE_NAME, PACKAGE_NAME2));
@@ -407,7 +304,6 @@ public class BarControlPolicyTest extends CarSysuiTestCase {
     }
 
     @Test
-    @EnableFlags(FLAG_PACKAGE_LEVEL_SYSTEM_BAR_VISIBILITY)
     public void reloadFromSetting_settingNotSet_loadsBackupPolicy() {
         TestableResources testableResources = mContext.getOrCreateTestableResources();
 
