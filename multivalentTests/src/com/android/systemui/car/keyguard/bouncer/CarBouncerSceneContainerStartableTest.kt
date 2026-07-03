@@ -563,7 +563,7 @@ class CarBouncerSceneContainerStartableTest : SysuiTestCase() {
             // THEN device entry interactor should lock the device
             verify(
                 spyDeviceEntryInteractor
-            ).lockNow("Exited trusted environment while not device not entered")
+            ).tryLockNow("Exited trusted environment while not device not entered", true)
         }
 
     @Test
@@ -596,7 +596,8 @@ class CarBouncerSceneContainerStartableTest : SysuiTestCase() {
             runCurrent()
 
             // THEN device should be locked and transitioned to Lockscreen
-            verify(spyDeviceEntryInteractor).lockNow("Screen timed out or WM#lockNow() called")
+            verify(spyDeviceEntryInteractor).tryLockNow(
+                "Screen timed out or WM#lockNow() called", false)
             assertThat(currentSceneKey).isEqualTo(Scenes.Lockscreen)
         }
 

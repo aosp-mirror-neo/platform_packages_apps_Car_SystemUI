@@ -316,8 +316,9 @@ class CarBouncerSceneContainerStartable @Inject constructor(
         scope.launch {
             trustInteractor.isTrusted.pairwise().collect { (wasTrusted, isTrusted) ->
                 if (wasTrusted && !isTrusted && !deviceEntryInteractor.isDeviceEntered.value) {
-                    deviceEntryInteractor.lockNow(
-                        "Exited trusted environment while not device not entered"
+                    deviceEntryInteractor.tryLockNow(
+                        "Exited trusted environment while not device not entered",
+                        true,
                     )
                 }
             }
@@ -335,7 +336,10 @@ class CarBouncerSceneContainerStartable @Inject constructor(
                     // If keyguard is enabled, lock and switch to Lockscreen scene if needed.
                     // If it's not enabled, it'll be re-shown when it's enabled again.
                     if (keyguardEnabledInteractor.isKeyguardEnabled.value) {
-                        deviceEntryInteractor.lockNow("Screen timed out or WM#lockNow() called")
+                        deviceEntryInteractor.tryLockNow(
+                            "Screen timed out or WM#lockNow() called",
+                            false
+                        )
 
                         val isOccludedOrDreaming =
                             if (DriveDreamStateFromOcclusion.isEnabled) {
