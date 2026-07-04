@@ -71,6 +71,7 @@
         <item name="hvacPanelBackgroundRadius">?oemShapeCornerExtraLarge</item>
         <item name="notificationShadeHandleBarRadius">?oemShapeCornerMedium</item>
         <item name="notificationShadowRadius">?oemShapeCornerSmall</item>
+        <item name="notificationPanelBackgroundRadius">?oemShapeCornerLarge</item>
         <item name="carStatusIconPanelBorderRadius">?oemShapeCornerLarge</item>
         <item name="carNavBarButtonSelectedCornerRadius">?oemShapeCornerMedium</item>
         <item name="hvacPanelHandleBarRadius">?oemShapeCornerMedium</item>

@@ -620,11 +620,25 @@ public class NotificationPanelViewController extends OverlayPanelViewController
     protected void onScroll(int y) {
         super.onScroll(y);
 
-        if (mNotificationView.getHeight() > 0) {
+        if (mNotificationView != null && mNotificationView.getHeight() > 0) {
             Drawable background = mNotificationView.getBackground().mutate();
             background.setAlpha((int) (getBackgroundAlpha(y) * 255));
             mNotificationView.setBackground(background);
         }
+    }
+
+    @Override
+    protected int getPanelTopMargin() {
+        if (mNotificationView != null) {
+            return mNotificationView.getTop();
+        }
+        return 0;
+    }
+
+    @Override
+    protected int getPanelBottomMargin() {
+        return mContext.getResources().getDimensionPixelSize(
+                R.dimen.notification_shade_handle_bar_margin_bottom);
     }
 
     @Override

@@ -44,7 +44,7 @@
         If the number is 0, then the background alpha starts off fully
         transparent. If the number if 100, then the background alpha starts off
         fully opaque. -->
-    <integer name="config_initialNotificationBackgroundAlpha">0</integer>
+    <integer name="config_initialNotificationBackgroundAlpha">100</integer>
     <!--
         Final alpha percent value for the background when the notification
         panel is fully open. Should be a number between, and inclusive, 0 and
