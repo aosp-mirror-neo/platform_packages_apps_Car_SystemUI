@@ -34,8 +34,7 @@ import java.util.List;
  * This view is often used for interacting with draggable or resizable UI elements.
  * Concrete classes should apply any styling required to the view.
  *
- * @see HorizontalGripBar
- * @see VerticalGripBar
+ * @see ReferenceGripBar
  */
 public abstract class GripBarBase extends ConstraintLayout {
     private static final String TAG = GripBarBase.class.getSimpleName();

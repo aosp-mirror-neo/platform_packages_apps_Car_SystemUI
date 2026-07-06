@@ -90,7 +90,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        mGripBar = new HorizontalGripBar(mContext, null);
+        mGripBar = new ReferenceGripBar(mContext, null);
         mGripBar.setId(GRIP_BAR_ID);
 
         BreakPoint breakPoint1 = new BreakPoint.Builder(0, BREAKPOINT_1_EVENT_ID).build();
@@ -104,7 +104,7 @@ public class GripBarViewControllerTest extends CarSysuiTestCase {
         when(mMetadata.getStringConfiguration(FLINGTHRESHOLD_TAG)).thenReturn("50");
 
         when(mMetadata.getStringConfiguration(VIEW_TAG))
-                .thenReturn("com.android.systemui.car.wm.scalableui.view.HorizontalGripBar");
+                .thenReturn("com.android.systemui.car.wm.scalableui.view.ReferenceGripBar");
         when(mDecorPanelViewMap.get(any())).thenReturn(mViewProvider);
         when(mViewProvider.get()).thenReturn(mGripBar);
     }
