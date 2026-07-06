@@ -581,9 +581,25 @@ public abstract class OverlayPanelViewController extends OverlayViewController {
         if (isOverlayFromTopBar()) {
             // For top-down panels, shift the handle bar up by its height to make space such that
             // it is aligned to the bottom of the visible overlay area.
-            handleBarPos = Math.max(0, y - handleBar.getHeight());
+            int topMargin = getPanelTopMargin();
+            int bottomMargin = getPanelBottomMargin();
+            handleBarPos = y - handleBar.getHeight() - topMargin - bottomMargin;
+            View parent = (View) handleBar.getParent();
+            int parentHeight = parent != null ? parent.getHeight() : getLayout().getHeight();
+            int maxHandleBarPos = parentHeight - handleBar.getHeight() - bottomMargin;
+            handleBarPos = Math.max(0, Math.min(handleBarPos, maxHandleBarPos));
         }
         handleBar.setTranslationY(handleBarPos);
+    }
+
+    /** Gets the top margin for the panel. */
+    protected int getPanelTopMargin() {
+        return 0;
+    }
+
+    /** Gets the bottom margin for the panel. */
+    protected int getPanelBottomMargin() {
+        return 0;
     }
 
     /* ***************************************************************************************** *
