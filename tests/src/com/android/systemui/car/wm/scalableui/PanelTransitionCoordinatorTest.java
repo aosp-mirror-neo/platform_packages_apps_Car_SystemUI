@@ -524,7 +524,6 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         when(mTaskPanel.getLayer()).thenReturn(1);
         when(mTaskPanel.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
         when(mTaskPanel.hasRestart()).thenReturn(false);
-        when(mTaskPanel.consumeUnreportedEmptyState()).thenReturn(true);
         when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
 
         AutoTaskStackState changedState = mock(AutoTaskStackState.class);
@@ -532,7 +531,8 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         when(changedState.getLayer()).thenReturn(1);
         when(changedState.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
         List<TaskStackStateChange> changedTaskStacks = Collections.singletonList(
-                new TaskStackStateChange(TEST_TASK_ID_1, changedState));
+                new TaskStackStateChange(TEST_TASK_ID_1, /* taskStackName= */ null, changedState,
+                        /* isBecomingEmpty= */ true));
 
         PanelTransaction resultingTransaction = new PanelTransaction.Builder().build();
         ExtendedMockito.doReturn(resultingTransaction).when(
@@ -644,7 +644,6 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         when(mTaskPanel.getLayer()).thenReturn(1);
         when(mTaskPanel.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
         when(mTaskPanel.hasRestart()).thenReturn(false);
-        when(mTaskPanel.consumeUnreportedEmptyState()).thenReturn(true);
         when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
 
         AutoTaskStackState changedState = mock(AutoTaskStackState.class);
@@ -652,13 +651,14 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         when(changedState.getLayer()).thenReturn(1);
         when(changedState.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
         List<TaskStackStateChange> changedTaskStacks = Collections.singletonList(
-                new TaskStackStateChange(TEST_TASK_ID_1, changedState));
+                new TaskStackStateChange(TEST_TASK_ID_1, /* taskStackName= */ null, changedState,
+                        /* isBecomingEmpty= */ true));
 
         PanelTransaction resultingTransaction = new PanelTransaction.Builder().build();
         ExtendedMockito.doReturn(resultingTransaction).when(
                 () -> StateManager.handleEvents(any(), anyBoolean()));
 
-        // First call: should fire empty event because shouldReportEmpty() is true
+        // First call: should fire empty event because isBecomingEmpty is true
         mPanelTransitionCoordinator.reconcileAutoTaskStackState(new Binder(), changedTaskStacks,
                 mInfo);
 
@@ -669,10 +669,12 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         assertThat(events.stream().anyMatch(
                 event -> event.getId().equals(SYSTEM_TASK_PANEL_EMPTY_EVENT_ID))).isTrue();
 
-        // Second call: should NOT fire empty event because shouldReportEmpty() is false
-        when(mTaskPanel.consumeUnreportedEmptyState()).thenReturn(false);
-        mPanelTransitionCoordinator.reconcileAutoTaskStackState(new Binder(), changedTaskStacks,
-                mInfo);
+        // Second call: should NOT fire empty event because isBecomingEmpty is false
+        List<TaskStackStateChange> changedTaskStacksSecond = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, /* taskStackName= */ null, changedState,
+                        /* isBecomingEmpty= */ false));
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(
+                new Binder(), changedTaskStacksSecond, mInfo);
 
         // Since there's no conflict and no reconciliation events, handleEvents should NOT be called
         // again
