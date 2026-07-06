@@ -78,6 +78,14 @@ flag {
     bug: "465164732"
 }
 
+
+flag {
+    name: "activity_blocking_activity_compose"
+    namespace: "car_sys_exp"
+    description: "Enable Jetpack Compose implementation of ActivityBlockingActivity."
+    bug: "513665432"
+}
+
 flag {
     name: "promoted_notifications"
     namespace: "car_sys_exp"

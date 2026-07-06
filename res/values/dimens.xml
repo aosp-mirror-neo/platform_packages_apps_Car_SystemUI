@@ -106,6 +106,7 @@
     <dimen name="activity_blocking_action_button_max_width">268dp</dimen>
     <dimen name="activity_blocking_action_button_min_width">@*android:dimen/car_button_min_width</dimen>
     <dimen name="activity_blocking_action_button_padding_horizontal">@*android:dimen/car_padding_4</dimen>
+    <dimen name="activity_blocking_button_text_size">@dimen/car_body4_size</dimen>
 
     <!-- Dimensions for quick controls panel -->
     <dimen name="car_quick_controls_panel_footer_button_view_padding">10dp</dimen>
