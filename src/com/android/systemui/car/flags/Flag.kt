@@ -179,7 +179,7 @@ enum class Flag(
      * Checks if Main display configuration is enabled.
      */
     ScalableUIMainDisplayConfig(
-        "com.android.car.scalableui.Flags.scalableUIMainDisplayConfig",
+        "com.android.car.scalableui.Flags.scalableUiMainDisplayConfig",
         R.bool.scalable_ui_main_display_config
     );
 
