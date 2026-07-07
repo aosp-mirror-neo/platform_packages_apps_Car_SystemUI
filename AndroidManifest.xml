@@ -154,5 +154,11 @@
                 <action android:name="android.intent.action.CAR_WM_SHELL_HOST_SERVICE" />
             </intent-filter>
         </service>
+
+        <!-- PeopleSpaceWidgetProvider (Conversation widget) is not used in Android Automotive.
+             Disabling it to prevent it from showing up in the widget picker. (b/514414808) -->
+        <receiver
+            android:name="com.android.systemui.people.widget.PeopleSpaceWidgetProvider"
+            tools:node="remove" />
     </application>
 </manifest>
