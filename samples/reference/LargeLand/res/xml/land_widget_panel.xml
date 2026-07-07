@@ -16,21 +16,22 @@
 <TaskPanel id="widget_panel" defaultVariant="@id/opened" displayId="0" controller="@xml/widget_panel_controller">
     <Restart policy="DEFAULT" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
-    <Variant id="@+id/base">
+    <Variant id="@+id/opened">
         <Layer layer="@integer/widget_panel_layer"/>
         <Bounds
             left="0"
-            width="@dimen/widget_panel_width"
+            right="25%"
             top="0"
-            topOffset="@dimen/top_system_bar_height_plus_padding"
-            bottom="100%"
-            bottomOffset="@dimen/bottom_system_bar_height_plus_padding" />
+            bottom="100%">
+            <Offset left="@dimen/screen_margin" />
+            <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
+            <Offset top="@dimen/panel_margin" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
         <Focus onTransition="false" />
-    </Variant>
-    <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
     </Variant>
-    <Variant id="@+id/closed" parent="@id/base">
+    <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
     </Variant>
     <Variant id="@+id/suw" parent="@id/closed" />

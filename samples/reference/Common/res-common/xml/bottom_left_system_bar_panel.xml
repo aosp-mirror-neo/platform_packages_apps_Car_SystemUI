@@ -17,7 +17,7 @@
 <SystemBar id="bottom_left_system_bar_panel" defaultVariant="@id/open" barZOrder="10" type="status" hideForKeyboard="true">
     <Variant id="@+id/base">
         <Bounds
-            left="0"
+            left="@dimen/screen_margin"
             bottom="100%"
             width="@dimen/bottom_left_system_bar_width"
             height="@dimen/bottom_system_bar_height"/>

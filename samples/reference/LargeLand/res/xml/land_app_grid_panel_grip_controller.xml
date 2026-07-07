@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (C) 2026 The Android Open Source Project
   ~
@@ -14,14 +13,16 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources>
-    <!-- Negative value of the width of the grip -->
-    <dimen name="app_panel_grip_right_offset">-36dp</dimen>
-    <!-- Offset to keep the width of the grip the same when the right position goes to 0.
-         This is equal to app_panel_grip_right_offset + app_panel_padding -->
-    <dimen name="app_panel_grip_left_offset_closed">-20dp</dimen>
-
-    <dimen name="minimized_controls_width">436dp</dimen>
-    <!-- (negative) minimized_controls_width / 2 -->
-    <dimen name="minimized_controls_left_offset">-218dp</dimen>
-</resources>
+<Controller id="land_app_grid_panel_grip_controller">
+    <ControllerName>com.android.systemui.car.wm.scalableui.view.GripBarViewController</ControllerName>
+    <View>com.android.systemui.car.wm.scalableui.view.ReferenceGripBar</View>
+    <EventId>_Drag_PanelDragEvent</EventId>
+    <Orientation>0</Orientation>
+    <SnapThreshold>5</SnapThreshold>
+    <FlingThreshold>800</FlingThreshold>
+    <HandlePosition>START</HandlePosition>
+    <BreakPoints>
+        <BreakPoint point="30%" eventId="_Drag_PanelOpenEvent" />
+        <BreakPoint point="100%" eventId="_Drag_PanelCloseEvent" />
+    </BreakPoints>
+</Controller>

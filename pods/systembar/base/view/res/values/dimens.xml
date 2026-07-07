@@ -20,8 +20,8 @@
     <dimen name="dock_container_margin">10dp</dimen>
 
     <dimen name="car_padding_1">8dp</dimen>
-    <dimen name="car_quick_controls_entry_points_icon_width">30dp</dimen>
+    <dimen name="car_quick_controls_entry_points_icon_width">36dp</dimen>
     <!-- Padding between the system bar button and the icon within it -->
-    <dimen name="system_bar_button_padding">16dp</dimen>
-    <dimen name="car_quick_controls_entry_points_button_width">56dp</dimen>
+    <dimen name="system_bar_button_padding">18dp</dimen>
+    <dimen name="car_quick_controls_entry_points_button_width">76dp</dimen>
 </resources>

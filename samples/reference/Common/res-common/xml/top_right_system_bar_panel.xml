@@ -19,7 +19,9 @@
             right="100%"
             top="0"
             width="@dimen/top_right_system_bar_width"
-            height="@dimen/top_system_bar_height"/>
+            height="@dimen/top_system_bar_height">
+            <Offset right="@dimen/screen_margin" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/open" parent="@id/base">
         <Visibility isVisible="true"/>

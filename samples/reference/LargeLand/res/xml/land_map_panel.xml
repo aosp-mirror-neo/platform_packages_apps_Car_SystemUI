@@ -16,28 +16,22 @@
 <TaskPanel id="map_panel" defaultVariant="@id/opened" displayId="0" controller="@xml/map_panel_controller">
     <Restart policy="LAST" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
-    <Variant id="@+id/base">
+    <Variant id="@+id/opened">
         <Layer layer="@integer/map_panel_layer"/>
-        <Bounds
-            left="0"
-            top="0"
-            bottom="100%"
-            right="100%"/>
-        <Insets
-            left="@dimen/widget_panel_width"
-            top="@dimen/top_system_bar_height"
-            right="0"
-            bottom="@dimen/bottom_system_bar_height" />
         <Focus onTransition="false" />
+        <Bounds left="0" top="0" bottom="100%" right="100%"/>
+        <Insets left="25%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" >
+            <Offset left="@dimen/panel_margin" />
+            <Offset right="@dimen/screen_margin" />
+        </Insets>
     </Variant>
-    <Variant id="@+id/opened" parent="@id/base">
-        <Visibility isVisible="true"/>
+    <Variant id="@+id/opened_overlap_app" parent="@id/opened">
+        <Insets left="50%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" >
+            <Offset left="@dimen/panel_margin" />
+            <Offset right="@dimen/screen_margin" />
+        </Insets>
     </Variant>
-    <Variant id="@+id/opened_overlap_app" parent="@id/base">
-        <Visibility isVisible="true"/>
-        <Insets left="53%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" />
-    </Variant>
-    <Variant id="@+id/closed" parent="@id/base">
+    <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
     </Variant>
     <Variant id="@+id/suw" parent="@id/closed" />

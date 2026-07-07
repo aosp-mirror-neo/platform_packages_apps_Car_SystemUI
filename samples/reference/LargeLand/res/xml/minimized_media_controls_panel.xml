@@ -20,32 +20,38 @@
         <Layer layer="@integer/minimized_controls_layer"/>
     </Variant>
 
-    <Variant id="@id/open" parent="@id/base">
-        <Visibility isVisible="true"/>
+    <Variant id="@id/opened" parent="@id/base">
         <Bounds
             left="73%"
             width="@dimen/minimized_controls_width"
-            leftOffset="@dimen/minimized_controls_left_offset"
             bottom="100%"
-            height="@dimen/bottom_system_bar_height"/>
+            height="@dimen/bottom_system_bar_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+        </Bounds>
     </Variant>
 
     <Variant id="@id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
         <Bounds
             left="73%"
-            leftOffset="@dimen/minimized_controls_left_offset"
             top="100%"
             width="@dimen/minimized_controls_width"
-            height="@dimen/bottom_system_bar_height"/>
+            height="@dimen/bottom_system_bar_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+        </Bounds>
     </Variant>
 
-    <Variant id="@+id/media_opened" parent="@id/open"/>
+    <Variant id="@+id/media_opened" parent="@id/opened"/>
     <Variant id="@+id/media_hidden_by_blocking_panel" parent="@id/closed"/>
     <Variant id="@+id/media_hidden_by_same_app" parent="@id/closed"/>
     <Variant id="@+id/media_hidden_by_call" parent="@id/closed"/>
     <Variant id="@+id/media_hidden_by_same_app_and_call" parent="@id/closed"/>
     <Variant id="@+id/media_hidden_by_blocking_panel_and_call" parent="@id/closed"/>
+
+    <KeyFrameVariant id="@+id/drag">
+        <KeyFrame frame="0" variant="@id/closed" />
+        <KeyFrame frame="100" variant="@id/opened" />
+    </KeyFrameVariant>
 
     <Transitions>
         <!-- Same App Events -->
@@ -96,5 +102,12 @@
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
+        <!-- App panel drag -->
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_opened" toVariant="@id/drag"/>
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/drag"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/closed" />
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/media_opened" />
+
     </Transitions>
 </DecorPanel>

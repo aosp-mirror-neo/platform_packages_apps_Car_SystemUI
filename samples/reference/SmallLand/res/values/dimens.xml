@@ -15,5 +15,26 @@
   ~ limitations under the License.
   -->
 <resources>
+    <dimen name="panel_margin">8dp</dimen>
+    <dimen name="screen_margin">8dp</dimen>
+
     <dimen name="toolbar_width">69dp</dimen>
+
+    <dimen name="notification_panel_top_margin">8dp</dimen>
+    <dimen name="notification_panel_bottom_margin">8dp</dimen>
+    <dimen name="notification_panel_start_margin">8dp</dimen>
+    <dimen name="notification_panel_end_margin">8dp</dimen>
+
+    <dimen name="hvac_panel_margin_bottom">8dp</dimen>
+    <dimen name="hvac_panel_margin_start">8dp</dimen>
+    <dimen name="hvac_panel_margin_end">8dp</dimen>
+
+    <dimen name="split_top_system_bar_top_margin">8dp</dimen>
+    <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_bottom_margin">0dp</dimen>
+
+    <dimen name="top_system_bar_height">100dp</dimen>
+    <dimen name="bottom_system_bar_height">108dp</dimen>
+
 </resources>

@@ -22,11 +22,7 @@
     <FlingThreshold>800</FlingThreshold>
     <HandlePosition>START</HandlePosition>
     <BreakPoints>
-        <BreakPoint point="100%" eventId="_Drag_PanelOpenEvent">
-            <Offset end="@dimen/bottom_system_bar_height"/>
-            <Offset end="@dimen/app_panel_padding"/>
-            <Offset end="@dimen/app_grid_grip_height"/>
-        </BreakPoint>
+        <BreakPoint point="40%" eventId="_Drag_PanelOpenEvent" />
         <BreakPoint point="100%" eventId="_Drag_PanelCloseEvent" />
     </BreakPoints>
 </Controller>

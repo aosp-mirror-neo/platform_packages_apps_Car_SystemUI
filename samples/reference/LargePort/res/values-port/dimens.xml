@@ -14,26 +14,37 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingDefaultResource">
+    <dimen name="panel_margin">16dp</dimen>
+    <dimen name="screen_margin">24dp</dimen>
+
+    <dimen name="grip_bar_height">56dp</dimen>
+    <dimen name="grip_bar_top_offset">-56dp</dimen>
+
     <dimen name="contextual_bar_gap">24dp</dimen>
     <dimen name="contextual_bar_height">396dp</dimen>
     <dimen name="minimized_control_bar_height">150dp</dimen>
 
-    <dimen name="app_height">941dp</dimen>
-    <dimen name="app_panel_grip_height">976dp</dimen>
-
-    <dimen name="app_height_safe">865dp</dimen>
     <dimen name="app_safe_top_offset">76dp</dimen>
-    <dimen name="app_toolbar_height">76dp</dimen>
-    <dimen name="app_safe_toolbar_bottom_offset">1183dp</dimen>
+
     <dimen name="app_safe_fullscreen_top_offset">@dimen/top_system_bar_height</dimen>
 
-    <dimen name="app_grid_height">1085dp</dimen>
-    <dimen name="app_grid_grip_height">1120dp</dimen>
 
-    <dimen name="grip_bar_top_offset">-35dp</dimen>
+
+    <dimen name="notification_panel_top_margin">24dp</dimen>
+    <dimen name="notification_panel_bottom_margin">16dp</dimen>
+    <dimen name="notification_panel_start_margin">24dp</dimen>
+    <dimen name="notification_panel_end_margin">24dp</dimen>
 
     <dimen name="hvac_panel_margin_bottom">16dp</dimen>
     <dimen name="hvac_panel_margin_start">24dp</dimen>
     <dimen name="hvac_panel_margin_end">24dp</dimen>
+
+    <dimen name="split_top_system_bar_top_margin">24dp</dimen>
+    <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_bottom_margin">24dp</dimen>
+
+    <dimen name="top_system_bar_height">116dp</dimen>
+    <dimen name="bottom_system_bar_height">144dp</dimen>
 </resources>

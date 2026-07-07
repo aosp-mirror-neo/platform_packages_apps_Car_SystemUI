@@ -21,20 +21,23 @@
         <Focus onTransition="false" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="@dimen/contextual_bar_gap"
+        <Bounds left="@dimen/screen_margin"
             bottom="100%"
             right="100%"
-            height="@dimen/contextual_bar_height"
-            bottomOffset="@dimen/bottom_system_bar_height_plus_padding"
-            rightOffset="@dimen/contextual_bar_gap"/>
+            height="@dimen/contextual_bar_height">
+            <Offset right="@dimen/screen_margin" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="@dimen/contextual_bar_gap"
+        <Bounds left="@dimen/screen_margin"
             top="100%"
             right="100%"
-            height="@dimen/contextual_bar_height"
-            rightOffset="@dimen/contextual_bar_gap" />
+            height="@dimen/contextual_bar_height">
+            <Offset right="@dimen/screen_margin" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/userswitch" parent="@id/closed" />
     <Variant id="@+id/keyguard_opened" parent="@id/closed" />
