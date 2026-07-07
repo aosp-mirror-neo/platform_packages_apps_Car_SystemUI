@@ -20,9 +20,7 @@ import static android.car.VehiclePropertyIds.HVAC_AC_ON;
 import static android.car.VehiclePropertyIds.HVAC_AUTO_ON;
 import static android.car.VehiclePropertyIds.HVAC_POWER_ON;
 
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
+
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -119,7 +117,7 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onClickDefaultButton_powerOff_autoOff_currentValueFalse_doesNotSetNewValue() {
+    public void onClickDefaultButton_powerOff_autoOff_currentValueFalse_setsPowerOn() {
         setPowerPropertyValue(false);
         mDefaultButton.onPropertyChanged(mHvacPowerProperty);
         setAutoPropertyValue(false);
@@ -129,12 +127,11 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
 
         mDefaultButton.performClick();
 
-        verify(mHvacPropertySetterDefault, never()).setHvacProperty(anyInt(), anyInt(),
-                anyBoolean());
+        verify(mHvacPropertySetterDefault).setHvacProperty(HVAC_POWER_ON, GLOBAL_AREA_ID, true);
     }
 
     @Test
-    public void onClickDefaultButton_powerOff_autoOff_currentValueTrue_doesNotSetNewValue() {
+    public void onClickDefaultButton_powerOff_autoOff_currentValueTrue_setsPowerOn() {
         setPowerPropertyValue(false);
         mDefaultButton.onPropertyChanged(mHvacPowerProperty);
         setAutoPropertyValue(false);
@@ -144,8 +141,7 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
 
         mDefaultButton.performClick();
 
-        verify(mHvacPropertySetterDefault, never()).setHvacProperty(anyInt(), anyInt(),
-                anyBoolean());
+        verify(mHvacPropertySetterDefault).setHvacProperty(HVAC_POWER_ON, GLOBAL_AREA_ID, true);
     }
 
     @Test
@@ -205,7 +201,7 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onClickTurnOffWhenAutoOnButton_autoOn_currentValueTrue_doesNotSetNewValue() {
+    public void onClickTurnOffWhenAutoOnButton_autoOn_currentValueTrue_setsPowerOn() {
         setPowerPropertyValue(false);
         mTurnOffWhenAutoOnButton.onPropertyChanged(mHvacPowerProperty);
         setAutoPropertyValue(true);
@@ -215,12 +211,12 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
 
         mTurnOffWhenAutoOnButton.performClick();
 
-        verify(mHvacPropertySetterTurnOffWhenAutoOn, never()).setHvacProperty(anyInt(), anyInt(),
-                anyBoolean());
+        verify(mHvacPropertySetterTurnOffWhenAutoOn).setHvacProperty(HVAC_POWER_ON,
+                GLOBAL_AREA_ID, true);
     }
 
     @Test
-    public void onClickTurnOffWhenAutoOnButton_autoOn_currentValueFalse_doesNotSetNewValue() {
+    public void onClickTurnOffWhenAutoOnButton_autoOn_currentValueFalse_setPowerOn() {
         setPowerPropertyValue(false);
         mTurnOffWhenAutoOnButton.onPropertyChanged(mHvacPowerProperty);
         setAutoPropertyValue(true);
@@ -230,8 +226,8 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
 
         mTurnOffWhenAutoOnButton.performClick();
 
-        verify(mHvacPropertySetterTurnOffWhenAutoOn, never()).setHvacProperty(anyInt(), anyInt(),
-                anyBoolean());
+        verify(mHvacPropertySetterTurnOffWhenAutoOn).setHvacProperty(HVAC_POWER_ON,
+                GLOBAL_AREA_ID, true);
     }
 
     @Test
@@ -250,7 +246,7 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onClickWhenNotHvacPowerDependent_autoOn_doesNotSetNewValue() {
+    public void onClickWhenNotHvacPowerDependent_autoOn_setsPowerOn() {
         mTurnOffWhenAutoOnButton.setDisableViewIfPowerOff(false);
         setPowerPropertyValue(false);
         mTurnOffWhenAutoOnButton.onPropertyChanged(mHvacPowerProperty);
@@ -261,8 +257,8 @@ public class HvacBooleanToggleButtonTest extends CarSysuiTestCase {
 
         mTurnOffWhenAutoOnButton.performClick();
 
-        verify(mHvacPropertySetterTurnOffWhenAutoOn, never()).setHvacProperty(anyInt(), anyInt(),
-                anyBoolean());
+        verify(mHvacPropertySetterTurnOffWhenAutoOn).setHvacProperty(HVAC_POWER_ON,
+                GLOBAL_AREA_ID, true);
     }
 
     private void setCarPropertyValue(boolean value) {

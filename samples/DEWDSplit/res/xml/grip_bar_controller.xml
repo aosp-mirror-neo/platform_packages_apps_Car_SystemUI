@@ -15,7 +15,8 @@
   -->
 <Controller id="grip_bar_controller">
     <ControllerName>com.android.systemui.car.wm.scalableui.view.GripBarViewController</ControllerName>
-    <View>com.android.systemui.car.wm.scalableui.view.VerticalGripBar</View>
+    <View>com.android.systemui.car.wm.scalableui.view.ReferenceGripBar</View>
+    <HandlePosition>CENTER</HandlePosition>
     <EventId>_Drag_PanelDragEvent</EventId>
     <Orientation>1</Orientation>
     <SnapThreshold>20</SnapThreshold>

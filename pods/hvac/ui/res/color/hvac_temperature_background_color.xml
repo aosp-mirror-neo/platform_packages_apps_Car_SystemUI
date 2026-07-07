@@ -15,6 +15,11 @@
   ~ limitations under the License.
   -->
 
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?oemColorOnPrimary"/>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item app:hvacStateUnavailable="true" android:color="?oemColorSurfaceContainerHigh" android:alpha="?android:attr/disabledAlpha"/>
+    <item android:state_enabled="false" android:color="?oemColorSurfaceContainerHigh" android:alpha="?android:attr/disabledAlpha"/>
+    <item app:hvacStateWarm="true" android:color="?oemColorRed"/>
+    <item app:hvacStateCold="true" android:color="?oemColorBlue"/>
+    <item android:color="?oemColorPrimary"/>
 </selector>

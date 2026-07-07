@@ -24,6 +24,7 @@
     <attr name="appPanelBackgroundRadius" format="dimension"/>
     <attr name="notificationShadeHandleBarRadius" format="dimension"/>
     <attr name="notificationShadowRadius" format="dimension"/>
+    <attr name="notificationPanelBackgroundRadius" format="dimension"/>
     <attr name="carStatusIconPanelBorderRadius" format="dimension"/>
     <attr name="carNavBarButtonSelectedCornerRadius" format="dimension"/>
     <attr name="activityBlockingActionButtonCornerRadius" format="dimension"/>

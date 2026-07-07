@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (C) 2021 The Android Open Source Project
   ~
@@ -14,6 +15,38 @@
   ~ limitations under the License.
   -->
 
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="?temperatureBarBgRadius"/>
-</shape>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:enterFadeDuration="200"
+    android:exitFadeDuration="200">
+    <item app:hvacStateUnavailable="true">
+        <shape>
+            <solid android:color="@color/hvac_button_background_color"/>
+            <corners android:radius="?hvacPanelButtonRadius"/>
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape>
+            <solid android:color="@color/hvac_button_background_color"/>
+            <corners android:radius="?hvacPanelButtonRadius"/>
+        </shape>
+    </item>
+    <item app:hvacStateWarm="true">
+        <shape>
+            <solid android:color="?oemColorRed"/>
+            <corners android:radius="?hvacPanelButtonRadius"/>
+        </shape>
+    </item>
+    <item app:hvacStateCold="true">
+        <shape>
+            <solid android:color="?oemColorBlue"/>
+            <corners android:radius="?hvacPanelButtonRadius"/>
+        </shape>
+    </item>
+    <item>
+        <shape>
+            <solid android:color="?oemColorPrimary"/>
+            <corners android:radius="?hvacPanelButtonRadius"/>
+        </shape>
+    </item>
+</selector>
