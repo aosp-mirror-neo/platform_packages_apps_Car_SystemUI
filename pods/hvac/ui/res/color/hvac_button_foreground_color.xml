@@ -15,6 +15,9 @@
   ~ limitations under the License.
   -->
 
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="?oemColorSurface"/>
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item app:hvacStateUnavailable="true" android:color="?oemColorOnSurfaceVariant" android:alpha="?android:attr/disabledAlpha" />
+    <item android:state_selected="true" android:color="?oemColorOnPrimary" />
+    <item android:color="?oemColorOnSurfaceVariant" />
 </selector>

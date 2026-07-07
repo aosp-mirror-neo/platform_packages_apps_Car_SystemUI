@@ -16,9 +16,13 @@
 
 package com.android.systemui.car.hvac.referenceui;
 
+import static android.car.VehiclePropertyIds.HVAC_POWER_ON;
+import static android.car.VehiclePropertyIds.HVAC_TEMPERATURE_CURRENT;
 import static android.car.VehiclePropertyIds.HVAC_TEMPERATURE_SET;
 
 import static com.google.common.truth.Truth.assertThat;
+
+import static org.mockito.Mockito.when;
 
 import android.car.hardware.CarPropertyValue;
 import android.testing.TestableLooper;
@@ -49,14 +53,14 @@ public class BackgroundAdjustingTemperatureControlViewTest extends CarSysuiTestC
     private static final int PROPERTY_ID = HVAC_TEMPERATURE_SET;
 
     private BackgroundAdjustingTemperatureControlView mTemperatureControlView;
-    private int[] mUpperLimits;
-    private int[] mTempColors;
     @Mock
     private HvacPropertySetter mHvacPropertySetter;
     @Mock
-    private CarPropertyValue mCarPropertyValue;
+    private CarPropertyValue mCurrentTempCarPropertyValue;
     @Mock
-    private CarPropertyValue mHvacPowerProperty;
+    private CarPropertyValue mSetTempCarPropertyValue;
+    @Mock
+    private CarPropertyValue mPowerOnCarPropertyValue;
 
     @Before
     public void setUp() {
@@ -67,25 +71,84 @@ public class BackgroundAdjustingTemperatureControlViewTest extends CarSysuiTestC
         mTemperatureControlView = testView.findViewById(R.id.temperature_control_view);
         mTemperatureControlView.onFinishInflate();
         mTemperatureControlView.setHvacPropertySetter(mHvacPropertySetter);
-
-        mUpperLimits = mTemperatureControlView.getUpperLimits();
-        mTempColors = mTemperatureControlView.getTempColors();
     }
 
     @Test
-    public void getTemperatureColor_temperatureWithinRange_backgroundAdjustsToCorrespondingColor() {
-        for (int i = 0; i < mUpperLimits.length; i++) {
-            assertThat(mTemperatureControlView.getTemperatureColor(mUpperLimits[i] / 10f))
-                    .isEqualTo(mTempColors[i]);
-        }
+    public void testDrawableState_unavailableWhenPowerOff() {
+        setPowerOn(false);
+        mTemperatureControlView.onPropertyChanged(mPowerOnCarPropertyValue);
+
+        int[] drawableState = mTemperatureControlView.onCreateDrawableState(0);
+        assertThat(drawableState).asList().contains(
+                com.android.systemui.car.hvac.ui.R.attr.hvacStateUnavailable);
     }
 
     @Test
-    public void getTemperatureColor_temperatureExceedsRange_backgroundSetToTheLastColorDefined() {
-        int lastUpperLimit = mUpperLimits[mUpperLimits.length - 1];
-        int lastColor = mTempColors[mTempColors.length - 1];
+    public void testDrawableState_warmWhenTargetGreaterThanAmbient() {
+        setPowerOn(true);
+        mTemperatureControlView.onPropertyChanged(mPowerOnCarPropertyValue);
 
-        assertThat(mTemperatureControlView.getTemperatureColor((lastUpperLimit + 10f) / 10f))
-                .isEqualTo(lastColor);
+        setCurrentTemp(20f);
+        mTemperatureControlView.onPropertyChanged(mCurrentTempCarPropertyValue);
+
+        setSetTemp(22f);
+        mTemperatureControlView.onPropertyChanged(mSetTempCarPropertyValue);
+
+        int[] drawableState = mTemperatureControlView.onCreateDrawableState(0);
+        assertThat(drawableState).asList().contains(
+                com.android.systemui.car.hvac.ui.R.attr.hvacStateWarm);
+    }
+
+    @Test
+    public void testDrawableState_coldWhenTargetLessThanAmbient() {
+        setPowerOn(true);
+        mTemperatureControlView.onPropertyChanged(mPowerOnCarPropertyValue);
+
+        setCurrentTemp(22f);
+        mTemperatureControlView.onPropertyChanged(mCurrentTempCarPropertyValue);
+
+        setSetTemp(20f);
+        mTemperatureControlView.onPropertyChanged(mSetTempCarPropertyValue);
+
+        int[] drawableState = mTemperatureControlView.onCreateDrawableState(0);
+        assertThat(drawableState).asList().contains(
+                com.android.systemui.car.hvac.ui.R.attr.hvacStateCold);
+    }
+
+    @Test
+    public void testDrawableState_noWarmOrColdStateWhenTargetEqualsAmbient() {
+        setPowerOn(true);
+        mTemperatureControlView.onPropertyChanged(mPowerOnCarPropertyValue);
+
+        setCurrentTemp(20f);
+        mTemperatureControlView.onPropertyChanged(mCurrentTempCarPropertyValue);
+
+        setSetTemp(20f);
+        mTemperatureControlView.onPropertyChanged(mSetTempCarPropertyValue);
+
+        int[] drawableState = mTemperatureControlView.onCreateDrawableState(0);
+        assertThat(drawableState).asList().doesNotContain(
+                com.android.systemui.car.hvac.ui.R.attr.hvacStateWarm);
+        assertThat(drawableState).asList().doesNotContain(
+                com.android.systemui.car.hvac.ui.R.attr.hvacStateCold);
+    }
+
+    private void setPowerOn(boolean powerOn) {
+        when(mPowerOnCarPropertyValue.getPropertyId()).thenReturn(HVAC_POWER_ON);
+        when(mPowerOnCarPropertyValue.getValue()).thenReturn(powerOn);
+        when(mPowerOnCarPropertyValue.getStatus()).thenReturn(CarPropertyValue.STATUS_AVAILABLE);
+    }
+
+    private void setCurrentTemp(float currentTemp) {
+        when(mCurrentTempCarPropertyValue.getPropertyId()).thenReturn(HVAC_TEMPERATURE_CURRENT);
+        when(mCurrentTempCarPropertyValue.getValue()).thenReturn(currentTemp);
+        when(mCurrentTempCarPropertyValue.getStatus())
+                .thenReturn(CarPropertyValue.STATUS_AVAILABLE);
+    }
+
+    private void setSetTemp(float setTemp) {
+        when(mSetTempCarPropertyValue.getPropertyId()).thenReturn(PROPERTY_ID);
+        when(mSetTempCarPropertyValue.getValue()).thenReturn(setTemp);
+        when(mSetTempCarPropertyValue.getStatus()).thenReturn(CarPropertyValue.STATUS_AVAILABLE);
     }
 }
