@@ -145,8 +145,13 @@ constructor(
         // Configure other buttons using modern lambda syntax.
         compatibilityToolbar.backButton?.setOnClickListener { sendBackEvent(taskInfo.displayId) }
         compatibilityToolbar.closeButton?.setOnClickListener {
+            logIfDebuggable { "Close button clicked: $taskInfo" }
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            context.startActivityAsUser(homeIntent, UserHandle.of(taskInfo.userId))
             taskInfo.let { info ->
-                logIfDebuggable { "Close button clicked: $info" }
                 val wct = WindowContainerTransaction().apply { removeTask(info.token) }
                 shellTaskOrganizer.applyTransaction(wct)
             }
