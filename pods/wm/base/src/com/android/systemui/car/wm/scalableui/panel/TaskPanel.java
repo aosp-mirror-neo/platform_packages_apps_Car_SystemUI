@@ -117,8 +117,8 @@ public final class TaskPanel extends SysUIPanel {
 
     // TODO(b/440364117): remove once task ordering is consistent
     private boolean mWasRootTaskPreviouslyNonEmpty = false;
-
     private boolean mIsRootTaskEmptyReported = false;
+
 
     private static final boolean DEBUG = Build.isDebuggable();
 
@@ -272,21 +272,19 @@ public final class TaskPanel extends SysUIPanel {
                     @Override
                     public void onRootTaskStackInfoChanged(@NonNull RootTaskStack rootTaskStack) {
                         mRootTaskStack = rootTaskStack;
-                        if (!isRootTaskEmpty()) {
-                            mIsRootTaskEmptyReported = false;
-                        }
-                        // TODO(b/440364117): move to onTaskVanished once ordering is consistent
-                        if (isRootTaskEmpty() && mWasRootTaskPreviouslyNonEmpty) {
+                        // TODO(b/440364117): Move restart policy trigger
+                        // into transition coordinator. This callback is only
+                        // used to trigger the restart mechanism when a
+                        // persistent task panel becomes empty.
+                        // Non-persistent panels (like App Grid) are animated
+                        // closed during transitions and do not use this
+                        // block.
+                        if (hasRestart() && isRootTaskEmpty()) {
                             ActivityManager.RunningTaskInfo lastTask =
                                     mTaskPanelInfoRepository.getLastTopTaskOnPanel(getPanelId());
                             if (lastTask != null) {
-                                mWasRootTaskPreviouslyNonEmpty = false;
-                                logIfDebuggable(
-                                        () -> "onRootTaskStackInfoChanged - " + getPanelId());
                                 handlePanelEmpty(lastTask);
                             }
-                        } else {
-                            mWasRootTaskPreviouslyNonEmpty = !isRootTaskEmpty();
                         }
                     }
 
@@ -303,7 +301,6 @@ public final class TaskPanel extends SysUIPanel {
                             SurfaceControl leash) {
 
                         logIfDebuggable(() -> "onTaskAppeared: " + taskInfo.taskId);
-                        mIsRootTaskEmptyReported = false;
                         String packageName = mPanelUtils.getTaskPackageName(taskInfo);
                         if (packageName == null) {
                             Log.e(TAG, "onTaskAppeared: Failed to get package name for task "
@@ -1017,31 +1014,12 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
-    /**
-     * Checks if the root task stack exists and is currently empty (contains no activities).
-     *
-     * @return True if mRootTaskStack is not null and the root task has zero activities, false
-     * otherwise.
-     */
     @VisibleForTesting
     public boolean isRootTaskEmpty() {
         return mRootTaskStack != null
                 && mRootTaskStack.getRootTaskInfo().numActivities == 0;
     }
 
-    /**
-     * Checks if the empty state of this panel should be reported. Returns true only if the panel
-     * is currently empty and has not already reported its empty state since it last had a task.
-     * This method "consumes" the unreported state, so subsequent calls will return false until
-     * a new task is added.
-     */
-    public boolean consumeUnreportedEmptyState() {
-        if (isRootTaskEmpty() && !mIsRootTaskEmptyReported) {
-            mIsRootTaskEmptyReported = true;
-            return true;
-        }
-        return false;
-    }
 
     @VisibleForTesting
     PanelState getPanelState() {
