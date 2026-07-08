@@ -339,8 +339,7 @@ public class PanelTransitionCoordinator {
         // preemptively trigger a new transition for the task panel empty event.
         // These are applied after the conflict events in the case a conflict close leads to an
         // empty panel.
-        List<String> panelsBecomingEmpty = getPanelsBecomingEmptyIds(changedTaskStacks,
-                conflictingPanelStates);
+        List<String> panelsBecomingEmpty = getPanelsBecomingEmptyIds(changedTaskStacks);
         reconciliationEvents.addAll(getTriggerTaskPanelEmptyEvents(panelsBecomingEmpty));
         List<Event> postAppliedEvents = getPostAppliedEvents(transition);
         reconciliationEvents.addAll(postAppliedEvents);
@@ -598,12 +597,11 @@ public class PanelTransitionCoordinator {
      * Note that a panel will not be included if it has indicated that it will handle its own task
      * restart.
      */
-    private List<String> getPanelsBecomingEmptyIds(@NonNull List<TaskStackStateChange> changes,
-            @NonNull Map<String, Boolean> conflictingPanelStates) {
+    private List<String> getPanelsBecomingEmptyIds(@NonNull List<TaskStackStateChange> changes) {
         // Use LinkedList for more efficient addFirst calls.
         List<String> taskPanelIds = new LinkedList<>();
 
-        // First, check changes from WM belonging to this transition for empty panels
+        // Check changes from WM belonging to this transition for empty panels
         for (int i = changes.size() - 1; i >= 0; i--) {
             TaskStackStateChange change = changes.get(i);
 
@@ -612,58 +610,19 @@ public class PanelTransitionCoordinator {
             if (taskPanel == null) {
                 continue;
             }
-            if (shouldReportEmptyEvent(taskPanel, conflictingPanelStates)) {
-                taskPanelIds.add(taskPanel.getPanelId());
+            if (DEBUG) {
+                Log.d(TAG, "getPanelsBecomingEmptyIds: panelId=" + taskPanel.getPanelId()
+                        + ", isBecomingEmpty=" + change.isBecomingEmpty());
             }
-        }
 
-        // Second, check the conflicting panels to see if there are any panels where no change was
-        // applied because the panel had an open in handleRequest but the Task already finished by
-        // startAnimation.
-        for (Map.Entry<String, Boolean> entry : conflictingPanelStates.entrySet()) {
-            if (taskPanelIds.contains(entry.getKey())) {
-                // Already handled above
-                continue;
-            }
-            TaskPanel taskPanel = mPanelUtils.getTaskPanel(
-                    tp -> tp.getPanelId().equals(entry.getKey()) && !tp.hasRestart());
-            if (taskPanel == null) {
-                continue;
-            }
-            if (shouldReportEmptyEvent(taskPanel, conflictingPanelStates)) {
-                // Because these changes are less-known in order, assume they came earlier than
-                // the known ones.
-                taskPanelIds.addFirst(taskPanel.getPanelId());
+            if (change.isBecomingEmpty()) {
+                taskPanelIds.add(taskPanel.getPanelId());
             }
         }
         return taskPanelIds;
     }
 
-    /**
-     * Whether an empty event should be reported for a particular TaskPanel based on the current
-     * task panel state and the conflicts of this transition. An empty event should be reported if:
-     * - The panel is empty and has not reported since it has become empty
-     * - The panel is empty and there's a conflict where the current state is showing but it is not
-     *   above the visibility barrier (because it's empty)
-     */
-    private boolean shouldReportEmptyEvent(@NonNull TaskPanel taskPanel,
-            @NonNull Map<String, Boolean> conflictingPanelStates) {
-        if (taskPanel.consumeUnreportedEmptyState()) {
-            return true;
-        }
-        if (!taskPanel.isRootTaskEmpty()) {
-            return false;
-        }
-        Boolean aboveBarrier = conflictingPanelStates.get(taskPanel.getPanelId());
-        if (aboveBarrier == null) {
-            return false;
-        }
-        Variant currentVariant = mPanelUtils.getCurrentVariant(taskPanel.getPanelId());
-        if (currentVariant == null) {
-            return false;
-        }
-        return !aboveBarrier && currentVariant.isVisible();
-    }
+
 
     /**
      * Returns true if the AutoTaskStackState has a different state than the requested panel
