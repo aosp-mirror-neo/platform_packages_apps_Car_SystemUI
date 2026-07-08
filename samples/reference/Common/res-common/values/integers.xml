@@ -16,6 +16,7 @@
   -->
 
 <resources>
+    <integer name="home_panel_layer">1</integer>
     <integer name="map_panel_layer">2</integer>
     <integer name="app_grip_bar_panel_layer">40</integer>
     <integer name="app_panel_layer">50</integer>
