@@ -20,6 +20,7 @@ import com.android.systemui.CoreStartable
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.deviceentry.domain.interactor.DeviceUnlockedInteractor
+import com.android.systemui.keyguard.shared.DriveDreamStateFromOcclusion
 import com.android.systemui.scene.domain.interactor.LegacySceneInteractor
 import com.android.systemui.scene.domain.interactor.SceneInteractor
 import com.android.systemui.scene.domain.interactor.SharedSceneContainerStartableInteractor
@@ -47,7 +48,11 @@ class CarBouncerSceneContainerStartable @Inject constructor(
         sharedSceneContainerInteractor.handleRestrictedMode(scope)
         sharedSceneContainerInteractor.handleDeviceEntry()
         sharedSceneContainerInteractor.handlePowerState(scope)
-        sharedSceneContainerInteractor.handleOcclusion(scope)
+        if (DriveDreamStateFromOcclusion.isEnabled) {
+            sharedSceneContainerInteractor.handleOcclusionAndDreaming(scope)
+        } else {
+            sharedSceneContainerInteractor.handleOcclusion(scope)
+        }
         sharedSceneContainerInteractor.handleKeyguardEnabledness(scope)
         sharedSceneContainerInteractor.notifyKeyguardDismissCancelledCallbacks(scope)
         sharedSceneContainerInteractor.lockWhenDeviceBecomesUntrusted(scope)
