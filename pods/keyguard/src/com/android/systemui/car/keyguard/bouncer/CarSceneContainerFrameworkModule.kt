@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.keyguard.bouncer
 
+import com.android.systemui.scene.BouncerOverlayModule
 import com.android.systemui.scene.EmptySceneModule
 import com.android.systemui.scene.GoneSceneModule
 import com.android.systemui.scene.LockscreenSceneModule
@@ -34,7 +35,7 @@ import dagger.Provides
 @Module(
     includes =
         [
-            CarBouncerOverlayModule::class,
+            BouncerOverlayModule::class, // TODO: Replace with customized CarBouncer
             EmptySceneModule::class,
             GoneSceneModule::class,
             LockscreenSceneModule::class,

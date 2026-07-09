@@ -96,6 +96,8 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     @Mock
     private SystemUIOverlayWindowController mSystemUIOverlayWindowController;
     @Mock
+    private CarKeyguardViewController.OnKeyguardCancelClickedListener mCancelClickedListener;
+    @Mock
     private PrimaryBouncerCallbackInteractor mPrimaryBouncerCallbackInteractor;
     @Mock
     private PrimaryBouncerInteractor mPrimaryBouncerInteractor;
@@ -119,8 +121,6 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     private BouncerView mBouncerView;
     @Mock
     private KeyguardSystemBarPresenter mKeyguardSystemBarPresenter;
-    @Mock
-    private CarKeyguardCancelInteractor mCarKeyguardCancelInteractor;
 
     @Before
     public void setUp() {
@@ -172,8 +172,7 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
                 mock(ToBouncerTransitionViewModel.Factory.class),
                 mock(WindowRootViewKeyEventHandler.class),
                 mock(SceneDataSourceDelegator.class),
-                mock(JavaAdapter.class),
-                mCarKeyguardCancelInteractor
+                mock(JavaAdapter.class)
         );
         mCarKeyguardViewController.inflate();
     }
@@ -282,12 +281,13 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onCancelClicked_delegatesToCarKeyguardCancelInteractor() {
+    public void onCancelClicked_callsCancelClickedListener() {
         setIsSecure(true);
         mCarKeyguardViewController.show(/* options= */ null);
+        mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(mCancelClickedListener);
         mCarKeyguardViewController.onCancelClicked();
 
-        verify(mCarKeyguardCancelInteractor).onCancelClicked();
+        verify(mCancelClickedListener).onCancelClicked();
     }
 
     @Test
@@ -329,7 +329,15 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
                 any());
     }
 
+    @Test
+    public void onCancelClicked_hidesBouncerAndDestroysTheView() {
+        setIsSecure(true);
+        mCarKeyguardViewController.show(/* options= */ null);
+        mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(mCancelClickedListener);
+        mCarKeyguardViewController.onCancelClicked();
 
+        verify(mPrimaryBouncerInteractor).hide();
+    }
 
     private void waitForDelayableExecutor() {
         mExecutor.advanceClockToLast();
