@@ -19,6 +19,8 @@
     xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="fan_speed_max" msgid="4181944155856195034">"ସର୍ବାଧିକ"</string>
     <string name="fan_speed_off" msgid="4353572564639757869">"ବନ୍ଦ ଅଛି"</string>
+    <!-- no translation found for hvac_off (1571133307240895868) -->
+    <skip />
     <string name="hvac_decrease_button_label" msgid="2334360773334432170">"ତାପମାତ୍ରା କମାନ୍ତୁ"</string>
     <string name="hvac_increase_button_label" msgid="1233311667449674510">"ତାପମାତ୍ରା ବଢ଼ାନ୍ତୁ"</string>
 </resources>
