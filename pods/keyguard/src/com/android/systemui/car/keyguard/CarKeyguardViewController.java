@@ -159,7 +159,6 @@ public class CarKeyguardViewController extends OverlayViewController implements
     private final SelectedUserInteractor mSelectedUserInteractor;
     private final BouncerMessageInteractor mBouncerMessageInteractor;
 
-    private OnKeyguardCancelClickedListener mKeyguardCancelClickedListener;
     private boolean mShowing;
     private boolean mIsSleeping;
     private int mToastShowDurationMillisecond;
@@ -177,6 +176,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
     private final ToBouncerTransitionViewModel.Factory mToBouncerTransitionViewModelFactory;
     private final WindowRootViewKeyEventHandler mSceneRootKeyHandler;
     private final JavaAdapter mJavaAdapter;
+    private final CarKeyguardCancelInteractor mCarKeyguardCancelInteractor;
     // DisposableHandle to the Compose bouncer - should be disposed of if the layout is ever
     // re-inflated in the future.
     @Nullable
@@ -217,7 +217,8 @@ public class CarKeyguardViewController extends OverlayViewController implements
             ToBouncerTransitionViewModel.Factory toBouncerTransitionViewModelFactory,
             WindowRootViewKeyEventHandler sceneRootKeyHandler,
             SceneDataSourceDelegator sceneDataSourceDelegator,
-            JavaAdapter javaAdapter) {
+            JavaAdapter javaAdapter,
+            CarKeyguardCancelInteractor carKeyguardCancelInteractor) {
         super(overlayViewGlobalStateController);
 
         mContext = context;
@@ -256,6 +257,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
         mSceneRootKeyHandler = sceneRootKeyHandler;
         mJavaAdapter = javaAdapter;
         mMainDispatcher = mainDispatcher;
+        mCarKeyguardCancelInteractor = carKeyguardCancelInteractor;
 
         if (SceneContainerFlag.isEnabled()) {
             // Show the keyguard views whenever we've told WM that the lockscreen is visible.
@@ -465,8 +467,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
     @Override
     @MainThread
     public void onCancelClicked() {
-        mPrimaryBouncerInteractor.hide();
-        mKeyguardCancelClickedListener.onCancelClicked();
+        mCarKeyguardCancelInteractor.onCancelClicked();
     }
 
     @Override
@@ -510,21 +511,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
         reset(/* hideBouncerWhenShowing= */ false);
     }
 
-    /**
-     * Add listener for keyguard cancel clicked.
-     */
-    public void registerOnKeyguardCancelClickedListener(
-            OnKeyguardCancelClickedListener keyguardCancelClickedListener) {
-        mKeyguardCancelClickedListener = keyguardCancelClickedListener;
-    }
 
-    /**
-     * Remove listener for keyguard cancel clicked.
-     */
-    public void unregisterOnKeyguardCancelClickedListener(
-            OnKeyguardCancelClickedListener keyguardCancelClickedListener) {
-        mKeyguardCancelClickedListener = null;
-    }
 
     @Override
     public ViewRootImpl getViewRootImpl() {
@@ -738,13 +725,4 @@ public class CarKeyguardViewController extends OverlayViewController implements
         }, mToastShowDurationMillisecond);
     }
 
-    /**
-     * Defines a callback for keyguard cancel button clicked listeners.
-     */
-    public interface OnKeyguardCancelClickedListener {
-        /**
-         * Called when keyguard cancel button is clicked.
-         */
-        void onCancelClicked();
-    }
 }
