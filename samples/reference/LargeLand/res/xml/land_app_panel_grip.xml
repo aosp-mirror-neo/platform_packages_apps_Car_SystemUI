@@ -56,6 +56,7 @@
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>
