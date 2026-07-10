@@ -81,10 +81,8 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/open" toVariant="@id/widget_open_call_active"/>
-
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/open" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/open"/>
 
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/open" toVariant="@id/drag">
@@ -105,6 +103,5 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=widget_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
     </Transitions>
 </DecorPanel>
