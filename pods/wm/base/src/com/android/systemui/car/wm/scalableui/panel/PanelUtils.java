@@ -43,6 +43,7 @@ import com.android.car.scalableui.panel.PanelPool;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.wm.shell.dagger.WMSingleton;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -91,6 +92,22 @@ public class PanelUtils {
     public TaskPanel getTaskPanel(Predicate<TaskPanel> predicate) {
         return (TaskPanel) PanelPool.getInstance().getPanel(
                 p -> (p instanceof TaskPanel tp) && predicate.test(tp));
+    }
+
+    /**
+     * Retrieves all {@link TaskPanel} instances that satisfy the given {@link Predicate}.
+     *
+     * @param predicate The predicate to test against potential {@link TaskPanel} instances.
+     * @return A list of matching {@link TaskPanel} instances.
+     */
+    @NonNull
+    public List<TaskPanel> getTaskPanels(Predicate<TaskPanel> predicate) {
+        List<TaskPanel> panels = new ArrayList<>();
+        for (Panel p : PanelPool.getInstance().getPanels(
+                panel -> panel instanceof TaskPanel tp && predicate.test(tp))) {
+            panels.add((TaskPanel) p);
+        }
+        return panels;
     }
 
     /**

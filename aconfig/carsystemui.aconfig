@@ -124,3 +124,13 @@ flag {
         purpose: PURPOSE_BUGFIX
     }
 }
+
+flag {
+    name: "scalable_ui_clear_back_stack_on_home"
+    namespace: "car_sys_exp"
+    description: "When enabled, TaskPanels clear their active session and close when returning to the Home screen, preventing stale background tasks from coming to the front."
+    bug: "446894136"
+    metadata {
+        purpose: PURPOSE_BUGFIX
+    }
+}

@@ -23,9 +23,12 @@ import static android.view.WindowInsets.Type.systemOverlays;
 
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_LAST;
+import static com.android.car.scalableui.model.TaskBehavior.CLEAR_BACK_STACK_POLICY_DEFAULT;
+import static com.android.car.scalableui.model.TaskBehavior.CLEAR_BACK_STACK_POLICY_ON_HOME;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_REMAIN_IN_SOURCE;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_REPARENT_TO_SOURCE;
+import static com.android.systemui.car.Flags.scalableUiClearBackStackOnHome;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_TASK_PANEL_EMPTY_EVENT_ID;
 
 import android.annotation.SuppressLint;
@@ -45,6 +48,7 @@ import android.util.Log;
 import android.view.SurfaceControl;
 import android.view.View;
 import android.window.WindowContainerToken;
+import android.window.WindowContainerTransaction;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -102,6 +106,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -176,6 +181,8 @@ public final class TaskPanel extends SysUIPanel {
     private final FlagManager mFlagManager;
     @NonNull
     private final CarWMUserHelper mCarWMUserHelper;
+    private final ShellTaskOrganizer mShellTaskOrganizer;
+    private WindowContainerToken mVisibilityBarrierToken;
     @NonNull
     private final Rect mLastAppliedRelativeToolbarBounds = new Rect();
     @NonNull
@@ -227,6 +234,7 @@ public final class TaskPanel extends SysUIPanel {
         mAutoSurfaceTransactionFactory = autoSurfaceTransactionFactory;
         mExistingAutoDecors = new HashMap<>();
         mCarWMUserHelper = carWMUserHelper;
+        mShellTaskOrganizer = shellTaskOrganizer;
         mMainHandler = mainHandler;
     }
 
@@ -252,6 +260,7 @@ public final class TaskPanel extends SysUIPanel {
                         logIfDebuggable(() -> getPanelId() + ", onRootTaskStackAppeared "
                                 + rootTaskStack);
                         mRootTaskStack = rootTaskStack;
+                        createVisibilityBarrierIfNeeded();
                         trySetPersistentActivity();
                         trySetRootTaskLaunchBehavior();
                         if (mIsLaunchRoot) {
@@ -311,6 +320,7 @@ public final class TaskPanel extends SysUIPanel {
                                 + rootTaskStack);
                         mAutoCaptionController.removeCaptionRegion(rootTaskStack);
                         mRootTaskStack = null;
+                        mVisibilityBarrierToken = null;
                     }
 
                     @Override
@@ -1073,7 +1083,7 @@ public final class TaskPanel extends SysUIPanel {
         }
         if (launchBehavior != -1) {
             mCarActivityManager.setLaunchBehaviorForRootTask(
-                    mRootTaskStack.getRootTaskInfo().getToken().asBinder(),
+                    mRootTaskStack.getRootTaskInfo().token.asBinder(),
                     launchBehavior);
         }
     }
@@ -1120,6 +1130,72 @@ public final class TaskPanel extends SysUIPanel {
             return true;
         }
         return false;
+    }
+
+    private void createVisibilityBarrierIfNeeded() {
+        if (!isClearBackStackOnHomeEnabled() || mVisibilityBarrierToken != null
+                || mRootTaskStack == null || mAutoTaskStackController == null) {
+            return;
+        }
+        mVisibilityBarrierToken = mAutoTaskStackController.getRootTaskBarrierToken(
+                getRootTaskId());
+        if (mVisibilityBarrierToken != null) {
+            Log.i(TAG, "Retrieved Shell-owned visibility barrier for " + getPanelId()
+                    + " token=" + mVisibilityBarrierToken);
+        }
+    }
+
+    /** Returns the token for the visibility barrier task of this panel, if created. */
+    @Nullable
+    public WindowContainerToken getVisibilityBarrierToken() {
+        if (mVisibilityBarrierToken == null) {
+            createVisibilityBarrierIfNeeded();
+        }
+        return mVisibilityBarrierToken;
+    }
+
+    /**
+     * Reorders all active tasks on this panel below the visibility barrier task and brings
+     * the visibility barrier task to the top, occluding underlying apps.
+     */
+    public void hideTasksBelowBarrier() {
+        createVisibilityBarrierIfNeeded();
+        if (mVisibilityBarrierToken == null || mShellTaskOrganizer == null) {
+            Log.w(TAG, "Cannot hide tasks below barrier for " + getPanelId()
+                    + ": barrier token or shell task organizer is null");
+            return;
+        }
+        List<ActivityManager.RunningTaskInfo> tasks =
+                mTaskPanelInfoRepository.getTasksOnPanel(getPanelId());
+        Log.i(TAG, "hideTasksBelowBarrier for " + getPanelId() + ": tasks count = "
+                + tasks.size());
+        if (tasks.isEmpty()) {
+            return;
+        }
+        try {
+            WindowContainerTransaction wct = new WindowContainerTransaction();
+            if (mVisibilityBarrierToken != null) {
+                wct.reorder(mVisibilityBarrierToken, true /* onTop */);
+                Log.i(TAG, "Reordering barrier to top for panel " + getPanelId());
+            }
+            if (!wct.isEmpty()) {
+                mShellTaskOrganizer.applyTransaction(wct);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to hide tasks below barrier for " + getPanelId(), e);
+        }
+    }
+
+    /** Returns whether clearBackStackOnHome behavior is enabled in the panel configuration. */
+    public boolean isClearBackStackOnHomeEnabled() {
+        if (!scalableUiClearBackStackOnHome()) {
+            return false;
+        }
+        if (getPanelState() == null || getPanelState().getTaskBehavior() == null) {
+            // Fall back to default policy if TaskBehavior is not explicitly configured in XML.
+            return CLEAR_BACK_STACK_POLICY_ON_HOME.equals(CLEAR_BACK_STACK_POLICY_DEFAULT);
+        }
+        return getPanelState().getTaskBehavior().getClearBackStackOnHome();
     }
 
     @VisibleForTesting
