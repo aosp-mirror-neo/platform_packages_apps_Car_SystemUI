@@ -21,6 +21,7 @@ import android.app.ActivityManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.hardware.input.InputManager;
 import android.net.Uri;
@@ -65,7 +66,19 @@ public class AutoCaptionBarViewControllerImpl implements AutoCaptionBarViewContr
     @NonNull
     @Override
     public View createView(@NonNull ActivityManager.RunningTaskInfo taskInfo) {
-        View displayCompatToolbar = LayoutInflater.from(mContext).inflate(
+        return createView(taskInfo, new Rect());
+    }
+
+    @NonNull
+    @Override
+    public View createView(@NonNull ActivityManager.RunningTaskInfo taskInfo,
+            @NonNull Rect captionBarBounds) {
+        boolean isVertical = captionBarBounds.height() > captionBarBounds.width();
+        Configuration config = new Configuration(mContext.getResources().getConfiguration());
+        config.orientation = isVertical ? Configuration.ORIENTATION_LANDSCAPE
+                : Configuration.ORIENTATION_PORTRAIT;
+        Context toolbarContext = mContext.createConfigurationContext(config);
+        View displayCompatToolbar = LayoutInflater.from(toolbarContext).inflate(
                 R.layout.display_compat_toolbar, null);
 
         Button backButton = displayCompatToolbar.findViewById(R.id.back_button);
