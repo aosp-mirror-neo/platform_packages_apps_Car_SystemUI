@@ -76,6 +76,7 @@ import com.android.systemui.recents.Recents;
 import com.android.systemui.recents.RecentsImplementation;
 import com.android.systemui.recents.RecentsModule;
 import com.android.systemui.screenshot.ReferenceScreenshotModule;
+import com.android.systemui.selectiontoolbar.dagger.SelectionToolbarModule;
 import com.android.systemui.settings.UserTracker;
 import com.android.systemui.shade.ShadeEmptyImplModule;
 import com.android.systemui.statusbar.CommandQueue;
@@ -95,15 +96,15 @@ import com.android.systemui.unfold.SysUIUnfoldStartableModule;
 import com.android.systemui.wallpapers.dagger.NoopWallpaperModule;
 import com.android.systemui.window.dagger.WindowRootViewBlurNotSupportedModule;
 
+import dagger.Binds;
+import dagger.Module;
+import dagger.Provides;
+
 import java.util.Optional;
 import java.util.concurrent.Executor;
 
 import javax.inject.Named;
 import javax.inject.Provider;
-
-import dagger.Binds;
-import dagger.Module;
-import dagger.Provides;
 
 @Module(
         includes = {
@@ -135,6 +136,7 @@ import dagger.Provides;
                 RecentsModule.class,
                 ReferenceScreenshotModule.class,
                 ScreenDecorationsModule.class,
+                SelectionToolbarModule.class,
                 ShadeEmptyImplModule.class,
                 SmartRepliesInflationModule.class,
                 SysUIUnfoldStartableModule.class,

@@ -16,8 +16,16 @@
 
 package com.android.systemui.car.keyguard;
 
+import android.car.app.CarActivityManager;
+import android.content.Context;
+import android.util.Log;
+
+import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayViewMediator;
 import com.android.systemui.dagger.SysUISingleton;
+
+import dagger.Lazy;
 
 import javax.inject.Inject;
 
@@ -27,14 +35,47 @@ import javax.inject.Inject;
  */
 @SysUISingleton
 public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
+    private static final String TAG = CarKeyguardOverlayViewMediator.class.getName();
+
+    private final Context mContext;
+    private final CarKeyguardViewController mCarKeyguardViewController;
+    private final Lazy<KeyguardCanceledListener> mKeyguardCanceledListener;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
+    private CarActivityManager mCarActivityManager;
 
     @Inject
-    public CarKeyguardOverlayViewMediator() {
+    public CarKeyguardOverlayViewMediator(
+            Context context,
+            CarKeyguardViewController carKeyguardViewController,
+            Lazy<KeyguardCanceledListener> keyguardCanceledListener,
+            CarServiceProvider carServiceProvider,
+            CarMUMDUserUtil carMUMDUserUtil
+    ) {
+        mContext = context;
+        mCarKeyguardViewController = carKeyguardViewController;
+        mKeyguardCanceledListener = keyguardCanceledListener;
+        mCarMUMDUserUtil = carMUMDUserUtil;
+        carServiceProvider.addListener(
+                car -> mCarActivityManager = car.getCarManager(CarActivityManager.class));
     }
 
     @Override
     public void registerListeners() {
-        // no-op
+        // TODO(b/269490856): consider removal of UserPicker carve-outs
+        if (mCarMUMDUserUtil.isMUMDSystemUI()) {
+            // TODO(b/258238612): update logic to stop passenger users
+            mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(
+                    () -> {
+                        if (mCarActivityManager != null) {
+                            mCarActivityManager.startUserPickerOnDisplay(mContext.getDisplayId());
+                        } else {
+                            Log.e(TAG, "Can't start UserPicker - CarActivityManager is null");
+                        }
+                    });
+        } else {
+            mCarKeyguardViewController.registerOnKeyguardCancelClickedListener(
+                    () -> mKeyguardCanceledListener.get().onKeyguardCanceled());
+        }
     }
 
     @Override
@@ -42,4 +83,3 @@ public class CarKeyguardOverlayViewMediator implements OverlayViewMediator {
         // no-op
     }
 }
-
