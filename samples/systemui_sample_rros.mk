@@ -41,7 +41,8 @@ PRODUCT_PACKAGES += \
     CarReferenceLargePortRRO \
     CarReferenceLargeLandRRO \
     CarReferenceSmallLandRRO \
-    CarReferenceDynamicRRO
+    CarReferenceDynamicRRO \
+    CarReferencePassengerRRO
 
 # Determine the value for ro.boot.car.dewd.config
 DEWD_CONFIG := dynamic
