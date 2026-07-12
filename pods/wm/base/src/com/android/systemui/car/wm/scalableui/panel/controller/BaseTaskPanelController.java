@@ -138,9 +138,8 @@ public class BaseTaskPanelController implements TaskPanelController {
         }
         mDefaultIntent = parseDefaultIntent(mPanelControllerMetadata);
         mUpdateFilters.addAll(parseUpdateFilters(mPanelControllerMetadata));
-        if (!mUpdateFilters.isEmpty()) {
-            registerApplicationInstallUninstallReceiver();
-        }
+        registerApplicationInstallUninstallReceiver();
+        registerUserSwitchReceiver();
         updatePersistentActivities();
         logIfDebuggable(() -> "Panel Controller init: " + this);
     }
@@ -218,6 +217,25 @@ public class BaseTaskPanelController implements TaskPanelController {
         mContext.registerReceiverAsUser(
                 mAppsUpdateReceiver,
                 UserHandle.ALL, // Necessary because CarSystemUi lives in User 0
+                filter,
+                /* broadcastPermission= */ null,
+                /* scheduler= */ null,
+                Context.RECEIVER_EXPORTED);
+    }
+
+    private void registerUserSwitchReceiver() {
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_USER_SWITCHED);
+        filter.addAction(Intent.ACTION_USER_UNLOCKED);
+        BroadcastReceiver userSwitchReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                updatePersistentActivities();
+            }
+        };
+        mContext.registerReceiverAsUser(
+                userSwitchReceiver,
+                UserHandle.ALL,
                 filter,
                 /* broadcastPermission= */ null,
                 /* scheduler= */ null,
