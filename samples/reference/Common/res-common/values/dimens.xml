@@ -39,4 +39,9 @@
     <dimen name="top_right_system_bar_width">844dp</dimen>
 
     <dimen name="toolbar_height">76dp</dimen>
+
+    <!-- Overrides quick control panel dim behind amount (0.0 = no full-screen dim shade) -->
+    <dimen name="car_status_icon_panel_dim" format="float">0.0</dimen>
+    <!-- Overrides quick control panel drop-down Y offset -->
+    <dimen name="horizontal_bar_button_y_offset">24dp</dimen>
 </resources>
