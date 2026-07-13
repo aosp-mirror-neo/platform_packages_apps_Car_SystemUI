@@ -17,6 +17,7 @@
 package com.android.systemui.car.keyguard;
 
 import static com.android.systemui.car.keyguard.KeyguardConstants.OVERLAY_TYPE_KEYGUARD;
+import static com.android.systemui.util.kotlin.JavaAdapterKt.combineFlows;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -38,6 +39,7 @@ import androidx.annotation.Nullable;
 import androidx.compose.ui.platform.ComposeView;
 
 import com.android.car.ui.FocusParkingView;
+import com.android.compose.animation.scene.OverlayKey;
 import com.android.internal.widget.LockPatternView;
 import com.android.keyguard.KeyguardMessageAreaController;
 import com.android.keyguard.KeyguardSecurityContainer;
@@ -64,7 +66,9 @@ import com.android.systemui.keyguard.ui.viewmodel.GlanceableHubToPrimaryBouncerT
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToDreamingTransitionViewModel;
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToGoneTransitionViewModel;
 import com.android.systemui.log.BouncerLogger;
+import com.android.systemui.scene.domain.interactor.LegacySceneInteractor;
 import com.android.systemui.scene.shared.flag.SceneContainerFlag;
+import com.android.systemui.scene.shared.model.Overlays;
 import com.android.systemui.scene.shared.model.SceneDataSourceDelegator;
 import com.android.systemui.scene.ui.composable.Overlay;
 import com.android.systemui.scene.ui.view.WindowRootView;
@@ -83,14 +87,15 @@ import com.android.systemui.user.domain.interactor.SelectedUserInteractor;
 import com.android.systemui.util.concurrency.DelayableExecutor;
 import com.android.systemui.util.kotlin.JavaAdapter;
 
+import dagger.Lazy;
+
+import kotlinx.coroutines.CoroutineDispatcher;
+import kotlinx.coroutines.DisposableHandle;
+
 import java.util.Optional;
 import java.util.Set;
 
 import javax.inject.Inject;
-
-import dagger.Lazy;
-import kotlinx.coroutines.CoroutineDispatcher;
-import kotlinx.coroutines.DisposableHandle;
 
 /**
  * Automotive implementation of the {@link KeyguardViewController}. It controls the Keyguard View
@@ -170,6 +175,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
             mGlanceableHubToPrimaryBouncerTransitionViewModel;
     private final Optional<KeyguardSystemBarPresenter> mKeyguardSystemBarPresenter;
     private final StatusBarKeyguardViewManagerInteractor mStatusBarKeyguardViewManagerInteractor;
+    private final LegacySceneInteractor mSceneInteractor;
     private final Lazy<CarBouncerSceneContainerViewModel> mBouncerViewModelLazy;
     private final SceneDataSourceDelegator mSceneDataSourceDelegator;
     private final Lazy<Set<Overlay>> mOverlaySetLazy;
@@ -211,6 +217,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
             SelectedUserInteractor selectedUserInteractor,
             Optional<KeyguardSystemBarPresenter> keyguardSystemBarPresenter,
             StatusBarKeyguardViewManagerInteractor statusBarKeyguardViewManagerInteractor,
+            LegacySceneInteractor sceneInteractor,
             @Main CoroutineDispatcher mainDispatcher,
             Lazy<CarBouncerSceneContainerViewModel> bouncerViewModelLazy,
             Lazy<Set<Overlay>> overlaySetLazy,
@@ -250,6 +257,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
         primaryBouncerCallbackInteractor.addBouncerExpansionCallback(mExpansionCallback);
         mKeyguardSystemBarPresenter = keyguardSystemBarPresenter;
         mStatusBarKeyguardViewManagerInteractor = statusBarKeyguardViewManagerInteractor;
+        mSceneInteractor = sceneInteractor;
         mBouncerViewModelLazy = bouncerViewModelLazy;
         mSceneDataSourceDelegator = sceneDataSourceDelegator;
         mOverlaySetLazy = overlaySetLazy;
@@ -265,7 +273,11 @@ public class CarKeyguardViewController extends OverlayViewController implements
                     mStatusBarKeyguardViewManagerInteractor.getKeyguardViewVisibility(),
                     this::consumeShowStatusBarKeyguardView);
             mJavaAdapter.alwaysCollectFlow(
-                    mStatusBarKeyguardViewManagerInteractor.getKeyguardViewOcclusionState(),
+                    combineFlows(
+                            mStatusBarKeyguardViewManagerInteractor.getKeyguardViewOcclusionState(),
+                            mSceneInteractor.getCurrentOverlays(),
+                            (Boolean isOccluded, Set<OverlayKey> currentOverlays) ->
+                                    isOccluded && !currentOverlays.contains(Overlays.Bouncer)),
                     this::setOccluded);
             mJavaAdapter.alwaysCollectFlow(
                     mStatusBarKeyguardViewManagerInteractor
