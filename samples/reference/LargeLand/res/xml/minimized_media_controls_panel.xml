@@ -70,16 +70,15 @@
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
 
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-
-        <!-- Unblocker Opens: App -->
+        <!-- Unblocker Opens: App, Map -->
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
 
         <!-- Grip Drag Events -->
         <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
