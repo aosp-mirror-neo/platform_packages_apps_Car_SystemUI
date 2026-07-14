@@ -26,7 +26,6 @@ import android.util.ArraySet
 import android.util.Log
 import android.view.WindowInsets
 import android.view.WindowInsets.Type.InsetsType
-import com.android.systemui.car.Flags.packageLevelSystemBarVisibility
 import com.android.systemui.car.systembar.SystemBarConstants.SYSTEM_BAR_PERSISTENCY_CONFIG_BARPOLICY
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -83,38 +82,8 @@ class BarControlPolicy() {
     }
 
     /**
-     * Calculates the intended visibility of system bars for a given package.
-     *
-     * This method is intended for use when the `packageLevelSystemBarVisibility` flag is disabled.
-     *
-     * @param packageName The name of the package to check against the policy.
-     * @return A [BarVisibility] object detailing which bar types to show and hide.
-     */
-    fun getBarVisibilities(packageName: String?): BarVisibility {
-        check(!packageLevelSystemBarVisibility()) {
-            "'package_level_system_bar_visibility' is enabled"
-        }
-
-        val showTypesStatus =
-            if (!matchesStatusFilter(packageName)) WindowInsets.Type.statusBars() else 0
-        val showTypesNav =
-            if (!matchesNavigationFilter(packageName)) WindowInsets.Type.navigationBars() else 0
-        val showTypes = showTypesStatus or showTypesNav
-
-        val hideTypesStatus =
-            if (matchesStatusFilter(packageName)) WindowInsets.Type.statusBars() else 0
-        val hideTypesNav =
-            if (matchesNavigationFilter(packageName)) WindowInsets.Type.navigationBars() else 0
-        val hideTypes = hideTypesStatus or hideTypesNav
-
-        return BarVisibility(showTypes, hideTypes)
-    }
-
-    /**
      * Calculates the intended visibility of system bars for a given package, considering the
      * application's requested visibility.
-     *
-     * This method is intended for use when the `packageLevelSystemBarVisibility` flag is enabled.
      *
      * @param packageName The name of the package to check against the policy.
      * @param requestedVisibleTypes A bitmask of [InsetsType] that the application has requested
@@ -125,10 +94,6 @@ class BarControlPolicy() {
         packageName: String?,
         @InsetsType requestedVisibleTypes: Int
     ): BarVisibility {
-        check(packageLevelSystemBarVisibility()) {
-            "'package_level_system_bar_visibility' is disabled"
-        }
-
         val (showStatus, hideStatus) = getVisibilityForBar(
             WindowInsets.Type.statusBars(),
             immersiveStatusFilter,
@@ -198,7 +163,7 @@ class BarControlPolicy() {
                     (context.resources.getInteger(R.integer.config_systemBarPersistency)
                             == SYSTEM_BAR_PERSISTENCY_CONFIG_BARPOLICY)
 
-                if (useBarPolicy and packageLevelSystemBarVisibility()) {
+                if (useBarPolicy) {
                     tempValue = context.getString(R.string.system_bar_visibility_override_backup)
                 }
             }
@@ -281,7 +246,7 @@ class BarControlPolicy() {
         }
 
         fun isControlAllowed(packageName: String?): Boolean {
-            if (packageName == null || allowControl == null || !packageLevelSystemBarVisibility()) {
+            if (packageName == null || allowControl == null) {
                 return false
             }
             return allowControl.contains(ALL) || allowControl.contains(packageName)
@@ -299,7 +264,7 @@ class BarControlPolicy() {
             dumpSet("toInclude", toInclude, writer)
             writer.print(',')
             dumpSet("toExclude", toExclude, writer)
-            if (packageLevelSystemBarVisibility() && allowControl != null) {
+            if (allowControl != null) {
                 writer.print(',')
                 dumpSet("allowControl", allowControl, writer)
             }
@@ -317,8 +282,7 @@ class BarControlPolicy() {
             fun parse(value: String?): Filter {
                 val toInclude = ArraySet<String>()
                 val toExclude = ArraySet<String>()
-                val allowControl =
-                    if (packageLevelSystemBarVisibility()) ArraySet<String>() else null
+                val allowControl = ArraySet<String>()
 
                 value?.split(",")?.forEach { token ->
                     val trimmed = token.trim()
@@ -326,7 +290,7 @@ class BarControlPolicy() {
                         trimmed.startsWith("-") && trimmed.length > 1 ->
                             toExclude.add(trimmed.substring(1))
 
-                        allowControl != null && trimmed.startsWith("+") && trimmed.length > 1 ->
+                        trimmed.startsWith("+") && trimmed.length > 1 ->
                             allowControl.add(trimmed.substring(1))
 
                         trimmed.isNotEmpty() ->
