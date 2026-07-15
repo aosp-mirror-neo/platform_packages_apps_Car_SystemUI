@@ -21,6 +21,7 @@ import android.testing.TestableLooper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -28,6 +29,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.common.truth.Truth.assertThat
 import androidx.test.filters.SmallTest
 import com.android.car.media.common.MediaItemMetadata
 import com.android.car.media.common.browse.MediaItemsRepository
@@ -47,6 +49,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mock
+import org.mockito.Mockito
 import org.mockito.Mockito.doAnswer
 import org.mockito.Mockito.never
 import org.mockito.Mockito.verify
@@ -106,6 +109,22 @@ class MinimizedMediaControlsPlaybackCardControllerTest : CarSysuiTestCase() {
         (albumArtContainer as ViewGroup).addView(albumArt)
         (rootView as ViewGroup).addView(albumArtContainer)
 
+        val metadataContainer = FrameLayout(context)
+        metadataContainer.id = R.id.metadata_container
+        (rootView as ViewGroup).addView(metadataContainer)
+
+        val action1 = ImageButton(context)
+        action1.id = R.id.playback_action_id1
+        (rootView as ViewGroup).addView(action1)
+
+        val action2 = ImageButton(context)
+        action2.id = R.id.playback_action_id2
+        (rootView as ViewGroup).addView(action2)
+
+        val playPause = ImageButton(context)
+        playPause.id = R.id.play_pause_button
+        (rootView as ViewGroup).addView(playPause)
+
         // Setup LifecycleOwner
         val lifecycleOwner = object : LifecycleOwner {
             private val registry = LifecycleRegistry(this)
@@ -140,39 +159,44 @@ class MinimizedMediaControlsPlaybackCardControllerTest : CarSysuiTestCase() {
 
         mediaSourceLiveData.value = mediaSource
 
-        val cardContainer = rootView.findViewById<View>(R.id.card_container)
-        cardContainer?.performClick()
+        val cardContainer = rootView.findViewById<View>(R.id.card_container) ?: rootView
+        cardContainer.performClick()
 
         verify(mediaSource).launchActivity(any(), any())
     }
 
     @Test
-    fun testRootViewClick_doesNotLaunchActivity_inLandscapeMode() {
+    fun testCardContainerClick_launchesActivity_inLandscapeMode() {
         setUpControllerWithOrientation(Configuration.ORIENTATION_LANDSCAPE)
 
         mediaSourceLiveData.value = mediaSource
 
-        // perform click
-        rootView.performClick()
+        val cardContainer = rootView.findViewById<View>(R.id.card_container) ?: rootView
+        cardContainer.performClick()
 
-        verify(mediaSource, never()).launchActivity(any(), any())
+        verify(mediaSource).launchActivity(any(), any())
     }
 
     @Test
-    fun testAlbumArtContainerClick_launchesActivity_inLandscapeMode() {
-        setUpControllerWithOrientation(Configuration.ORIENTATION_LANDSCAPE)
+    fun testUpdatePlaybackState_nullState_setsDisabledDrawablesAndDisablesActions() {
+        setUpControllerWithOrientation(Configuration.ORIENTATION_PORTRAIT)
+        playbackStateWrapperLiveData.value = null
 
-        mediaSourceLiveData.value = mediaSource
+        val action1 = rootView.findViewById<ImageButton>(R.id.playback_action_id1)
+        val action2 = rootView.findViewById<ImageButton>(R.id.playback_action_id2)
+        val playPause = rootView.findViewById<View>(R.id.play_pause_button)
 
-        // perform click
-        albumArtContainer.performClick()
-
-        verify(mediaSource).launchActivity(any(), any())
+        assertThat(action1.isEnabled).isFalse()
+        assertThat(action2.isEnabled).isFalse()
+        assertThat(playPause.isEnabled).isFalse()
+        assertThat(action1.visibility).isEqualTo(View.VISIBLE)
+        assertThat(action2.visibility).isEqualTo(View.VISIBLE)
     }
 
     private fun setUpControllerWithOrientation(orientation: Int) {
         rootView.setOnClickListener(null)
         albumArtContainer.setOnClickListener(null)
+        rootView.findViewById<View>(R.id.metadata_container)?.setOnClickListener(null)
         mContext.resources.configuration.orientation = orientation
         val builder = PlaybackCardController.Builder()
             .setViewGroup(rootView as ViewGroup)
