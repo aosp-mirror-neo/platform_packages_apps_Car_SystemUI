@@ -109,18 +109,6 @@
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
 
-        <!-- Grip bar tap: App, Grid -->
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-
-
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/media_opened" toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
