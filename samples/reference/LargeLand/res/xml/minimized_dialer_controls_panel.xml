@@ -106,5 +106,9 @@
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=land_widget_picker_panel_grip" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
 
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
     </Transitions>
 </DecorPanel>
