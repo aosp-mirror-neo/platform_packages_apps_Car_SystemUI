@@ -16,6 +16,5 @@
 <Controller id="app_styled_view_background_controller">
     <ControllerName>com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayController</ControllerName>
     <View>com.android.systemui.car.wm.scalableui.view.overlay.DefaultPanelOverlay</View>
-    <!-- TODO(b/452968167): supports non number string -->
-    <BackgroundColor>?attr/oemColorSurface</BackgroundColor>
+    <BackgroundColor>?attr/oemColorSurfaceContainer</BackgroundColor>
 </Controller>

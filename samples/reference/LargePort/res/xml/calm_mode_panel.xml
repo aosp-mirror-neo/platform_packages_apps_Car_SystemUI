@@ -18,11 +18,15 @@
         <Layer layer="@integer/calm_mode_panel_layer"/>
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" top="0" width="100%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height" />
+        <Bounds left="0" top="0" width="100%" bottom="100%">
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" width="100%" height="100%" topOffset="@dimen/bottom_system_bar_height"/>
+        <Bounds left="0" top="100%" width="100%" height="100%">
+            <Offset top="@dimen/bottom_system_bar_height" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/suw" parent="@id/closed" />
 

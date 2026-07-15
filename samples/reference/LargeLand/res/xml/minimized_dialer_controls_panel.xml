@@ -23,24 +23,26 @@
         <Layer layer="@integer/minimized_controls_layer"/>
     </Variant>
 
-    <Variant id="@id/open" parent="@id/base">
+    <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
         <Bounds
             left="73%"
-            leftOffset="@dimen/minimized_controls_left_offset"
             width="@dimen/minimized_controls_width"
             bottom="100%"
-            height="@dimen/bottom_system_bar_height"/>
+            height="@dimen/bottom_system_bar_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+        </Bounds>
     </Variant>
 
     <Variant id="@id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
         <Bounds
             left="73%"
-            leftOffset="@dimen/minimized_controls_left_offset"
             top="100%"
             width="@dimen/minimized_controls_width"
-            height="@dimen/bottom_system_bar_height"/>
+            height="@dimen/bottom_system_bar_height">
+            <Offset left="@dimen/minimized_controls_left_offset" />
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/widget_open_no_call" parent="@id/closed"/>
@@ -49,36 +51,36 @@
     <Variant id="@+id/closed_call_active" parent="@id/closed"/>
 
     <Transitions>
-        <Transition onEvent="_Same_Dialer_Source" fromVariant="@id/open" toVariant="@id/closed_call_active"/>
-        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/closed_call_active" toVariant="@id/open"/>
-        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/widget_open_call_active" toVariant="@id/open"/>
+        <Transition onEvent="_Same_Dialer_Source" fromVariant="@id/opened" toVariant="@id/closed_call_active"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/closed_call_active" toVariant="@id/opened"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
 
-        <Transition onEvent="_System_Call_Connected" fromVariant="@id/closed_no_call" toVariant="@id/open"/>
+        <Transition onEvent="_System_Call_Connected" fromVariant="@id/closed_no_call" toVariant="@id/opened"/>
         <Transition onEvent="_System_Call_Connected" fromVariant="@id/widget_open_no_call" toVariant="@id/widget_open_call_active"/>
 
-        <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/open" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/opened" toVariant="@id/closed_no_call"/>
         <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/widget_open_call_active" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_Call_Disconnected" fromVariant="@id/closed_call_active" toVariant="@id/closed_no_call"/>
 
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/open" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/open"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/open"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
 
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/open" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
 
         <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/widget_open_call_active" toVariant="@id/open"/>
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
 
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/open" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
 
     </Transitions>
 </DecorPanel>

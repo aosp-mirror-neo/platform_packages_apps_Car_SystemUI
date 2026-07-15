@@ -24,7 +24,7 @@
             bottom="100%"
             right="100%"/>
         <Insets
-            left="@dimen/widget_panel_width"
+            left="25%"
             top="@dimen/top_system_bar_height"
             right="0"
             bottom="@dimen/bottom_system_bar_height" />

@@ -18,17 +18,11 @@
         <Focus onTransition="false" />
         <Layer layer="@integer/app_grid_panel_layer" />
     </Variant>
-    <Variant
-        id="@+id/open"
-        parent="@id/base">
-        <Alpha alpha="1.0" />
-        <Bounds
-            bottom="100%"
-            bottomOffset="@*android:dimen/navigation_bar_height"
-            left="0"
-            top="0"
-            topOffset="@*android:dimen/status_bar_height"
-            width="100%" />
+    <Variant id="@+id/open" parent="@id/base">
+        <Bounds left="0" top="0" right="100%" bottom="100%">
+            <Offset top="@dimen/top_system_bar_height" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/closed" parent="@id/open">
         <Visibility isVisible="false"/>

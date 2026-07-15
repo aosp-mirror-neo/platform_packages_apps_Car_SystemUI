@@ -20,16 +20,19 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" top="@dimen/toolbar_height" topOffset="@dimen/top_system_bar_height" right="100%" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height" />
+        <Bounds left="0" top="@dimen/toolbar_height" right="100%" bottom="100%">
+            <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
+        </Bounds>
     </Variant>
 
-    <Variant id="@+id/closed" parent="@id/base">
+    <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
-        <Bounds left="-100%" top="0" topOffset="@dimen/top_system_bar_height" right="0" bottom="100%" bottomOffset="@dimen/bottom_system_bar_height"/>
     </Variant>
 
     <Variant id="@+id/immersive" parent="@id/base">
-        <Bounds left="0"  top="0" topOffset="@dimen/toolbar_height" right="100%"  bottom="100%" />
+        <Bounds left="0"  top="0" right="100%"  bottom="100%">
+            <Offset top="@dimen/toolbar_height" />
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/opened_hidden" parent="@id/opened">

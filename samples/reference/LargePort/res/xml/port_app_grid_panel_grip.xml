@@ -21,18 +21,26 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_grid_grip_height" topOffset="@dimen/grip_bar_top_offset">
-            <Offset right="@dimen/app_panel_padding"/>
+        <Bounds left="0" top="40%" bottom="100%" right="100%">
+            <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
+            <Offset left="@dimen/panel_border_offset" top="@dimen/panel_border_offset" right="@dimen/panel_border_offset" bottom="@dimen/panel_border_offset" />
             <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
             <Offset bottom="@dimen/minimized_control_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_grid_grip_height" topOffset="@dimen/grip_bar_top_offset"/>
+        <Bounds left="0" top="100%" bottom="160%" right="100%">
+            <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
+            <Offset left="@dimen/panel_border_offset" top="@dimen/panel_border_offset" right="@dimen/panel_border_offset" bottom="@dimen/panel_border_offset" />
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/panel_margin"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/panel_margin"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/suw" parent="@id/closed" />

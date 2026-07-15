@@ -17,6 +17,15 @@
 <resources>
     <dimen name="car_system_bar_clock_elevation">5dp</dimen>
     <dimen name="car_top_right_system_bar_horizontal_padding">8dp</dimen>
-    <!-- System Bar Panel Offsets -->
-    <dimen name="split_system_bar_padding">24dp</dimen>
+    <dimen name="car_system_bar_user_icon_padding">8dp</dimen>
+
+    <!-- Top System Bar Panel Offsets -->
+    <dimen name="split_top_system_bar_top_margin">24dp</dimen>
+    <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
+    <dimen name="split_top_system_bar_horizontal_padding">4dp</dimen>
+
+    <!-- Bottom System Bar Panel Offsets -->
+    <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
+    <dimen name="split_bottom_system_bar_bottom_margin">24dp</dimen>
+    <dimen name="split_bottom_system_bar_horizontal_padding">24dp</dimen>
 </resources>

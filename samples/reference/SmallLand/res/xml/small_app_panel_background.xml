@@ -20,9 +20,9 @@
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" top="0" right="100%" bottom="100%" />
     </Variant>
-    <Variant id="@+id/closed" parent="@id/base">
+    <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
-        <Bounds left="-100%" top="0" right="0" bottom="100%"/>
+        <Alpha alpha="0.0" />
     </Variant>
 
     <Variant id="@+id/suw" parent="@id/closed"/>

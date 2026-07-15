@@ -19,9 +19,9 @@
         <Bounds left="200dp" top="100dp" width="750dp" height="1096dp">
             <Offset top="@dimen/app_safe_top_offset"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
             <Offset bottom="@dimen/contextual_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">

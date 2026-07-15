@@ -16,7 +16,7 @@
 <SystemBar id="top_left_system_bar_panel" defaultVariant="@id/open" barZOrder="5" type="status">
     <Variant id="@+id/base">
         <Bounds
-            left="0"
+            left="@dimen/screen_margin"
             top="0"
             width="@dimen/top_left_system_bar_width"
             height="@dimen/top_system_bar_height"/>

@@ -17,18 +17,29 @@
 <TaskPanel id="panel_app_grid" defaultVariant="@id/closed" controller="@xml/app_grid_panel_controller" displayId="0">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grid_panel_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
+        <Corner bottomRightRadius="@dimen/app_panel_corners" bottomLeftRadius="@dimen/app_panel_corners" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Visibility isVisible="true"/>
-        <Bounds left="26%" bottom="100%" width="48%" height="54%" bottomOffset="@dimen/bottom_system_bar_height_plus_padding"/>
+        <Bounds left="20%" bottom="100%" width="60%" top="30%">
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="26%" top="100%" width="48%" height="54%"/>
+        <Bounds left="20%" bottom="170%" top="100%" width="60%">
+            <Offset top="@dimen/grip_bar_height" />
+            <Offset bottom="@dimen/bottom_system_bar_height" />
+            <Offset bottom="@dimen/panel_margin" />
+        </Bounds>
     </Variant>
+
+    <KeyFrameVariant id="@+id/drag" parent="@id/base">
+        <KeyFrame frame="0" variant="@id/opened" />
+        <KeyFrame frame="100" variant="@id/closed" />
+    </KeyFrameVariant>
 
     <Transitions>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed" toVariant="@id/opened"/>
@@ -44,5 +55,17 @@
         <Transition onEvent="_System_ExitSuwEvent" toVariant="@id/closed"/>
 
         <Transition onEvent="close_app_grid" toVariant="@id/closed"/>
+
+        <!-- Drag -->
+
+        <Transition toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="land_app_grid_panel_grip" />
+        </Transition>
+        <Transition toVariant="@id/closed">
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+        </Transition>
+        <Transition toVariant="@id/opened">
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+        </Transition>
     </Transitions>
 </TaskPanel>

@@ -20,6 +20,7 @@
         <item>@xml/land_app_panel_grip</item>
         <item>@xml/land_app_panel_overlay</item>
         <item>@xml/land_app_grid_panel</item>
+        <item>@xml/land_app_grid_panel_grip</item>
         <item>@xml/land_map_panel</item>
         <item>@xml/land_widget_panel</item>
         <item>@xml/assistant_panel</item>
