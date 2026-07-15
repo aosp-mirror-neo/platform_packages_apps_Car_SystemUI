@@ -25,24 +25,20 @@
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
         <Bounds left="0" top="0" width="100%" bottom="100%" />
-        <Insets left="0" top="@dimen/top_system_bar_height" right="0" bottom="0" >
+        <Insets left="@dimen/screen_margin" top="@dimen/top_system_bar_height" right="@dimen/screen_margin" bottom="0" >
             <!-- Bottom offset of the bottom bar + contextual bar + padding between 3 panels -->
             <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
             <Offset bottom="@dimen/contextual_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
         </Insets>
     </Variant>
 
     <Variant id="@+id/opened_overlap_app_grid" parent="@id/base">
         <Visibility isVisible="true"/>
         <Bounds left="0" top="0" width="100%" bottom="100%" />
-        <Insets left="0" top="@dimen/top_system_bar_height" right="0" bottom="0">
-            <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
-            <Offset bottom="@dimen/app_panel_grip_height"/>
+        <Insets left="@dimen/screen_margin" top="@dimen/top_system_bar_height" right="@dimen/screen_margin" bottom="0">
+            <Offset bottom="60%"/>
         </Insets>
     </Variant>
 

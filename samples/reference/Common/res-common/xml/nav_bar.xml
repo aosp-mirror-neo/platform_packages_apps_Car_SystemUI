@@ -15,7 +15,7 @@
   -->
 <SystemBar id="nav" defaultVariant="@id/open" barZOrder="10" type="navigation" hideForKeyboard="true" dragCloseNotification="true">
     <Variant id="@+id/base">
-        <Bounds width="100%" height="@*android:dimen/navigation_bar_height" bottom="100%" left="0"/>
+        <Bounds width="100%" height="@dimen/bottom_system_bar_height" bottom="100%" left="0"/>
     </Variant>
     <Variant id="@+id/open" parent="@id/base">
         <Visibility isVisible="true"/>

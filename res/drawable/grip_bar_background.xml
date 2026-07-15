@@ -19,9 +19,8 @@
     <item>
         <shape>
             <solid android:color="?oemColorSurface"/>
-            <corners android:topLeftRadius="?appPanelBackgroundRadius"
-                android:topRightRadius="?appPanelBackgroundRadius"
-                android:bottomLeftRadius="0dp" android:bottomRightRadius="0dp"/>
+            <stroke android:width="@dimen/panel_grip_bar_decor_border_width" android:color="?oemColorOutlineVariant" />
+            <corners android:radius="?appPanelBackgroundRadius" />
         </shape>
     </item>
 

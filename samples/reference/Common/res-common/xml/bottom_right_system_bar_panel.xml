@@ -20,7 +20,9 @@
             right="100%"
             bottom="100%"
             width="@dimen/bottom_right_system_bar_width"
-            height="@dimen/bottom_system_bar_height"/>
+            height="@dimen/bottom_system_bar_height">
+            <Offset right="@dimen/screen_margin" />
+        </Bounds>
     </Variant>
     <Variant id="@+id/open" parent="@id/base">
         <Visibility isVisible="true"/>

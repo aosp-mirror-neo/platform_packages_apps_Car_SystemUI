@@ -16,22 +16,33 @@
 <DecorPanel id="app_panel_overlay" defaultVariant="@id/closed" controller="@xml/app_panel_overlay_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_panel_overlay_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
+        <!-- TODO(b/366278671): enable rounded corners -->
+        <!-- <Corner radius="@dimen/app_panel_corners" /> -->
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="@dimen/app_panel_padding" bottom="100%" right="100%" height="@dimen/app_height_safe">
-            <Offset right="@dimen/app_panel_padding"/>
+        <Bounds left="0" top="40%" bottom="100%" right="100%">
+            <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
+            <Offset top="@dimen/grip_bar_height"/>
+            <Offset top="@dimen/app_safe_top_offset"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
             <Offset bottom="@dimen/minimized_control_bar_height"/>
-            <Offset bottom="@dimen/app_panel_padding"/>
+            <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="@dimen/app_panel_padding" top="100%" right="100%" rightOffset="@dimen/app_panel_padding" height="@dimen/app_height_safe" topOffset="@dimen/app_safe_top_offset"/>
+        <Bounds left="0" top="100%" bottom="160%" right="100%">
+            <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
+            <Offset top="@dimen/grip_bar_height"/>
+            <Offset top="@dimen/app_safe_top_offset"/>
+            <Offset bottom="@dimen/bottom_system_bar_height"/>
+            <Offset bottom="@dimen/panel_margin"/>
+            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/panel_margin"/>
+        </Bounds>
     </Variant>
 
     <Variant id="@+id/immersive" parent="@id/base">
@@ -65,7 +76,6 @@
         <Transition toVariant="@id/immersive_hidden"
             onEvent="_System_OnAnimationEndEvent"
             onEventTokens="panelId=app_panel_overlay;panelToVariantId=immersive" duration="1" />
-
 
         <!-- Immersive -->
 

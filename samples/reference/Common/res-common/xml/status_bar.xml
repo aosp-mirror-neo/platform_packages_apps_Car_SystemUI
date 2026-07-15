@@ -15,7 +15,7 @@
   -->
 <SystemBar id="status" defaultVariant="@id/open" barZOrder="1" type="status" hideForKeyboard="false" dragOpenNotification="true">
     <Variant id="@+id/base">
-        <Bounds width="100%" height="@*android:dimen/status_bar_height"  top="0" left="0"/>
+        <Bounds width="100%" height="@dimen/top_system_bar_height"  top="0" left="0"/>
     </Variant>
     <Variant id="@+id/open" parent="@id/base">
         <Visibility isVisible="true"/>
