@@ -26,7 +26,9 @@ import static android.car.VehiclePropertyIds.HVAC_TEMPERATURE_SET;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.anyInt;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
@@ -59,6 +61,12 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
 @TestableLooper.RunWithLooper
@@ -90,13 +98,30 @@ public class HvacControllerTest extends CarSysuiTestCase {
 
     private HvacController mHvacController;
     private FakeExecutor mExecutor;
+    private final Map<Integer, CarPropertyConfig> mConfigMap = new HashMap<>();
 
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
+        mConfigMap.clear();
         when(mCar.getCarManager(Car.PROPERTY_SERVICE)).thenReturn(mCarPropertyManager);
-        when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenReturn(mCarPropertyConfig);
-        when(mCarPropertyConfig.getAreaIds()).thenReturn(new int[] {AREA_1, AREA_4, AREA_16});
+        when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenAnswer(invocation -> {
+            int propId = invocation.getArgument(0);
+            return getConfigForProperty(propId);
+        });
+        when(mCarPropertyManager.getPropertyList(any())).thenAnswer(invocation -> {
+            Set<Integer> propertyIds = invocation.getArgument(0);
+            List<CarPropertyConfig> list = new ArrayList<>();
+            if (propertyIds != null) {
+                for (int propId : propertyIds) {
+                    CarPropertyConfig config = getConfigForProperty(propId);
+                    if (config != null) {
+                        list.add(config);
+                    }
+                }
+            }
+            return list;
+        });
 
         mExecutor = new FakeExecutor(new FakeSystemClock());
         mHvacController = new HvacController(mCarServiceProvider, mExecutor,
@@ -105,6 +130,15 @@ public class HvacControllerTest extends CarSysuiTestCase {
         mHvacController.mCarServiceLifecycleListener.onConnected(mCar);
         mExecutor.advanceClockToLast();
         mExecutor.runAllReady();
+    }
+
+    private CarPropertyConfig getConfigForProperty(int propId) {
+        return mConfigMap.computeIfAbsent(propId, id -> {
+            CarPropertyConfig config = mock(CarPropertyConfig.class);
+            when(config.getPropertyId()).thenReturn(id);
+            when(config.getAreaIds()).thenReturn(new int[] {AREA_1, AREA_4, AREA_16});
+            return config;
+        });
     }
 
     @After
@@ -156,10 +190,15 @@ public class HvacControllerTest extends CarSysuiTestCase {
     public void registerHvacView_retrieveHvacPropertiesToGetOnInit() {
         when(mTestHvacView1.getAreaId()).thenReturn(AREA_1);
         when(mTestHvacView1.getHvacPropertyToView()).thenReturn(HVAC_TEMPERATURE_SET);
-        when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenReturn(mCarPropertyConfig);
-        when(mCarPropertyConfig.getAreaType()).thenReturn(VEHICLE_AREA_TYPE_SEAT);
+        CarPropertyConfig config = mock(CarPropertyConfig.class);
+        when(config.getPropertyId()).thenReturn(HVAC_TEMPERATURE_SET);
+        when(config.getAreaType()).thenReturn(VEHICLE_AREA_TYPE_SEAT);
+        when(config.getAreaIds()).thenReturn(new int[] {AREA_1});
+        mConfigMap.put(HVAC_TEMPERATURE_SET, config);
+        mHvacController.mCarServiceLifecycleListener.onConnected(mCar);
+        mExecutor.advanceClockToLast();
+        mExecutor.runAllReady();
 
-        when(mCarPropertyConfig.getAreaIds()).thenReturn(new int[] {AREA_1});
         when(mCarPropertyManager.getProperty(HVAC_TEMPERATURE_SET, AREA_1))
                 .thenReturn(mCarPropertyValue);
         when(mCarPropertyManager.getProperty(HVAC_AUTO_ON, AREA_1))
@@ -183,7 +222,10 @@ public class HvacControllerTest extends CarSysuiTestCase {
     public void registerHvacView_propertyNotImplemented() {
         when(mTestHvacView1.getAreaId()).thenReturn(AREA_1);
         when(mTestHvacView1.getHvacPropertyToView()).thenReturn(HVAC_TEMPERATURE_SET);
-        when(mCarPropertyManager.getCarPropertyConfig(anyInt())).thenReturn(null);
+        when(mCarPropertyManager.getPropertyList(any())).thenReturn(new ArrayList<>());
+        mHvacController.mCarServiceLifecycleListener.onConnected(mCar);
+        mExecutor.advanceClockToLast();
+        mExecutor.runAllReady();
 
         mHvacController.registerHvacViews(mTestHvacView1);
         mExecutor.advanceClockToLast();
@@ -280,6 +322,20 @@ public class HvacControllerTest extends CarSysuiTestCase {
         verify(mTestHvacView1).onHvacTemperatureUnitChanged(/* usesFahrenheit= */ false);
         verify(mTestHvacView2).onHvacTemperatureUnitChanged(/* usesFahrenheit= */ false);
         verify(mTestHvacView3).onHvacTemperatureUnitChanged(/* usesFahrenheit= */ false);
+    }
+
+    @Test
+    public void handleHvacPropertyChange_nullCarPropertyConfig_doesNotCrash() {
+        when(mCarPropertyManager.getPropertyList(any())).thenReturn(new ArrayList<>());
+        mHvacController.mCarServiceLifecycleListener.onConnected(mCar);
+        mExecutor.advanceClockToLast();
+        mExecutor.runAllReady();
+
+        when(mCarPropertyValue.getPropertyId()).thenReturn(HVAC_TEMPERATURE_SET);
+        when(mCarPropertyValue.getAreaId()).thenReturn(AREA_1);
+
+        // Verify it handles null gracefully without throwing NullPointerException
+        mHvacController.handleHvacPropertyChange(HVAC_TEMPERATURE_SET, mCarPropertyValue);
     }
 
     private void registerAllTestHvacViews() {
