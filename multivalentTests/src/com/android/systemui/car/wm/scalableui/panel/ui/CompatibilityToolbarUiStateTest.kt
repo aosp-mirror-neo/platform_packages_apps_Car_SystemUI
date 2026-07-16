@@ -15,9 +15,10 @@
  */
 package com.android.systemui.car.wm.scalableui.panel.ui
 
-import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import com.android.car.scalableui.model.PanelState
+import com.android.car.scalableui.model.Variant
 import com.android.systemui.CarSysuiTestCase
 import com.android.systemui.car.CarSystemUiTest
 import com.google.common.truth.Truth.assertThat
@@ -38,62 +39,55 @@ class CompatibilityToolbarUiStateTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateToolbarState_boundsEmpty_returnsClosed() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect() // Empty
+    fun updateToolbarState_currentVariantNull_returnsNonImmersive() {
+        uiState.updateToolbarState(
+            currentVariant = null,
+            immersiveTargetVariant = createVariant("immersive_id", "immersive"),
+            panelIsVisible = true
+        )
 
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Closed)
+        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.NonImmersive)
     }
 
     @Test
-    fun updateToolbarState_boundsOutsideDisplay_returnsClosed() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(1001, 0, 2000, 1000) // Outside
-
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Closed)
-    }
-
-    @Test
-    fun updateToolbarState_boundsMatchDisplayBoundsAndLeftTopZero_returnsImmersive() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(0, 0, 1000, 1000)
-
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
+    fun updateToolbarState_currentVariantMatchesImmersiveTarget_returnsImmersive() {
+        val immersiveVariant = createVariant("immersive_id", "immersive")
+        uiState.updateToolbarState(
+            currentVariant = immersiveVariant,
+            immersiveTargetVariant = immersiveVariant,
+            panelIsVisible = true
+        )
 
         assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Immersive)
     }
 
     @Test
-    fun updateToolbarState_boundsMatchDisplayBoundsButLeftTopNotZero_returnsOpen() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(10, 10, 1010, 1010)
+    fun updateToolbarState_currentVariantDoesNotMatchImmersiveTarget_returnsNonImmersive() {
+        val openVariant = createVariant("open_id", "opened")
+        val immersiveVariant = createVariant("immersive_id", "immersive")
+        uiState.updateToolbarState(
+            currentVariant = openVariant,
+            immersiveTargetVariant = immersiveVariant,
+            panelIsVisible = true
+        )
 
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Open)
+        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.NonImmersive)
     }
 
     @Test
-    fun updateToolbarState_boundsDoNotMatchDisplayBoundsButLeftTopZero_returnsOpen() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(0, 0, 900, 1000)
+    fun updateToolbarState_panelNotVisible_returnsNonImmersive() {
+        val immersiveVariant = createVariant("immersive_id", "immersive")
+        uiState.updateToolbarState(
+            currentVariant = immersiveVariant,
+            immersiveTargetVariant = immersiveVariant,
+            panelIsVisible = false
+        )
 
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = true)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Open)
+        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.NonImmersive)
     }
 
-    @Test
-    fun updateToolbarState_panelNotVisible_returnsClosed() {
-        val displayBounds = Rect(0, 0, 1000, 1000)
-        val panelBounds = Rect(0, 0, 1000, 1000) // Normally Immersive
-
-        uiState.updateToolbarState(panelBounds, displayBounds, panelIsVisible = false)
-
-        assertThat(uiState.uiState.value).isEqualTo(CompatibilityToolbarState.Closed)
+    private fun createVariant(id: String, idName: String): Variant {
+        val panelState = PanelState("panel_id", 0)
+        return requireNotNull(Variant.Builder(id, idName).build(panelState))
     }
 }
