@@ -70,10 +70,10 @@
 
         <!-- Immersive -->
 
-        <Transition fromVariant="@id/opened_hidden" toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+        <Transition fromVariant="@id/opened_hidden" toVariant="@id/immersive">
             <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
         </Transition>
-        <Transition fromVariant="@id/immersive_hidden" toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+        <Transition fromVariant="@id/immersive_hidden" toVariant="@id/opened">
             <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
         </Transition>
     </Transitions>

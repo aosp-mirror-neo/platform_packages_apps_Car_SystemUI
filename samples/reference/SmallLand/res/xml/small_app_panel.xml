@@ -58,7 +58,7 @@
         <TaskToolbarBounds left="0"  top="0"  right="100%" height="@dimen/toolbar_height" />
     </Variant>
 
-    <Transitions defaultInterpolator="@android:anim/decelerate_interpolator">
+    <Transitions defaultDuration="@integer/config_panelTransitionDuration" defaultInterpolator="@anim/spring">
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw_close"/>
         <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/suw_open" toVariant="@id/closed"/>
         <Transition onEvent="_System_ExitSuwEvent" fromVariant="@id/suw_close" toVariant="@id/closed"/>
@@ -75,8 +75,8 @@
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/closed"/>
 
         <!-- Immersive -->
-        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
-        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>

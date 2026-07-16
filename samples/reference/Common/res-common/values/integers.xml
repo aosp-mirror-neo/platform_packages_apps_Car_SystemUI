@@ -35,5 +35,5 @@
     <integer name="app_styled_view_panel_layer">253</integer>
     <integer name="app_panel_suw_layer">255</integer>
     <integer name="camera_panel_layer">260</integer>
-    <integer name="config_immersiveTransitionDuration">800</integer>
+    <integer name="config_panelTransitionDuration">800</integer>
 </resources>
