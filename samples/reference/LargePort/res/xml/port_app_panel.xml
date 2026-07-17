@@ -124,7 +124,7 @@
         <KeyFrame frame="100" variant="@id/closed" />
     </KeyFrameVariant>
 
-    <Transitions>
+    <Transitions defaultDuration="@integer/config_panelTransitionDuration" defaultInterpolator="@anim/spring">
         <Transition fromVariant="@id/opened" toVariant="@id/closed">
             <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
             <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
@@ -143,6 +143,8 @@
 
         <Transition onEvent="_Same_Media_Source" fromVariant="@id/opened" toVariant="@id/opened_no_minimized"/>
         <Transition onEvent="_Not_Same_Media_Source" fromVariant="@id/opened_no_minimized" toVariant="@id/opened"/>
+        <Transition onEvent="_Same_Dialer_Source" fromVariant="@id/opened" toVariant="@id/opened_no_minimized"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/opened_no_minimized" toVariant="@id/opened"/>
 
         <Transition toVariant="@id/closed">
             <Event id="_System_TaskOpenEvent" panel="suw_panel"/>
@@ -181,11 +183,11 @@
 
         <!-- Immersive -->
 
-        <Transition toVariant="@id/opened" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+        <Transition toVariant="@id/opened">
             <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
         </Transition>
 
-        <Transition toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring">
+        <Transition toVariant="@id/immersive">
             <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
         </Transition>
 

@@ -32,12 +32,12 @@
     </Variant>
     <Variant id="@+id/immersive" parent="@id/closed" />
 
-    <Transitions>
+    <Transitions defaultDuration="@integer/config_panelTransitionDuration" defaultInterpolator="@anim/spring">
         <Transition onEvent="_System_Show_Panel" onEventTokens="panelId=bottom_center_system_bar_panel" fromVariant="@id/closed" toVariant="@id/open"/>
         <Transition onEvent="_System_Hide_Panel" onEventTokens="panelId=bottom_center_system_bar_panel" fromVariant="@id/open" toVariant="@id/closed"/>
 
-        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/open" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
-        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/open" toVariant="@id/immersive" duration="@integer/config_immersiveTransitionDuration" interpolator="@anim/immersive_spring"/>
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/open"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/open" toVariant="@id/immersive"/>
 
         <Transition onEvent="_System_OnHomeEvent" toVariant="@id/open"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/open"/>

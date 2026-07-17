@@ -22,7 +22,7 @@
 
     <Variant id="@id/opened" parent="@id/base">
         <Bounds
-            left="73%"
+            left="75.3%"
             width="@dimen/minimized_controls_width"
             bottom="100%"
             height="@dimen/bottom_system_bar_height">
@@ -33,7 +33,7 @@
     <Variant id="@id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
         <Bounds
-            left="73%"
+            left="75.3%"
             top="100%"
             width="@dimen/minimized_controls_width"
             height="@dimen/bottom_system_bar_height">
