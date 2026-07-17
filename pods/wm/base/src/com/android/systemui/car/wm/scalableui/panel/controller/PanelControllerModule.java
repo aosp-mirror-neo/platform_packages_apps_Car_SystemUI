@@ -21,6 +21,7 @@ import android.view.View;
 
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.TaskPanelController;
+import com.android.systemui.car.wm.scalableui.view.AppGridGripBar;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewController;
 import com.android.systemui.car.wm.scalableui.view.AppStyledViewScrim;
 import com.android.systemui.car.wm.scalableui.view.GripBarViewController;
@@ -87,6 +88,15 @@ public abstract class PanelControllerModule {
     @DecorPanelViewMap
     static View bindReferenceGripBarView(Context context) {
         return new ReferenceGripBar(context);
+    }
+
+    /** Binds {@link AppGridGripBar} as a decor panel view. */
+    @Provides
+    @IntoMap
+    @ClassKey(AppGridGripBar.class)
+    @DecorPanelViewMap
+    static View bindAppGridGripBarView(Context context) {
+        return new AppGridGripBar(context);
     }
 
     /** Binds {@link AppStyledViewScrim} as a decor panel view. */
