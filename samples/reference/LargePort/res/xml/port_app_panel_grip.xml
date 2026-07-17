@@ -81,6 +81,8 @@
 
         <Transition onEvent="_Same_Media_Source" fromVariant="@id/opened" toVariant="@id/opened_no_minimized"/>
         <Transition onEvent="_Not_Same_Media_Source" fromVariant="@id/opened_no_minimized" toVariant="@id/opened"/>
+        <Transition onEvent="_Same_Dialer_Source" fromVariant="@id/opened" toVariant="@id/opened_no_minimized"/>
+        <Transition onEvent="_Not_Same_Dialer_Source" fromVariant="@id/opened_no_minimized" toVariant="@id/opened"/>
 
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent"  fromVariant="@id/suw" toVariant="@id/closed"/>
