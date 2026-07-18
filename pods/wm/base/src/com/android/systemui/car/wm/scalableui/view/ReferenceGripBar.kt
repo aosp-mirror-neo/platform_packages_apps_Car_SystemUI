@@ -29,7 +29,7 @@ import com.android.systemui.car.shared.R
  * To use this class, the grip_bar_background drawable MUST be a LayerDrawable with the handle
  * layer identified by R.id.grip_bar_handle.
  */
-class ReferenceGripBar @JvmOverloads constructor(
+open class ReferenceGripBar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
