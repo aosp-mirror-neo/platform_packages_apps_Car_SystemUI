@@ -21,17 +21,22 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="20%" bottom="100%" width="60%" top="30%">
-            <Offset bottom="@dimen/bottom_system_bar_height" />
+        <Bounds left="0%" top="0%" right="100%" bottom="100%">
+            <Offset left="@dimen/app_grid_side_margin" right="@dimen/app_grid_side_margin" />
+            <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
+            <Offset top="@dimen/panel_margin" />
+            <Offset top="@dimen/grip_bar_height" />
             <Offset bottom="@dimen/panel_margin" />
         </Bounds>
     </Variant>
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="20%" bottom="170%" top="100%" width="60%">
+        <Bounds left="0%" top="100%" right="100%" bottom="200%">
+            <Offset left="@dimen/app_grid_side_margin" right="@dimen/app_grid_side_margin" />
+            <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
+            <Offset top="@dimen/panel_margin" />
             <Offset top="@dimen/grip_bar_height" />
-            <Offset bottom="@dimen/bottom_system_bar_height" />
             <Offset bottom="@dimen/panel_margin" />
         </Bounds>
     </Variant>
@@ -45,6 +50,7 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=projected_panel" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/closed"/>
