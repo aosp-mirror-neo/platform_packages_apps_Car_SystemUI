@@ -25,6 +25,12 @@ android_library {
     static_libs: [
         "CarSystemUI-Shared",
         "CarSystemUI-Users",
+        "androidx.compose.runtime_runtime",
+        "androidx.activity_activity-compose",
+        "androidx.compose.ui_ui",
+        "androidx.compose.material3_material3",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.runtime_runtime-livedata",
     ],
     libs: [
         "android.car",
