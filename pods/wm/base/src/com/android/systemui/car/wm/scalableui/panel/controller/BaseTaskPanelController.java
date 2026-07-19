@@ -23,11 +23,15 @@ import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.UPDATABLE_INTENT_FILTER_TAG;
 
 import android.annotation.NonNull;
+import android.annotation.SuppressLint;
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.UserHandle;
 import android.util.Log;
@@ -35,6 +39,7 @@ import android.util.Log;
 import androidx.annotation.CallSuper;
 import androidx.annotation.GuardedBy;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.panel.TaskPanelController;
@@ -49,11 +54,8 @@ import dagger.assisted.AssistedInject;
 
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
@@ -81,7 +83,8 @@ public class BaseTaskPanelController implements TaskPanelController {
     private final String mPanelId;
     @NonNull
     private final PanelControllerMetadata mPanelControllerMetadata;
-
+    @NonNull
+    private final Set<ComponentName> mPersistentActivities;
     @NonNull
     private final PanelUtils mPanelUtils;
     protected final FlagManager mFlagManager;
@@ -96,21 +99,13 @@ public class BaseTaskPanelController implements TaskPanelController {
     @GuardedBy("mLock")
     @Nullable
     private TaskPanelHandler mTaskPanelHandler;
-    @GuardedBy("mLock")
-    @Nullable
-    private BroadcastReceiver mAppsUpdateReceiver;
-    @GuardedBy("mLock")
-    private final Map<UserHandle, Set<ComponentName>> mCachedPersistentActivities = new HashMap<>();
 
     /**
      * Constructs a new {@code BaseTaskPanelController}.
      *
      * @param context                 The application context.
-     * @param panelId                 The unique ID of the panel.
      * @param panelControllerMetadata The metadata associated with this panel controller,
      *                                containing configuration information.
-     * @param panelUtils              Utility class for panel queries.
-     * @param flagManager             Manager for feature flags.
      */
     @AssistedInject
     public BaseTaskPanelController(@NonNull Context context, @Assisted String panelId,
@@ -120,6 +115,7 @@ public class BaseTaskPanelController implements TaskPanelController {
         mContext = context;
         mPanelId = panelId;
         mPanelControllerMetadata = panelControllerMetadata;
+        mPersistentActivities = new HashSet<>();
         mPanelUtils = panelUtils;
         mFlagManager = flagManager;
     }
@@ -142,32 +138,38 @@ public class BaseTaskPanelController implements TaskPanelController {
         }
         mDefaultIntent = parseDefaultIntent(mPanelControllerMetadata);
         mUpdateFilters.addAll(parseUpdateFilters(mPanelControllerMetadata));
-        registerApplicationUpdateReceiver();
+        if (!mUpdateFilters.isEmpty()) {
+            registerApplicationInstallUninstallReceiver();
+        }
+        updatePersistentActivities();
         logIfDebuggable(() -> "Panel Controller init: " + this);
     }
 
     @Override
     public void destroy() {
-        synchronized (mLock) {
-            if (mAppsUpdateReceiver != null) {
-                try {
-                    mContext.unregisterReceiver(mAppsUpdateReceiver);
-                } catch (IllegalArgumentException e) {
-                    Log.w(TAG, "Receiver not registered or already unregistered", e);
-                }
-                mAppsUpdateReceiver = null;
-            }
-            mCachedPersistentActivities.clear();
-        }
         logIfDebuggable(() -> "Panel Controller destroyed");
     }
 
     private List<Intent> parseUpdateFilters(@NonNull PanelControllerMetadata metadata) {
         List<Intent> intents = new ArrayList<>();
-        for (String s : metadata.getListConfiguration(UPDATABLE_INTENT_FILTER_TAG)) {
-            Intent intent = getIntentFromString(s);
-            if (intent != null) {
-                intents.add(intent);
+        if (!metadata.hasConfiguration(UPDATABLE_INTENT_FILTER_TAG)) {
+            return intents;
+        }
+        List<String> intentStrings = metadata.getListConfiguration(UPDATABLE_INTENT_FILTER_TAG);
+        if (intentStrings == null) {
+            String value = metadata.getStringConfiguration(UPDATABLE_INTENT_FILTER_TAG);
+            if (value != null) {
+                Intent intent = getIntentFromString(value);
+                if (intent != null) {
+                    intents.add(intent);
+                }
+            }
+        } else {
+            for (String s : intentStrings) {
+                Intent intent = getIntentFromString(s);
+                if (intent != null) {
+                    intents.add(intent);
+                }
             }
         }
         return intents;
@@ -200,32 +202,56 @@ public class BaseTaskPanelController implements TaskPanelController {
         return getIntentFromString(intentString);
     }
 
-    private void registerApplicationUpdateReceiver() {
+    private void registerApplicationInstallUninstallReceiver() {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_PACKAGE_ADDED);
         filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
         filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
         filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
         filter.addDataScheme(PACKAGE_DATA_SCHEME);
-        synchronized (mLock) {
-            mAppsUpdateReceiver = new BroadcastReceiver() {
-                @Override
-                public void onReceive(Context context, Intent intent) {
-                    synchronized (mLock) {
-                        mCachedPersistentActivities.clear();
-                        if (mTaskPanelHandler != null) {
-                            mTaskPanelHandler.onApplicationChanged();
-                        }
-                    }
+        BroadcastReceiver mAppsUpdateReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                updatePersistentActivities();
+            }
+        };
+        mContext.registerReceiverAsUser(
+                mAppsUpdateReceiver,
+                UserHandle.ALL, // Necessary because CarSystemUi lives in User 0
+                filter,
+                /* broadcastPermission= */ null,
+                /* scheduler= */ null,
+                Context.RECEIVER_EXPORTED);
+    }
+
+    @SuppressLint("MissingPermission")
+    @VisibleForTesting
+    void updatePersistentActivities() {
+        mPersistentActivities.clear();
+        for (Intent filter : mUpdateFilters) {
+            List<ResolveInfo> result = mContext.getPackageManager().queryIntentActivitiesAsUser(
+                    filter, PackageManager.MATCH_ALL,
+                    ActivityManager.getCurrentUser());
+            for (ResolveInfo info : result) {
+                if (info == null || info.activityInfo == null
+                        || info.activityInfo.getComponentName() == null) {
+                    continue;
                 }
-            };
-            mContext.registerReceiverAsUser(
-                    mAppsUpdateReceiver,
-                    UserHandle.ALL, // Necessary because CarSystemUi lives in User 0
-                    filter,
-                    /* broadcastPermission= */ null,
-                    /* scheduler= */ null,
-                    Context.RECEIVER_EXPORTED);
+                if (mPersistentActivities.add(info.activityInfo.getComponentName())) {
+                    logIfDebuggable(() -> "adding the following component to show on fullscreen: "
+                            + info.activityInfo.getComponentName());
+                }
+            }
+        }
+        mPersistentActivities.addAll(
+                mPanelUtils.parsePersistentActivitiesFromPackages(mPanelControllerMetadata,
+                        PERSISTENT_PACKAGE_TAG));
+        mPersistentActivities.addAll(parsePersistentActivities(mPanelControllerMetadata,
+                PERSISTENT_ACTIVITY_TAG));
+        synchronized (mLock) {
+            if (mTaskPanelHandler != null) {
+                mTaskPanelHandler.onApplicationChanged();
+            }
         }
     }
 
@@ -256,9 +282,21 @@ public class BaseTaskPanelController implements TaskPanelController {
     private Set<ComponentName> parsePersistentActivities(
             @NonNull PanelControllerMetadata panelControllerMetadata, @NonNull String configName) {
         Set<ComponentName> set = new HashSet<>();
-        for (String item : panelControllerMetadata.getListConfiguration(configName)) {
-            ComponentName componentName = ComponentName.unflattenFromString(item);
-            if (componentName != null) {
+        if (!mPanelControllerMetadata.hasConfiguration(configName)) {
+            return set;
+        }
+        List<String> list = panelControllerMetadata.getListConfiguration(configName);
+        if (list == null) {
+            String value = panelControllerMetadata.getStringConfiguration(configName);
+            if (value != null) {
+                set.add(ComponentName.unflattenFromString(value));
+            }
+        } else {
+            for (String item : list) {
+                ComponentName componentName = ComponentName.unflattenFromString(item);
+                if (componentName == null) {
+                    continue;
+                }
                 set.add(componentName);
             }
         }
@@ -286,38 +324,10 @@ public class BaseTaskPanelController implements TaskPanelController {
         return mDefaultTaskUser;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Queries intent filters, persistent package names, and static persistent activity
-     * configurations for the specified user. Results are cached per-user and invalidated on
-     * application update broadcasts.
-     *
-     * @param user The {@link UserHandle} representing the user, or {@code null} for the
-     *             current user.
-     * @return An unmodifiable {@link Set} of persistent {@link ComponentName}s.
-     */
     @Override
     @NonNull
-    public Set<ComponentName> getPersistentActivities(@Nullable UserHandle user) {
-        UserHandle effectiveUser = user != null ? user : UserHandle.CURRENT;
-        synchronized (mLock) {
-            if (mCachedPersistentActivities.containsKey(effectiveUser)) {
-                return Collections.unmodifiableSet(mCachedPersistentActivities.get(effectiveUser));
-            }
-        }
-        Set<ComponentName> newActivities = new HashSet<>();
-        newActivities.addAll(
-                mPanelUtils.queryIntentActivitiesFromFilters(mUpdateFilters, effectiveUser));
-        newActivities.addAll(
-                mPanelUtils.parsePersistentActivitiesFromPackages(mPanelControllerMetadata,
-                        PERSISTENT_PACKAGE_TAG, effectiveUser));
-        newActivities.addAll(parsePersistentActivities(mPanelControllerMetadata,
-                PERSISTENT_ACTIVITY_TAG));
-        synchronized (mLock) {
-            mCachedPersistentActivities.put(effectiveUser, newActivities);
-            return Collections.unmodifiableSet(newActivities);
-        }
+    public Set<ComponentName> getPersistentActivities() {
+        return mPersistentActivities;
     }
 
     @Override
@@ -328,14 +338,13 @@ public class BaseTaskPanelController implements TaskPanelController {
     }
 
     @Override
-    public boolean handles(ComponentName componentName, @Nullable UserHandle user) {
-        return getPersistentActivities(user).contains(componentName);
+    public boolean handles(ComponentName componentName) {
+        return mPersistentActivities.contains(componentName);
     }
 
     @Override
     public String toString() {
-        String persistentActivities = parsePersistentActivities(mPanelControllerMetadata,
-                PERSISTENT_ACTIVITY_TAG).stream()
+        String persistentActivities = mPersistentActivities.stream()
                 .filter(Objects::nonNull)
                 .map(ComponentName::toString)
                 .collect(Collectors.joining("\n,"));
