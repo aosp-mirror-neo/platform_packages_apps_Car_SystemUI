@@ -42,6 +42,14 @@
         </Insets>
     </Variant>
 
+    <Variant id="@+id/opened_overlap_widget_picker" parent="@id/base">
+        <Visibility isVisible="true"/>
+        <Bounds left="0" top="0" width="100%" bottom="100%" />
+        <Insets left="@dimen/screen_margin" top="@dimen/top_system_bar_height" right="@dimen/screen_margin" bottom="0">
+            <Offset bottom="45%"/>
+        </Insets>
+    </Variant>
+
     <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
     </Variant>
@@ -72,6 +80,12 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/opened_overlap_app_grid"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/opened_overlap_app_grid" toVariant="@id/opened"/>
         <Transition onEvent="close_app_grid" fromVariant="@id/opened_overlap_app_grid" toVariant="@id/opened"/>
+
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/opened_overlap_widget_picker"/>
+        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_widget_picker" fromVariant="@id/opened_overlap_widget_picker" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened_overlap_widget_picker" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened_overlap_widget_picker" toVariant="@id/opened"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened_overlap_widget_picker" toVariant="@id/opened"/>
 
         <!-- Setup Wizard -->
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
