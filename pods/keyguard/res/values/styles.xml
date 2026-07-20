@@ -26,6 +26,7 @@
         <item name="android:background">?android:attr/selectableItemBackground</item>
         <item name="textView">@id/pinEntry</item>
         <item name="android:textColor">?oemColorOnSurface</item>
+        <item name="android:focusable">true</item>
     </style>
 
     <style name="NumPadKeyButton.land">

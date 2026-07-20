@@ -79,6 +79,8 @@
             android:layout_height="@dimen/pin_entry_height"
             android:gravity="center"
             android:focusedByDefault="true"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
             app:scaledTextSize="@integer/password_text_view_scale"
             android:contentDescription="@string/keyguard_accessibility_pin_area" />
 

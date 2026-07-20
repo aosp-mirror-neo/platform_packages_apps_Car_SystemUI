@@ -69,7 +69,7 @@ fun CarBouncerSceneContainer(
             val dataSource = SceneTransitionLayoutDataSource(uiBoundState, coroutineScope)
             dataSourceDelegator.setDelegate(
                 dataSource,
-                supportedScenes = setOf(Scenes.Gone, Scenes.Lockscreen),
+                supportedScenes = setOf(Scenes.Gone, Scenes.Lockscreen, Scenes.Occluded),
                 supportedOverlays = setOf(Overlays.Bouncer),
             )
             viewModel.setTransitionState(uiBoundState.observableTransitionState())
@@ -92,6 +92,7 @@ fun CarBouncerSceneContainer(
     ) {
         scene(key = Scenes.Gone, userActions = emptyMap()) { Box(Modifier.fillMaxSize()) }
         scene(key = Scenes.Lockscreen, userActions = emptyMap()) { Box(Modifier.fillMaxSize()) }
+        scene(key = Scenes.Occluded, userActions = emptyMap()) { Box(Modifier.fillMaxSize()) }
         overlay(key = Overlays.Bouncer, userActions = userActions) {
             with(bouncerOverlay) { this@overlay.Content(Modifier) }
         }
