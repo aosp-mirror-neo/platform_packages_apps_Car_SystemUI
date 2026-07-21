@@ -33,6 +33,8 @@ import android.os.Process;
 import android.util.ArraySet;
 import android.util.Slog;
 import android.view.Display;
+import android.window.DisplayAreaInfo;
+import android.window.WindowContainerTransaction;
 
 import androidx.annotation.NonNull;
 
@@ -42,6 +44,7 @@ import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.scalableui.ScalableUIUtils;
 import com.android.systemui.car.wm.taskview.RemoteCarTaskViewServerImpl;
 import com.android.systemui.dump.DumpManager;
+import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
 import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.common.SyncTransactionQueue;
@@ -69,6 +72,7 @@ public final class CarSystemUIProxyImpl
     private final FlagManager mFlagManager;
     private final SyncTransactionQueue mSyncQueue;
     private final ShellTaskOrganizer mTaskOrganizer;
+    private final RootTaskDisplayAreaOrganizer mRootTaskDisplayAreaOrganizer;
     private final TaskViewTransitions mTaskViewTransitions;
     private final ArraySet<RemoteCarTaskViewServerImpl> mRemoteCarTaskViewServerSet =
             new ArraySet<>();
@@ -78,6 +82,8 @@ public final class CarSystemUIProxyImpl
 
     private boolean mConnected;
     private CarActivityManager mCarActivityManager;
+
+    private static final int MOVE_TASK_TO_DISPLAY_MILLIS = 5000;
 
     /**
      * Returns true if {@link CarSystemUIProxyImpl} should be registered, false
@@ -98,6 +104,7 @@ public final class CarSystemUIProxyImpl
             CarServiceProvider carServiceProvider,
             SyncTransactionQueue syncTransactionQueue,
             ShellTaskOrganizer taskOrganizer,
+            RootTaskDisplayAreaOrganizer rootTaskDisplayAreaOrganizer,
             TaskViewTransitions taskViewTransitions,
             DumpManager dumpManager,
             @ShellMainThread ShellExecutor mainExecutor,
@@ -105,6 +112,7 @@ public final class CarSystemUIProxyImpl
         mContext = context;
         mFlagManager = flagManager;
         mTaskOrganizer = taskOrganizer;
+        mRootTaskDisplayAreaOrganizer = rootTaskDisplayAreaOrganizer;
         mSyncQueue = syncTransactionQueue;
         mTaskViewTransitions = taskViewTransitions;
         mMainExecutor = mainExecutor;
@@ -162,6 +170,60 @@ public final class CarSystemUIProxyImpl
                         mWindowDecorViewModelOptional);
         mRemoteCarTaskViewServerSet.add(remoteCarTaskViewServerImpl);
         return remoteCarTaskViewServerImpl.getHostImpl();
+    }
+
+    @Override
+    public void moveTaskToDisplay(int taskId, int displayId) {
+        ensureManageSystemUIPermission(mContext);
+        if (!android.car.feature.Flags.moveTaskToDisplay()) {
+            Slog.d(TAG, "moveTaskToDisplay: Feature flag disabled.");
+            return;
+        }
+        mMainExecutor.execute(() -> {
+            // TODO (b/535254411): Move this logic to AutoTaskStackControllerImpl
+            ActivityManager.RunningTaskInfo taskInfo = mTaskOrganizer.getRunningTaskInfo(taskId);
+            if (taskInfo == null) {
+                Slog.e(TAG, "moveTaskToDisplay: Task not found: " + taskId);
+                return;
+            }
+
+            class TimeoutListener
+                    implements RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener {
+                Runnable mTimeoutRunnable;
+
+                @Override
+                public void onDisplayAreaAppeared(DisplayAreaInfo displayAreaInfo) {
+                    Slog.i(TAG, "TDA appeared (or already exists) for display: " + displayId
+                            + ", reparenting task: " + taskId);
+                    mMainExecutor.execute(() -> {
+                        WindowContainerTransaction wct = new WindowContainerTransaction();
+                        wct.reparent(taskInfo.token, displayAreaInfo.token, true /* onTop */);
+                        mSyncQueue.queue(wct);
+                    });
+                    cleanUp();
+                }
+
+                void cleanUp() {
+                    mRootTaskDisplayAreaOrganizer.unregisterListener(displayId, this);
+                    if (mTimeoutRunnable != null) {
+                        mMainExecutor.removeCallbacks(mTimeoutRunnable);
+                    }
+                }
+            }
+
+            TimeoutListener listener = new TimeoutListener();
+            Runnable timeoutRunnable = () -> {
+                listener.cleanUp();
+                Slog.w(TAG, "moveTaskToDisplay: Timeout waiting for TDA for display: " + displayId
+                        + ", task: " + taskId + ". Canceling move.");
+            };
+            listener.mTimeoutRunnable = timeoutRunnable;
+
+            mMainExecutor.executeDelayed(timeoutRunnable, /* delayMillis */
+                    MOVE_TASK_TO_DISPLAY_MILLIS);
+
+            mRootTaskDisplayAreaOrganizer.registerListener(displayId, listener);
+        });
     }
 
     /** Clears the taskview from the internal state. */
