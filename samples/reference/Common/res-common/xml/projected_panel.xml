@@ -17,14 +17,12 @@
     <Variant id="@+id/base">
         <Layer layer="@integer/projected_panel_layer"/>
         <Bounds left="0" top="0" width="100%" height="100%" />
-        <Alpha alpha="1.0"/>
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
     </Variant>
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Alpha alpha="0.0"/>
     </Variant>
 
     <Variant id="@+id/opened_camera" parent="@id/closed" />
@@ -33,9 +31,6 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=projected_panel" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=projected_panel" toVariant="@id/closed"/>
         <Transition onEvent="_System_OnHomeEvent" toVariant="@id/closed"/>
-
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" toVariant="@id/closed"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" toVariant="@id/closed"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=camera_panel" fromVariant="@id/opened" toVariant="@id/opened_camera"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=camera_panel" fromVariant="@id/opened_camera" toVariant="@id/opened"/>

@@ -20,13 +20,9 @@ import android.app.ActivityManager;
 import android.app.TaskInfo;
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.os.Build;
-import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Log;
 
@@ -55,7 +51,6 @@ import javax.inject.Inject;
 @WMSingleton
 public class PanelUtils {
     private static final String TAG = PanelUtils.class.getSimpleName();
-    private static final boolean DEBUG = Build.isDebuggable();
     private final Context mContext;
     private final CarMUMDUserUtil mMUMDUserUtil;
     private final UserManager mUserManager;
@@ -208,99 +203,49 @@ public class PanelUtils {
 
     /**
      * Parses persistent activity {@link ComponentName}s from package names specified in the
-     * configuration for a target user.
+     * configuration.
      */
     @NonNull
     public Set<ComponentName> parsePersistentActivitiesFromPackages(
-            @NonNull PanelControllerMetadata panelControllerMetadata, @NonNull String configName,
-            @Nullable UserHandle user) {
+            @NonNull PanelControllerMetadata panelControllerMetadata, @NonNull String configName) {
         Set<ComponentName> set = new HashSet<>();
-        for (String item : panelControllerMetadata.getListConfiguration(configName)) {
-            set.addAll(getComponentNamesFromPackage(item, user));
-        }
-        return set;
-    }
-
-    /**
-     * Queries activities matching the given intent filters for system user and target user.
-     */
-    @NonNull
-    public Set<ComponentName> queryIntentActivitiesFromFilters(@NonNull List<Intent> filters,
-            @Nullable UserHandle user) {
-        Set<ComponentName> set = new HashSet<>();
-        if (filters.isEmpty()) {
+        if (!panelControllerMetadata.hasConfiguration(configName)) {
             return set;
         }
-        PackageManager pm = mContext.getPackageManager();
-        Set<UserHandle> userIdsToQuery = getUserIdsToQuery(user);
-
-        for (Intent filter : filters) {
-            for (UserHandle u : userIdsToQuery) {
-                int userId = u.getIdentifier();
-                List<ResolveInfo> result = pm.queryIntentActivitiesAsUser(
-                        filter, PackageManager.MATCH_ALL, userId);
-                for (ResolveInfo info : result) {
-                    if (info != null && info.activityInfo != null
-                            && info.activityInfo.getComponentName() != null) {
-                        set.add(info.activityInfo.getComponentName());
-                    }
-                }
+        List<String> list = panelControllerMetadata.getListConfiguration(configName);
+        if (list == null) {
+            String value = panelControllerMetadata.getStringConfiguration(configName);
+            set.addAll(getComponentNamesFromPackage(value));
+        } else {
+            for (String item : list) {
+                set.addAll(getComponentNamesFromPackage(item));
             }
         }
         return set;
     }
 
-    /**
-     * Helper method to query activities from a package for a target user.
-     */
     @NonNull
-    private Set<ComponentName> getComponentNamesFromPackage(@Nullable String packageName,
-            @Nullable UserHandle user) {
+    private Set<ComponentName> getComponentNamesFromPackage(@Nullable String packageName) {
         Set<ComponentName> set = new HashSet<>();
         if (packageName == null) {
             return set;
         }
         PackageManager pm = mContext.getPackageManager();
-        Set<UserHandle> userIdsToQuery = getUserIdsToQuery(user);
-
-        for (UserHandle u : userIdsToQuery) {
-            int userId = u.getIdentifier();
-            try {
-                if (DEBUG) {
-                    Log.d(TAG, "getComponentNamesFromPackage: packageName=" + packageName
-                            + ", userId=" + userId);
-                }
-                PackageInfo packageInfo = pm.getPackageInfoAsUser(packageName,
-                        PackageManager.GET_ACTIVITIES | PackageManager.MATCH_ALL,
-                        userId);
-                int actCount = (packageInfo != null && packageInfo.activities != null)
-                        ? packageInfo.activities.length : -1;
-                if (DEBUG) {
-                    Log.d(TAG, "getComponentNamesFromPackage: packageName=" + packageName
-                            + ", userId=" + userId + ", activityCount=" + actCount);
-                }
-                if (packageInfo != null && packageInfo.activities != null) {
-                    for (ActivityInfo ai : packageInfo.activities) {
-                        set.add(ai.getComponentName());
-                    }
-                }
-            } catch (PackageManager.NameNotFoundException e) {
-                if (DEBUG) {
-                    Log.d(TAG, "Fail to find package Info for " + packageName
-                            + " on userId=" + userId + ", e=" + e);
+        try {
+            // User may not be unlocked when parsing package info - use MATCH_DIRECT_BOOT_AWARE
+            // and MATCH_DIRECT_BOOT_UNAWARE to retrieve activities regardless of user state.
+            PackageInfo packageInfo = pm.getPackageInfoAsUser(packageName,
+                    PackageManager.GET_ACTIVITIES | PackageManager.MATCH_ALL,
+                    ActivityManager.getCurrentUser());
+            if (packageInfo != null && packageInfo.activities != null) {
+                for (ActivityInfo ai : packageInfo.activities) {
+                    set.add(ai.getComponentName());
                 }
             }
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.e(TAG, "Fail to find package Info for " + packageName + ", e=" + e);
         }
         return set;
-    }
-
-    private Set<UserHandle> getUserIdsToQuery(@Nullable UserHandle targetUser) {
-        Set<UserHandle> userIdsToQuery = new HashSet<>();
-        userIdsToQuery.add(UserHandle.SYSTEM);
-        if (targetUser != null) {
-            userIdsToQuery.add(targetUser);
-        }
-        return userIdsToQuery;
     }
 
     /**
