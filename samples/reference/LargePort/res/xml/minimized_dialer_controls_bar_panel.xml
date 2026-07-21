@@ -83,9 +83,14 @@
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
@@ -93,15 +98,23 @@
         <!-- Sync drag with app panel's grip, exclusively from the open state -->
         <Transition fromVariant="@id/opened" toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip_app" />
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip_widget_picker" />
         </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/drag">
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip_app" />
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip_widget_picker" />
         </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/closed_call_active">
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_app" />
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_widget_picker" />
         </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/opened">
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip_app" />
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip_widget_picker" />
         </Transition>
 
         <!-- Handle system events that may occur while dragging -->

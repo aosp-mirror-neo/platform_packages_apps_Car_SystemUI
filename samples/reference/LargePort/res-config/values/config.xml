@@ -21,6 +21,8 @@
         <item>@xml/port_app_panel_overlay</item>
         <item>@xml/port_app_grid_panel</item>
         <item>@xml/port_app_grid_panel_grip</item>
+        <item>@xml/port_widget_picker_panel</item>
+        <item>@xml/port_widget_picker_panel_grip</item>
         <item>@xml/port_map_panel</item>
         <item>@xml/assistant_panel</item>
         <item>@xml/port_widget_panel</item>

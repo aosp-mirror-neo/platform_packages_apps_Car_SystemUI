@@ -23,6 +23,8 @@
     <integer name="minimized_controls_layer">60</integer>
     <integer name="app_panel_immersive_layer">65</integer>
     <integer name="app_panel_overlay_layer">70</integer>
+    <integer name="widget_picker_grip_bar_panel_layer">80</integer>
+    <integer name="widget_picker_panel_layer">85</integer>
     <integer name="app_grid_grip_bar_panel_layer">90</integer>
     <integer name="app_grid_panel_layer">100</integer>
     <integer name="widget_panel_layer">20</integer>

@@ -63,6 +63,7 @@
 
     <Transitions defaultDuration="@integer/config_panelTransitionDuration" defaultInterpolator="@anim/spring">
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
@@ -73,6 +74,7 @@
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/opened" toVariant="@id/closed"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened_no_minimized" toVariant="@id/closed"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened_no_minimized" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_calm_mode" fromVariant="@id/opened_no_minimized" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=suw_panel" fromVariant="@id/opened_no_minimized" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened_no_minimized" toVariant="@id/closed"/>
@@ -99,6 +101,7 @@
 
         <Transition fromVariant="@id/immersive" toVariant="@id/closed" >
             <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
+            <Event id="_System_TaskOpenEvent" panel="panel_widget_picker"/>
             <Event id="_System_TaskOpenEvent" panel="panel_calm_mode"/>
             <Event id="_System_TaskPanelEmptyEvent" panel="app_panel"/>
             <Event id="_System_BeforeUserSwitch"/>
