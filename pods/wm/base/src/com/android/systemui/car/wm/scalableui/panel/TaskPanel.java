@@ -97,9 +97,7 @@ import dagger.assisted.AssistedInject;
 
 import java.io.PrintWriter;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -954,28 +952,6 @@ public final class TaskPanel extends SysUIPanel {
         return componentNames;
     }
 
-    /**
-     * Resolves and returns the set of persistent activities for this panel.
-     *
-     * <p>First attempts to retrieve persistent activities from {@link TaskPanelController} for the
-     * panel's display user. If empty or no controller is set, falls back to
-     * {@link #mPersistedActivities}.
-     *
-     * @return An unmodifiable {@link Set} of persistent {@link ComponentName}s.
-     */
-    @NonNull
-    private Set<ComponentName> getPersistentActivities() {
-        Set<ComponentName> persistentActivities = new HashSet<>();
-        if (mTaskPanelController != null) {
-            persistentActivities.addAll(
-                    mTaskPanelController.getPersistentActivities(getDisplayUser()));
-        }
-        if (persistentActivities.isEmpty()) {
-            persistentActivities.addAll(mPersistedActivities);
-        }
-        return Collections.unmodifiableSet(persistentActivities);
-    }
-
     @SuppressLint("MissingPermission")
     private void trySetPersistentActivity() {
         if (mCarActivityManager == null || mRootTaskStack == null) {
@@ -995,17 +971,16 @@ public final class TaskPanel extends SysUIPanel {
             return;
         }
 
-        Set<ComponentName> persistentActivities = getPersistentActivities();
-
-        logIfDebuggable(() -> "setPersistentActivitiesOnRootTask for panel [" + getPanelId()
-                + "], size=" + persistentActivities.size());
-        for (ComponentName activity : persistentActivities) {
-            logIfDebuggable(() -> "  persistent activity: "
-                    + (activity != null ? activity.flattenToShortString() : "null"));
+        if (mTaskPanelController != null
+                && !mTaskPanelController.getPersistentActivities().isEmpty()) {
+            mCarActivityManager.setPersistentActivitiesOnRootTask(
+                    mTaskPanelController.getPersistentActivities().stream().toList(),
+                    mRootTaskStack.getRootTaskInfo().token.asBinder());
+        } else {
+            mCarActivityManager.setPersistentActivitiesOnRootTask(
+                    mPersistedActivities.stream().toList(),
+                    mRootTaskStack.getRootTaskInfo().token.asBinder());
         }
-        mCarActivityManager.setPersistentActivitiesOnRootTask(
-                persistentActivities.stream().toList(),
-                mRootTaskStack.getRootTaskInfo().token.asBinder());
     }
 
     @VisibleForTesting
@@ -1157,16 +1132,6 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
-    private UserHandle getDisplayUser() {
-        int userId = mCarWMUserHelper.getUserIdForDisplay(getDisplayId());
-        if (userId == INVALID_USER_ID) {
-            Log.w(TAG, "User is not valid for display " + getDisplayId() + ", "
-                    + "so uses current. ");
-            return UserHandle.CURRENT;
-        }
-        return UserHandle.of(userId);
-    }
-
     private UserHandle getTargetUser() {
         if (mFlagManager.isEnabled(Flag.RootTaskCluster)) {
             UserHandle user = mTaskPanelController != null
@@ -1178,7 +1143,14 @@ public final class TaskPanel extends SysUIPanel {
             }
         }
 
-        return getDisplayUser();
+        // In MUMD case, find the user that is assigned to the panel's display.
+        int userId = mCarWMUserHelper.getUserIdForDisplay(getDisplayId());
+        if (userId == INVALID_USER_ID) {
+            Log.w(TAG, "User is not valid for display " + getDisplayId() + ", "
+                    + "so uses current. ");
+            return UserHandle.CURRENT;
+        }
+        return UserHandle.of(userId);
     }
 
     @VisibleForTesting
@@ -1199,10 +1171,6 @@ public final class TaskPanel extends SysUIPanel {
 
     @Override
     public String toString() {
-        String persistentActivitiesString = getPersistentActivities().stream()
-                .filter(Objects::nonNull)
-                .map(cn -> cn.flattenToShortString())
-                .collect(Collectors.joining("\n , "));
 
         String decorString = mExistingAutoDecors.isEmpty()
                 ? "Empty"
@@ -1226,9 +1194,7 @@ public final class TaskPanel extends SysUIPanel {
                 + "\n, mCornerRadius=" + getCornerRadius()
                 + "\n, mIsLaunchRoot=" + mIsLaunchRoot
                 + "\n, mDisplayId=" + getDisplayId()
-                + "\n, mDisplayUser=" + getDisplayUser()
                 + "\n, mDecors=" + decorString
-                + "\n, mPersistentActivities=" + persistentActivitiesString
                 + '}';
     }
 
@@ -1237,7 +1203,7 @@ public final class TaskPanel extends SysUIPanel {
      */
     public boolean handles(@Nullable ComponentName componentName) {
         if (mTaskPanelController != null) {
-            return mTaskPanelController.handles(componentName, getDisplayUser());
+            return mTaskPanelController.handles(componentName);
         }
         return componentName != null && mPersistedActivities.contains(componentName);
     }

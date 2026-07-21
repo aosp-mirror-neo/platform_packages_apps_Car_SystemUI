@@ -253,11 +253,11 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
         val componentName = ComponentName("com.test", ".TestActivity")
         `when`(panelControllerInitializer.createTaskPanelController(any(), any()))
             .thenReturn(taskPanelController)
-        `when`(taskPanelController.handles(eq(componentName), any())).thenReturn(true)
+        `when`(taskPanelController.handles(componentName)).thenReturn(true)
         taskPanel.setPanelControllerMetadata(mock(PanelControllerMetadata::class.java))
 
         assertThat(taskPanel.handles(componentName)).isTrue()
-        verify(taskPanelController).handles(eq(componentName), any())
+        verify(taskPanelController).handles(componentName)
     }
 
     @Test

@@ -46,10 +46,14 @@ object CarSceneContainerFrameworkModule {
     @Provides
     fun containerConfig(): SceneContainerConfig {
         return SceneContainerConfig(
-            sceneKeys = listOf(Scenes.Gone, Scenes.Lockscreen),
+            sceneKeys = listOf(Scenes.Gone, Scenes.Lockscreen, Scenes.Occluded),
             initialSceneKey = Scenes.Lockscreen,
             overlayKeys = listOf(Overlays.Bouncer),
-            navigationDistances = mapOf(Scenes.Gone to 0, Scenes.Lockscreen to 0),
+            navigationDistances = mapOf(
+                Scenes.Gone to 0,
+                Scenes.Lockscreen to 0,
+                Scenes.Occluded to 1
+            ),
             transitionsBuilder = SceneContainerTransitions(),
         )
     }

@@ -18,7 +18,10 @@ package com.android.systemui.car.keyguard.bouncer.view
 
 import android.view.Display
 import android.view.View
+import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.widget.addTextChangedListener
 import androidx.lifecycle.Lifecycle
@@ -57,6 +60,7 @@ object CarPasswordBouncerViewBinder {
                 actionId == EditorInfo.IME_ACTION_SEND ||
                 actionId == EditorInfo.IME_NULL
             ) {
+                hideKeyboard(passwordEntry)
                 viewModel.onAuthenticateKeyPressed()
                 true
             } else {
@@ -64,12 +68,8 @@ object CarPasswordBouncerViewBinder {
             }
         }
 
-        var isUpdatingText = false
-        passwordEntry?.addTextChangedListener { s ->
-            if (!isUpdatingText) {
-                val text = s?.toString() ?: ""
-                viewModel.textFieldState.edit { replace(0, length, text) }
-            }
+        passwordEntry?.setOnFocusChangeListener { _, hasFocus ->
+            viewModel.onTextFieldFocusChanged(hasFocus)
         }
 
         switchImeButton?.setOnClickListener {
@@ -77,36 +77,94 @@ object CarPasswordBouncerViewBinder {
             viewModel.onImeSwitcherButtonClicked(displayId)
         }
 
-        cancelButton?.setOnClickListener { onCancelClicked() }
+        cancelButton?.setOnClickListener {
+            hideKeyboard(passwordEntry)
+            onCancelClicked()
+        }
 
         view.repeatWhenAttached {
-            passwordEntry?.requestFocus()
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    viewModel.isImeSwitcherButtonVisible.collect { isVisible ->
-                        switchImeButton?.visibility = if (isVisible) View.VISIBLE else View.GONE
+            var isUpdatingText = false
+            val textWatcher =
+                passwordEntry?.addTextChangedListener { s ->
+                    if (!isUpdatingText) {
+                        val text = s?.toString() ?: ""
+                        viewModel.textFieldState.edit { replace(0, length, text) }
                     }
                 }
 
-                launch {
-                    snapshotFlow { viewModel.textFieldState.text.toString() }
-                        .collect { text ->
-                            if (passwordEntry != null && passwordEntry.text.toString() != text) {
-                                isUpdatingText = true
-                                passwordEntry.setText(text)
-                                passwordEntry.setSelection(text.length)
-                                isUpdatingText = false
-                            }
-                        }
+            val vto = view.viewTreeObserver
+            val globalFocusChangeListener =
+                ViewTreeObserver.OnGlobalFocusChangeListener { _, _ ->
+                    viewModel.onBouncerContentFocusChanged(view.hasFocus())
                 }
+            vto.addOnGlobalFocusChangeListener(globalFocusChangeListener)
 
-                launch {
-                    snapshotFlow { viewModel.selectedUserId }
-                        .collect { userId ->
-                            passwordEntry?.selectedUserId = userId
-                        }
+            passwordEntry?.let { entry ->
+                entry.requestFocus()
+                entry.post {
+                    if (entry.isAttachedToWindow) {
+                        entry.windowInsetsController?.show(WindowInsets.Type.ime())
+                            ?: run {
+                                val imm =
+                                    entry.context.getSystemService(InputMethodManager::class.java)
+                                imm?.showSoftInput(entry, InputMethodManager.SHOW_IMPLICIT)
+                            }
+                    }
                 }
             }
+
+            try {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    launch {
+                        viewModel.isImeSwitcherButtonVisible.collect { isVisible ->
+                            switchImeButton?.visibility = if (isVisible) View.VISIBLE else View.GONE
+                        }
+                    }
+
+                    launch {
+                        snapshotFlow { viewModel.textFieldState.text.toString() }
+                            .collect { text ->
+                                if (
+                                    passwordEntry != null && passwordEntry.text.toString() != text
+                                ) {
+                                    isUpdatingText = true
+                                    passwordEntry.setText(text)
+                                    passwordEntry.setSelection(text.length)
+                                    isUpdatingText = false
+                                }
+                            }
+                    }
+
+                    launch {
+                        snapshotFlow { viewModel.selectedUserId }
+                            .collect { userId ->
+                                passwordEntry?.selectedUserId = userId
+                            }
+                    }
+                }
+            } finally {
+                if (vto.isAlive) {
+                    vto.removeOnGlobalFocusChangeListener(globalFocusChangeListener)
+                } else {
+                    view.viewTreeObserver.removeOnGlobalFocusChangeListener(
+                        globalFocusChangeListener
+                    )
+                }
+                textWatcher?.let { passwordEntry?.removeTextChangedListener(it) }
+                hideKeyboard(passwordEntry)
+            }
+        }
+    }
+
+    private fun hideKeyboard(view: View?) {
+        if (view == null) return
+        view.clearFocus()
+        val windowInsetsController = view.windowInsetsController
+        if (windowInsetsController != null) {
+            windowInsetsController.hide(WindowInsets.Type.ime())
+        } else {
+            val imm = view.context.getSystemService(InputMethodManager::class.java)
+            imm?.hideSoftInputFromWindow(view.windowToken, 0)
         }
     }
 }

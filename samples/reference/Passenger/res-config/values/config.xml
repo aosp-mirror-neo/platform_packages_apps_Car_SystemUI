@@ -24,5 +24,5 @@
         <item>@xml/hun_panel</item>
     </array>
 
-    <string name="config_homePanelVisibilities" translatable="false">-app_panel;-assistant_panel;-suw_panel;passenger_home_panel</string>
+    <string name="config_homePanelVisibilities" translatable="false">-passenger_app_panel;-assistant_panel;-suw_panel;passenger_home_panel</string>
 </resources>

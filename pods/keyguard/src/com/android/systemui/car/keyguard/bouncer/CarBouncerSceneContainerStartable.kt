@@ -22,9 +22,12 @@ import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.deviceentry.domain.interactor.DeviceUnlockedInteractor
 import com.android.systemui.keyguard.shared.DriveDreamStateFromOcclusion
 import com.android.systemui.scene.domain.interactor.LegacySceneInteractor
+import com.android.systemui.scene.domain.interactor.SceneBackInteractor
 import com.android.systemui.scene.domain.interactor.SceneInteractor
 import com.android.systemui.scene.domain.interactor.SharedSceneContainerStartableInteractor
 import com.android.systemui.scene.shared.flag.SceneContainerFlag
+import com.android.systemui.scene.shared.logger.SceneLogger
+import com.android.systemui.util.kotlin.pairwise
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -33,15 +36,19 @@ import kotlinx.coroutines.launch
 @SysUISingleton
 class CarBouncerSceneContainerStartable @Inject constructor(
     private val sceneInteractor: LegacySceneInteractor,
+    private val sceneLogger: SceneLogger,
     private val deviceUnlockedInteractor: DeviceUnlockedInteractor,
     private val sharedSceneContainerInteractor: SharedSceneContainerStartableInteractor,
+    private val sceneBackInteractor: SceneBackInteractor,
     @Application private val scope: CoroutineScope,
 ) : CoreStartable {
 
     override fun start() {
         if (!SceneContainerFlag.isEnabled) {
+            sceneLogger.logFrameworkEnabled(isEnabled = false)
             return
         }
+        sceneLogger.logFrameworkEnabled(isEnabled = true)
         sharedSceneContainerInteractor.maybeShowLockscreenOnStart()
         hydrateVisibility()
         sharedSceneContainerInteractor.handleBouncerHiding(scope)
@@ -57,6 +64,7 @@ class CarBouncerSceneContainerStartable @Inject constructor(
         sharedSceneContainerInteractor.notifyKeyguardDismissCancelledCallbacks(scope)
         sharedSceneContainerInteractor.lockWhenDeviceBecomesUntrusted(scope)
         sharedSceneContainerInteractor.lockWhenKeyguardShowWhenAwake(scope)
+        hydrateBackStack()
     }
 
     /**
@@ -66,6 +74,14 @@ class CarBouncerSceneContainerStartable @Inject constructor(
     private fun hydrateVisibility() {
         scope.reportEvents(deviceUnlockedInteractor.deviceUnlockStatus) {
             SceneInteractor.Event.DeviceUnlockChange(it.isUnlocked)
+        }
+    }
+
+    private fun hydrateBackStack() {
+        scope.launch {
+            sceneInteractor.currentScene.pairwise().collect { (from, to) ->
+                sceneBackInteractor.onSceneChange(from = from, to = to)
+            }
         }
     }
 
