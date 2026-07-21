@@ -35,11 +35,11 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import android.window.WindowContainerTransaction
+import com.android.car.scalableui.manager.StateManager
 import com.android.car.scalableui.model.Event
 import com.android.car.scalableui.panel.PanelPool
 import com.android.systemui.car.shared.R
 import com.android.systemui.car.wm.scalableui.EventDispatcher
-import com.android.systemui.car.wm.scalableui.getDisplayBounds
 import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelUpdateConsumer
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbar
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarState
@@ -172,29 +172,36 @@ constructor(
             logIfDebuggable { "Panel not found for panelId: $panelId" }
             return null
         }
-        val panelBounds = panel.bounds
         val panelIsVisible = panel.isVisible
-        logIfDebuggable { "Panel bounds: $panelBounds, visibility: $panelIsVisible" }
-        uiState.updateToolbarState(panelBounds, context.getDisplayBounds(displayId), panelIsVisible)
+        val panelState = StateManager.getPanelState(panelId)
+        val currentVariant = panelState?.currentVariant
+        val enterImmersiveEvent =
+            Event.Builder(SYSTEM_ENTER_IMMERSIVE_EVENT_ID)
+                .setPanelId(panelId)
+                .build()
+        val immersiveTargetVariant = panelState?.getTransition(enterImmersiveEvent)?.toVariant
+
+        logIfDebuggable {
+            "Current variant: ${currentVariant?.idName}, " +
+                "immersiveTargetVariant: ${immersiveTargetVariant?.idName}, " +
+                "visibility: $panelIsVisible"
+        }
+        uiState.updateToolbarState(currentVariant, immersiveTargetVariant, panelIsVisible)
         val eventId = when (uiState.uiState.value) {
             is CompatibilityToolbarState.Immersive -> {
                 // If the toolbar is already immersive, the button should disable it (toggle off).
                 SYSTEM_EXIT_IMMERSIVE_EVENT_ID
             }
 
-            is CompatibilityToolbarState.Open -> {
-                // If the toolbar is open, the button should enable it (toggle on).
+            is CompatibilityToolbarState.NonImmersive -> {
+                // If the toolbar is non-immersive, the button should enable immersive (toggle on).
                 SYSTEM_ENTER_IMMERSIVE_EVENT_ID
-            }
-
-            else -> {
-                // If the panel is closed, do nothing
-                return null
             }
         }
         val isLandscape = context.resources.configuration.orientation ==
             Configuration.ORIENTATION_LANDSCAPE
-        val currentDeviceOrientation = if (isLandscape) ORIENTATION_LAND else ORIENTATION_PORT
+        val currentDeviceOrientation =
+            if (isLandscape) ORIENTATION_LAND else ORIENTATION_PORT
         return Event.Builder(eventId)
             .setPanelId(panelId)
             .addToken(DEVICE_ORIENTATION_TOKEN_ID, currentDeviceOrientation)
