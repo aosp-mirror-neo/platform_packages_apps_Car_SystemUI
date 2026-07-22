@@ -16,10 +16,10 @@
 
 package com.android.systemui
 
+import com.android.systemui.display.dagger.DisplayId
+import com.android.systemui.display.dagger.PerDisplaySingleton
 import com.android.systemui.display.dagger.PerDisplaySystemUIModule
 import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent
-import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.DisplayId
-import com.android.systemui.display.dagger.SystemUIDisplaySubcomponent.PerDisplaySingleton
 import dagger.BindsInstance
 import dagger.Subcomponent
 
