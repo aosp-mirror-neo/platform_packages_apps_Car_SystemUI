@@ -16,6 +16,7 @@
 
 package com.android.systemui
 
+import com.android.systemui.bundle.core.PerDisplayPodModuleCore
 import com.android.systemui.display.dagger.DisplayId
 import com.android.systemui.display.dagger.PerDisplaySingleton
 import com.android.systemui.display.dagger.PerDisplaySystemUIModule
@@ -29,7 +30,14 @@ import dagger.Subcomponent
  * For more information, see documentation on the parent [SystemUIDisplaySubcomponent].
  */
 @PerDisplaySingleton
-@Subcomponent(modules = [PerDisplaySystemUIModule::class, PerDisplayCarSystemUIModule::class])
+@Subcomponent(
+    modules =
+        [
+            PerDisplaySystemUIModule::class,
+            PerDisplayCarSystemUIModule::class,
+            PerDisplayPodModuleCore::class
+        ]
+)
 interface CarSysUIDisplaySubcomponent : SystemUIDisplaySubcomponent {
 
     @Subcomponent.Factory
