@@ -159,6 +159,13 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
 
     @After
     public void tearDown() {
+        if (mPanelTransitionCoordinator != null
+                && mPanelTransitionCoordinator.isAnimationRunning()) {
+            mPanelTransitionCoordinator.stopOtherAnimations(new Binder());
+        }
+        if (mTestableLooper != null) {
+            mTestableLooper.processAllMessages();
+        }
         if (mSession != null) {
             mSession.finishMocking();
         }
