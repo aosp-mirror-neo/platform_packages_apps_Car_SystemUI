@@ -18,7 +18,6 @@ package com.android.systemui.car.wm.scalableui;
 import android.content.Context;
 import android.content.pm.PackageManager;
 
-import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
 import com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils;
@@ -29,8 +28,7 @@ public class ScalableUIUtils {
 
     /** Returns whether the Scalable UI feature is enabled. */
     public static boolean isScalableUIEnabled(Context context, FlagManager flagManager) {
-        return flagManager.isEnabled(Flag.ScalableUIEnabled)
-                && context.getResources().getBoolean(R.bool.config_enableScalableUI)
+        return context.getResources().getBoolean(R.bool.config_enableScalableUI)
                 && context.getPackageManager().hasSystemFeature(
                         PackageManager.FEATURE_CAR_SPLITSCREEN_MULTITASKING);
     }
