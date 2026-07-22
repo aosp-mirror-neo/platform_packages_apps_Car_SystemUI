@@ -89,17 +89,53 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
 
         <!-- Grip Drag Events -->
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened">
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call">
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened">
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call">
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
 
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
 
         <!-- Unblocker Closes: App, Grid -->
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
@@ -111,12 +147,32 @@
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
 
         <!-- App panel drag -->
-        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/media_opened" toVariant="@id/drag"/>
-        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/drag"/>
-        <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/closed" />
-        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/media_opened" />
+        <Transition fromVariant="@id/media_opened" toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/drag" toVariant="@id/drag">
+            <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelDragEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/drag" toVariant="@id/closed">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
+        <Transition fromVariant="@id/drag" toVariant="@id/media_opened">
+            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_app_grid_panel_grip" />
+            <Event id="_Drag_PanelOpenEvent" panelId="land_widget_picker_panel_grip" />
+        </Transition>
 
     </Transitions>
 </DecorPanel>

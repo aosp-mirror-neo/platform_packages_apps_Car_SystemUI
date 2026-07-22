@@ -36,12 +36,6 @@ flag {
     bug: "370104463"
 }
 
-flag {
-    name: "scalable_ui"
-    namespace: "car_sys_exp"
-    description: "This flag controls the development to enable scalable UI feature."
-    bug: "382109339"
-}
 
 flag {
     name: "display_compatibility_auto_decor_safe_region"

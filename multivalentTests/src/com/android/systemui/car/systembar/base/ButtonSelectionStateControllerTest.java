@@ -18,13 +18,10 @@ package com.android.systemui.car.systembar.base;
 
 import static com.google.common.truth.Truth.assertThat;
 
-import static org.junit.Assume.assumeFalse;
-import static org.junit.Assume.assumeTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-import android.app.ActivityTaskManager.RootTaskInfo;
 import android.content.ComponentName;
 import android.testing.TestableLooper;
 import android.view.LayoutInflater;
@@ -35,7 +32,6 @@ import androidx.test.filters.SmallTest;
 
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
-import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.tests.baselib.R;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository;
@@ -46,9 +42,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
@@ -58,8 +52,6 @@ public class ButtonSelectionStateControllerTest extends CarSysuiTestCase {
 
     private static final String TEST_COMPONENT_NAME_PACKAGE = "com.android.car.carlauncher";
     private static final String TEST_COMPONENT_NAME_CLASS = ".CarLauncher";
-    private static final String TEST_CATEGORY = "com.google.android.apps.maps";
-    private static final String TEST_CATEGORY_CLASS = ".APP_MAPS";
     private static final String TEST_PACKAGE = "com.android.car.dialer";
     private static final String TEST_PACKAGE_CLASS = ".Dialer";
     private static final String TEST_PANEL_ID = "test_panel";
@@ -85,65 +77,7 @@ public class ButtonSelectionStateControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void onTaskChanged_buttonDetectableByComponentName_selectsAssociatedButton() {
-        assumeFalse(isScalableUIEnabled());
-
-        CarSystemBarButton testButton = mTestView.findViewById(R.id.detectable_by_component_name);
-        mComponentName = new ComponentName(TEST_COMPONENT_NAME_PACKAGE, TEST_COMPONENT_NAME_CLASS);
-        List<RootTaskInfo> testStack = createTestStack(mComponentName);
-        testButton.setSelected(false);
-        mButtonSelectionStateController.taskChanged(testStack, /* validDisplay= */ -1);
-
-        assertbuttonSelected(testButton);
-    }
-
-    @Test
-    public void onTaskChanged_buttonDetectableByCategory_selectsAssociatedButton() {
-        assumeFalse(isScalableUIEnabled());
-
-        CarSystemBarButton testButton = mTestView.findViewById(R.id.detectable_by_category);
-        mComponentName = new ComponentName(TEST_CATEGORY, TEST_CATEGORY_CLASS);
-        List<RootTaskInfo> testStack = createTestStack(mComponentName);
-        testButton.setSelected(false);
-        mButtonSelectionStateController.taskChanged(testStack, /* validDisplay= */ -1);
-
-        assertbuttonSelected(testButton);
-    }
-
-    @Test
-    public void onTaskChanged_buttonDetectableByPackage_selectsAssociatedButton() {
-        assumeFalse(isScalableUIEnabled());
-
-        CarSystemBarButton testButton = mTestView.findViewById(R.id.detectable_by_package);
-        mComponentName = new ComponentName(TEST_PACKAGE, TEST_PACKAGE_CLASS);
-        List<RootTaskInfo> testStack = createTestStack(mComponentName);
-        testButton.setSelected(false);
-        mButtonSelectionStateController.taskChanged(testStack, /* validDisplay= */ -1);
-
-        assertbuttonSelected(testButton);
-    }
-
-    @Test
-    public void onTaskChanged_deselectsPreviouslySelectedButton() {
-        assumeFalse(isScalableUIEnabled());
-
-        CarSystemBarButton oldButton = mTestView.findViewById(R.id.detectable_by_component_name);
-        mComponentName = new ComponentName(TEST_COMPONENT_NAME_PACKAGE, TEST_COMPONENT_NAME_CLASS);
-        List<RootTaskInfo> oldStack = createTestStack(mComponentName);
-        oldButton.setSelected(false);
-        mButtonSelectionStateController.taskChanged(oldStack, /* validDisplay= */ -1);
-
-        mComponentName = new ComponentName(TEST_PACKAGE, TEST_PACKAGE_CLASS);
-        List<RootTaskInfo> newStack = createTestStack(mComponentName);
-        mButtonSelectionStateController.taskChanged(newStack, /* validDisplay= */ -1);
-
-        assertButtonUnselected(oldButton);
-    }
-
-    @Test
     public void onPanelTaskChanged_buttonDetectableByComponentName_selectsAssociatedButton() {
-        assumeTrue(isScalableUIEnabled());
-
         CarSystemBarButton testButton = mTestView.findViewById(R.id.detectable_by_component_name);
         mComponentName = new ComponentName(TEST_COMPONENT_NAME_PACKAGE, TEST_COMPONENT_NAME_CLASS);
         when(mTaskPanelInfoRepository.isPackageVisibleOnDisplay(eq(mComponentName.getPackageName()),
@@ -157,8 +91,6 @@ public class ButtonSelectionStateControllerTest extends CarSysuiTestCase {
 
     @Test
     public void onPanelTaskChanged_buttonDetectableByPackage_selectsAssociatedButton() {
-        assumeTrue(isScalableUIEnabled());
-
         CarSystemBarButton testButton = mTestView.findViewById(R.id.detectable_by_package);
         mComponentName = new ComponentName(TEST_PACKAGE, TEST_PACKAGE_CLASS);
         when(mTaskPanelInfoRepository.isPackageVisibleOnDisplay(eq(mComponentName.getPackageName()),
@@ -172,8 +104,6 @@ public class ButtonSelectionStateControllerTest extends CarSysuiTestCase {
 
     @Test
     public void onPanelTaskChanged_deselectsPreviouslySelectedButton() {
-        assumeTrue(isScalableUIEnabled());
-
         CarSystemBarButton oldButton = mTestView.findViewById(R.id.detectable_by_component_name);
         mComponentName = new ComponentName(TEST_COMPONENT_NAME_PACKAGE, TEST_COMPONENT_NAME_CLASS);
         when(mTaskPanelInfoRepository.isComponentVisibleOnDisplay(eq(mComponentName), anyInt()))
@@ -201,20 +131,5 @@ public class ButtonSelectionStateControllerTest extends CarSysuiTestCase {
 
     private void assertButtonUnselected(CarSystemBarButton button) {
         assertThat(button.getIconAlpha()).isEqualTo(button.getUnselectedAlpha());
-    }
-
-    private List<RootTaskInfo> createTestStack(ComponentName componentName) {
-        RootTaskInfo validStackInfo = new RootTaskInfo();
-        validStackInfo.displayId = -1; // No display is assigned to this test view
-        validStackInfo.topActivity = componentName;
-
-        List<RootTaskInfo> testStack = new ArrayList<>();
-        testStack.add(validStackInfo);
-
-        return testStack;
-    }
-
-    private boolean isScalableUIEnabled() {
-        return mFlagManager.isEnabled(Flag.ScalableUIEnabled);
     }
 }

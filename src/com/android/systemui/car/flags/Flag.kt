@@ -72,14 +72,6 @@ enum class Flag(
 ) {
 
     /**
-     * Checks if the Scalable UI feature is enabled.
-     */
-    ScalableUIEnabled(
-        "com.android.systemui.car.Flags.scalableUi",
-        R.bool.scalable_ui
-    ),
-
-    /**
      * Checks if the Scalable UI design compose feature is enabled.
      */
     ScalableUiDesignCompose(

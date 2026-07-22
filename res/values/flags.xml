@@ -15,8 +15,6 @@
   ~ limitations under the License
   -->
 <resources>
-    <!-- Enable the scalableUI feature. -->
-    <bool name="scalable_ui">true</bool>
     <!-- Enables the Design Compose-based design for the Scalable UI. -->
     <bool name="scalable_ui_design_compose">true</bool>
     <!-- Ensures that automatically added decorations for compatibility mode respect the panel's safe region. -->

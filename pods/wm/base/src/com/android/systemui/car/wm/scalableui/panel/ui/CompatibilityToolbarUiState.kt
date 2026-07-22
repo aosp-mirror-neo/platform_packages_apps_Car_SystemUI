@@ -15,10 +15,9 @@
  */
 package com.android.systemui.car.wm.scalableui.panel.ui
 
-import android.graphics.Rect
 import android.os.Build
 import android.util.Log
-import com.android.systemui.car.wm.scalableui.panel.controller.CompatibilityToolbarController
+import com.android.car.scalableui.model.Variant
 import java.util.function.Supplier
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,59 +28,57 @@ import kotlinx.coroutines.flow.asStateFlow
  * Represents the possible UI states of the TaskToolbar.
  */
 sealed class CompatibilityToolbarState {
-    /** The toolbar is visible and floating within the task bounds. */
-    data object Open : CompatibilityToolbarState()
+    /** The toolbar is visible and floating within non-immersive panel bounds. */
+    data object NonImmersive : CompatibilityToolbarState()
 
-    /** The toolbar is visible and its height suggests a full-screen or immersive context. */
+    /** The toolbar is visible and the panel is in the immersive variant state. */
     data object Immersive : CompatibilityToolbarState()
-
-    /** The toolbar is not visible, has no size, or is outside the display bounds. */
-    data object Closed : CompatibilityToolbarState()
 }
 
 /**
  * A ViewModel (or state holder) for the TaskToolBar.
  *
- * This class tracks the UI state of the toolbar based on its bounds and provides a reactive
- * [StateFlow] of state updates. It is designed to be injected via Dagger.
+ * This class tracks the UI state of the toolbar based on its current panel variant relative to the
+ * immersive target variant and visibility, and provides a reactive [StateFlow] of state updates.
+ * It is designed to be injected via Dagger.
  */
 class CompatibilityToolbarUiState @Inject constructor() {
 
     private val _uiState =
-        MutableStateFlow<CompatibilityToolbarState>(CompatibilityToolbarState.Closed)
+        MutableStateFlow<CompatibilityToolbarState>(CompatibilityToolbarState.NonImmersive)
     val uiState: StateFlow<CompatibilityToolbarState> = _uiState.asStateFlow()
 
     /**
-     * Updates the toolbar's state based on its panel bounds relative to the display.
+     * Updates the toolbar's state based on the current panel variant, the target immersive variant,
+     * and panel visibility.
      *
      * The state is determined by the following logic:
-     * - [CompatibilityToolbarState.Closed] if the panel is not visible, bounds are empty, or outside the display bounds.
-     * - [CompatibilityToolbarState.Immersive] if the panel bounds' left/top are 0, and width/height are the same as display bounds' width/height.
-     * - [CompatibilityToolbarState.Open] otherwise (visible and not immersive).
+     * - [CompatibilityToolbarState.Immersive] if panel is visible and currentVariant matches
+     *   immersiveTargetVariant.
+     * - [CompatibilityToolbarState.NonImmersive] otherwise.
      *
-     * @param panelBounds The new bounds of the panel view.
-     * @param displayBounds The bounds of the display the panel is on.
+     * @param currentVariant The current variant of the panel.
+     * @param immersiveTargetVariant The target variant configured for entering immersive mode.
      * @param panelIsVisible Whether the panel is currently visible.
      */
-    fun updateToolbarState(panelBounds: Rect, displayBounds: Rect, panelIsVisible: Boolean) {
-        logIfDebuggable { "updateToolbarState: $panelBounds, $displayBounds" }
-        _uiState.value = when {
-            panelBounds.isEmpty ||
-                !Rect.intersects(panelBounds, displayBounds) ||
-                !panelIsVisible -> {
-                CompatibilityToolbarState.Closed
-            }
-
-            else -> {
-                val isImmersive = panelBounds.left == 0 && panelBounds.top == 0 &&
-                        panelBounds.width() == displayBounds.width() &&
-                        panelBounds.height() == displayBounds.height()
-                if (isImmersive) {
-                    CompatibilityToolbarState.Immersive
-                } else {
-                    CompatibilityToolbarState.Open
-                }
-            }
+    fun updateToolbarState(
+        currentVariant: Variant?,
+        immersiveTargetVariant: Variant?,
+        panelIsVisible: Boolean
+    ) {
+        val isImmersive = panelIsVisible &&
+            currentVariant != null &&
+            immersiveTargetVariant != null &&
+            currentVariant.id == immersiveTargetVariant.id
+        logIfDebuggable {
+            "updateToolbarState: currentVariant=${currentVariant?.idName}, " +
+                "immersiveTargetVariant=${immersiveTargetVariant?.idName}, " +
+                "panelIsVisible=$panelIsVisible"
+        }
+        _uiState.value = if (isImmersive) {
+            CompatibilityToolbarState.Immersive
+        } else {
+            CompatibilityToolbarState.NonImmersive
         }
     }
 
@@ -94,9 +91,8 @@ class CompatibilityToolbarUiState @Inject constructor() {
 
         const val TAG: String = "ToolbarUiState"
         fun logIfDebuggable(msg: Supplier<String>) {
-            val logTag = CompatibilityToolbarController.Companion.TAG
             if (DEBUG) {
-                Log.d(logTag, msg.get())
+                Log.d(TAG, msg.get())
             }
         }
     }

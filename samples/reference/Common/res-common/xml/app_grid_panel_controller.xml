@@ -16,11 +16,6 @@
   -->
 <Controller id="app_grid_panel_controller">
     <ControllerName>com.android.systemui.car.wm.scalableui.panel.controller.BaseTaskPanelController</ControllerName>
-    <!-- Route the Widget Activities (Static Components) -->
-    <PersistentActivity>com.android.car.carlauncher/.widgets.picker.WidgetPickerActivity</PersistentActivity>
-    <PersistentActivity>com.android.car.carlauncher/.widgets.host.WidgetTrampolineActivity</PersistentActivity>
     <!-- Route the App Grid (via its Intent Action) -->
     <UpdateIntentFilter>intent:#Intent;action=com.android.car.carlauncher.ACTION_APP_GRID;end</UpdateIntentFilter>
-    <!-- Route the Widget Configuration flow (Dynamic Action) -->
-    <UpdateIntentFilter>intent:#Intent;action=android.appwidget.action.APPWIDGET_CONFIGURE;end</UpdateIntentFilter>
 </Controller>
