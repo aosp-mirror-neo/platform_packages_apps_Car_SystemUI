@@ -312,7 +312,7 @@ public class PanelTransitionCoordinator {
                 Log.e(TAG, "Invalid panel " + panel);
             }
         }
-        for (String unchangedPanelId : panelTransaction.getLockededPanelIdSet()) {
+        for (String unchangedPanelId : panelTransaction.getLockedPanelIdSet()) {
             Panel panel = PanelPool.getInstance().getPanel(
                     p -> p.getPanelId().equals(unchangedPanelId));
             if (panel instanceof SysUIPanel sysUiPanel) {
@@ -355,13 +355,89 @@ public class PanelTransitionCoordinator {
                     shouldForceEvents);
             if (transaction != null && (!transaction.getPanelTransactionStates().isEmpty()
                     || !transaction.getAnimators().isEmpty())) {
-                startTransition(transaction, conflictingPanelStates.keySet());
+                boolean allConflictsHandled = conflictingPanelStates.keySet().stream()
+                        .allMatch(panelId -> transaction.getPanelTransactionState(panelId) != null);
+                if (allConflictsHandled
+                        && canMergeIntoOngoingTransition(transaction, changedTaskStacks)) {
+                    logIfDebuggable(() -> "Merging reconciled transaction into ongoing transition "
+                            + transition);
+                    synchronized (mPendingPanelTransactions) {
+                        PanelTransaction existing = mPendingPanelTransactions.get(transition);
+                        if (existing != null) {
+                            mPendingPanelTransactions.put(transition,
+                                    PanelTransaction.merge(existing, transaction));
+                        } else {
+                            mPendingPanelTransactions.put(transition, transaction);
+                        }
+                    }
+                    resetUnpreparedDecorPanel(transaction);
+                } else {
+                    logIfDebuggable(() -> "Starting new transition for reconciled transaction");
+                    startTransition(transaction, conflictingPanelStates.keySet());
+                }
             } else {
                 Log.e(TAG, "Reconciliation resulted in empty transaction for events: "
                         + reconciliationEvents
                         + ". WM and ScalableUI states may remain mismatched.");
             }
         }
+    }
+
+
+    private boolean canMergeIntoOngoingTransition(
+            @NonNull PanelTransaction panelTransaction,
+            @NonNull List<TaskStackStateChange> changes) {
+        if (!panelTransaction.hasWindowChanges()) {
+            return true;
+        }
+
+        for (Map.Entry<String, Transition> entry : panelTransaction.getPanelTransactionStates()) {
+            String panelId = entry.getKey();
+            Transition transition = entry.getValue();
+
+            TaskPanel tp = mPanelUtils.getTaskPanel(p -> p.getPanelId().equals(panelId));
+            if (tp == null || tp.getRootStack() == null) {
+                // TODO: b/449706119 - Differentiate between non-task panels and TaskPanel with null
+                // root stack. Use OnPanelReadyListener when available to handle this.
+                continue;
+            }
+            Variant toVariant = transition.getToVariant();
+            int taskId = tp.getRootStack().getId();
+
+            TaskStackStateChange matchingChange = null;
+            for (TaskStackStateChange change : changes) {
+                if (change.getTaskId() == taskId) {
+                    matchingChange = change;
+                    break;
+                }
+            }
+
+            if (matchingChange == null) {
+                Variant currentVariant = mPanelUtils.getCurrentVariant(panelId);
+                if (currentVariant == null || currentVariant.isVisible() != toVariant.isVisible()) {
+                    return false;
+                }
+                if (toVariant.isVisible() && (currentVariant.getLayer() != toVariant.getLayer()
+                        || !currentVariant.getBounds().equals(toVariant.getBounds()))) {
+                    return false;
+                }
+                continue;
+            }
+
+            AutoTaskStackState wmState = matchingChange.getState();
+            if (toVariant.isVisible() != wmState.isAboveBarrier()) {
+                return false;
+            }
+
+            if (toVariant.isVisible()) {
+                Rect wmBounds = wmState.getBounds();
+                Rect targetBounds = toVariant.getBounds();
+                if (wmState.getLayer() != toVariant.getLayer() || !wmBounds.equals(targetBounds)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /**
@@ -1177,7 +1253,7 @@ public class PanelTransitionCoordinator {
         // If the current focus is going away and a new focus hasn't been found for a panel opening,
         // look at all unchanged panels to see if one of those should take focus.
         if (isCurrentFocusedPanelBecomingInvisible && !isFocusingForPanelOpen) {
-            for (String unchangedPanelId : panelTransaction.getLockededPanelIdSet()) {
+            for (String unchangedPanelId : panelTransaction.getLockedPanelIdSet()) {
                 Variant currentVariant = mPanelUtils.getCurrentVariant(unchangedPanelId);
                 TaskPanel taskPanel = mPanelUtils.getTaskPanel(
                         p -> p.getPanelId().equals(unchangedPanelId));

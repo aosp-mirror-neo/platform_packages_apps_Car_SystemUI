@@ -431,6 +431,9 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
 
         } else {
             when(rootTaskStack.getId()).thenReturn(taskId);
+            ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+            taskInfo.taskId = taskId;
+            when(rootTaskStack.getRootTaskInfo()).thenReturn(taskInfo);
             when(mTaskPanel.getRootStack()).thenReturn(rootTaskStack);
 
         }
@@ -687,5 +690,354 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
         // again
         ExtendedMockito.verify(
                 () -> StateManager.handleEvents(any(), anyBoolean()), times(1));
+    }
+
+    @Test
+    public void testReconcileAutoTaskStackState_canMerge_mergesTransaction() {
+        IBinder ongoingBinder = new Binder();
+
+        // 1. Setup TaskPanel (current state)
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        Rect currentBounds = new Rect(0, 0, 100, 100);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Variant currentVariant = mock(Variant.class);
+        when(currentVariant.isVisible()).thenReturn(true);
+        when(currentVariant.getLayer()).thenReturn(1);
+        when(currentVariant.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_1)).thenReturn(currentVariant);
+
+        // 2. Setup Target State (in PanelTransaction)
+        Transition transition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        Rect targetBounds = new Rect(0, 0, 200, 200);
+        when(toVariant.isVisible()).thenReturn(true);
+        when(toVariant.getLayer()).thenReturn(2);
+        when(toVariant.getBounds()).thenReturn(targetBounds);
+        when(transition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction resultingTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, transition)
+                .setHasWindowChanges(true)
+                .build();
+        ExtendedMockito.doReturn(resultingTransaction).when(
+                () -> StateManager.handleEvents(any(), anyBoolean()));
+
+        // 3. Setup WM Changes (matching target state)
+        AutoTaskStackState wmState = mock(AutoTaskStackState.class);
+        when(wmState.isAboveBarrier()).thenReturn(true);
+        when(wmState.getLayer()).thenReturn(2);
+        when(wmState.getBounds()).thenReturn(targetBounds);
+        List<TaskStackStateChange> changes = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, wmState));
+
+        // 4. Run reconcile
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(ongoingBinder, changes, mInfo);
+
+        // 5. Verify it merged (added to pending, not started new)
+        verify(mAutoTaskStackController, never()).startTransition(any());
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(ongoingBinder))
+                .isEqualTo(resultingTransaction);
+    }
+
+    @Test
+    public void testReconcileAutoTaskStackState_canMerge_mergesWithExistingTransaction() {
+        IBinder ongoingBinder = new Binder();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(ongoingBinder);
+
+        // Callbacks mocks
+        Runnable initialStart = mock(Runnable.class);
+        Runnable initialEnd = mock(Runnable.class);
+        Runnable reconStart = mock(Runnable.class);
+        Runnable reconEnd = mock(Runnable.class);
+
+        // 1. Setup initial pending transaction
+        Transition initialTransition = mock(Transition.class);
+        PanelTransaction initialTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction("initial_panel", initialTransition)
+                .addLockedPanelId("locked_panel_1")
+                .addLockedPanelId(TEST_PANEL_1) // Locked here, but will be transacting in recon
+                .setAnimationStartCallbackRunnable(initialStart)
+                .setAnimationEndCallbackRunnable(initialEnd)
+                .setHasWindowChanges(true)
+                .build();
+        mPanelTransitionCoordinator.startTransition(initialTransaction);
+
+        // 2. Setup TaskPanel (current state)
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        Rect currentBounds = new Rect(0, 0, 100, 100);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Variant currentVariant = mock(Variant.class);
+        when(currentVariant.isVisible()).thenReturn(true);
+        when(currentVariant.getLayer()).thenReturn(1);
+        when(currentVariant.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_1)).thenReturn(currentVariant);
+
+        // 3. Setup Target State (in PanelTransaction)
+        Transition reconTransition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        Rect targetBounds = new Rect(0, 0, 200, 200);
+        when(toVariant.isVisible()).thenReturn(true);
+        when(toVariant.getLayer()).thenReturn(2);
+        when(toVariant.getBounds()).thenReturn(targetBounds);
+        when(reconTransition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction reconciliationTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, reconTransition)
+                .setAnimationStartCallbackRunnable(reconStart)
+                .setAnimationEndCallbackRunnable(reconEnd)
+                .setHasWindowChanges(true)
+                .build();
+        ExtendedMockito.doReturn(reconciliationTransaction).when(
+                () -> StateManager.handleEvents(any(), anyBoolean()));
+
+        // 4. Setup WM Changes (matching target state)
+        AutoTaskStackState wmState = mock(AutoTaskStackState.class);
+        when(wmState.isAboveBarrier()).thenReturn(true);
+        when(wmState.getLayer()).thenReturn(2);
+        when(wmState.getBounds()).thenReturn(targetBounds);
+        List<TaskStackStateChange> changes = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, wmState));
+
+        // 5. Run reconcile
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(ongoingBinder, changes, mInfo);
+
+        // 6. Verify it merged
+        verify(mAutoTaskStackController, times(1)).startTransition(any());
+        PanelTransaction mergedResult = mPanelTransitionCoordinator
+                .getPendingPanelTransaction(ongoingBinder);
+        assertThat(mergedResult).isNotNull();
+        assertThat(mergedResult.getPanelTransactionState("initial_panel"))
+                .isEqualTo(initialTransition);
+        assertThat(mergedResult.getPanelTransactionState(TEST_PANEL_1))
+                .isEqualTo(reconTransition);
+        assertThat(mergedResult.hasWindowChanges()).isTrue();
+
+        // Verify locked panels
+        assertThat(mergedResult.getLockedPanelIdSet()).contains("locked_panel_1");
+        assertThat(mergedResult.getLockedPanelIdSet()).doesNotContain(TEST_PANEL_1);
+
+        // Verify callbacks are chained
+        Runnable mergedStart = mergedResult.getAnimationStartCallbackRunnable();
+        assertThat(mergedStart).isNotNull();
+        mergedStart.run();
+        verify(initialStart).run();
+        verify(reconStart).run();
+
+        Runnable mergedEnd = mergedResult.getAnimationEndCallbackRunnable();
+        assertThat(mergedEnd).isNotNull();
+        mergedEnd.run();
+        verify(initialEnd).run();
+        verify(reconEnd).run();
+    }
+
+    @Test
+    public void testReconcileAutoTaskStackState_cannotMerge_startsNewTransition() {
+        IBinder ongoingBinder = new Binder();
+        IBinder newBinder = new Binder();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(newBinder);
+
+        // 1. Setup TaskPanel (current state)
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        Rect currentBounds = new Rect(0, 0, 100, 100);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Variant currentVariant = mock(Variant.class);
+        when(currentVariant.isVisible()).thenReturn(true);
+        when(currentVariant.getLayer()).thenReturn(1);
+        when(currentVariant.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_1)).thenReturn(currentVariant);
+
+        // 2. Setup Target State (in PanelTransaction)
+        Transition transition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        Rect targetBounds = new Rect(0, 0, 200, 200);
+        when(toVariant.isVisible()).thenReturn(true);
+        when(toVariant.getLayer()).thenReturn(2);
+        when(toVariant.getBounds()).thenReturn(targetBounds);
+        when(transition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction resultingTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, transition)
+                .setHasWindowChanges(true)
+                .build();
+        ExtendedMockito.doReturn(resultingTransaction).when(
+                () -> StateManager.handleEvents(any(), anyBoolean()));
+
+        // 3. Setup WM Changes (mismatching target state - bounds mismatch)
+        AutoTaskStackState wmState = mock(AutoTaskStackState.class);
+        when(wmState.isAboveBarrier()).thenReturn(true);
+        when(wmState.getLayer()).thenReturn(2);
+        when(wmState.getBounds()).thenReturn(new Rect(0, 0, 300, 300)); // Mismatch!
+        List<TaskStackStateChange> changes = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, wmState));
+
+        // 4. Run reconcile
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(ongoingBinder, changes, mInfo);
+
+        // 5. Verify it did NOT merge (started new transition)
+        verify(mAutoTaskStackController).startTransition(any());
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(ongoingBinder))
+                .isNull();
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(newBinder))
+                .isEqualTo(resultingTransaction);
+    }
+
+    @Test
+    public void testReconcile_currentMatchesTargetButWmChangeMismatches_startsNew() {
+        IBinder ongoingBinder = new Binder();
+        IBinder newBinder = new Binder();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(newBinder);
+
+        // 1. Setup TaskPanel (current state)
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        Rect currentBounds = new Rect(0, 0, 100, 100);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Variant currentVariant = mock(Variant.class);
+        when(currentVariant.isVisible()).thenReturn(true);
+        when(currentVariant.getLayer()).thenReturn(1);
+        when(currentVariant.getBounds()).thenReturn(currentBounds);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_1)).thenReturn(currentVariant);
+
+        // 2. Setup Target State (in PanelTransaction)
+        Transition transition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        when(toVariant.isVisible()).thenReturn(true);
+        when(toVariant.getLayer()).thenReturn(1);
+        when(toVariant.getBounds()).thenReturn(currentBounds);
+        when(transition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction resultingTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, transition)
+                .setHasWindowChanges(true)
+                .build();
+        ExtendedMockito.doReturn(resultingTransaction).when(
+                () -> StateManager.handleEvents(any(), anyBoolean()));
+
+        // 3. Setup WM Changes (mismatching target state - layer mismatch)
+        AutoTaskStackState wmState = mock(AutoTaskStackState.class);
+        when(wmState.isAboveBarrier()).thenReturn(true);
+        when(wmState.getLayer()).thenReturn(2); // Mismatch!
+        when(wmState.getBounds()).thenReturn(currentBounds);
+        List<TaskStackStateChange> changes = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, wmState));
+
+        // 4. Run reconcile
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(ongoingBinder, changes, mInfo);
+
+        // 5. Verify it did NOT merge (started new transition)
+        verify(mAutoTaskStackController).startTransition(any());
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(ongoingBinder))
+                .isNull();
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(newBinder))
+                .isEqualTo(resultingTransaction);
+    }
+
+    @Test
+    public void testReconcile_unhandledConflict_doesNotMerge() {
+        IBinder ongoingBinder = new Binder();
+        IBinder newBinder = new Binder();
+        // Mock startTransition to return ongoingBinder first (for initial transition)
+        // and newBinder second (for reconciled transition starting new transition)
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(ongoingBinder, newBinder);
+
+        // 1. Setup TaskPanel 1 (TEST_PANEL_1)
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        Rect currentBounds1 = new Rect(0, 0, 100, 100);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(currentBounds1);
+
+        // Setup TaskPanel 2 (TEST_PANEL_2)
+        TaskPanel taskPanel2 = mock(TaskPanel.class);
+        RootTaskStack rootStack2 = mock(RootTaskStack.class);
+        ActivityManager.RunningTaskInfo taskInfo2 = new ActivityManager.RunningTaskInfo();
+        taskInfo2.taskId = TEST_TASK_ID_2;
+        when(rootStack2.getRootTaskInfo()).thenReturn(taskInfo2);
+        when(rootStack2.getId()).thenReturn(TEST_TASK_ID_2);
+        when(taskPanel2.getRootStack()).thenReturn(rootStack2);
+        when(taskPanel2.getPanelId()).thenReturn(TEST_PANEL_2);
+        when(taskPanel2.getRootTaskId()).thenReturn(TEST_TASK_ID_2);
+        when(taskPanel2.isVisible()).thenReturn(true);
+        when(taskPanel2.getLayer()).thenReturn(2);
+        Rect currentBounds2 = new Rect(0, 0, 200, 200);
+        when(taskPanel2.getBounds()).thenReturn(currentBounds2);
+
+        // Mock mPanelUtils to return correct panel based on Predicate
+        when(mPanelUtils.getTaskPanel(any())).thenAnswer(invocation -> {
+            java.util.function.Predicate<TaskPanel> predicate = invocation.getArgument(0);
+            if (predicate.test(mTaskPanel)) {
+                return mTaskPanel;
+            }
+            if (predicate.test(taskPanel2)) {
+                return taskPanel2;
+            }
+            return null;
+        });
+
+        Variant currentVariant1 = mock(Variant.class);
+        when(currentVariant1.isVisible()).thenReturn(true);
+        when(currentVariant1.getLayer()).thenReturn(1);
+        when(currentVariant1.getBounds()).thenReturn(currentBounds1);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_1)).thenReturn(currentVariant1);
+
+        Variant currentVariant2 = mock(Variant.class);
+        when(currentVariant2.isVisible()).thenReturn(true);
+        when(currentVariant2.getLayer()).thenReturn(2);
+        when(currentVariant2.getBounds()).thenReturn(currentBounds2);
+        when(mPanelUtils.getCurrentVariant(TEST_PANEL_2)).thenReturn(currentVariant2);
+
+        // 2. Put initial transaction in pending map (for ongoing transition)
+        PanelTransaction initialTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction("initial_panel", mock(Transition.class))
+                .setHasWindowChanges(true)
+                .build();
+        mPanelTransitionCoordinator.startTransition(initialTransaction);
+
+        // 3. Setup WM Changes (mismatching current state of TEST_PANEL_1 -> conflict)
+        AutoTaskStackState wmState1 = mock(AutoTaskStackState.class);
+        when(wmState1.isAboveBarrier()).thenReturn(false); // Conflict (current is visible)
+        when(wmState1.getLayer()).thenReturn(1);
+        when(wmState1.getBounds()).thenReturn(currentBounds1);
+        List<TaskStackStateChange> changes = Collections.singletonList(
+                new TaskStackStateChange(TEST_TASK_ID_1, wmState1));
+
+        // 4. Setup Reconciled Transaction (handles TEST_PANEL_2 matching current state,
+        // does NOT handle TEST_PANEL_1)
+        Transition reconTransition2 = mock(Transition.class);
+        Variant toVariant2 = mock(Variant.class);
+        when(toVariant2.isVisible()).thenReturn(true);
+        when(toVariant2.getLayer()).thenReturn(2);
+        when(toVariant2.getBounds()).thenReturn(currentBounds2);
+        when(reconTransition2.getToVariant()).thenReturn(toVariant2);
+
+        PanelTransaction reconciledTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_2, reconTransition2)
+                .setHasWindowChanges(true) // Ensure it starts a new transition
+                .build();
+        ExtendedMockito.doReturn(reconciledTransaction).when(
+                () -> StateManager.handleEvents(any(), anyBoolean()));
+
+        // 5. Run reconcile
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(ongoingBinder, changes, mInfo);
+
+        // 6. Verify it did NOT merge (started new transition because conflict on
+        // TEST_PANEL_1 was unhandled)
+        verify(mAutoTaskStackController, times(2)).startTransition(any());
+        // The ongoing transaction should still have the initial transaction (not merged)
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(ongoingBinder))
+                .isEqualTo(initialTransaction);
+        // The new transaction should have the reconciled transaction under newBinder
+        assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(newBinder))
+                .isEqualTo(reconciledTransaction);
     }
 }
