@@ -191,7 +191,10 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         mPanelTransitionCoordinator.calculateStartTransaction(startTransaction, changedTaskStacks);
         // Its expected for the auto transition handler delegate to apply startTransaction for now.
         // TODO(b/421966313) Think about applying this in car-wm-shell instead.
-        startTransaction.apply();
+        if (ScalableUIUtils.isDriverMUMDScalableUIEnabled()
+                || canStartAnimation(transition, preferNotToUse)) {
+            startTransaction.apply();
+        }
 
         boolean animationStarted = mPanelTransitionCoordinator.playPendingAnimations(transition,
                 finishCallback, finishTransaction, changedTaskStacks);
@@ -374,9 +377,15 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
 
     @Override
     public boolean canStartAnimation(IBinder transition, TransitionInfo preferNotToUse) {
-        if (DEBUG) {
-            Log.d(TAG, "canStartAnimation INFO = " + preferNotToUse);
+        boolean result = false;
+        try {
+            result = mPanelTransitionCoordinator.canStartAnimation(transition);
+            return result;
+        } finally {
+            if (DEBUG) {
+                Log.d(TAG, "canStartAnimation id = " + preferNotToUse.getDebugId()
+                        + " result=" + result);
+            }
         }
-        return mPanelTransitionCoordinator.canStartAnimation(transition);
     }
 }
