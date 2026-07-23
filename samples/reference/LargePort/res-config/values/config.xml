@@ -39,7 +39,7 @@
         <item>@xml/bottom_right_system_bar_panel</item>
         <item>@xml/minimized_media_controls_bar_panel</item>
         <item>@xml/minimized_dialer_controls_bar_panel</item>
-        <item>@xml/port_hun_panel</item>
+        <item>@xml/hun_panel</item>
         <item>@xml/projected_panel</item>
         <item>@xml/camera_panel</item>
     </array>
