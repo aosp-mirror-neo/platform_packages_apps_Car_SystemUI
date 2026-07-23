@@ -13,21 +13,18 @@
 ~ See the License for the specific language governing permissions and
 ~ limitations under the License.
 -->
-<HunPanel defaultVariant="@id/opened" displayId="0">
-  <Variant id="@+id/opened">
-    <!-- Placing the panel at the center with a fixed width. -->
-    <Bounds left="50%" top="0" right="50%" bottom="100%">
-      <Offset left="@dimen/hun_panel_horizontal_offset" />
-      <Offset right="@dimen/hun_panel_horizontal_offset" />
-    </Bounds>
-    <Gravity value="BOTTOM"/>
-    <Insets>
-      <Offset bottom="@dimen/bottom_system_bar_height" />
-      <Offset bottom="@dimen/panel_margin" />
-    </Insets>
+<HunPanel defaultVariant="@id/closed" displayId="0">
+  <Variant id="@+id/base">
+    <Bounds top="0" left="0" right="100%"/>
+    <Gravity value="TOP"/>
+    <!-- TODO(b/504749362): remove this from dewd-config -->
+    <Background drawable="@drawable/hun_scrim"/>
   </Variant>
-  <Variant id="@+id/closed" parent="@id/opened">
+  <Variant id="@+id/closed" parent="@id/base">
     <Visibility isVisible="false"/>
+  </Variant>
+  <Variant id="@+id/opened" parent="@id/base">
+    <Visibility isVisible="true"/>
   </Variant>
 
   <Transitions>
