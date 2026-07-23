@@ -153,17 +153,28 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 BroadcastReceiver.class);
         ArgumentCaptor<IntentFilter> filterCaptor = ArgumentCaptor.forClass(IntentFilter.class);
 
-        verify(mMockContext).registerReceiverAsUser(receiverCaptor.capture(), eq(UserHandle.ALL),
+        verify(mMockContext, times(2)).registerReceiverAsUser(
+                receiverCaptor.capture(), eq(UserHandle.ALL),
                 filterCaptor.capture(), isNull(), isNull(),
                 eq(Context.RECEIVER_EXPORTED));
 
-        IntentFilter filter = filterCaptor.getValue();
-        assertThat(filter.countActions()).isEqualTo(4);
-        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_ADDED)).isTrue();
-        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_REMOVED)).isTrue();
-        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_CHANGED)).isTrue();
-        assertThat(filter.hasAction(Intent.ACTION_PACKAGE_REPLACED)).isTrue();
-        assertThat(filter.getDataScheme(0)).isEqualTo("package");
+        List<IntentFilter> filters = filterCaptor.getAllValues();
+        IntentFilter packageFilter = filters.stream()
+                .filter(f -> f.hasAction(Intent.ACTION_PACKAGE_ADDED))
+                .findFirst().orElse(null);
+        assertThat(packageFilter).isNotNull();
+        assertThat(packageFilter.countActions()).isEqualTo(4);
+        assertThat(packageFilter.hasAction(Intent.ACTION_PACKAGE_REMOVED)).isTrue();
+        assertThat(packageFilter.hasAction(Intent.ACTION_PACKAGE_CHANGED)).isTrue();
+        assertThat(packageFilter.hasAction(Intent.ACTION_PACKAGE_REPLACED)).isTrue();
+        assertThat(packageFilter.getDataScheme(0)).isEqualTo("package");
+
+        IntentFilter userFilter = filters.stream()
+                .filter(f -> f.hasAction(Intent.ACTION_USER_SWITCHED))
+                .findFirst().orElse(null);
+        assertThat(userFilter).isNotNull();
+        assertThat(userFilter.countActions()).isEqualTo(2);
+        assertThat(userFilter.hasAction(Intent.ACTION_USER_UNLOCKED)).isTrue();
     }
 
     @Test
