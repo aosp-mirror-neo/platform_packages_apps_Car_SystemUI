@@ -236,6 +236,8 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
 
         assertThat(result).isFalse();
         verify(mInputManager, never()).injectInputEvent(argThat(this::isRecentsKeyEvent), anyInt());
+
+        controller.onViewDetached();
     }
 
     @Test
@@ -249,6 +251,8 @@ public class AppGridButtonControllerTest extends CarSysuiTestCase {
         controller.onViewAttached();
 
         verify(mAppGridButton).setIsRecentsActive(true);
+
+        controller.onViewDetached();
     }
 
     @Test
