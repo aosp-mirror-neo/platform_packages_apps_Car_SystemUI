@@ -29,7 +29,7 @@
         <item>@xml/bottom_left_system_bar_panel</item>
         <item>@xml/bottom_center_system_bar_panel</item>
         <item>@xml/bottom_right_system_bar_panel</item>
-        <item>@xml/hun_panel</item>
+        <item>@xml/small_hun_panel</item>
         <item>@xml/projected_panel</item>
     </array>
 
