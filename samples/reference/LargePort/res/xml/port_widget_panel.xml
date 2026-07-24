@@ -46,7 +46,7 @@
     <Transitions>
         <Transition onEvent="_System_EnterSuwEvent" toVariant="@id/suw"/>
         <Transition onEvent="_System_ExitSuwEvent" toVariant="@id/opened"/>
-        <Transition onEvent="_System_OnHomeEvent" toVariant="@id/opened"/>
+        <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
@@ -62,13 +62,18 @@
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>
-        <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/userswitch"/>
-        <Transition onEvent="_System_UserSwitchComplete" fromVariant="@id/userswitch" toVariant="@id/opened"/>
-        <Transition onEvent="_System_EnterImmersiveMode" toVariant="@id/closed"/>
-        <Transition onEvent="_System_ExitImmersiveMode" toVariant="@id/opened"/>
+        <Transition onEvent="_System_EnterImmersiveMode" fromVariant="@id/opened" toVariant="@id/closed"/>
+        <Transition onEvent="_System_ExitImmersiveMode" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="close_app_grid" fromVariant="@id/closed" toVariant="@id/opened"/>
+
+        <!-- User Switch -->
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/closed" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/opened" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_UserSwitchComplete" fromVariant="@id/userswitch" toVariant="@id/opened"/>
         <!-- Keyguard -->
-        <Transition onEvent="_System_KeyguardShown" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/closed" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/opened" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/userswitch" toVariant="@id/keyguard_opened"/>
         <Transition onEvent="_System_KeyguardHidden" fromVariant="@id/keyguard_opened" toVariant="@id/opened"/>
     </Transitions>
 </TaskPanel>
