@@ -45,10 +45,13 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/closed" toVariant="@id/opened"/>
 
         <!-- User Switch -->
-        <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/closed" toVariant="@id/userswitch"/>
+        <Transition onEvent="_System_BeforeUserSwitch" fromVariant="@id/opened" toVariant="@id/userswitch"/>
         <Transition onEvent="_System_UserSwitchComplete" fromVariant="@id/userswitch" toVariant="@id/opened"/>
         <!-- Keyguard -->
-        <Transition onEvent="_System_KeyguardShown" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/closed" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/opened" toVariant="@id/keyguard_opened"/>
+        <Transition onEvent="_System_KeyguardShown" fromVariant="@id/userswitch" toVariant="@id/keyguard_opened"/>
         <Transition onEvent="_System_KeyguardHidden" fromVariant="@id/keyguard_opened" toVariant="@id/opened"/>
     </Transitions>
 </TaskPanel>
