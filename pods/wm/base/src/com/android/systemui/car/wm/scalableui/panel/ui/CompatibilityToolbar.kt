@@ -16,9 +16,11 @@
 package com.android.systemui.car.wm.scalableui.panel.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.util.AttributeSet
 import android.widget.Button
 import android.widget.LinearLayout
+import com.android.car.oem.tokens.Token
 import com.android.systemui.car.shared.R
 
 /**
@@ -34,6 +36,7 @@ constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
     defStyleRes: Int = 0,
+    isVertical: Boolean = false,
 ) : LinearLayout(context, attrs, defStyleAttr, defStyleRes) {
     val backButton: Button?
     val fullscreenButton: Button?
@@ -42,7 +45,18 @@ constructor(
     val displayDensityButton: Button?
 
     init {
-        inflate(context, R.layout.compatibilitytoolbar, this)
+        val config = Configuration(context.resources.configuration).apply {
+            orientation = if (isVertical) {
+                Configuration.ORIENTATION_LANDSCAPE
+            } else {
+                Configuration.ORIENTATION_PORTRAIT
+            }
+        }
+        val toolbarContext = context.createConfigurationContext(config).apply {
+            theme.setTo(context.theme)
+        }
+        Token.applyOemTokenStyle(toolbarContext)
+        inflate(toolbarContext, R.layout.tasktoolbar, this)
 
         backButton = findViewById<Button>(R.id.back_button)
         fullscreenButton = findViewById<Button>(R.id.fullscreen_button)

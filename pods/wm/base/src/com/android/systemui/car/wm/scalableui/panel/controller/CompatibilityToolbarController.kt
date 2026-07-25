@@ -23,6 +23,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo.RESIZE_MODE_RESIZEABLE
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.Rect
 import android.hardware.input.InputManager
 import android.os.Build
 import android.os.SystemClock
@@ -94,7 +95,17 @@ constructor(
         PanelPool.getInstance().getPanel(panelId)?.displayId ?: Display.INVALID_DISPLAY
 
     override fun createView(taskInfo: RunningTaskInfo): View {
-        return CompatibilityToolbar(context).apply {
+        return createView(taskInfo, Rect())
+    }
+
+    override fun createView(taskInfo: RunningTaskInfo, captionBarBounds: Rect): View {
+        val bounds = if (!captionBarBounds.isEmpty) {
+            captionBarBounds
+        } else {
+            PanelPool.getInstance().getPanel(panelId)?.taskToolbarBounds ?: Rect()
+        }
+        val isVertical = bounds.height() > bounds.width()
+        return CompatibilityToolbar(context, isVertical = isVertical).apply {
             // Configure aspect ratio button based on task info availability.
             updateButtonVisibility(this, taskInfo)
             setupButtonClickListener(this, taskInfo)
