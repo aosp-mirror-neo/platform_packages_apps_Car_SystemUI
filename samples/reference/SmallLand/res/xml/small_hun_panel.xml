@@ -13,7 +13,7 @@
 ~ See the License for the specific language governing permissions and
 ~ limitations under the License.
 -->
-<HunPanel defaultVariant="@id/opened" displayId="0">
+<HunPanel defaultVariant="@id/closed" displayId="0">
   <Variant id="@+id/opened">
     <!-- Placing the panel at the center with a fixed width. -->
     <Bounds left="50%" top="0" right="50%" bottom="100%">
