@@ -14,10 +14,17 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources xmlns:android="http://schemas.android.com/apk/res/android">
+<resources>
     <bool name="hideNavBarForKeyboard">true</bool>
 
     <!-- Location of the system bar privacy indicator. This value should be consistent with the
          system bar where the view for system bar privacy indicator is put. -->
     <string name="config_privacyIndicatorLocation">status</string>
+
+    <array name="common_window_states">
+        <item>@xml/assistant_panel</item>
+        <item>@xml/suw_panel</item>
+        <item>@xml/unreactive_panel</item>
+        <item>@xml/projected_panel</item>
+    </array>
 </resources>
