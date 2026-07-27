@@ -13,7 +13,7 @@
 ~ See the License for the specific language governing permissions and
 ~ limitations under the License.
 -->
-<HunPanel defaultVariant="@id/opened" displayId="0">
+<HunPanel defaultVariant="@id/closed" displayId="0">
   <Variant id="@+id/opened">
     <Bounds left="0" top="0" right="100%" bottom="100%"/>
     <Gravity value="BOTTOM"/>
