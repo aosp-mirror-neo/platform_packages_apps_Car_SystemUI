@@ -496,7 +496,7 @@ public final class TaskPanel extends SysUIPanel {
         // a deadlock. To avoid this problem, 'startTransition' is posted to the shell main
         // handler so that it runs in the next queue.
         if (isSecondaryMUMDScalableUIEnabled()) {
-            mMainHandler.postAtFrontOfQueue(
+            mMainHandler.post(
                     () -> mAutoTaskStackController.startTransition(autoTaskStackTransaction));
         } else {
             getShellMainExecutor().execute(
