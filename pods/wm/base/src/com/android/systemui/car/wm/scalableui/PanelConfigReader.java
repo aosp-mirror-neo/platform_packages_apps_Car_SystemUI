@@ -50,8 +50,11 @@ import com.android.wm.shell.dagger.WMSingleton;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -65,6 +68,8 @@ import java.util.stream.Collectors;
 public class PanelConfigReader {
     private static final String TAG = PanelConfigReader.class.getSimpleName();
     private static final boolean DEBUG = Build.IS_DEBUGGABLE;
+    private static final String ARRAY_RESOURCE_NAME = "array";
+    private static final String XML_RESOURCE_NAME = "xml";
     private Context mContext;
     private final TaskPanel.Factory mTaskPanelFactory;
     private final DecorPanel.Factory mDecorPanelFactory;
@@ -204,10 +209,14 @@ public class PanelConfigReader {
                 mainDisplayId = DEFAULT_DISPLAY;
             }
         }
-        try (TypedArray states = res.obtainTypedArray(R.array.window_states)) {
-            debugLog("Found win state length = " + states.length());
-            for (int i = 0; i < states.length(); i++) {
-                int xmlResId = states.getResourceId(i, 0);
+
+        try {
+            // Retrieve all XML files, flattening any nested arrays dynamically
+            Set<Integer> xmlResIds = getFlattenedXmlResources(res, R.array.window_states,
+                    new HashSet<>());
+            debugLog("Found win state length = " + xmlResIds.size());
+
+            for (int xmlResId : xmlResIds) {
                 XmlModelLoader loader = new XmlModelLoader(mContext);
                 PanelState panelState = loader.createPanelState(xmlResId, mainDisplayId);
                 debugLog("PanelConfig loaded Panel state " + panelState);
@@ -223,6 +232,45 @@ public class PanelConfigReader {
             throw new RuntimeException("fail to get res for state", runtimeException);
         }
         return validatePanelStates(panelStates, userId, mainDisplayId);
+    }
+
+    /**
+     * Recursively digs through an array resource to pull out all raw XML resource IDs.
+     */
+    private Set<Integer> getFlattenedXmlResources(Resources resources, int arrayResId,
+            Set<Integer> visitedArrays) {
+        // LinkedHashSet ensures uniqueness and preserves the XML declaration order for
+        // initialization consistency
+        Set<Integer> xmlResIds = new LinkedHashSet<>();
+
+        // Cycle detection: if this array has already been seen, skip it!
+        if (visitedArrays.contains(arrayResId)) {
+            Log.w(TAG, "Circular reference detected for array ID: " + arrayResId + ". Skipping.");
+            return xmlResIds;
+        }
+
+        // Mark this array as visited
+        visitedArrays.add(arrayResId);
+
+        try (TypedArray typedArray = resources.obtainTypedArray(arrayResId)) {
+            for (int i = 0; i < typedArray.length(); i++) {
+                int resId = typedArray.getResourceId(i, 0);
+
+                if (resId != 0) {
+                    String typeName = resources.getResourceTypeName(resId);
+
+                    if (ARRAY_RESOURCE_NAME.equals(typeName)) {
+                        // Nested array - call recursively.
+                        xmlResIds.addAll(getFlattenedXmlResources(resources, resId, visitedArrays));
+                    } else if (XML_RESOURCE_NAME.equals(typeName)) {
+                        xmlResIds.add(resId);
+                    } else {
+                        throw new IllegalArgumentException("Unknown resource type " + typeName);
+                    }
+                }
+            }
+        }
+        return xmlResIds;
     }
 
     private Map<String, PanelState> validatePanelStates(
