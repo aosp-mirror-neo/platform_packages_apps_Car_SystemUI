@@ -527,8 +527,17 @@ public class CarKeyguardViewController extends OverlayViewController implements
 
     @Override
     public ViewRootImpl getViewRootImpl() {
-        if (getLayout() == null) return null;
-        return ((View) getLayout().getParent()).getViewRootImpl();
+        View layout = getLayout();
+        if (layout == null) {
+            Log.w(TAG, "#getViewRootImpl - getLayout() returned null");
+            return null;
+        }
+        View layoutParent = (View) layout.getParent();
+        if (layoutParent == null) {
+            Log.w(TAG, "#getViewRootImpl - getLayout().getParent() returned null");
+            return null;
+        }
+        return layoutParent.getViewRootImpl();
     }
 
     @Override
