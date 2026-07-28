@@ -53,6 +53,7 @@ import com.android.systemui.bouncer.ui.BouncerView;
 import com.android.systemui.bouncer.ui.viewmodel.KeyguardBouncerViewModel;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerViewModel;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.window.SystemUIOverlayWindowController;
 import com.android.systemui.keyguard.ui.viewmodel.GlanceableHubToPrimaryBouncerTransitionViewModel;
@@ -144,6 +145,8 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     private JavaAdapter mJavaAdapter;
     @Mock
     private StatusBarKeyguardViewManagerInteractor mStatusBarKeyguardViewManagerInteractor;
+    @Mock
+    private CarMUMDUserUtil mCarMUMDUserUtil;
 
     @Before
     public void setUp() {
@@ -152,6 +155,7 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
         ViewGroup mockBaseLayout = new FrameLayout(mContext);
 
         when(mSystemUIOverlayWindowController.getBaseLayout()).thenReturn(mockBaseLayout);
+        when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(false);
         mExecutor = new FakeExecutor(new FakeSystemClock());
 
         KeyguardBouncerComponent keyguardBouncerComponent = mock(KeyguardBouncerComponent.class);
@@ -396,7 +400,8 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
                 mock(WindowRootViewKeyEventHandler.class),
                 mock(SceneDataSourceDelegator.class),
                 mJavaAdapter,
-                mCarKeyguardCancelInteractor
+                mCarKeyguardCancelInteractor,
+                mCarMUMDUserUtil
         );
         mCarKeyguardViewController.inflate();
     }

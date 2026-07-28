@@ -17,6 +17,7 @@
 package com.android.systemui.car.keyguard.bouncer
 
 import com.android.systemui.CoreStartable
+import com.android.systemui.car.users.CarMUMDUserUtil
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.dagger.qualifiers.Application
 import com.android.systemui.deviceentry.domain.interactor.DeviceUnlockedInteractor
@@ -40,6 +41,7 @@ class CarBouncerSceneContainerStartable @Inject constructor(
     private val deviceUnlockedInteractor: DeviceUnlockedInteractor,
     private val sharedSceneContainerInteractor: SharedSceneContainerStartableInteractor,
     private val sceneBackInteractor: SceneBackInteractor,
+    private val carMUMDUserUtil: CarMUMDUserUtil,
     @Application private val scope: CoroutineScope,
 ) : CoreStartable {
 
@@ -49,6 +51,12 @@ class CarBouncerSceneContainerStartable @Inject constructor(
             return
         }
         sceneLogger.logFrameworkEnabled(isEnabled = true)
+
+        if (carMUMDUserUtil.isSecondaryMUMDSystemUI) {
+            // Passengers have their own bouncer implementation not dependent on SceneContainer
+            return
+        }
+
         sharedSceneContainerInteractor.maybeShowLockscreenOnStart()
         hydrateVisibility()
         sharedSceneContainerInteractor.handleBouncerHiding(scope)
