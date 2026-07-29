@@ -62,9 +62,11 @@ import com.android.car.scalableui.model.Role;
 import com.android.car.scalableui.model.Scale;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.Panel;
+import com.android.car.scalableui.panel.PanelPool;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 import com.android.car.scalableui.panel.TaskPanelController;
 import com.android.systemui.car.CarServiceProvider;
+import com.android.systemui.car.Flags;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.AutoCaptionBarViewControllerImpl;
@@ -264,8 +266,21 @@ public final class TaskPanel extends SysUIPanel {
                         }
                         setLeash(mRootTaskStack.getLeash());
 
-                        if (mPanelUtils.isUserUnlocked()) {
-                            resetInternal();
+                        if (Flags.scalableUiUserSwitchPanelReset()) {
+                            int targetUserId = getAssociatedUserId();
+                            boolean isTargetUserUnlocked = mPanelUtils.isUserUnlocked(targetUserId);
+
+                            if (isTargetUserUnlocked) {
+                                resetInternal();
+                            }
+
+                            logIfDebuggable(() -> "Notifying PanelPool that panel is ready: "
+                                    + getPanelId());
+                            PanelPool.getInstance().notifyPanelReady(getPanelId());
+                        } else {
+                            if (mPanelUtils.isUserUnlocked()) {
+                                resetInternal();
+                            }
                         }
                     }
 
@@ -343,6 +358,11 @@ public final class TaskPanel extends SysUIPanel {
 
     @VisibleForTesting
     void handlePanelEmpty(ActivityManager.RunningTaskInfo taskInfo) {
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            if (taskInfo.userId != getAssociatedUserId()) {
+                return;
+            }
+        }
         if (hasRestart()) {
             scheduleRestartAttempt(taskInfo);
         }
@@ -456,7 +476,16 @@ public final class TaskPanel extends SysUIPanel {
             updateTaskToolbar(mRootTaskStack,
                     getRelativeBounds(getTaskToolbarBounds(), getBounds()));
         }
-        if (isVisible) {
+        boolean shouldLaunch;
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            int userId = getAssociatedUserId();
+            boolean isSuwPanel = isSetupPanel();
+            shouldLaunch = isVisible && mPanelUtils.shouldLaunchAppForPanel(userId, isSuwPanel);
+        } else {
+            shouldLaunch = isVisible;
+        }
+
+        if (shouldLaunch) {
             setBaseIntent(autoTaskStackTransaction);
         }
         // In MUMD ScalableUI, a deadlock can occur if, while handling a host-triggered method
@@ -467,7 +496,7 @@ public final class TaskPanel extends SysUIPanel {
         // a deadlock. To avoid this problem, 'startTransition' is posted to the shell main
         // handler so that it runs in the next queue.
         if (isSecondaryMUMDScalableUIEnabled()) {
-            mMainHandler.postAtFrontOfQueue(
+            mMainHandler.post(
                     () -> mAutoTaskStackController.startTransition(autoTaskStackTransaction));
         } else {
             getShellMainExecutor().execute(
@@ -666,6 +695,16 @@ public final class TaskPanel extends SysUIPanel {
     @Nullable
     public SurfaceControl getLeash() {
         return mLeash;
+    }
+
+    /** Returns true if this panel is the Setup Wizard panel. */
+    public boolean isSetupPanel() {
+        return mTaskPanelController != null && mTaskPanelController.isProvisionStateController();
+    }
+
+    @Override
+    public boolean isReady() {
+        return mRootTaskStack != null;
     }
 
     /** Returns the running task info of the top visible task on this panel. */
@@ -1014,12 +1053,49 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
-    @VisibleForTesting
+    /**
+     * Checks if the root task stack exists and is currently empty (contains no activities).
+     *
+     * @return True if mRootTaskStack is not null and the root task has zero activities, false
+     * otherwise.
+     */
     public boolean isRootTaskEmpty() {
         return mRootTaskStack != null
                 && mRootTaskStack.getRootTaskInfo().numActivities == 0;
     }
 
+    /**
+     * Checks if the root task stack is empty for a specific user.
+     */
+    public boolean isRootTaskEmptyForUser(int userId) {
+        if (!isReady()) return false;
+        boolean physEmpty = isRootTaskEmpty();
+        if (physEmpty) {
+            return true;
+        }
+        return mTaskPanelInfoRepository.isPanelEmptyForUser(getPanelId(), userId);
+    }
+
+    /**
+     * Checks if the root task stack is empty for the target user of this panel.
+     */
+    public boolean isRootTaskEmptyForTargetUser() {
+        return isRootTaskEmptyForUser(getAssociatedUserId());
+    }
+
+    /**
+     * Checks if the empty state of this panel should be reported. Returns true only if the panel
+     * is currently empty and has not already reported its empty state since it last had a task.
+     * This method "consumes" the unreported state, so subsequent calls will return false until
+     * a new task is added.
+     */
+    public boolean consumeUnreportedEmptyState() {
+        if (isRootTaskEmpty() && !mIsRootTaskEmptyReported) {
+            mIsRootTaskEmptyReported = true;
+            return true;
+        }
+        return false;
+    }
 
     @VisibleForTesting
     PanelState getPanelState() {
@@ -1132,7 +1208,8 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
-    private UserHandle getTargetUser() {
+    @VisibleForTesting
+    UserHandle getTargetUser() {
         if (mFlagManager.isEnabled(Flag.RootTaskCluster)) {
             UserHandle user = mTaskPanelController != null
                     ? mTaskPanelController.getDefaultTaskUser()
@@ -1206,6 +1283,17 @@ public final class TaskPanel extends SysUIPanel {
             return mTaskPanelController.handles(componentName);
         }
         return componentName != null && mPersistedActivities.contains(componentName);
+    }
+
+    /**
+     * Returns the user ID associated with this panel (based on its display).
+     */
+    public int getAssociatedUserId() {
+        int userId = getTargetUser().getIdentifier();
+        if (userId == UserHandle.CURRENT.getIdentifier()) {
+            return ActivityManager.getCurrentUser();
+        }
+        return userId;
     }
 
     @AssistedFactory

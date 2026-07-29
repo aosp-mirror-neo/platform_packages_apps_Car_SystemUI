@@ -22,17 +22,12 @@ import android.car.app.CarActivityManager;
 import android.car.app.CarTaskViewController;
 import android.car.app.CarTaskViewControllerCallback;
 import android.car.app.CarTaskViewControllerHostLifecycle;
-import android.car.app.RemoteCarDefaultRootTaskView;
-import android.car.app.RemoteCarDefaultRootTaskViewCallback;
-import android.car.app.RemoteCarDefaultRootTaskViewConfig;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.os.Binder;
 import android.util.Log;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.view.WindowManager;
 
 import androidx.annotation.MainThread;
@@ -142,43 +137,6 @@ public class ActivityWindowControllerImpl implements ActivityWindowController {
     }
 
     private void taskViewControllerReady() {
-        mCarTaskViewController.createRemoteCarDefaultRootTaskView(
-                new RemoteCarDefaultRootTaskViewConfig.Builder()
-                        .setDisplayId(mContext.getDisplayId())
-                        .embedHomeTask(true)
-                        .embedRecentsTask(true)
-                        .build(),
-                mContext.getMainExecutor(),
-                new RemoteCarDefaultRootTaskViewCallback() {
-                    @Override
-                    public void onTaskViewCreated(@NonNull RemoteCarDefaultRootTaskView taskView) {
-                        Log.d(TAG, "Root Task View is created");
-                        taskView.setZOrderMediaOverlay(true);
-
-                        mLayout.setOnApplyWindowInsetsListener(
-                                new View.OnApplyWindowInsetsListener() {
-                                @Override
-                                public WindowInsets onApplyWindowInsets(View view,
-                                        WindowInsets insets) {
-                                    mLayout.setPadding(
-                                            insets.getSystemWindowInsetLeft(),
-                                            insets.getSystemWindowInsetTop(),
-                                            insets.getSystemWindowInsetRight(),
-                                            insets.getSystemWindowInsetBottom());
-                                    return insets.replaceSystemWindowInsets(
-                                        /* left */ 0, /* top */ 0, /* right */ 0, /* bottom */ 0);
-                                }
-                            });
-
-                        ViewGroup layout = (ViewGroup) mLayout.findViewById(R.id.activity_area);
-                        layout.addView(taskView);
-                    }
-
-                    @Override
-                    public void onTaskViewInitialized() {
-                        Log.d(TAG, "Root Task View is ready");
-                    }
-                }
-        );
+        Log.w(TAG, "createRemoteCarDefaultRootTaskView is no longer supported.");
     }
 }

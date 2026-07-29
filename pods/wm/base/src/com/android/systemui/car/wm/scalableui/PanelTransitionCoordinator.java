@@ -54,6 +54,7 @@ import com.android.car.scalableui.model.Transition;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.Panel;
 import com.android.car.scalableui.panel.PanelPool;
+import com.android.systemui.car.Flags;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
@@ -179,8 +180,7 @@ public class PanelTransitionCoordinator {
             // a deadlock. To avoid this problem, 'startTransition' is posted to the shell main
             // handler so that it runs in the next queue.
             if (mIsSecondaryMUMDScalableUI) {
-                mMainHandler.postAtFrontOfQueue(
-                        () -> startTransitionWithWindowChanges(transaction, ast));
+                mMainHandler.post(() -> startTransitionWithWindowChanges(transaction, ast));
             } else {
                 mMainExecutor.execute(() -> startTransitionWithWindowChanges(transaction, ast));
             }
@@ -815,7 +815,7 @@ public class PanelTransitionCoordinator {
         }
         if (panelTransaction == null || panelTransaction.getAnimators().isEmpty()) {
             logIfDebuggable(() -> "No animations for transition " + transition);
-            calculateFinishTransaction(finishTransaction, changes, panelTransaction);
+            calculateFinishTransaction(finishTransaction, changes, panelTransaction, null);
             return false;
         }
         logIfDebuggable(() -> "playPendingAnimations: " + panelTransaction.getAnimators().size());
@@ -882,7 +882,8 @@ public class PanelTransitionCoordinator {
                         /* updateChildren= */ true);
             }
         }
-        calculateFinishTransaction(finishTransaction, changes, panelTransaction);
+        calculateFinishTransaction(finishTransaction, changes, panelTransaction,
+                autoSurfaceTransaction);
         autoSurfaceTransaction.apply();
 
         synchronized (mPendingPanelTransactions) {
@@ -1014,12 +1015,12 @@ public class PanelTransitionCoordinator {
 
     void calculateStartTransaction(@NonNull SurfaceControl.Transaction transaction,
             @NonNull List<TaskStackStateChange> changes) {
-        calculateTransaction(transaction, changes, /* useCurrentState= */ panelId -> true);
+        calculateTransaction(transaction, changes, /* useCurrentState= */ panelId -> true, null);
     }
 
     void calculateFinishTransaction(@Nullable SurfaceControl.Transaction transaction,
             @Nullable List<TaskStackStateChange> changes,
-            @Nullable PanelTransaction panelTransaction) {
+            @Nullable PanelTransaction panelTransaction, AutoSurfaceTransaction ast) {
         if (transaction == null || changes == null) {
             return;
         }
@@ -1028,11 +1029,13 @@ public class PanelTransitionCoordinator {
         Predicate<String> useCurrentState =
                 panelTransaction != null ? panelTransaction::shouldMergePanelAnimation
                         : panelId -> false;
-        calculateTransaction(transaction, changes, useCurrentState);
+        calculateTransaction(transaction, changes, useCurrentState, ast);
     }
 
     private void calculateTransaction(SurfaceControl.Transaction transaction,
-            List<TaskStackStateChange> changes, Predicate<String> useCurrentState) {
+            List<TaskStackStateChange> changes,
+            Predicate<String> useCurrentState,
+            AutoSurfaceTransaction ast) {
         for (TaskStackStateChange change : changes) {
             Variant variant = null;
             TaskPanel taskPanel = mPanelUtils.getTaskPanel(
@@ -1059,7 +1062,11 @@ public class PanelTransitionCoordinator {
             logIfDebuggable(() ->
                     taskPanel.getPanelId() + (useCurrentState.test(taskPanel.getPanelId())
                             ? "currentState" : "toVariant"));
-            taskPanel.update(transaction, variant);
+            if (mIsSecondaryMUMDScalableUI) {
+                taskPanel.update(ast, transaction, variant, false);
+            } else {
+                taskPanel.update(transaction, variant);
+            }
         }
     }
 
@@ -1153,8 +1160,18 @@ public class PanelTransitionCoordinator {
                     safeBounds);
         }
 
-        if (isVisible && taskPanel.isRootTaskEmpty()
-                && mPanelUtils.isUserUnlocked()) {
+        boolean shouldReset;
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            boolean isEmpty = taskPanel.isRootTaskEmptyForTargetUser();
+            int targetUser = taskPanel.getAssociatedUserId();
+            boolean isSuwPanel = taskPanel.isSetupPanel();
+            boolean shouldLaunchApp = mPanelUtils.shouldLaunchAppForPanel(targetUser, isSuwPanel);
+            shouldReset = isVisible && isEmpty && shouldLaunchApp;
+        } else {
+            shouldReset = isVisible && taskPanel.isRootTaskEmpty() && mPanelUtils.isUserUnlocked();
+        }
+
+        if (shouldReset) {
             taskPanel.setBaseIntent(autoTaskStackTransaction);
             logIfDebuggable(() -> "Set base intent for " + taskPanel.getPanelId());
         }

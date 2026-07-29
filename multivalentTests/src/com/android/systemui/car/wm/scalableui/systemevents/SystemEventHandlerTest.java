@@ -50,6 +50,7 @@ import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.shared.R;
 import com.android.systemui.car.uxre.CarUxRestrictionsUtil;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
+import com.android.systemui.car.wm.scalableui.panel.ScalableUiUserRepository;
 import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
 import com.android.systemui.settings.DisplayTracker;
 import com.android.systemui.settings.UserTracker;
@@ -112,7 +113,8 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
     private CarUxRestrictions mCarUxRestrictions;
     @Mock
     private PanelConfigReadStateMonitor mPanelConfigReadStateMonitor;
-
+    @Mock
+    private ScalableUiUserRepository mScalableUiUserRepository;
     @Captor
     private ArgumentCaptor<CarUserManager.UserLifecycleListener> mUserLifecycleListenerCaptor;
     @Captor
@@ -158,8 +160,11 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
                 mEventDispatcher,
                 mFlagManager,
                 mCarUxRestrictionsUtil,
-                mPanelConfigReadStateMonitor
+                mPanelConfigReadStateMonitor,
+                mScalableUiUserRepository
         );
+
+
     }
 
     @Test

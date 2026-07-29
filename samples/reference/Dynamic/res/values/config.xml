@@ -14,23 +14,9 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<resources xmlns:android="http://schemas.android.com/apk/res/android">
+<resources>
     <array name="window_states">
-        <item>@xml/small_app_panel</item>
-        <item>@xml/small_app_panel_background</item>
-        <item>@xml/small_app_panel_overlay</item>
-        <item>@xml/small_map_panel</item>
-        <item>@xml/small_widget_panel</item>
-        <item>@xml/assistant_panel</item>
-        <item>@xml/suw_panel</item>
-        <item>@xml/unreactive_panel</item>
-        <item>@xml/top_left_system_bar_panel</item>
-        <item>@xml/top_right_system_bar_panel</item>
-        <item>@xml/bottom_left_system_bar_panel</item>
-        <item>@xml/bottom_center_system_bar_panel</item>
-        <item>@xml/bottom_right_system_bar_panel</item>
-        <item>@xml/small_hun_panel</item>
-        <item>@xml/projected_panel</item>
+        <item>@array/small_land_window_states</item>
     </array>
 
     <string name="config_homePanelVisibilities" translatable="false">-app_panel;-assistant_panel;-panel_calm_mode;-suw_panel;widget_panel;map_panel</string>

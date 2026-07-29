@@ -48,6 +48,7 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserHandle;
+import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.testing.TestableLooper;
@@ -67,6 +68,7 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.ShellSyncExecutor;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.Flags;
 import com.android.systemui.car.flags.Flag;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
@@ -608,5 +610,107 @@ public class TaskPanelTest extends CarSysuiTestCase {
                 eq(new Rect(0, 0, 1000, 100)),
                 any()
         );
+    }
+
+    @Test
+    public void isRootTaskEmptyForUser_callsRepository() {
+        doReturn(false).when(mTaskPanel).isRootTaskEmpty();
+        int userId = 10;
+        when(mTaskPanelInfoRepository.isPanelEmptyForUser(TASK_PANEL_ID, userId)).thenReturn(true);
+
+        assertThat(mTaskPanel.isRootTaskEmptyForUser(userId)).isTrue();
+
+        when(mTaskPanelInfoRepository.isPanelEmptyForUser(TASK_PANEL_ID, userId)).thenReturn(false);
+
+        assertThat(mTaskPanel.isRootTaskEmptyForUser(userId)).isFalse();
+    }
+
+    @Test
+    public void getAssociatedUserId_validUser_returnsTargetUserId() {
+        doReturn(UserHandle.of(11)).when(mTaskPanel).getTargetUser();
+
+        assertThat(mTaskPanel.getAssociatedUserId()).isEqualTo(11);
+    }
+
+    @Test
+    public void getAssociatedUserId_currentUser_resolvesToActivityManagerCurrentUser() {
+        doReturn(UserHandle.CURRENT).when(mTaskPanel).getTargetUser();
+
+        assertThat(mTaskPanel.getAssociatedUserId()).isEqualTo(ActivityManager.getCurrentUser());
+    }
+
+    @Test
+    public void isRootTaskEmptyForTargetUser_resolvesUserAndChecksEmptiness() {
+        doReturn(false).when(mTaskPanel).isRootTaskEmpty();
+        int targetUser = 10;
+        mTaskPanel.setDisplayId(TEST_DISPLAY_ID);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(targetUser);
+        when(mTaskPanelInfoRepository.isPanelEmptyForUser(TASK_PANEL_ID, targetUser))
+                .thenReturn(true);
+
+        assertThat(mTaskPanel.isRootTaskEmptyForTargetUser()).isTrue();
+        verify(mTaskPanelInfoRepository).isPanelEmptyForUser(TASK_PANEL_ID, targetUser);
+    }
+
+    @Test
+    public void isRootTaskEmptyForTargetUser_invalidUser_fallsBackToCurrentUser() {
+        doReturn(false).when(mTaskPanel).isRootTaskEmpty();
+        mTaskPanel.setDisplayId(TEST_DISPLAY_ID);
+        when(mCarWMUserHelper.getUserIdForDisplay(TEST_DISPLAY_ID)).thenReturn(INVALID_USER_ID);
+        when(mTaskPanelInfoRepository.isPanelEmptyForUser(eq(TASK_PANEL_ID), anyInt()))
+                .thenReturn(true);
+
+        assertThat(mTaskPanel.isRootTaskEmptyForTargetUser()).isTrue();
+
+        ArgumentCaptor<Integer> userCaptor = ArgumentCaptor.forClass(Integer.class);
+        verify(mTaskPanelInfoRepository).isPanelEmptyForUser(
+                eq(TASK_PANEL_ID), userCaptor.capture());
+        assertThat(userCaptor.getValue()).isNotEqualTo(INVALID_USER_ID);
+        assertThat(userCaptor.getValue()).isEqualTo(ActivityManager.getCurrentUser());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void handlePanelEmpty_flagEnabled_matchingUser_schedulesRestart() {
+        doReturn(true).when(mTaskPanel).hasRestart();
+        when(mPanelState.getRestart()).thenReturn(mRestart);
+        when(mRestart.getMaxRetry()).thenReturn(1);
+        when(mRestart.getPolicy()).thenReturn(RESTART_POLICY_DEFAULT);
+
+        doReturn(11).when(mTaskPanel).getAssociatedUserId();
+        mRunningTaskInfo.userId = 11;
+
+        mTaskPanel.handlePanelEmpty(mRunningTaskInfo);
+
+        verify(mTaskPanel, times(2)).scheduleRestartAttempt(mRunningTaskInfo);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void handlePanelEmpty_flagEnabled_nonMatchingUser_returnsEarly() {
+        doReturn(true).when(mTaskPanel).hasRestart();
+
+        doReturn(11).when(mTaskPanel).getAssociatedUserId();
+        mRunningTaskInfo.userId = 10;
+
+        mTaskPanel.handlePanelEmpty(mRunningTaskInfo);
+
+        verify(mTaskPanel, never()).scheduleRestartAttempt(any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void handlePanelEmpty_flagEnabled_currentUser_resolvesAndSchedulesRestart() {
+        doReturn(true).when(mTaskPanel).hasRestart();
+        when(mPanelState.getRestart()).thenReturn(mRestart);
+        when(mRestart.getMaxRetry()).thenReturn(1);
+        when(mRestart.getPolicy()).thenReturn(RESTART_POLICY_DEFAULT);
+
+        doReturn(UserHandle.CURRENT).when(mTaskPanel).getTargetUser();
+        mRunningTaskInfo.userId = ActivityManager.getCurrentUser();
+
+        mTaskPanel.handlePanelEmpty(mRunningTaskInfo);
+
+        verify(mTaskPanel, times(2)).scheduleRestartAttempt(mRunningTaskInfo);
     }
 }

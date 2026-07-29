@@ -145,6 +145,7 @@ java_defaults {
         "car-scalable-ui-designcompose-lib",
         "car-tos-lib",
         "com.android.systemui.bundle.core_dagger",
+        "com.android.systemui.bundle.legacy_dagger",
         "com_android_systemui_car_flags_lib",
         "androidx.annotation_annotation",
         "androidx.compose.runtime_runtime",

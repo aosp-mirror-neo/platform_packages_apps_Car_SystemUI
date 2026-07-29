@@ -57,6 +57,7 @@ import com.android.systemui.bouncer.ui.binder.KeyguardBouncerViewBinder;
 import com.android.systemui.bouncer.ui.viewmodel.KeyguardBouncerViewModel;
 import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerBinder;
 import com.android.systemui.car.keyguard.bouncer.CarBouncerSceneContainerViewModel;
+import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.window.OverlayViewController;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.window.SystemUIOverlayWindowController;
@@ -225,7 +226,8 @@ public class CarKeyguardViewController extends OverlayViewController implements
             WindowRootViewKeyEventHandler sceneRootKeyHandler,
             SceneDataSourceDelegator sceneDataSourceDelegator,
             JavaAdapter javaAdapter,
-            CarKeyguardCancelInteractor carKeyguardCancelInteractor) {
+            CarKeyguardCancelInteractor carKeyguardCancelInteractor,
+            CarMUMDUserUtil carMUMDUserUtil) {
         super(overlayViewGlobalStateController);
 
         mContext = context;
@@ -267,7 +269,7 @@ public class CarKeyguardViewController extends OverlayViewController implements
         mMainDispatcher = mainDispatcher;
         mCarKeyguardCancelInteractor = carKeyguardCancelInteractor;
 
-        if (SceneContainerFlag.isEnabled()) {
+        if (SceneContainerFlag.isEnabled() && !carMUMDUserUtil.isSecondaryMUMDSystemUI()) {
             // Show the keyguard views whenever we've told WM that the lockscreen is visible.
             mJavaAdapter.alwaysCollectFlow(
                     mStatusBarKeyguardViewManagerInteractor.getKeyguardViewVisibility(),

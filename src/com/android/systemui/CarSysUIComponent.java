@@ -17,6 +17,7 @@
 package com.android.systemui;
 
 import com.android.systemui.bundle.core.PodModuleCore;
+import com.android.systemui.bundle.legacy.PodModuleLegacy;
 import com.android.systemui.car.keyguard.bouncer.CarSceneContainerFrameworkModule;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
 import com.android.systemui.car.wm.scalableui.ScalableUIWMInitializer;
@@ -46,6 +47,7 @@ import java.util.Optional;
         SystemUIModule.class,
         PodModuleCar.class,
         PodModuleCore.class,
+        PodModuleLegacy.class,
         CarSystemUICoreStartableModule.class,
         CarSystemUIModule.class,
         CarSystemUIBinder.class,

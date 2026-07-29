@@ -85,9 +85,18 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_no_call" toVariant="@id/closed_no_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/widget_open_call_active" toVariant="@id/opened"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
+
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_no_call" toVariant="@id/widget_open_no_call"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/widget_open_call_active"/>
@@ -122,5 +131,8 @@
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=widget_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/drag" toVariant="@id/widget_open_call_active"/>
     </Transitions>
 </DecorPanel>
