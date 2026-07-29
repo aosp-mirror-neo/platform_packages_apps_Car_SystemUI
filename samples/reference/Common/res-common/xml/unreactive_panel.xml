@@ -13,7 +13,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<TaskPanel id="unreactive_panel" defaultVariant="@id/closed" role="@array/config_unreactive_activities" displayId="0">
+<TaskPanel id="unreactive_panel" defaultVariant="@id/closed" role="@array/config_unreactive_activities" displayId="MAIN">
     <Variant id="@+id/base">
         <Focus onTransition="false" />
         <Layer layer="@integer/app_grid_panel_layer" />
