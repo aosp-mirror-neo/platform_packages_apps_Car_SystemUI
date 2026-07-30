@@ -15,6 +15,7 @@
  */
 package com.android.systemui.car.wm.activity
 
+import android.app.ActivityManager
 import android.car.Car
 import android.car.CarOccupantZoneManager
 import android.car.app.CarActivityManager
@@ -37,10 +38,16 @@ import android.os.Looper
 import android.os.UserHandle
 import android.util.Log
 import android.util.Slog
+import android.view.Display
 import android.view.DisplayInfo
 import android.view.View
+import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
+import android.view.WindowManager
+import android.view.inputmethod.BaseInputConnection
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputConnection
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -84,6 +91,36 @@ class ActivityBlockingActivity @Inject constructor(
     private val mHandler = Handler(Looper.getMainLooper())
     private var mBlockedActivityName: String? = null
 
+    /**
+     * Invisible focusable dummy View used to capture IME focus from blocked activities.
+     *
+     * In AAOS HSUM/MUMD, ActivityBlockingActivity runs as User 0 (SystemUI), whereas the blocked
+     * application runs under the display occupant's user ID (User 10+). Without an active text
+     * editor setting [EditorInfo.targetInputMethodUser], the InputMethodManagerService (IMMS) does
+     * not switch or dismiss the occupant's active IME session. This view captures the IME focus
+     * for the occupant and applies [WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN]
+     * to close the keyboard.
+     *
+     * TODO(b/546661957): Remove this once IME connection is fixed for HSUM devices.
+     */
+    private val mImeStealingView by lazy {
+        object : View(this) {
+            init {
+                isFocusable = true
+                isFocusableInTouchMode = true
+                alpha = 0f
+            }
+
+            override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
+                val userId = getUserForCurrentDisplay()
+                if (userId != CarOccupantZoneManager.INVALID_USER_ID) {
+                    outAttrs.targetInputMethodUser = UserHandle.of(userId)
+                }
+                return BaseInputConnection(this, false)
+            }
+        }
+    }
+
     // Legacy View state
     private var mExitButton: Button? = null
     private var mToggleDebug: Button? = null
@@ -125,6 +162,8 @@ class ActivityBlockingActivity @Inject constructor(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        attachAndFocusImeStealingView()
+
         mBlockingUi = if (FeatureFlags.activityBlockingActivityCompose()) {
             ComposeUi()
         } else {
@@ -149,6 +188,10 @@ class ActivityBlockingActivity @Inject constructor(
                 mUxRManager =
                     car.getCarManager(Car.CAR_UX_RESTRICTION_SERVICE) as CarUxRestrictionsManager
                 mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager::class.java)
+
+                // Re-request focus once CarOccupantZoneManager is available to ensure the IME
+                // target user is accurately bound (especially for secondary passenger displays).
+                attachAndFocusImeStealingView()
 
                 if (isAppBlockingActivitiesEnabled) {
                     mBlockingUi.initializeBlocker()
@@ -196,6 +239,7 @@ class ActivityBlockingActivity @Inject constructor(
         if (Log.isLoggable(TAG, Log.DEBUG)) {
             Slog.d(TAG, "Blocking activity $mBlockedActivityName")
         }
+        attachAndFocusImeStealingView()
     }
 
     override fun onStop() {
@@ -366,9 +410,23 @@ class ActivityBlockingActivity @Inject constructor(
         }
     }
 
+    private fun attachAndFocusImeStealingView() {
+        if (mImeStealingView.parent == null) {
+            addContentView(mImeStealingView, ViewGroup.LayoutParams(1, 1))
+        }
+        mImeStealingView.requestFocus()
+    }
+
     private fun getUserForCurrentDisplay(): Int {
-        return mCarOccupantZoneManager?.getUserForDisplayId(displayId)
-            ?: CarOccupantZoneManager.INVALID_USER_ID
+        val userId = mCarOccupantZoneManager?.getUserForDisplayId(displayId)
+        if (userId != null && userId != CarOccupantZoneManager.INVALID_USER_ID) {
+            return userId
+        }
+        // Fallback to current foreground user for default display before CarService connects
+        if (displayId == Display.DEFAULT_DISPLAY) {
+            return ActivityManager.getCurrentUser()
+        }
+        return CarOccupantZoneManager.INVALID_USER_ID
     }
 
     // =========================================================================
