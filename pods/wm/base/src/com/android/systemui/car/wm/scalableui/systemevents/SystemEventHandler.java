@@ -151,6 +151,11 @@ public class SystemEventHandler implements CoreStartable,
                     }
 
                     if (event.getEventType() == USER_LIFECYCLE_EVENT_TYPE_VISIBLE) {
+                        // Explicitly trigger setting persistent activities on user visible to
+                        // ensure persistent activity associations are applied correctly for
+                        // the changed user.
+                        triggerPersistentActivitySetup();
+
                         // Attempt to launch SUW as soon as the user is visible to launch sooner
                         // should the SUW app be direct boot aware. If it is not available, it will
                         // be launched after user unlock instead.
@@ -522,6 +527,14 @@ public class SystemEventHandler implements CoreStartable,
                         mUserTracker.getUserHandle());
             }
         }
+    }
+
+    private void triggerPersistentActivitySetup() {
+        PanelPool.getInstance().forEach((panel -> {
+            if (panel instanceof TaskPanel) {
+                ((TaskPanel) panel).trySetPersistentActivity();
+            }
+        }));
     }
 
     private void resetPanelsIfNecessary(int userId, String logStage) {

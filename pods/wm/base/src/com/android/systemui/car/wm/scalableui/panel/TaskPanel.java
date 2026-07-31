@@ -1016,7 +1016,7 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     @SuppressLint("MissingPermission")
-    private void trySetPersistentActivity() {
+    public void trySetPersistentActivity() {
         if (mCarActivityManager == null || mRootTaskStack == null) {
             logIfDebuggable(() -> "mCarActivityManager or mRootTaskStack is null, [" + getPanelId()
                     + "," + mCarActivityManager + ", " + mRootTaskStack + "]");
@@ -1036,15 +1036,17 @@ public final class TaskPanel extends SysUIPanel {
 
         Set<ComponentName> persistentActivities = getPersistentActivities();
 
-        logIfDebuggable(() -> "setPersistentActivitiesOnRootTask for panel [" + getPanelId()
-                + "], size=" + persistentActivities.size());
+        logIfDebuggable(() -> "setPersistentActivitiesOnRootTaskAsUser for panel ["
+                + getPanelId() + "], size=" + persistentActivities.size()
+                + " user=" + getTargetUser().getIdentifier());
         for (ComponentName activity : persistentActivities) {
             logIfDebuggable(() -> "  persistent activity: "
                     + (activity != null ? activity.flattenToShortString() : "null"));
         }
-        mCarActivityManager.setPersistentActivitiesOnRootTask(
+        mCarActivityManager.setPersistentActivitiesOnRootTaskAsUser(
                 persistentActivities.stream().toList(),
-                mRootTaskStack.getRootTaskInfo().token.asBinder());
+                mRootTaskStack.getRootTaskInfo().token.asBinder(),
+                getTargetUser().getIdentifier());
     }
 
     @VisibleForTesting
