@@ -28,6 +28,7 @@ android_library {
         "CarSystemUI-Shared",
 
         "CarSystemUI-WM-Base",
+        "androidx.car.app_app",
     ],
     libs: [
         "token-shared-lib-prebuilt",
