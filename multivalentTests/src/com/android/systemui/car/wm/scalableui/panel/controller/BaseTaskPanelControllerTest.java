@@ -23,7 +23,6 @@ import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -37,9 +36,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.ActivityInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.UserHandle;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -78,8 +74,6 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
     @Mock
     private Context mMockContext;
     @Mock
-    private PackageManager mPackageManager;
-    @Mock
     private TaskPanelHandler mTaskPanelHandler;
     @Mock
     private PanelControllerMetadata mPanelControllerMetadata;
@@ -91,7 +85,6 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
     @Before
     public void setUp() {
         MockitoAnnotations.openMocks(this);
-        when(mMockContext.getPackageManager()).thenReturn(mPackageManager);
     }
 
     @Test
@@ -122,7 +115,8 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         when(mPanelControllerMetadata.hasConfiguration(
                 PERSISTENT_ACTIVITY_TAG)).thenReturn(true);
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        Set<ComponentName> persistentActivities = controller.getPersistentActivities();
+        Set<ComponentName> persistentActivities =
+                controller.getPersistentActivities(UserHandle.SYSTEM);
         assertThat(persistentActivities.size()).isEqualTo(2);
         assertThat(persistentActivities.contains(ACTIVITY_1)).isTrue();
         assertThat(persistentActivities.contains(ACTIVITY_2)).isTrue();
@@ -133,17 +127,16 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
         when(mPanelControllerMetadata.getStringConfiguration(
                 PERSISTENT_ACTIVITY_TAG)).thenReturn(null);
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        Set<ComponentName> persistentActivities = controller.getPersistentActivities();
+        Set<ComponentName> persistentActivities =
+                controller.getPersistentActivities(UserHandle.SYSTEM);
         assertThat(persistentActivities.isEmpty()).isTrue();
     }
 
     @Test
     public void constructor_registersReceiverForUpdateFilter() throws URISyntaxException {
         String updateFilterString = "android-app://com.example.package/path";
-        when(mPanelControllerMetadata.getStringConfiguration(
-                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(updateFilterString);
         when(mPanelControllerMetadata.getListConfiguration(
-                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(null);
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(List.of(updateFilterString));
         when(mPanelControllerMetadata.hasConfiguration(
                 UPDATABLE_INTENT_FILTER_TAG)).thenReturn(true);
 
@@ -189,19 +182,23 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void updatePersistentActivities_addsStaticPersistentActivities() {
-        mPanelControllerMetadata = PanelControllerMetadata.builder("id").addConfiguration(
-                PERSISTENT_ACTIVITY_TAG,
-                ACTIVITY_1.flattenToString()).build();
+    public void destroy_unregistersReceivers() {
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        controller.registerTaskPanelHandler(mTaskPanelHandler);
-        // Trigger update (e.g., after package event)
-        controller.updatePersistentActivities();
-        Set<ComponentName> updatedPersistent = controller.getPersistentActivities();
-        assertThat(updatedPersistent.size()).isEqualTo(1);
-        assertThat(updatedPersistent.contains(ACTIVITY_1)).isTrue();
-        verify(mTaskPanelHandler, times(1)).onApplicationChanged();
+
+        ArgumentCaptor<BroadcastReceiver> receiverCaptor = ArgumentCaptor.forClass(
+                BroadcastReceiver.class);
+        verify(mMockContext, times(2)).registerReceiverAsUser(receiverCaptor.capture(),
+                eq(UserHandle.ALL), any(IntentFilter.class), isNull(), isNull(),
+                eq(Context.RECEIVER_EXPORTED));
+
+        controller.destroy();
+
+        for (BroadcastReceiver receiver : receiverCaptor.getAllValues()) {
+            verify(mMockContext).unregisterReceiver(eq(receiver));
+        }
     }
+
+
 
     @Test
     public void handles_returnsTrueIfPersistent() {
@@ -209,7 +206,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 PERSISTENT_ACTIVITY_TAG,
                 ACTIVITY_1.flattenToString()).build();
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertThat(controller.handles(ACTIVITY_1)).isTrue();
+        assertThat(controller.handles(ACTIVITY_1, UserHandle.SYSTEM)).isTrue();
     }
 
     @Test
@@ -219,7 +216,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 ACTIVITY_1.flattenToString()).build();
 
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        assertThat(controller.handles(ACTIVITY_2)).isFalse();
+        assertThat(controller.handles(ACTIVITY_2, UserHandle.SYSTEM)).isFalse();
     }
 
     @Test
@@ -268,7 +265,7 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void updatePersistentActivities_resolvesMultipleUpdateFilters()
+    public void getPersistentActivities_resolvesMultipleUpdateFilters()
             throws URISyntaxException {
         String filter1 = "intent:#Intent;action=ACTION_1;end";
         String filter2 = "intent:#Intent;action=ACTION_2;end";
@@ -278,39 +275,36 @@ public class BaseTaskPanelControllerTest extends CarSysuiTestCase {
                 UPDATABLE_INTENT_FILTER_TAG))
                 .thenReturn(List.of(filter1, filter2));
 
-        Intent intent1 = Intent.parseUri(filter1, Intent.URI_INTENT_SCHEME);
-        Intent intent2 = Intent.parseUri(filter2, Intent.URI_INTENT_SCHEME);
-
-        ResolveInfo resolveInfo1 = new ResolveInfo();
-        resolveInfo1.activityInfo = new ActivityInfo();
-        resolveInfo1.activityInfo.packageName = ACTIVITY_1.getPackageName();
-        resolveInfo1.activityInfo.name = ACTIVITY_1.getClassName();
-
-        ResolveInfo resolveInfo2 = new ResolveInfo();
-        resolveInfo2.activityInfo = new ActivityInfo();
-        resolveInfo2.activityInfo.packageName = ACTIVITY_2.getPackageName();
-        resolveInfo2.activityInfo.name = ACTIVITY_2.getClassName();
-
-        when(mPackageManager.queryIntentActivitiesAsUser(
-                argThat(intent -> intent != null && intent.filterEquals(intent1)),
-                eq(PackageManager.MATCH_ALL),
-                anyInt()))
-                .thenReturn(List.of(resolveInfo1));
-        when(mPackageManager.queryIntentActivitiesAsUser(
-                argThat(intent -> intent != null && intent.filterEquals(intent2)),
-                eq(PackageManager.MATCH_ALL),
-                anyInt()))
-                .thenReturn(List.of(resolveInfo2));
+        when(mPanelUtils.queryIntentActivitiesFromFilters(
+                argThat(filters -> filters != null && filters.size() == 2),
+                eq(UserHandle.SYSTEM)))
+                .thenReturn(Set.of(ACTIVITY_1, ACTIVITY_2));
 
         BaseTaskPanelController controller = createBaseTaskPanelController();
-        controller.registerTaskPanelHandler(mTaskPanelHandler);
 
-        controller.updatePersistentActivities();
-
-        Set<ComponentName> persistentActivities = controller.getPersistentActivities();
+        Set<ComponentName> persistentActivities =
+                controller.getPersistentActivities(UserHandle.SYSTEM);
         assertThat(persistentActivities.size()).isEqualTo(2);
         assertThat(persistentActivities.contains(ACTIVITY_1)).isTrue();
         assertThat(persistentActivities.contains(ACTIVITY_2)).isTrue();
-        verify(mTaskPanelHandler, times(1)).onApplicationChanged();
+    }
+
+    @Test
+    public void getPersistentActivities_withTargetUser_queriesForUser() throws URISyntaxException {
+        UserHandle targetUser = UserHandle.of(10);
+        String filterString = "intent:#Intent;action=ACTION_1;end";
+        when(mPanelControllerMetadata.hasConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(true);
+        when(mPanelControllerMetadata.getStringConfiguration(
+                UPDATABLE_INTENT_FILTER_TAG)).thenReturn(filterString);
+
+        when(mPanelUtils.queryIntentActivitiesFromFilters(any(), eq(targetUser)))
+                .thenReturn(Set.of(ACTIVITY_1));
+
+        BaseTaskPanelController controller = createBaseTaskPanelController();
+        Set<ComponentName> persistentActivities = controller.getPersistentActivities(targetUser);
+
+        assertThat(persistentActivities).contains(ACTIVITY_1);
+        verify(mPanelUtils).queryIntentActivitiesFromFilters(any(), eq(targetUser));
     }
 }
