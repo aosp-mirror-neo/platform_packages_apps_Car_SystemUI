@@ -241,8 +241,12 @@ public class TaskPanelInfoRepository {
         }
     }
 
+    /**
+     * Returns the RunningTaskInfo that is currently on top of a particular panelId or null if
+     * no task is present.
+     */
     @Nullable
-    ActivityManager.RunningTaskInfo getTopVisibleTaskOnPanel(String panelId) {
+    public ActivityManager.RunningTaskInfo getTopVisibleTaskOnPanel(@NonNull String panelId) {
         synchronized (mLock) {
             LinkedHashMap<Integer, ActivityManager.RunningTaskInfo> map = mPanelTaskMap.get(
                     panelId);

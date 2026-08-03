@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui.panel.controller
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager.RunningTaskInfo
+import android.car.content.pm.CarPackageManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -39,9 +40,11 @@ import android.window.WindowContainerTransaction
 import com.android.car.scalableui.manager.StateManager
 import com.android.car.scalableui.model.Event
 import com.android.car.scalableui.panel.PanelPool
+import com.android.systemui.car.CarServiceProvider
+import com.android.systemui.car.displaycompat.CarDisplayCompatUtils
 import com.android.systemui.car.shared.R
 import com.android.systemui.car.wm.scalableui.EventDispatcher
-import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelUpdateConsumer
+import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbar
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarState
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarUiState
@@ -50,11 +53,13 @@ import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.
 import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.ORIENTATION_PORT
 import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_ENTER_IMMERSIVE_EVENT_ID
 import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_EXIT_IMMERSIVE_EVENT_ID
+import com.android.systemui.dagger.qualifiers.Main
 import com.android.wm.shell.ShellTaskOrganizer
 import com.android.wm.shell.automotive.AutoCaptionBarViewController
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
+import java.util.concurrent.Executor
 import java.util.function.Supplier
 
 /**
@@ -75,6 +80,10 @@ import java.util.function.Supplier
  * @property context The application context.
  * @property shellTaskOrganizer The shell component for managing task windows.
  * @property eventDispatcher A dispatcher for sending system-wide events.
+ * @property uiState The state holder for the toolbar UI.
+ * @property taskPanelInfoRepository Repository for querying task information across panels.
+ * @property carServiceProvider Provider for connecting to Car Service.
+ * @property mainExecutor The executor for the main thread.
  * @property panelId The unique identifier of the panel this toolbar is associated with.
  * @see AutoCaptionBarViewController
  * @see CompatibilityToolbar
@@ -88,11 +97,37 @@ constructor(
     private val shellTaskOrganizer: ShellTaskOrganizer,
     private val eventDispatcher: EventDispatcher,
     private val uiState: CompatibilityToolbarUiState,
+    private val taskPanelInfoRepository: TaskPanelInfoRepository,
+    private val carServiceProvider: CarServiceProvider,
+    @Main private val mainExecutor: Executor,
     @Assisted private val panelId: String,
 ) : TaskToolbarController {
 
+    private var carPackageManager: CarPackageManager? = null
+    private val carServiceOnConnectedListener =
+        CarServiceProvider.CarServiceOnConnectedListener { car ->
+            carPackageManager = car.getCarManager(CarPackageManager::class.java)
+        }
+
+    private val taskPanelChangeListener =
+        TaskPanelInfoRepository.TaskPanelChangeListener { changedPanelId, _ ->
+            if (changedPanelId == panelId) {
+                mainExecutor.execute { handleTopTaskChanged() }
+            }
+        }
+
     val displayId: Int =
         PanelPool.getInstance().getPanel(panelId)?.displayId ?: Display.INVALID_DISPLAY
+
+    init {
+        carServiceProvider.addListener(carServiceOnConnectedListener)
+        taskPanelInfoRepository.addChangeListener(taskPanelChangeListener)
+    }
+
+    override fun onDestroy() {
+        taskPanelInfoRepository.removeChangeListener(taskPanelChangeListener)
+        carServiceProvider.removeListener(carServiceOnConnectedListener)
+    }
 
     override fun createView(taskInfo: RunningTaskInfo): View {
         return createView(taskInfo, Rect())
@@ -118,6 +153,27 @@ constructor(
             setupButtonClickListener(toolbar, taskInfo)
         } ?: run {
             logIfDebuggable { "captionView could not be casted to CompatibilityToolbar" }
+        }
+    }
+
+    private fun handleTopTaskChanged() {
+        updateToolbarUiState()
+        if (!isImmersive()) {
+            return
+        }
+        val topTask = taskPanelInfoRepository.getTopVisibleTaskOnPanel(panelId)
+        if (topTask != null && carPackageManager == null) {
+            logIfDebuggable { "CarPackageManager not connected yet; skipping compat check" }
+            return
+        }
+        val requiresCompat = topTask?.let { task ->
+            val packageName = CarDisplayCompatUtils.getPackageName(task)
+            CarDisplayCompatUtils.requiresDisplayCompat(packageName, task.userId, carPackageManager)
+        } ?: false
+
+        if (!requiresCompat) {
+            val exitEvent = createImmersiveEvent(SYSTEM_EXIT_IMMERSIVE_EVENT_ID)
+            eventDispatcher.executeEvent(exitEvent)
         }
     }
 
@@ -177,27 +233,44 @@ constructor(
         }
     }
 
+    private fun updateToolbarUiState() {
+        val panel = PanelPool.getInstance().getPanel(panelId)
+        val panelIsVisible = panel?.isVisible == true
+        val panelState = StateManager.getPanelState(panelId)
+        val currentVariant = panelState?.currentVariant
+        val exitImmersiveEvent =
+            Event.Builder(SYSTEM_EXIT_IMMERSIVE_EVENT_ID)
+                .setPanelId(panelId)
+                .build()
+        val hasExitTransition = panelState?.getTransition(exitImmersiveEvent) != null
+        val immersiveTargetVariant = if (hasExitTransition) {
+            currentVariant
+        } else {
+            val enterImmersiveEvent =
+                Event.Builder(SYSTEM_ENTER_IMMERSIVE_EVENT_ID)
+                    .setPanelId(panelId)
+                    .build()
+            panelState?.getTransition(enterImmersiveEvent)?.toVariant
+        }
+
+        logIfDebuggable {
+            "Current variant: ${currentVariant?.idName}, " +
+                    "immersiveTargetVariant: ${immersiveTargetVariant?.idName}, " +
+                    "visibility: $panelIsVisible"
+        }
+        uiState.updateToolbarState(currentVariant, immersiveTargetVariant, panelIsVisible)
+    }
+
+    private fun isImmersive(): Boolean =
+        uiState.uiState.value is CompatibilityToolbarState.Immersive
+
     private fun getImmersiveEvent(): Event? {
         val panel = PanelPool.getInstance().getPanel(panelId)
         if (panel == null) {
             logIfDebuggable { "Panel not found for panelId: $panelId" }
             return null
         }
-        val panelIsVisible = panel.isVisible
-        val panelState = StateManager.getPanelState(panelId)
-        val currentVariant = panelState?.currentVariant
-        val enterImmersiveEvent =
-            Event.Builder(SYSTEM_ENTER_IMMERSIVE_EVENT_ID)
-                .setPanelId(panelId)
-                .build()
-        val immersiveTargetVariant = panelState?.getTransition(enterImmersiveEvent)?.toVariant
-
-        logIfDebuggable {
-            "Current variant: ${currentVariant?.idName}, " +
-                "immersiveTargetVariant: ${immersiveTargetVariant?.idName}, " +
-                "visibility: $panelIsVisible"
-        }
-        uiState.updateToolbarState(currentVariant, immersiveTargetVariant, panelIsVisible)
+        updateToolbarUiState()
         val eventId = when (uiState.uiState.value) {
             is CompatibilityToolbarState.Immersive -> {
                 // If the toolbar is already immersive, the button should disable it (toggle off).
@@ -209,8 +282,12 @@ constructor(
                 SYSTEM_ENTER_IMMERSIVE_EVENT_ID
             }
         }
-        val isLandscape = context.resources.configuration.orientation ==
-            Configuration.ORIENTATION_LANDSCAPE
+        return createImmersiveEvent(eventId)
+    }
+
+    private fun createImmersiveEvent(eventId: String): Event {
+        val isLandscape =
+            context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val currentDeviceOrientation =
             if (isLandscape) ORIENTATION_LAND else ORIENTATION_PORT
         return Event.Builder(eventId)

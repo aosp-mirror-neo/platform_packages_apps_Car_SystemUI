@@ -90,14 +90,10 @@
         <Transition onEvent="_System_ExitSuwEvent"  fromVariant="@id/suw" toVariant="@id/closed"/>
 
         <!-- Immersive -->
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/immersive"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/opened_no_minimized" toVariant="@id/immersive"/>
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/opened"/>
 
-        <Transition toVariant="@id/opened">
-            <Event id="_System_ExitImmersiveMode" panel="app_panel"/>
-        </Transition>
-
-        <Transition toVariant="@id/immersive">
-            <Event id="_System_EnterImmersiveMode" panel="app_panel"/>
-        </Transition>
 
         <Transition fromVariant="@id/immersive" toVariant="@id/closed" >
             <Event id="_System_TaskOpenEvent" panel="panel_app_grid"/>
