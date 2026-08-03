@@ -214,12 +214,12 @@ public class PanelConfigReader {
             // Retrieve all XML files, flattening any nested arrays dynamically
             Set<Integer> xmlResIds = getFlattenedXmlResources(res, R.array.window_states,
                     new HashSet<>());
-            debugLog("Found win state length = " + xmlResIds.size());
+            infoLog("Found win state length = " + xmlResIds.size());
 
             for (int xmlResId : xmlResIds) {
                 XmlModelLoader loader = new XmlModelLoader(mContext);
                 PanelState panelState = loader.createPanelState(xmlResId, mainDisplayId);
-                debugLog("PanelConfig loaded Panel state " + panelState);
+                infoLog("PanelConfig loaded Panel state " + panelState);
                 if (panelState != null) {
                     panelStates.add(panelState);
                 }
@@ -314,5 +314,9 @@ public class PanelConfigReader {
         if (DEBUG) {
             Log.d(TAG, logMsg);
         }
+    }
+
+    private void infoLog(String logMsg) {
+        Log.i(TAG, logMsg);
     }
 }
