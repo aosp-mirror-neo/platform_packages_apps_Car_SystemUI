@@ -300,28 +300,30 @@ public class PanelTransitionCoordinator {
                 mAutoSurfaceTransactionFactory.createTransaction(DECOR_TRANSACTION);
         SurfaceControl.Transaction tx = new SurfaceControl.Transaction();
         for (Map.Entry<String, Transition> entry : panelTransaction.getPanelTransactionStates()) {
-            Panel panel = PanelPool.getInstance().getPanel(
-                    p -> p.getPanelId().equals(entry.getKey()));
-            if (panel == null) {
-                logIfDebuggable(() -> "Panel is null for " + entry.getKey());
-                continue;
-            }
             Transition transition = entry.getValue();
             Variant toVariant = transition.getToVariant();
-            if (panel instanceof SysUIPanel sysUiPanel) {
-                sysUiPanel.update(autoSurfaceTransaction, tx, toVariant);
-            } else {
-                Log.e(TAG, "Invalid panel " + panel);
-            }
+            updatePanelSurface(autoSurfaceTransaction, tx, entry.getKey(), toVariant);
         }
         for (String unchangedPanelId : panelTransaction.getLockedPanelIdSet()) {
-            Panel panel = PanelPool.getInstance().getPanel(
-                    p -> p.getPanelId().equals(unchangedPanelId));
-            if (panel instanceof SysUIPanel sysUiPanel) {
-                sysUiPanel.update(autoSurfaceTransaction, tx);
-            }
+            updatePanelSurface(autoSurfaceTransaction, tx, unchangedPanelId, /* toVariant= */ null);
         }
         autoSurfaceTransaction.apply();
+    }
+
+    private void updatePanelSurface(@NonNull AutoSurfaceTransaction autoSurfaceTransaction,
+            @NonNull SurfaceControl.Transaction tx,
+            @NonNull String panelId, @Nullable Variant toVariant) {
+        Panel panel = PanelPool.getInstance().getPanel(
+                p -> p.getPanelId().equals(panelId));
+        if (panel == null) {
+            logIfDebuggable(() -> "Panel is null for " + panelId);
+            return;
+        }
+        if (panel instanceof SysUIPanel sysUiPanel) {
+            sysUiPanel.update(autoSurfaceTransaction, tx, toVariant);
+        } else {
+            Log.e(TAG, "Invalid panel " + panel);
+        }
     }
 
     /**
@@ -371,10 +373,12 @@ public class PanelTransitionCoordinator {
         if (!conflictingPanelStates.isEmpty() || !reconciliationEvents.isEmpty()) {
             logIfDebuggable(() -> "Reconciling: conflictingPanelStates=" + conflictingPanelStates
                     + ", reconciliationEvents=" + reconciliationEvents);
-            PanelTransaction transaction = StateManager.handleEvents(reconciliationEvents,
-                    shouldForceEvents);
-            if (transaction != null && (!transaction.getPanelTransactionStates().isEmpty()
-                    || !transaction.getAnimators().isEmpty())) {
+            PanelTransaction existing = getPendingPanelTransaction(transition);
+            PanelTransaction transaction = postAppliedEvents.isEmpty()
+                    ? StateManager.handleEvents(reconciliationEvents, shouldForceEvents)
+                    : StateManager.handleEvents(reconciliationEvents, shouldForceEvents, existing);
+            if (!transaction.getPanelTransactionStates().isEmpty()
+                    || !transaction.getAnimators().isEmpty()) {
                 boolean allConflictsHandled = conflictingPanelStates.keySet().stream()
                         .allMatch(panelId -> transaction.getPanelTransactionState(panelId) != null);
                 if (allConflictsHandled
@@ -382,13 +386,14 @@ public class PanelTransitionCoordinator {
                     logIfDebuggable(() -> "Merging reconciled transaction into ongoing transition "
                             + transition);
                     synchronized (mPendingPanelTransactions) {
-                        PanelTransaction existing = mPendingPanelTransactions.get(transition);
+                        PanelTransaction finalTransaction;
                         if (existing != null) {
-                            mPendingPanelTransactions.put(transition,
-                                    PanelTransaction.merge(existing, transaction));
+                            finalTransaction = PanelTransaction.merge(existing, transaction);
                         } else {
-                            mPendingPanelTransactions.put(transition, transaction);
+                            finalTransaction = transaction;
                         }
+                        mPendingPanelTransactions.put(transition, finalTransaction);
+                        updatePostAppliedEvents(finalTransaction);
                     }
                     resetUnpreparedDecorPanel(transaction);
                 } else {
@@ -396,9 +401,23 @@ public class PanelTransitionCoordinator {
                     startTransition(transaction, conflictingPanelStates.keySet());
                 }
             } else {
-                Log.e(TAG, "Reconciliation resulted in empty transaction for events: "
+                // Transaction is empty - our current state may not need updating but the WM might
+                // Send an empty transaction with the conflicting panel states and let the shell
+                // determine if anything needs to change.
+                Log.w(TAG, "Reconciliation resulted in empty transaction for events: "
                         + reconciliationEvents
-                        + ". WM and ScalableUI states may remain mismatched.");
+                        + ". WM and ScalableUI states may be mismatched.");
+                Set<String> conflictingPanels;
+                if (!postAppliedEvents.isEmpty()) {
+                    // There may be a mis-alignment with any panel due to post-applied events -
+                    // force apply all panels.
+                    conflictingPanels = new HashSet<>();
+                    PanelPool.getInstance().forEach(
+                            panel -> conflictingPanels.add(panel.getPanelId()));
+                } else {
+                    conflictingPanels = conflictingPanelStates.keySet();
+                }
+                startTransition(transaction, conflictingPanels);
             }
         }
     }
@@ -770,6 +789,15 @@ public class PanelTransitionCoordinator {
                 postAppliedEvents.addAll(events);
             }
 
+            updatePostAppliedEvents(transaction);
+        }
+        logIfDebuggable(() -> "Post applied events " + postAppliedEvents);
+        return postAppliedEvents;
+    }
+
+    private void updatePostAppliedEvents(@NonNull PanelTransaction transaction) {
+        long currTimestamp = transaction.getBuildTime();
+        synchronized (mHistoricallyAppliedEvents) {
             // clean up old entries
             long clearanceThreshold = currTimestamp - HISTORICAL_EVENTS_RETENTION_THRESHOLD;
             mHistoricallyAppliedEvents.headMap(clearanceThreshold).clear();
@@ -777,8 +805,6 @@ public class PanelTransitionCoordinator {
             // add current events
             mHistoricallyAppliedEvents.put(currTimestamp, transaction.getTransactionEvents());
         }
-        logIfDebuggable(() -> "Post applied events " + postAppliedEvents);
-        return postAppliedEvents;
     }
 
     /**
