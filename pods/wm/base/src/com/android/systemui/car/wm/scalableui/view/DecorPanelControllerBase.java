@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui.view;
 
 import static com.android.car.scalableui.loader.xml.parser.PanelControllerParser.VIEW_TAG;
 
+import android.os.Build;
 import android.util.Log;
 import android.view.View;
 
@@ -33,7 +34,7 @@ import javax.inject.Provider;
 
 public abstract class DecorPanelControllerBase implements DecorPanelController {
     private static final String TAG = DecorPanelControllerBase.class.getSimpleName();
-    private static final boolean DEBUG = true;
+    private static final boolean DEBUG = Build.IS_DEBUGGABLE;
     private final Provider<View> mViewProvider;
     protected final String mPanelId;
     @Nullable
