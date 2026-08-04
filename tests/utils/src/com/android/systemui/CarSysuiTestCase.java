@@ -21,7 +21,6 @@ import android.content.res.Resources;
 import android.os.Handler;
 import android.os.HandlerExecutor;
 import android.os.Looper;
-import android.platform.test.annotations.DisableFlags;
 import android.test.mock.MockContext;
 import android.util.Singleton;
 
@@ -36,8 +35,6 @@ import org.mockito.Mockito;
 
 import java.util.concurrent.Executor;
 
-//TODO(b/430358177) Re-enable this flag
-@DisableFlags(Flags.FLAG_SCENE_CONTAINER)
 public class CarSysuiTestCase extends SysuiTestCase {
 
     @Rule
