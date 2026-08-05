@@ -80,6 +80,7 @@ adb shell pkill -TERM -f com.android.systemui
 ### Main Grouped Samples (`samples/main/`)
 * **`samples/main/SmallLand/`**: Small Landscape unified panel implementation for landscape screen with width < 1044px. Contains `SmallLand-lib`.
 * **`samples/main/LargeLand/`**: Large Landscape unified panel implementation for landscape screen with width >= 1044px. Contains `LargeLand-lib`.
+* **`samples/reference/ClusterLargeLand/`**: Cluster Large Landscape reference panel implementation based on `LargeLand`, allocating the left 30% of the display to the instrument cluster panel (`cluster_panel`) and shifting the rest to the right 70%.
 * **`samples/main/LargePort/`**: Large Portrait unified panel implementation for portrait screen with height >= 1092px. Contains `LargePort-lib`.
 * **`samples/main/Dynamic/`**: Unified dynamic layout adapting to screen configurations using android qualified resources. Contains `SmallLand-lib`, `LargeLand-lib` and `LargePort-lib`.
 
@@ -138,6 +139,16 @@ adb shell am crash com.android.systemui
 ```bash
 adb shell settings put system user_rotation 1
 adb shell wm size 1080x1920
+adb shell am crash com.android.systemui
+```
+
+#### Cluster Large Landscape
+* **Orientation**: Landscape (1)
+* **Resolution**: 1920 x 1080 (1080 x 1920 rotated)
+```bash
+adb shell settings put system user_rotation 1
+adb shell wm size 1080x1920
+adb shell cmd overlay enable --user 0 com.android.systemui.rro.sample.clusterlargeland
 adb shell am crash com.android.systemui
 ```
 
@@ -202,3 +213,4 @@ Using `CarReferenceDynamicRRO` (designed for internal testing on `cf_auto`) as a
 1. **Shared Library (`reference-res-common`)**: Declares string resources and base controllers.
 2. **Layout-Specific Libraries (`SmallLand-lib`, `LargeLand-lib`, `LargePort-lib`)**: Provide layout-specific layouts mapping base controllers to concrete panels.
 3. **Dynamic Overlay (`CarReferenceDynamicRRO`)**: Uses window states to switch between the layout-specific panels based on the device configuration (`config-port`, `config-w1920dp`).
+

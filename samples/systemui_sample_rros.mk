@@ -41,6 +41,7 @@ PRODUCT_PACKAGES += \
     CarReferenceLargePortRRO \
     CarReferenceLargeLandRRO \
     CarReferenceSmallLandRRO \
+    CarReferenceClusterLargeLandRRO \
     CarReferenceDynamicRRO \
     CarReferencePassengerRRO
 
