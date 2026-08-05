@@ -27,7 +27,7 @@
     <dimen name="car_volume_item_seekbar_margin_start">@*android:dimen/car_keyline_3</dimen>
     <dimen name="car_volume_item_seekbar_margin_vertical">@*android:dimen/car_padding_1</dimen>
     <dimen name="car_volume_item_seekbar_padding_vertical">@*android:dimen/car_seekbar_padding</dimen>
-    <!-- The maximum width allowed for the volume dialog. For auto, we allow this to span a good
-         deal of the screen. This value accounts for the side margins. -->
-    <dimen name="volume_dialog_panel_width">1920dp</dimen>
+    <!-- The width for the volume dialog. This can be either a specific size (which will be centered
+         horizontally) or it can be match_parent to span the full screen width. -->
+    <dimen name="volume_dialog_panel_width">@dimen/match_parent</dimen>
 </resources>
