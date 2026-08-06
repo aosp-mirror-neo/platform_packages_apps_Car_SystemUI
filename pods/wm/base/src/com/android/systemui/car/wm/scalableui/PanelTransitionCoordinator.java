@@ -19,6 +19,7 @@ import static android.app.WindowConfiguration.ACTIVITY_TYPE_HOME;
 import static android.view.WindowManager.TRANSIT_CHANGE;
 import static android.window.TransitionInfo.FLAG_MOVED_TO_TOP;
 
+import static com.android.systemui.car.Flags.scalableUiClearBackStackOnHome;
 import static com.android.systemui.car.wm.scalableui.ScalableUIUtils.isSecondaryMUMDScalableUIEnabled;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HOME_EVENT_ID;
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_ON_ANIMATION_END_EVENT_ID;
@@ -83,6 +84,7 @@ import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -334,6 +336,24 @@ public class PanelTransitionCoordinator {
         List<Event> reconciliationEvents = new ArrayList<>(
                 getAndOrderConflictEvents(conflictingPanelStates, changedTaskStacks,
                         transition, transitionInfo));
+
+        if (scalableUiClearBackStackOnHome()) {
+            Set<Integer> homeOpeningDisplays =
+                    getDisplaysWithHomeOpening(transition, transitionInfo);
+            if (!homeOpeningDisplays.isEmpty()) {
+                Log.i(TAG, "Home is opening on displays " + homeOpeningDisplays
+                        + ", checking panels for visibility barrier reordering");
+                for (TaskPanel panel : mPanelUtils.getTaskPanels(p -> true)) {
+                    Log.i(TAG, "Panel " + panel.getPanelId() + ": hasRestart=" + panel.hasRestart()
+                            + ", clearBackStack=" + panel.isClearBackStackOnHomeEnabled()
+                            + ", display=" + panel.getDisplayId());
+                    if (!panel.hasRestart() && panel.isClearBackStackOnHomeEnabled()
+                            && homeOpeningDisplays.contains(panel.getDisplayId())) {
+                        panel.hideTasksBelowBarrier();
+                    }
+                }
+            }
+        }
 
         // If it is believed that this transition will cause a TaskPanel to become empty,
         // preemptively trigger a new transition for the task panel empty event.
@@ -797,6 +817,27 @@ public class PanelTransitionCoordinator {
     boolean playPendingAnimations(IBinder transition) {
         return playPendingAnimations(transition, /* finishCallback= */ null,
                 /* finishTransaction= */ null, /* info */ null);
+    }
+
+    private Set<Integer> getDisplaysWithHomeOpening(@NonNull IBinder transition,
+            @Nullable TransitionInfo transitionInfo) {
+        Set<Integer> displays = new HashSet<>();
+        if (transitionInfo != null) {
+            transitionInfo.getChanges().stream()
+                    .filter(this::isHomeOpenTransitionChange)
+                    .map(TransitionInfo.Change::getTaskInfo)
+                    .filter(Objects::nonNull)
+                    .forEach(taskInfo -> displays.add(taskInfo.displayId));
+        }
+
+        PanelTransaction pendingTransaction = getPendingPanelTransaction(transition);
+        if (pendingTransaction != null) {
+            pendingTransaction.getTransactionEvents().stream()
+                    .filter(event -> TextUtils.equals(event.getId(),
+                            SYSTEM_HOME_EVENT_ID))
+                    .forEach(event -> displays.addAll(event.getApplicableDisplays()));
+        }
+        return displays;
     }
 
     /**

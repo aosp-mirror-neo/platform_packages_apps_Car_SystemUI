@@ -54,6 +54,7 @@ import android.platform.test.flag.junit.DeviceFlagsValueProvider;
 import android.testing.TestableLooper;
 import android.testing.TestableLooper.RunWithLooper;
 import android.window.WindowContainerToken;
+import android.window.WindowContainerTransaction;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
@@ -103,6 +104,7 @@ import java.util.Optional;
 @RunWithLooper
 @SmallTest
 @SuppressLint("MissingPermission")
+@EnableFlags(Flags.FLAG_SCALABLE_UI_CLEAR_BACK_STACK_ON_HOME)
 public class TaskPanelTest extends CarSysuiTestCase {
     private static final String TASK_PANEL_ID = "TASK_PANEL_ID";
     private static final int TEST_DISPLAY_ID = 0;
@@ -374,7 +376,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
         IBinder binder = new Binder();
         WindowContainerToken wct = mock(WindowContainerToken.class);
         when(wct.asBinder()).thenReturn(binder);
-        when(mRunningTaskInfo.getToken()).thenReturn(wct);
+        mRunningTaskInfo.token = wct;
         TaskBehavior taskBehavior = mock(TaskBehavior.class);
         when(taskBehavior.getNewTaskLaunchPolicy()).thenReturn(
                 NEW_TASK_LAUNCH_POLICY_REMAIN_IN_SOURCE);
@@ -712,5 +714,93 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mTaskPanel.handlePanelEmpty(mRunningTaskInfo);
 
         verify(mTaskPanel, times(2)).scheduleRestartAttempt(mRunningTaskInfo);
+    }
+
+    private WindowContainerToken setupVisibilityBarrier() {
+        TaskBehavior behavior = mock(TaskBehavior.class);
+        when(behavior.getNewTaskLaunchPolicy()).thenReturn("DEFAULT");
+        when(behavior.getClearBackStackOnHome()).thenReturn(true);
+        when(mPanelState.getTaskBehavior()).thenReturn(behavior);
+        int rootTaskId = 500;
+        when(mRootTaskStack.getId()).thenReturn(rootTaskId);
+        ActivityManager.RunningTaskInfo rootInfo = new ActivityManager.RunningTaskInfo();
+        rootInfo.taskId = rootTaskId;
+        rootInfo.token = mock(WindowContainerToken.class);
+        when(rootInfo.token.asBinder()).thenReturn(mock(IBinder.class));
+        when(mRootTaskStack.getRootTaskInfo()).thenReturn(rootInfo);
+        WindowContainerToken barrierToken = mock(WindowContainerToken.class);
+        when(mAutoTaskStackController.getRootTaskBarrierToken(rootTaskId)).thenReturn(barrierToken);
+        mRootTaskStackListener.onRootTaskStackAppeared(mRootTaskStack);
+        return barrierToken;
+    }
+
+    @Test
+    public void testOnRootTaskStackAppeared_clearBackStackOnHomeEnabled_createsVisibilityBarrier() {
+        // GIVEN & WHEN
+        WindowContainerToken barrierToken = setupVisibilityBarrier();
+
+        // THEN
+        assertThat(mTaskPanel.getVisibilityBarrierToken()).isEqualTo(barrierToken);
+    }
+
+    @Test
+    public void testHideTasksBelowBarrier_reordersTasksBelowBarrier() {
+        // GIVEN visibility barrier token is present
+        setupVisibilityBarrier();
+
+        ActivityManager.RunningTaskInfo taskInfo1 = new ActivityManager.RunningTaskInfo();
+        taskInfo1.taskId = 101;
+        taskInfo1.token = mock(WindowContainerToken.class);
+        when(mTaskPanelInfoRepository.getTasksOnPanel(eq(TASK_PANEL_ID)))
+                .thenReturn(java.util.Collections.singletonList(taskInfo1));
+
+        // WHEN
+        mTaskPanel.hideTasksBelowBarrier();
+
+        // THEN
+        verify(mShellTaskOrganizer).applyTransaction(any(WindowContainerTransaction.class));
+    }
+
+    @Test
+    public void testHideTasksBelowBarrier_clearBackStackDisabled_doesNotCreateBarrier() {
+        // GIVEN
+        TaskBehavior behavior = mock(TaskBehavior.class);
+        when(behavior.getNewTaskLaunchPolicy()).thenReturn("DEFAULT");
+        when(behavior.getClearBackStackOnHome()).thenReturn(false);
+        when(mPanelState.getTaskBehavior()).thenReturn(behavior);
+
+        // WHEN
+        mTaskPanel.hideTasksBelowBarrier();
+
+        // THEN
+        verify(mShellTaskOrganizer, never()).applyTransaction(any());
+        assertThat(mTaskPanel.getVisibilityBarrierToken()).isNull();
+    }
+
+    @Test
+    public void testHideTasksBelowBarrier_noTasksOnPanel_doesNotApplyTransaction() {
+        // GIVEN
+        setupVisibilityBarrier();
+        when(mTaskPanelInfoRepository.getTasksOnPanel(eq(TASK_PANEL_ID)))
+                .thenReturn(java.util.Collections.emptyList());
+
+        // WHEN
+        mTaskPanel.hideTasksBelowBarrier();
+
+        // THEN
+        verify(mShellTaskOrganizer, never()).applyTransaction(any());
+    }
+
+    @Test
+    public void testOnRootTaskStackDestroyed_clearsVisibilityBarrierToken() {
+        // GIVEN visibility barrier token is present
+        setupVisibilityBarrier();
+        assertThat(mTaskPanel.getVisibilityBarrierToken()).isNotNull();
+
+        // WHEN
+        mRootTaskStackListener.onRootTaskStackDestroyed(mRootTaskStack);
+
+        // THEN
+        assertThat(mTaskPanel.getVisibilityBarrierToken()).isNull();
     }
 }

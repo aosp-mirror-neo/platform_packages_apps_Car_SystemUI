@@ -259,6 +259,18 @@ public class TaskPanelInfoRepository {
         }
     }
 
+    @NonNull
+    List<ActivityManager.RunningTaskInfo> getTasksOnPanel(String panelId) {
+        synchronized (mLock) {
+            LinkedHashMap<Integer, ActivityManager.RunningTaskInfo> map = mPanelTaskMap.get(
+                    panelId);
+            if (map == null || map.isEmpty()) {
+                return new ArrayList<>();
+            }
+            return new ArrayList<>(map.values());
+        }
+    }
+
     private boolean isTaskVisible(ActivityManager.RunningTaskInfo task) {
         return task.isVisible && task.isRunning && !task.isSleeping;
     }
