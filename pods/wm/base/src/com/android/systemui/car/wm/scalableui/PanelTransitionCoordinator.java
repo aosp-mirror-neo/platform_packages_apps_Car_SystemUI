@@ -355,6 +355,24 @@ public class PanelTransitionCoordinator {
                     }
                 }
             }
+
+            PanelTransaction pendingTransaction = getPendingPanelTransaction(transition);
+            if (pendingTransaction != null) {
+                for (Map.Entry<String, Transition> entry :
+                        pendingTransaction.getPanelTransactionStates()) {
+                    TaskPanel taskPanel = mPanelUtils.getTaskPanel(
+                            p -> p.getRootStack() != null && p.getPanelId().equals(entry.getKey()));
+                    if (taskPanel != null
+                            && !taskPanel.hasRestart()
+                            && taskPanel.isVisible()
+                            && !entry.getValue().getToVariant().isVisible()
+                            && taskPanel.isClearBackStackWheneverInvisibleEnabled()) {
+                        Log.i(TAG, "Panel " + entry.getKey()
+                                + " becoming invisible, clearing back stack.");
+                        taskPanel.hideTasksBelowBarrier();
+                    }
+                }
+            }
         }
 
         // If it is believed that this transition will cause a TaskPanel to become empty,

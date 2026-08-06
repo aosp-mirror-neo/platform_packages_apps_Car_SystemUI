@@ -43,6 +43,8 @@ import android.graphics.Rect;
 import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
+import android.platform.test.annotations.DisableFlags;
+import android.platform.test.annotations.EnableFlags;
 import android.testing.TestableLooper;
 import android.view.SurfaceControl;
 import android.view.WindowManager;
@@ -61,6 +63,7 @@ import com.android.dx.mockito.inline.extended.ExtendedMockito;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.ShellSyncExecutor;
 import com.android.systemui.car.CarSystemUiTest;
+import com.android.systemui.car.Flags;
 import com.android.systemui.car.flags.FlagManager;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.panel.DecorPanel;
@@ -1157,5 +1160,70 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
                 .isNull();
         assertThat(mPanelTransitionCoordinator.getPendingPanelTransaction(newBinder))
                 .isEqualTo(resultingTransaction);
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_CLEAR_BACK_STACK_ON_HOME)
+    public void testStartTransition_panelInvisible_clearsBackStackIfEnabled() {
+        IBinder binder = new Binder();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(binder);
+
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
+        when(mTaskPanel.hasRestart()).thenReturn(false);
+        // Important: this mocks the task panel property
+        when(mTaskPanel.isClearBackStackWheneverInvisibleEnabled()).thenReturn(true);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Transition transition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        when(toVariant.isVisible()).thenReturn(false);
+        when(toVariant.getLayer()).thenReturn(1);
+        when(toVariant.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
+        when(transition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction panelTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, transition)
+                .setHasWindowChanges(true)
+                .build();
+
+        mPanelTransitionCoordinator.startTransition(panelTransaction);
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(
+                binder, Collections.emptyList(), /* transitionInfo= */ null);
+
+        verify(mTaskPanel).hideTasksBelowBarrier();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_SCALABLE_UI_CLEAR_BACK_STACK_ON_HOME)
+    public void testStartTransition_panelInvisible_doesNotClearBackStackIfFlagDisabled() {
+        IBinder binder = new Binder();
+        when(mAutoTaskStackController.startTransition(any())).thenReturn(binder);
+
+        setupTaskPanel(TEST_PANEL_1, TEST_TASK_ID_1, /* isVisible= */ true);
+        when(mTaskPanel.getLayer()).thenReturn(1);
+        when(mTaskPanel.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
+        when(mTaskPanel.hasRestart()).thenReturn(false);
+        when(mTaskPanel.isClearBackStackWheneverInvisibleEnabled()).thenReturn(true);
+        when(mPanelUtils.getTaskPanel(any())).thenReturn(mTaskPanel);
+
+        Transition transition = mock(Transition.class);
+        Variant toVariant = mock(Variant.class);
+        when(toVariant.isVisible()).thenReturn(false);
+        when(toVariant.getLayer()).thenReturn(1);
+        when(toVariant.getBounds()).thenReturn(new Rect(0, 0, 100, 100));
+        when(transition.getToVariant()).thenReturn(toVariant);
+
+        PanelTransaction panelTransaction = new PanelTransaction.Builder()
+                .addPanelTransaction(TEST_PANEL_1, transition)
+                .setHasWindowChanges(true)
+                .build();
+
+        mPanelTransitionCoordinator.startTransition(panelTransaction);
+        mPanelTransitionCoordinator.reconcileAutoTaskStackState(
+                binder, Collections.emptyList(), /* transitionInfo= */ null);
+
+        verify(mTaskPanel, never()).hideTasksBelowBarrier();
     }
 }
