@@ -17,6 +17,7 @@ package com.android.systemui.car.wm.scalableui.view;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.util.ArraySet;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -25,8 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
 
 /**
  * A base class for custom views representing a "grip" or handle.
@@ -38,7 +38,7 @@ import java.util.List;
  */
 public abstract class GripBarBase extends ConstraintLayout {
     private static final String TAG = GripBarBase.class.getSimpleName();
-    private final List<GripBarEventHandler> mGripBarEventHandlers;
+    private final Set<GripBarEventHandler> mGripBarEventHandlers;
 
     /**
      * Constructor for GripBar.
@@ -61,7 +61,7 @@ public abstract class GripBarBase extends ConstraintLayout {
             int defStyleRes) {
         super(context, attrs, defStyleAttr, defStyleRes);
         setOnTouchListener(this::onTouchEvent);
-        mGripBarEventHandlers = new ArrayList<>();
+        mGripBarEventHandlers = new ArraySet<>();
     }
 
     /**
