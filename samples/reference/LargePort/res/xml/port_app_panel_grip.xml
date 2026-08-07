@@ -61,6 +61,11 @@
         <KeyFrame frame="100" variant="@id/closed" />
     </KeyFrameVariant>
 
+    <KeyFrameVariant id="@+id/drag_no_minimized" parent="@id/base">
+        <KeyFrame frame="0" variant="@id/opened_no_minimized" />
+        <KeyFrame frame="100" variant="@id/closed" />
+    </KeyFrameVariant>
+
     <Transitions defaultDuration="@integer/config_panelTransitionDuration" defaultInterpolator="@anim/spring">
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
@@ -109,15 +114,14 @@
         </Transition>
 
         <!-- Drag -->
-
-        <Transition toVariant="@id/drag">
-            <Event id="_Drag_PanelDragEvent" panelId="decor_grip" />
-        </Transition>
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/drag" />
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened" toVariant="@id/drag" />
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag" toVariant="@id/opened" />
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag_no_minimized" toVariant="@id/drag_no_minimized" />
+        <Transition onEvent="_Drag_PanelDragEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/opened_no_minimized" toVariant="@id/drag_no_minimized" />
+        <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip" fromVariant="@id/drag_no_minimized" toVariant="@id/opened_no_minimized" />
         <Transition toVariant="@id/closed">
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
-        </Transition>
-        <Transition toVariant="@id/opened">
-            <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
         </Transition>
     </Transitions>
 </DecorPanel>

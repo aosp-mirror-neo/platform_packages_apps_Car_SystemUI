@@ -115,7 +115,7 @@
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip_app" />
             <Event id="_Drag_PanelDragEvent" panelId="decor_grip_widget_picker" />
         </Transition>
-        <Transition fromVariant="@id/drag" toVariant="@id/closed_call_active">
+        <Transition fromVariant="@id/drag" toVariant="@id/widget_open_call_active">
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_app" />
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_widget_picker" />
@@ -124,6 +124,9 @@
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip_app" />
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip_widget_picker" />
+        </Transition>
+        <Transition fromVariant="@id/closed_call_active" toVariant="@id/widget_open_call_active">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
         </Transition>
 
         <!-- Handle system events that may occur while dragging -->
