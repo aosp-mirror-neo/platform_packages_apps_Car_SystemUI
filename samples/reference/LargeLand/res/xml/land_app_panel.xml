@@ -113,8 +113,8 @@
         <Transition onEvent="_System_BeforeUserSwitch" toVariant="@id/closed"/>
 
         <!-- Immersive -->
-        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/opened"/>
-        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" toVariant="@id/immersive"/>
+        <Transition onEvent="_System_EnterImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/opened" toVariant="@id/immersive"/>
+        <Transition onEvent="_System_ExitImmersiveMode" onEventTokens="panelId=app_panel" fromVariant="@id/immersive" toVariant="@id/opened"/>
 
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/immersive" toVariant="@id/closed"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/immersive" toVariant="@id/closed"/>

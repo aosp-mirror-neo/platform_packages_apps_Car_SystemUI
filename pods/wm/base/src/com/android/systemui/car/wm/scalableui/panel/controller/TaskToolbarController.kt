@@ -27,6 +27,9 @@ import com.android.wm.shell.automotive.AutoCaptionBarViewController
  * @see com.android.wm.shell.automotive.AutoCaptionBarViewController
  */
 interface TaskToolbarController : AutoCaptionBarViewController {
+    /** Called when the toolbar controller is being destroyed. */
+    fun onDestroy() {}
+
     interface Factory<T : TaskToolbarController> {
         /**
          * Create an instance of the [TaskToolbarController] implementation using the provided

@@ -460,6 +460,9 @@ public final class TaskPanel extends SysUIPanel {
         if (mRootTaskStack != null) {
             mAutoTaskStackController.destroyTaskStack(mRootTaskStack.getId());
         }
+        if (mTaskToolbarController != null) {
+            mTaskToolbarController.onDestroy();
+        }
         if (mTaskPanelController != null) {
             mTaskPanelController.destroy();
         }
@@ -986,6 +989,9 @@ public final class TaskPanel extends SysUIPanel {
             return;
         }
         super.setPanelControllerMetadata(panelControllerMetadata);
+        if (mTaskToolbarController != null) {
+            mTaskToolbarController.onDestroy();
+        }
         mTaskToolbarController = null;
         mLastAppliedRelativeToolbarBounds.setEmpty();
         mTaskPanelController = mPanelControllerInitializer.createTaskPanelController(
