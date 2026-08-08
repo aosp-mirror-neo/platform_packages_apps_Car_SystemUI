@@ -438,8 +438,6 @@ public class TaskPanelTest extends CarSysuiTestCase {
         verify(mEventDispatcher, times(1)).executeEvent(any(Event.class));
     }
 
-
-
     @Test
     public void setBaseIntent_flagDisabled_usesCurrentUser() {
         when(mFlagManager.isEnabled(Flag.RootTaskCluster)).thenReturn(false);
@@ -612,6 +610,45 @@ public class TaskPanelTest extends CarSysuiTestCase {
                 eq(new Rect(0, 0, 1000, 100)),
                 any()
         );
+    }
+
+    @Test
+    public void destroy_withTaskToolbarController_callsOnDestroy() {
+        // GIVEN DisplayCompatV2 is enabled and TaskToolbarController is initialized via update()
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // WHEN the panel is destroyed
+        mTaskPanel.destroy();
+
+        // THEN onDestroy is called on the TaskToolbarController
+        verify(mMockTaskToolbarController).onDestroy();
+    }
+
+    @Test
+    public void setPanelControllerMetadata_withExistingTaskToolbarController_callsOnDestroy() {
+        // GIVEN DisplayCompatV2 is enabled and TaskToolbarController is initialized via update()
+        when(mFlagManager.isEnabled(Flag.DisplayCompatV2)).thenReturn(true);
+        when(mPanelControllerInitializer.createTaskToolBarController(any(), any()))
+                .thenReturn(mMockTaskToolbarController);
+
+        mTaskPanel.setBounds(new Rect(0, 0, 1000, 1000));
+        mTaskPanel.setTaskToolbarBounds(new Rect(0, 0, 1000, 100));
+        AutoSurfaceTransaction autoSurfaceTransaction = mock(AutoSurfaceTransaction.class);
+        mTaskPanel.update(autoSurfaceTransaction, null, false);
+
+        // WHEN setPanelControllerMetadata is called with new metadata
+        PanelControllerMetadata newMetadata = mock(PanelControllerMetadata.class);
+        mTaskPanel.setPanelControllerMetadata(newMetadata);
+
+        // THEN onDestroy is called on the existing TaskToolbarController
+        verify(mMockTaskToolbarController).onDestroy();
     }
 
     @Test

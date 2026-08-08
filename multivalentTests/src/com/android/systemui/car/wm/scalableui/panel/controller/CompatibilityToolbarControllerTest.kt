@@ -16,6 +16,8 @@
 package com.android.systemui.car.wm.scalableui.panel.controller
 
 import android.app.ActivityManager
+import android.car.Car
+import android.car.content.pm.CarPackageManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -27,21 +29,33 @@ import android.view.View
 import android.window.WindowContainerTransaction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import com.android.car.scalableui.model.Event
 import com.android.systemui.CarSysuiTestCase
+import com.android.systemui.car.CarServiceProvider
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.wm.scalableui.EventDispatcher
+import com.android.systemui.car.wm.scalableui.panel.TaskPanelInfoRepository
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbar
+import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarState
 import com.android.systemui.car.wm.scalableui.panel.ui.CompatibilityToolbarUiState
+import com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_EXIT_IMMERSIVE_EVENT_ID
 import com.android.wm.shell.ShellTaskOrganizer
 import com.google.common.truth.Truth.assertThat
+import java.util.concurrent.Executor
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.atLeastOnce
+import org.mockito.kotlin.any
+import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.spy
 import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4::class)
@@ -53,25 +67,56 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     private val shellTaskOrganizer = mock<ShellTaskOrganizer>()
     private val eventDispatcher = mock<EventDispatcher>()
     private val uiState = mock<CompatibilityToolbarUiState>()
+    private val taskPanelInfoRepository = mock<TaskPanelInfoRepository>()
+    private val carServiceProvider = mock<CarServiceProvider>()
+    private val carPackageManager = mock<CarPackageManager>()
+    private val car = mock<Car>()
+    private val mainExecutor = Executor { it.run() }
     private val runningTaskInfo = mock<ActivityManager.RunningTaskInfo>()
     private val activityInfo = mock<ActivityInfo>()
 
     private lateinit var context: Context
     private lateinit var compatibilityToolbarController: CompatibilityToolbarController
     private lateinit var testCompatibilityToolbar: CompatibilityToolbar
+    private lateinit var taskPanelChangeListener: TaskPanelInfoRepository.TaskPanelChangeListener
+    private lateinit var carServiceOnConnectedListener:
+        CarServiceProvider.CarServiceOnConnectedListener
+    private val uiStateFlow =
+        MutableStateFlow<CompatibilityToolbarState>(CompatibilityToolbarState.NonImmersive)
 
     @Before
     fun setUp() {
         runningTaskInfo.token = mock()
         context = spy(mContext)
+        whenever(car.getCarManager(CarPackageManager::class.java)).thenReturn(carPackageManager)
+        whenever(uiState.uiState).thenReturn(uiStateFlow)
         testCompatibilityToolbar = CompatibilityToolbar(context)
-        compatibilityToolbarController = CompatibilityToolbarController(
-            context, shellTaskOrganizer, eventDispatcher, uiState, TEST_PANEL_ID
-        )
+        compatibilityToolbarController =
+            CompatibilityToolbarController(
+                context,
+                shellTaskOrganizer,
+                eventDispatcher,
+                uiState,
+                taskPanelInfoRepository,
+                carServiceProvider,
+                mainExecutor,
+                TEST_PANEL_ID,
+            )
+
+        val carListenerCaptor =
+            argumentCaptor<CarServiceProvider.CarServiceOnConnectedListener>()
+        verify(carServiceProvider).addListener(carListenerCaptor.capture())
+        carServiceOnConnectedListener = carListenerCaptor.firstValue
+        carServiceOnConnectedListener.onConnected(car)
+
+        val taskPanelListenerCaptor =
+            argumentCaptor<TaskPanelInfoRepository.TaskPanelChangeListener>()
+        verify(taskPanelInfoRepository).addChangeListener(taskPanelListenerCaptor.capture())
+        taskPanelChangeListener = taskPanelListenerCaptor.firstValue
     }
 
     @Test
-    fun createView_topActivyNotResizable_aspectRatioButton_visible() {
+    fun createView_topActivityNotResizable_aspectRatioButton_visible() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         activityInfo.resizeMode = RESIZE_MODE_UNRESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -84,7 +129,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun createView_topActivyResizable_aspectRatioButton_gone() {
+    fun createView_topActivityResizable_aspectRatioButton_gone() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         activityInfo.resizeMode = RESIZE_MODE_RESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -97,7 +142,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun createView_topActivyNotPresent_aspectRatioButton_gone() {
+    fun createView_topActivityNotPresent_aspectRatioButton_gone() {
         runningTaskInfo.topActivity = null
         activityInfo.resizeMode = RESIZE_MODE_RESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -110,7 +155,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun createView_topActivyPresent_displayDensityButton_visible() {
+    fun createView_topActivityPresent_displayDensityButton_visible() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         runningTaskInfo.topActivityInfo = activityInfo
 
@@ -122,7 +167,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun createView_topActivyNotPresent_displayDensityButton_gone() {
+    fun createView_topActivityNotPresent_displayDensityButton_gone() {
         runningTaskInfo.topActivity = null
 
         val toolbar = compatibilityToolbarController.createView(runningTaskInfo)
@@ -133,7 +178,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateView_topActivyNotResizable_aspectRatioButton_visible() {
+    fun updateView_topActivityNotResizable_aspectRatioButton_visible() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         activityInfo.resizeMode = RESIZE_MODE_UNRESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -145,7 +190,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateView_topActivyResizable_aspectRatioButton_gone() {
+    fun updateView_topActivityResizable_aspectRatioButton_gone() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         activityInfo.resizeMode = RESIZE_MODE_RESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -157,7 +202,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateView_topActivyNotPresent_aspectRatioButton_gone() {
+    fun updateView_topActivityNotPresent_aspectRatioButton_gone() {
         runningTaskInfo.topActivity = null
         activityInfo.resizeMode = RESIZE_MODE_RESIZEABLE
         runningTaskInfo.topActivityInfo = activityInfo
@@ -169,7 +214,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateView_topActivyPresent_displayDensityButton_visible() {
+    fun updateView_topActivityPresent_displayDensityButton_visible() {
         runningTaskInfo.topActivity = TEST_TOP_ACTIVITY_COMPONENT
         runningTaskInfo.topActivityInfo = activityInfo
         testCompatibilityToolbar.displayDensityButton?.visibility = View.GONE
@@ -182,7 +227,7 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun updateView_topActivyNotPresent_displayDensityButton_gone() {
+    fun updateView_topActivityNotPresent_displayDensityButton_gone() {
         runningTaskInfo.topActivity = null
         testCompatibilityToolbar.displayDensityButton?.visibility = View.VISIBLE
 
@@ -237,5 +282,169 @@ class CompatibilityToolbarControllerTest : CarSysuiTestCase() {
         val wctCaptor = argumentCaptor<WindowContainerTransaction>()
         verify(shellTaskOrganizer).applyTransaction(wctCaptor.capture())
         assertThat(wctCaptor.firstValue.isEmpty).isFalse()
+    }
+
+    @Test
+    fun onTopTaskChanged_inImmersive_taskBecomesNonCompat_dispatchesExitEventAndUpdatesUiState() {
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+        val nonCompatTask =
+            ActivityManager.RunningTaskInfo().apply {
+                userId = 10
+                topActivity = ComponentName(
+                    "com.example.noncompat", "com.example.noncompat.MainActivity")
+            }
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID))
+            .thenReturn(nonCompatTask)
+        whenever(carPackageManager.requiresDisplayCompatForUser("com.example.noncompat", 10))
+            .thenReturn(false)
+
+        taskPanelChangeListener.onTopTaskOnPanelChanged(
+            TEST_PANEL_ID,
+            listOf(nonCompatTask.topActivity),
+        )
+
+        val eventCaptor = argumentCaptor<Event>()
+        verify(eventDispatcher).executeEvent(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue.id).isEqualTo(SYSTEM_EXIT_IMMERSIVE_EVENT_ID)
+        assertThat(eventCaptor.firstValue.panelId).isEqualTo(TEST_PANEL_ID)
+        verify(uiState, atLeastOnce()).updateToolbarState(anyOrNull(), anyOrNull(), any<Boolean>())
+    }
+
+    @Test
+    fun onTopTaskChanged_inImmersive_topTaskBecomesNull_dispatchesExitEvent() {
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID)).thenReturn(null)
+
+        taskPanelChangeListener.onTopTaskOnPanelChanged(TEST_PANEL_ID, emptyList())
+
+        val eventCaptor = argumentCaptor<Event>()
+        verify(eventDispatcher).executeEvent(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue.id).isEqualTo(SYSTEM_EXIT_IMMERSIVE_EVENT_ID)
+        assertThat(eventCaptor.firstValue.panelId).isEqualTo(TEST_PANEL_ID)
+    }
+
+    @Test
+    fun onTopTaskChanged_inImmersive_topTaskBecomesOtherCompatTask_staysInImmersiveMode() {
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+        val compatTask =
+            ActivityManager.RunningTaskInfo().apply {
+                userId = 10
+                topActivity = ComponentName("com.example.compat", "com.example.compat.MainActivity")
+            }
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID))
+            .thenReturn(compatTask)
+        whenever(carPackageManager.requiresDisplayCompatForUser("com.example.compat", 10))
+            .thenReturn(true)
+
+        taskPanelChangeListener.onTopTaskOnPanelChanged(
+            TEST_PANEL_ID,
+            listOf(compatTask.topActivity),
+        )
+
+        verify(eventDispatcher, never()).executeEvent(any<Event>())
+    }
+
+    @Test
+    fun onTopTaskChanged_inNonImmersive_topTaskBecomesNonCompat_doesNotDispatchExitEvent() {
+        uiStateFlow.value = CompatibilityToolbarState.NonImmersive
+        val nonCompatTask =
+            ActivityManager.RunningTaskInfo().apply {
+                userId = 10
+                topActivity = ComponentName(
+                    "com.example.noncompat", "com.example.noncompat.MainActivity")
+            }
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID))
+            .thenReturn(nonCompatTask)
+        whenever(carPackageManager.requiresDisplayCompatForUser("com.example.noncompat", 10))
+            .thenReturn(false)
+
+        taskPanelChangeListener.onTopTaskOnPanelChanged(
+            TEST_PANEL_ID,
+            listOf(nonCompatTask.topActivity),
+        )
+
+        verify(eventDispatcher, never()).executeEvent(any<Event>())
+    }
+
+    @Test
+    fun onTopTaskChanged_forDifferentPanelId_ignored() {
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+
+        taskPanelChangeListener.onTopTaskOnPanelChanged("OTHER_PANEL_ID", emptyList())
+
+        verify(taskPanelInfoRepository, never()).getTopVisibleTaskOnPanel(any<String>())
+        verify(eventDispatcher, never()).executeEvent(any<Event>())
+    }
+
+    @Test
+    fun onTopTaskChanged_inImmersive_carPackageManagerNull_doesNotDispatchExitEvent() {
+        val carServiceProviderUnconnected = mock<CarServiceProvider>()
+        val controller =
+            CompatibilityToolbarController(
+                context,
+                shellTaskOrganizer,
+                eventDispatcher,
+                uiState,
+                taskPanelInfoRepository,
+                carServiceProviderUnconnected,
+                mainExecutor,
+                TEST_PANEL_ID,
+            )
+        val taskPanelListenerCaptor =
+            argumentCaptor<TaskPanelInfoRepository.TaskPanelChangeListener>()
+        verify(taskPanelInfoRepository, atLeastOnce())
+            .addChangeListener(taskPanelListenerCaptor.capture())
+        val listener = taskPanelListenerCaptor.lastValue
+
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+        val task =
+            ActivityManager.RunningTaskInfo().apply {
+                userId = 10
+                topActivity = ComponentName("com.example.compat", "com.example.compat.MainActivity")
+            }
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID)).thenReturn(task)
+
+        listener.onTopTaskOnPanelChanged(TEST_PANEL_ID, listOf(task.topActivity))
+
+        verify(eventDispatcher, never()).executeEvent(any<Event>())
+    }
+
+    @Test
+    fun onTopTaskChanged_inImmersive_topTaskNullAndCarPackageManagerNull_dispatchesExitEvent() {
+        val carServiceProviderUnconnected = mock<CarServiceProvider>()
+        val controller =
+            CompatibilityToolbarController(
+                context,
+                shellTaskOrganizer,
+                eventDispatcher,
+                uiState,
+                taskPanelInfoRepository,
+                carServiceProviderUnconnected,
+                mainExecutor,
+                TEST_PANEL_ID,
+            )
+        val taskPanelListenerCaptor =
+            argumentCaptor<TaskPanelInfoRepository.TaskPanelChangeListener>()
+        verify(taskPanelInfoRepository, atLeastOnce())
+            .addChangeListener(taskPanelListenerCaptor.capture())
+        val listener = taskPanelListenerCaptor.lastValue
+
+        uiStateFlow.value = CompatibilityToolbarState.Immersive
+        whenever(taskPanelInfoRepository.getTopVisibleTaskOnPanel(TEST_PANEL_ID)).thenReturn(null)
+
+        listener.onTopTaskOnPanelChanged(TEST_PANEL_ID, emptyList())
+
+        val eventCaptor = argumentCaptor<Event>()
+        verify(eventDispatcher).executeEvent(eventCaptor.capture())
+        assertThat(eventCaptor.firstValue.id).isEqualTo(SYSTEM_EXIT_IMMERSIVE_EVENT_ID)
+        assertThat(eventCaptor.firstValue.panelId).isEqualTo(TEST_PANEL_ID)
+    }
+
+    @Test
+    fun onDestroy_unregistersListenersSuccessfully() {
+        compatibilityToolbarController.onDestroy()
+
+        verify(taskPanelInfoRepository).removeChangeListener(taskPanelChangeListener)
+        verify(carServiceProvider).removeListener(carServiceOnConnectedListener)
     }
 }
