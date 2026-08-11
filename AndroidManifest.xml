@@ -151,7 +151,7 @@
             android:permission="com.android.systemui.permission.BIND_CAR_WM_SHELL_HOST_SERVICE"
             android:enabled="true">
             <intent-filter>
-                <action android:name="android.intent.action.CAR_WM_SHELL_HOST_SERVICE" />
+                <action android:name="com.android.wm.shell.automotive.action.CAR_WM_SHELL_HOST_SERVICE" />
             </intent-filter>
         </service>
 
