@@ -432,19 +432,14 @@ public class PanelTransitionCoordinator {
                 }
             }
 
-            if (matchingChange == null) {
-                Variant currentVariant = mPanelUtils.getCurrentVariant(panelId);
-                if (currentVariant == null || currentVariant.isVisible() != toVariant.isVisible()) {
-                    return false;
-                }
-                if (toVariant.isVisible() && (currentVariant.getLayer() != toVariant.getLayer()
-                        || !currentVariant.getBounds().equals(toVariant.getBounds()))) {
-                    return false;
-                }
-                continue;
+            AutoTaskStackState wmState = matchingChange != null
+                    ? matchingChange.getState()
+                    : mAutoTaskStackController.getTaskStackStateMap().get(taskId);
+            if (wmState == null) {
+                // Unsure about the current state - create a new transition to be on the safe side
+                return false;
             }
 
-            AutoTaskStackState wmState = matchingChange.getState();
             if (toVariant.isVisible() != wmState.isAboveBarrier()) {
                 return false;
             }
