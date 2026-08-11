@@ -17,7 +17,6 @@
 <DecorPanel id="land_app_grid_panel_grip" defaultVariant="@id/closed" controller="@xml/land_app_grid_panel_grip_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grid_grip_bar_panel_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
