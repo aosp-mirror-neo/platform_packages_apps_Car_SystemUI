@@ -28,7 +28,8 @@
         CarSettings.Global.SYSTEM_BAR_VISIBILITY_OVERRIDE global setting is not configured.
         The value should be a valid policy control string, e.g., "immersive.full=*".
     -->
-    <string name="system_bar_visibility_override_backup" />
+    <!-- Allow system UI and car system UI tests to control system bar visibility when scalable UI is off -->
+    <string name="system_bar_visibility_override_backup" translatable="false">immersive.full=+com.android.systemui,+com.android.systemui.car.tests</string>
 
     <!-- Determines if the system bars should be forced into a particular system bar behavior when
          the Setup Wizard is currently in progress. This config only takes effect if
