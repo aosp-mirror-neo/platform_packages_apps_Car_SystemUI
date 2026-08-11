@@ -488,11 +488,7 @@ public class SystemEventHandler implements CoreStartable,
         if (Flags.scalableUiUserSwitchPanelReset()) {
             TaskPanel suwPanel = (TaskPanel) PanelPool.getInstance().getPanel(
                     p -> (p instanceof TaskPanel tp) && tp.isSetupPanel());
-            if (suwPanel == null) {
-                Log.i(TAG, "Delaying SUW launch because suw_panel is not created yet");
-                return;
-            }
-            if (suwPanel.getRootStack() == null) {
+            if (suwPanel != null && suwPanel.getRootStack() == null) {
                 Log.i(TAG, "Delaying SUW launch because suw_panel is not ready yet");
                 return;
             }
