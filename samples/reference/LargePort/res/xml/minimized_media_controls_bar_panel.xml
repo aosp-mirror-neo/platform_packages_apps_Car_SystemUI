@@ -147,6 +147,12 @@
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_app" />
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip_widget_picker" />
         </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+        </Transition>
+        <Transition fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call">
+            <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
+        </Transition>
         <Transition fromVariant="@id/drag" toVariant="@id/media_opened">
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip" />
             <Event id="_Drag_PanelOpenEvent" panelId="decor_grip_app" />
