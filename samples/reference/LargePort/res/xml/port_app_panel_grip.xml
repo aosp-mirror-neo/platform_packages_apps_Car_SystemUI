@@ -40,7 +40,7 @@
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="@dimen/screen_margin" top="100%" bottom="160%" right="100%">
+        <Bounds left="0" top="100%" bottom="160%" right="100%">
             <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
             <Offset left="@dimen/panel_border_offset" top="@dimen/panel_border_offset" right="@dimen/panel_border_offset" bottom="@dimen/panel_border_offset" />
         </Bounds>
