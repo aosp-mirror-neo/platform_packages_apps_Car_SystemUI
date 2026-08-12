@@ -25,7 +25,7 @@
         <Bounds
             left="@dimen/screen_margin"
             right="100%"
-            height="@dimen/minimized_control_bar_height"
+            height="@dimen/minimized_controls_height"
             bottom="100%">
             <Offset right="@dimen/screen_margin"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
@@ -39,7 +39,7 @@
             left="@dimen/screen_margin"
             top="100%"
             right="100%"
-            height="@dimen/minimized_control_bar_height">
+            height="@dimen/minimized_controls_height">
             <Offset right="@dimen/screen_margin" />
         </Bounds>
     </Variant>

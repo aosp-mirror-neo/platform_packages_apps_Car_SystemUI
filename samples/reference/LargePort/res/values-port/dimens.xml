@@ -23,7 +23,7 @@
 
     <dimen name="contextual_bar_gap">24dp</dimen>
     <dimen name="contextual_bar_height">396dp</dimen>
-    <dimen name="minimized_control_bar_height">150dp</dimen>
+    <dimen name="minimized_controls_height">132dp</dimen>
 
     <dimen name="app_safe_top_offset">76dp</dimen>
 
