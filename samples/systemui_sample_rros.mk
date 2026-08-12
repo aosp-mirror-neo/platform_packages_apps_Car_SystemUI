@@ -55,6 +55,11 @@ ifeq ($(RELEASE_CAR_SYS_EXP_PRISM_V1),true)
   endif
 endif
 
+# Disable the scalableUI on cf_x86_64_only_auto_md by default and enable with other prism config
+ifneq ($(findstring cf_x86_64_only_auto_md,$(TARGET_PRODUCT)),)
+  DEWD_CONFIG := dewd_disabled
+endif
+
 # Append the property
 PRODUCT_PRODUCT_PROPERTIES += \
     ro.boot.car.dewd.config=$(DEWD_CONFIG)

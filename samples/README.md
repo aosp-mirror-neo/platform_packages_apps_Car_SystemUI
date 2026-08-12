@@ -109,6 +109,22 @@ acloud create \
 ```
 This sets `ro.boot.car.dewd.config` to the given value. Note that boot config arguments like `androidboot.*` translate to `ro.boot.*` at runtime.
 
+#### Multi-Display (Auto MD) Cuttlefish Targets (`cf_x86_64_only_auto_md`)
+
+To launch an Auto MD Cuttlefish device with **Scalable UI Enabled** (e.g. LargePort):
+```bash
+cvd create \
+  --display0=width=1080,height=1920,dpi=140 \
+  --display1=width=400,height=600,dpi=120 \
+  --extra_bootconfig_args=androidboot.car.dewd.config=largeport
+```
+
+To launch an Auto MD Cuttlefish device with **Scalable UI Disabled** (Default / Legacy System Bars):
+```bash
+cvd create
+```
+Scalable UI is disabled by default for `md` targets (`DEWD_CONFIG := dewd_disabled` in `systemui_sample_rros.mk`), which activates `CarDewdDisabledRRO` and `CarUpdatableDewdDisabledRRO` to restore legacy system bars (`config_enableTopSystemBar` / `config_enableBottomSystemBar`).
+
 For Goldfish targets, a similar result can be achieved via the emulator command line flag:
 ```bash
 emulator -append-userspace-opt "androidboot.car.dewd.config=split2"
