@@ -16,7 +16,7 @@
   -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingDefaultResource">
     <dimen name="panel_margin">16dp</dimen>
-    <dimen name="screen_margin">24dp</dimen>
+    <dimen name="screen_margin">16dp</dimen>
     <dimen name="app_grid_side_margin">400dp</dimen>
 
     <dimen name="grip_bar_width">56dp</dimen>
@@ -36,10 +36,10 @@
     <dimen name="hvac_panel_margin_start">24dp</dimen>
     <dimen name="hvac_panel_margin_end">24dp</dimen>
 
-    <dimen name="split_top_system_bar_top_margin">24dp</dimen>
+    <dimen name="split_top_system_bar_top_margin">@dimen/screen_margin</dimen>
     <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
     <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
-    <dimen name="split_bottom_system_bar_bottom_margin">24dp</dimen>
+    <dimen name="split_bottom_system_bar_bottom_margin">@dimen/screen_margin</dimen>
 
     <dimen name="top_system_bar_height">116dp</dimen>
     <dimen name="bottom_system_bar_height">144dp</dimen>
