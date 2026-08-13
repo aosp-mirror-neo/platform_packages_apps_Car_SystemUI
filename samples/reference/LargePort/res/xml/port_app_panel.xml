@@ -21,7 +21,7 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" top="40%" bottom="100%" right="100%">
+        <Bounds left="0" top="34%" bottom="100%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
@@ -30,7 +30,7 @@
             <Offset bottom="@dimen/minimized_control_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
-        <SafeBounds left="0" top="40%" bottom="100%" right="100%">
+        <SafeBounds left="0" top="34%" bottom="100%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/toolbar_height"/>
@@ -40,7 +40,7 @@
             <Offset bottom="@dimen/minimized_control_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </SafeBounds>
-        <TaskToolbarBounds left="0" top="40%" right="100%" height="@dimen/toolbar_height">
+        <TaskToolbarBounds left="0" top="34%" right="100%" height="@dimen/toolbar_height">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
@@ -49,14 +49,14 @@
     </Variant>
 
     <Variant id="@+id/opened_no_minimized" parent="@id/base">
-        <Bounds left="0" top="40%" bottom="100%" right="100%">
+        <Bounds left="0" top="34%" bottom="100%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
-        <SafeBounds left="0" top="40%" bottom="100%" right="100%">
+        <SafeBounds left="0" top="34%" bottom="100%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/toolbar_height"/>
@@ -64,7 +64,7 @@
             <Offset bottom="@dimen/bottom_system_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </SafeBounds>
-        <TaskToolbarBounds left="0" top="40%" right="100%" height="@dimen/toolbar_height">
+        <TaskToolbarBounds left="0" top="34%" right="100%" height="@dimen/toolbar_height">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
@@ -74,7 +74,7 @@
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" bottom="160%" right="100%">
+        <Bounds left="0" top="100%" bottom="166%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
@@ -83,7 +83,7 @@
             <Offset bottom="@dimen/minimized_control_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
-        <SafeBounds left="0" top="100%" bottom="160%" right="100%">
+        <SafeBounds left="0" top="100%" bottom="166%" right="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset right="@dimen/screen_margin" />
             <Offset top="@dimen/toolbar_height"/>
