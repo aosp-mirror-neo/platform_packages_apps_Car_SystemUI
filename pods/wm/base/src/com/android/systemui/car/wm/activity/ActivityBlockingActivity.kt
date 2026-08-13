@@ -21,6 +21,7 @@ import android.car.app.CarActivityManager
 import android.car.content.pm.CarPackageManager
 import android.car.drivingstate.CarUxRestrictions
 import android.car.drivingstate.CarUxRestrictionsManager
+import android.car.feature.Flags
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
@@ -81,6 +82,9 @@ class ActivityBlockingActivity @Inject constructor(
     private var mCarOccupantZoneManager: CarOccupantZoneManager? = null
 
     private var mBlockedTaskId = ActivityBlockingViewModel.INVALID_TASK_ID
+    private val mEnableCarUxrePerRootTask: Boolean =
+        Flags.enableCarUxrePerRootTask()
+    private var mUxRListener: CarUxRestrictionsManager.OnUxRestrictionsChangedListener? = null
     private val mHandler = Handler(Looper.getMainLooper())
     private var mBlockedActivityName: String? = null
 
@@ -147,7 +151,7 @@ class ActivityBlockingActivity @Inject constructor(
                 mCarActivityManager =
                     car.getCarManager(Car.CAR_ACTIVITY_SERVICE) as CarActivityManager
                 mUxRManager =
-                    car.getCarManager(Car.CAR_UX_RESTRICTION_SERVICE) as CarUxRestrictionsManager
+                    car.getCarManager(Car.CAR_UX_RESTRICTION_SERVICE) as? CarUxRestrictionsManager
                 mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager::class.java)
 
                 if (isAppBlockingActivitiesEnabled) {
@@ -157,9 +161,30 @@ class ActivityBlockingActivity @Inject constructor(
                 // This activity would have been launched only in a restricted state.
                 // But ensuring when the service connection is established, that we are still
                 // in a restricted state.
-                handleUxRChange(mUxRManager?.currentCarUxRestrictions)
-                mUxRManager?.registerListener { restrictions -> handleUxRChange(restrictions) }
                 val executor = Executor { command -> mHandler.post(command) }
+                mUxRManager?.run {
+                    val initialUxR = if (mEnableCarUxrePerRootTask) {
+                        getCurrentCarUxRestrictions(this@ActivityBlockingActivity)
+                    } else {
+                        currentCarUxRestrictions
+                    }
+                    handleUxRChange(initialUxR)
+
+                    val listener =
+                        CarUxRestrictionsManager.OnUxRestrictionsChangedListener { restrictions ->
+                            handleUxRChange(restrictions)
+                        }
+                    mUxRListener = listener
+                    if (mEnableCarUxrePerRootTask) {
+                        registerListenerForUiContext(
+                            this@ActivityBlockingActivity,
+                            executor,
+                            listener
+                        )
+                    } else {
+                        registerListener(listener)
+                    }
+                }
                 mCarPackageManager?.registerBlockingUiCommandListener(
                     displayId,
                     executor,
@@ -212,7 +237,13 @@ class ActivityBlockingActivity @Inject constructor(
 
     override fun onDestroy() {
         super.onDestroy()
-        mUxRManager?.unregisterListener()
+        mUxRManager?.let { manager ->
+            if (mEnableCarUxrePerRootTask) {
+                mUxRListener?.let { manager.unregisterListenerForUiContext(it) }
+            } else {
+                manager.unregisterListener()
+            }
+        }
         mCarPackageManager?.unregisterBlockingUiCommandListener(mBlockingUiCommandListener)
         mHandler.removeCallbacksAndMessages(null)
         mCar?.disconnect()
