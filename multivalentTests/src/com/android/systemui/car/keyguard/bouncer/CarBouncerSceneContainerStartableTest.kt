@@ -18,8 +18,12 @@ package com.android.systemui.car.keyguard.bouncer
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
+import com.android.compose.animation.scene.OverlayKey
 import com.android.compose.animation.scene.SceneKey
+import com.android.keyguard.ViewMediatorCallback
 import com.android.systemui.CarSysuiTestCase
+import com.android.systemui.authentication.domain.interactor.AuthenticationInteractor
+import com.android.systemui.authentication.shared.model.AuthenticationMethodModel
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.keyguard.CarKeyguardDisplayManager
 import com.android.systemui.car.users.CarMUMDUserUtil
@@ -35,6 +39,7 @@ import com.android.systemui.scene.domain.interactor.SceneInteractor
 import com.android.systemui.scene.domain.interactor.SharedSceneContainerStartableInteractor
 import com.android.systemui.scene.shared.flag.SceneContainerFlag
 import com.android.systemui.scene.shared.logger.sceneLogger
+import com.android.systemui.scene.shared.model.Overlays
 import com.android.systemui.scene.shared.model.Scenes
 import com.android.systemui.testKosmos
 import dagger.Lazy
@@ -68,6 +73,8 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Mock private lateinit var sceneInteractor: LegacySceneInteractor
     private val sceneLogger = spy(kosmos.sceneLogger)
     @Mock private lateinit var deviceUnlockedInteractor: DeviceUnlockedInteractor
+    @Mock private lateinit var authenticationInteractor: AuthenticationInteractor
+    @Mock private lateinit var viewMediatorCallback: ViewMediatorCallback
     @Mock
     private lateinit var sharedSceneContainerInteractor: SharedSceneContainerStartableInteractor
     @Mock private lateinit var sceneBackInteractor: SceneBackInteractor
@@ -79,6 +86,9 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
             WindowManagerLockscreenVisibilityInteractor
 
     private val currentSceneFlow = MutableStateFlow<SceneKey>(Scenes.Lockscreen)
+    private val currentOverlaysFlow = MutableStateFlow<Set<OverlayKey>>(emptySet())
+    private val authenticationMethodFlow =
+        MutableStateFlow<AuthenticationMethodModel>(AuthenticationMethodModel.None)
     private val deviceUnlockStatusFlow =
         MutableStateFlow(DeviceUnlockStatus(isUnlocked = false, deviceUnlockSource = null))
     private val keyguardViewVisibilityFlow = MutableStateFlow(Pair(false, "init"))
@@ -95,6 +105,8 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
         whenever(wmLockscreenVisibilityInteractor.lockscreenVisibility)
             .thenReturn(keyguardViewVisibilityFlow)
         whenever(sceneInteractor.currentScene).thenReturn(currentSceneFlow)
+        whenever(sceneInteractor.currentOverlays).thenReturn(currentOverlaysFlow)
+        whenever(authenticationInteractor.authenticationMethod).thenReturn(authenticationMethodFlow)
         whenever(deviceUnlockedInteractor.deviceUnlockStatus).thenReturn(deviceUnlockStatusFlow)
 
         underTest =
@@ -102,6 +114,8 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
                 sceneInteractor,
                 sceneLogger,
                 deviceUnlockedInteractor,
+                authenticationInteractor,
+                viewMediatorCallback,
                 sharedSceneContainerInteractor,
                 sceneBackInteractor,
                 carMUMDUserUtil,
@@ -258,5 +272,88 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
             verify(
                 sceneBackInteractor
             ).onSceneChange(from = Scenes.Lockscreen, to = Scenes.Occluded)
+        }
+
+    @Test
+    fun start_bouncerShowingAndPassword_needsInputTrue() =
+        testScope.runTest {
+            SceneContainerFlag.isEnabledOnVariant = true
+            whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
+            currentOverlaysFlow.value = setOf(Overlays.Bouncer)
+            authenticationMethodFlow.value = AuthenticationMethodModel.Password
+
+            underTest.start()
+            runCurrent()
+
+            verify(viewMediatorCallback).setNeedsInput(true)
+        }
+
+    @Test
+    fun start_bouncerShowingAndPin_needsInputFalse() =
+        testScope.runTest {
+            SceneContainerFlag.isEnabledOnVariant = true
+            whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
+            currentOverlaysFlow.value = setOf(Overlays.Bouncer)
+            authenticationMethodFlow.value = AuthenticationMethodModel.Pin
+
+            underTest.start()
+            runCurrent()
+
+            verify(viewMediatorCallback).setNeedsInput(false)
+            verify(viewMediatorCallback, never()).setNeedsInput(true)
+        }
+
+    @Test
+    fun start_bouncerNotShowingAndPassword_needsInputFalse() =
+        testScope.runTest {
+            SceneContainerFlag.isEnabledOnVariant = true
+            whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
+            currentOverlaysFlow.value = emptySet()
+            authenticationMethodFlow.value = AuthenticationMethodModel.Password
+
+            underTest.start()
+            runCurrent()
+
+            verify(viewMediatorCallback).setNeedsInput(false)
+            verify(viewMediatorCallback, never()).setNeedsInput(true)
+        }
+
+    @Test
+    fun start_needsInputTransitions_updatesViewMediatorCallback() =
+        testScope.runTest {
+            SceneContainerFlag.isEnabledOnVariant = true
+            whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
+            currentOverlaysFlow.value = emptySet()
+            authenticationMethodFlow.value = AuthenticationMethodModel.Password
+
+            underTest.start()
+            runCurrent()
+
+            val inOrder = inOrder(viewMediatorCallback)
+            inOrder.verify(viewMediatorCallback).setNeedsInput(false)
+
+            // Bouncer shows -> needs input becomes true
+            currentOverlaysFlow.value = setOf(Overlays.Bouncer)
+            runCurrent()
+
+            inOrder.verify(viewMediatorCallback).setNeedsInput(true)
+
+            // Auth method changes to Pin -> needs input becomes false
+            authenticationMethodFlow.value = AuthenticationMethodModel.Pin
+            runCurrent()
+
+            inOrder.verify(viewMediatorCallback).setNeedsInput(false)
+
+            // Bouncer hides -> pair changes to (false, false), setNeedsInput(false) is called
+            currentOverlaysFlow.value = emptySet()
+            runCurrent()
+
+            inOrder.verify(viewMediatorCallback).setNeedsInput(false)
+
+            // Auth method changes to Pattern -> pair is still (false, false)
+            authenticationMethodFlow.value = AuthenticationMethodModel.Pattern
+            runCurrent()
+
+            inOrder.verifyNoMoreInteractions()
         }
 }

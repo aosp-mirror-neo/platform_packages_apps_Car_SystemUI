@@ -16,7 +16,10 @@
 
 package com.android.systemui.car.keyguard.bouncer
 
+import com.android.keyguard.ViewMediatorCallback
 import com.android.systemui.CoreStartable
+import com.android.systemui.authentication.domain.interactor.AuthenticationInteractor
+import com.android.systemui.authentication.shared.model.AuthenticationMethodModel
 import com.android.systemui.car.keyguard.CarKeyguardDisplayManager
 import com.android.systemui.car.users.CarMUMDUserUtil
 import com.android.systemui.dagger.SysUISingleton
@@ -30,11 +33,15 @@ import com.android.systemui.scene.domain.interactor.SceneInteractor
 import com.android.systemui.scene.domain.interactor.SharedSceneContainerStartableInteractor
 import com.android.systemui.scene.shared.flag.SceneContainerFlag
 import com.android.systemui.scene.shared.logger.SceneLogger
+import com.android.systemui.scene.shared.model.Overlays
 import com.android.systemui.util.kotlin.pairwise
 import dagger.Lazy
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @SysUISingleton
@@ -44,6 +51,8 @@ constructor(
     private val sceneInteractor: LegacySceneInteractor,
     private val sceneLogger: SceneLogger,
     private val deviceUnlockedInteractor: DeviceUnlockedInteractor,
+    private val authenticationInteractor: AuthenticationInteractor,
+    private val viewMediatorCallback: ViewMediatorCallback,
     private val sharedSceneContainerInteractor: SharedSceneContainerStartableInteractor,
     private val sceneBackInteractor: SceneBackInteractor,
     private val carMUMDUserUtil: CarMUMDUserUtil,
@@ -82,6 +91,7 @@ constructor(
         sharedSceneContainerInteractor.lockWhenDeviceBecomesUntrusted(scope)
         sharedSceneContainerInteractor.lockWhenKeyguardShowWhenAwake(scope)
         hydrateBackStack()
+        hydrateNeedsInput()
     }
 
     /**
@@ -112,6 +122,22 @@ constructor(
             sceneInteractor.currentScene.pairwise().collect { (from, to) ->
                 sceneBackInteractor.onSceneChange(from = from, to = to)
             }
+        }
+    }
+
+    private fun hydrateNeedsInput() {
+        scope.launch {
+            combine(
+                sceneInteractor.currentOverlays.map { it.contains(Overlays.Bouncer) },
+                authenticationInteractor.authenticationMethod.map {
+                    it == AuthenticationMethodModel.Password
+                },
+                ::Pair
+            )
+                .distinctUntilChanged()
+                .collect { (isBouncerShowing, isPassword) ->
+                    viewMediatorCallback.setNeedsInput(isBouncerShowing && isPassword)
+                }
         }
     }
 
