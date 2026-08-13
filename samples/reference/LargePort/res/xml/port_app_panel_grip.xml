@@ -16,7 +16,6 @@
 <DecorPanel id="decor_grip" defaultVariant="@id/closed" controller="@xml/port_app_panel_grip_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grip_bar_panel_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
@@ -41,7 +40,7 @@
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="@dimen/screen_margin" top="100%" bottom="160%" right="100%">
+        <Bounds left="0" top="100%" bottom="160%" right="100%">
             <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
             <Offset left="@dimen/panel_border_offset" top="@dimen/panel_border_offset" right="@dimen/panel_border_offset" bottom="@dimen/panel_border_offset" />
         </Bounds>
