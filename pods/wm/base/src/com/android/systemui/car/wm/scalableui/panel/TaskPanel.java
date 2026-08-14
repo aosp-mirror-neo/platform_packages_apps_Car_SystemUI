@@ -19,6 +19,7 @@ import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_DEFAULT;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REMAIN_IN_SOURCE_ROOT_TASK;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REPARENT_TO_SOURCE_ROOT_TASK;
+import static android.car.feature.Flags.enableCarUxrePerRootTask;
 import static android.view.WindowInsets.Type.systemOverlays;
 
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_DEFAULT;
@@ -36,6 +37,8 @@ import android.app.ActivityManager;
 import android.app.ActivityOptions;
 import android.app.PendingIntent;
 import android.car.app.CarActivityManager;
+import android.car.drivingstate.CarUxRestrictionsConfiguration;
+import android.car.drivingstate.CarUxRestrictionsManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -64,6 +67,7 @@ import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.Restart;
 import com.android.car.scalableui.model.Role;
 import com.android.car.scalableui.model.Scale;
+import com.android.car.scalableui.model.UxRestrictionsState;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.Panel;
 import com.android.car.scalableui.panel.PanelPool;
@@ -158,6 +162,8 @@ public final class TaskPanel extends SysUIPanel {
     @Nullable
     private CarActivityManager mCarActivityManager;
     @Nullable
+    private CarUxRestrictionsManager mCarUxRestrictionsManager;
+    @Nullable
     private SurfaceControl mLeash;
     private boolean mIsLaunchRoot;
     @NonNull
@@ -249,8 +255,10 @@ public final class TaskPanel extends SysUIPanel {
                 car -> {
                     logIfDebuggable(() -> "On car connected:" + this);
                     mCarActivityManager = car.getCarManager(CarActivityManager.class);
+                    mCarUxRestrictionsManager = car.getCarManager(CarUxRestrictionsManager.class);
                     trySetPersistentActivity();
                     trySetRootTaskLaunchBehavior();
+                    tryDispatchRootTaskUxRestrictions();
                 });
 
         mAutoTaskStackController.createRootTaskStack(getDisplayId(), getPanelId(),
@@ -263,6 +271,7 @@ public final class TaskPanel extends SysUIPanel {
                         createVisibilityBarrierIfNeeded();
                         trySetPersistentActivity();
                         trySetRootTaskLaunchBehavior();
+                        tryDispatchRootTaskUxRestrictions();
                         if (mIsLaunchRoot) {
                             mAutoTaskStackController.setDefaultRootTaskStackOnDisplay(
                                     getDisplayId(),
@@ -1001,6 +1010,12 @@ public final class TaskPanel extends SysUIPanel {
         }
     }
 
+    @Override
+    public void setUxRestrictions(@Nullable UxRestrictionsState uxRestrictions) {
+        super.setUxRestrictions(uxRestrictions);
+        tryDispatchRootTaskUxRestrictions();
+    }
+
     private ArraySet<ComponentName> convertToComponentNames(String[] componentStrings) {
         ArraySet<ComponentName> componentNames = new ArraySet<>(componentStrings.length);
         for (int i = componentStrings.length - 1; i >= 0; i--) {
@@ -1031,6 +1046,9 @@ public final class TaskPanel extends SysUIPanel {
         return Collections.unmodifiableSet(persistentActivities);
     }
 
+    /**
+     * Attempts to set persistent activities for this task panel in {@link CarActivityManager}.
+     */
     @SuppressLint("MissingPermission")
     public void trySetPersistentActivity() {
         if (mCarActivityManager == null || mRootTaskStack == null) {
@@ -1093,6 +1111,67 @@ public final class TaskPanel extends SysUIPanel {
             mCarActivityManager.setLaunchBehaviorForRootTask(
                     mRootTaskStack.getRootTaskInfo().token.asBinder(),
                     launchBehavior);
+        }
+    }
+
+    /**
+     * Attempts to dispatch UX restrictions configuration for this task panel to CarService.
+     *
+     * <p>Requires both {@link CarUxRestrictionsManager} and {@link RootTaskStack} to be
+     * initialized, and requires the
+     * {@link android.car.feature.Flags#FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK} feature flag to be
+     * enabled.
+     */
+    @VisibleForTesting
+    @SuppressLint("MissingPermission")
+    void tryDispatchRootTaskUxRestrictions() {
+        if (!enableCarUxrePerRootTask()) {
+            logIfDebuggable(() -> "enableCarUxrePerRootTask is disabled, skipping UX restrictions"
+                    + " dispatch for " + getPanelId());
+            return;
+        }
+
+        if (mCarUxRestrictionsManager == null || mRootTaskStack == null) {
+            logIfDebuggable(() -> "mCarUxRestrictionsManager or mRootTaskStack is null, ["
+                    + getPanelId() + "]");
+            return;
+        }
+
+        UxRestrictionsState uxState = getUxRestrictions();
+        if (uxState == null) {
+            PanelState panelState = getPanelState();
+            if (panelState != null) {
+                uxState = panelState.getUxRestrictions();
+            }
+        }
+
+        if (uxState == null) {
+            logIfDebuggable(() -> "UxRestrictions is null, [" + getPanelId() + "]");
+            return;
+        }
+
+        CarUxRestrictionsConfiguration.Builder builder =
+                new CarUxRestrictionsConfiguration.Builder();
+        builder.setRootTaskName(getPanelId());
+        builder.setInferredDisplayId(getDisplayId());
+
+        for (Map.Entry<Integer, UxRestrictionsState.DrivingStateRestrictions> entry :
+                uxState.getRestrictionsByState().entrySet()) {
+            int drivingState = entry.getKey();
+            UxRestrictionsState.DrivingStateRestrictions rule = entry.getValue();
+            builder.setUxRestrictions(
+                    drivingState,
+                    rule.getRequiresDistractionOptimization(),
+                    rule.getRestrictions());
+        }
+
+        CarUxRestrictionsConfiguration config = builder.build();
+        try {
+            logIfDebuggable(() -> "Dispatching root task UX restrictions for panel ["
+                    + getPanelId() + "] on display " + getDisplayId());
+            mCarUxRestrictionsManager.updateRootTaskUxRestrictionsConfigurations(List.of(config));
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to update root task UX restrictions for panel " + getPanelId(), e);
         }
     }
 
@@ -1390,6 +1469,7 @@ public final class TaskPanel extends SysUIPanel {
                 + "\n, mDisplayUser=" + getDisplayUser()
                 + "\n, mDecors=" + decorString
                 + "\n, mPersistentActivities=" + persistentActivitiesString
+                + "\n, mUxRestrictions=" + getUxRestrictions()
                 + '}';
     }
 

@@ -29,6 +29,7 @@ import com.android.car.scalableui.model.GravityVariant
 import com.android.car.scalableui.model.PanelControllerMetadata
 import com.android.car.scalableui.model.Role
 import com.android.car.scalableui.model.Scale
+import com.android.car.scalableui.model.UxRestrictionsState
 import com.android.car.scalableui.model.Variant
 import com.android.car.scalableui.panel.Panel
 import com.android.car.scalableui.panel.PanelUpdatePublisher
@@ -69,6 +70,7 @@ open class SysUIPanel @AssistedInject constructor(
     private var scale = Scale.DEFAULT_SCALE
     private var panelControllerMetadata: PanelControllerMetadata? = null
     private var gravity: Int = Gravity.NO_GRAVITY
+    private var uxRestrictions: UxRestrictionsState? = null
 
     override fun getContext() = context
 
@@ -196,6 +198,12 @@ open class SysUIPanel @AssistedInject constructor(
 
     override fun setRole(role: Role?) {
         this.role = role
+    }
+
+    override fun getUxRestrictions(): UxRestrictionsState? = uxRestrictions
+
+    override fun setUxRestrictions(uxRestrictions: UxRestrictionsState?) {
+        this.uxRestrictions = uxRestrictions
     }
 
     override fun setInsets(insets: Insets) {

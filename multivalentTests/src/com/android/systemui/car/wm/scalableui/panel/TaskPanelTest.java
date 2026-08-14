@@ -17,6 +17,12 @@ package com.android.systemui.car.wm.scalableui.panel;
 
 import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 import static android.car.app.CarActivityManager.LAUNCH_BEHAVIOR_REMAIN_IN_SOURCE_ROOT_TASK;
+import static android.car.drivingstate.CarDrivingStateEvent.DRIVING_STATE_MOVING;
+import static android.car.drivingstate.CarDrivingStateEvent.DRIVING_STATE_PARKED;
+import static android.car.drivingstate.CarUxRestrictions.UX_RESTRICTIONS_FULLY_RESTRICTED;
+import static android.car.drivingstate.CarUxRestrictions.UX_RESTRICTIONS_NO_DIALPAD;
+import static android.car.drivingstate.CarUxRestrictions.UX_RESTRICTIONS_NO_VIDEO;
+import static android.car.feature.Flags.FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK;
 
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_LAST;
@@ -27,9 +33,11 @@ import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -41,6 +49,8 @@ import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.car.Car;
 import android.car.app.CarActivityManager;
+import android.car.drivingstate.CarUxRestrictionsConfiguration;
+import android.car.drivingstate.CarUxRestrictionsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
@@ -48,6 +58,7 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserHandle;
+import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.CheckFlagsRule;
 import android.platform.test.flag.junit.DeviceFlagsValueProvider;
@@ -64,6 +75,7 @@ import com.android.car.scalableui.model.PanelControllerMetadata;
 import com.android.car.scalableui.model.PanelState;
 import com.android.car.scalableui.model.Restart;
 import com.android.car.scalableui.model.TaskBehavior;
+import com.android.car.scalableui.model.UxRestrictionsState;
 import com.android.car.scalableui.panel.PanelUpdatePublisher;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.ShellSyncExecutor;
@@ -97,6 +109,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @CarSystemUiTest
@@ -127,6 +141,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     private CarServiceProvider mCarServiceProvider;
     @Mock
     private CarActivityManager mCarActivityManager;
+    @Mock
+    private CarUxRestrictionsManager mCarUxRestrictionsManager;
     @Mock
     private AutoTaskStackHelper mAutoTaskStackHelper;
     @Mock
@@ -207,6 +223,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
         verify(mCarServiceProvider).addListener(carServiceConnectCaptor.capture());
         Car car = mock(Car.class);
         when(car.getCarManager(CarActivityManager.class)).thenReturn(mCarActivityManager);
+        when(car.getCarManager(CarUxRestrictionsManager.class))
+                .thenReturn(mCarUxRestrictionsManager);
         carServiceConnectCaptor.getValue().onConnected(car);
         ArgumentCaptor<RootTaskStackListener> listenerArgumentCaptor =
                 ArgumentCaptor.forClass(RootTaskStackListener.class);
@@ -839,5 +857,187 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
         // THEN
         assertThat(mTaskPanel.getVisibilityBarrierToken()).isNull();
+    }
+    /**
+     * Verifies that when FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK is disabled, no UX restrictions
+     * configurations are dispatched to CarUxRestrictionsManager.
+     */
+    @Test
+    @DisableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_flagDisabled_skipsDispatch() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        mTaskPanel.setUxRestrictions(state);
+
+        mTaskPanel.tryDispatchRootTaskUxRestrictions();
+
+        verify(mCarUxRestrictionsManager, never())
+                .updateRootTaskUxRestrictionsConfigurations(anyList());
+    }
+
+    /**
+     * Verifies that when the feature flag is enabled and setUxRestrictions is called on
+     * TaskPanel, the restrictions are converted into a CarUxRestrictionsConfiguration and
+     * dispatched to CarUxRestrictionsManager.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_flagEnabled_dispatchesDirectProperty() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_PARKED,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        0,
+                        /* requiresDistractionOptimization= */ false),
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO | UX_RESTRICTIONS_NO_DIALPAD,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+
+        mTaskPanel.setUxRestrictions(state);
+
+        ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
+                ArgumentCaptor.forClass(List.class);
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
+                captor.capture());
+
+        List<CarUxRestrictionsConfiguration> configs = captor.getValue();
+        assertThat(configs).hasSize(1);
+        CarUxRestrictionsConfiguration config = configs.get(0);
+        assertThat(config.getRootTaskName()).isEqualTo(TASK_PANEL_ID);
+        assertThat(config.getInferredDisplayId()).isEqualTo(TEST_DISPLAY_ID);
+        assertThat(config.getUxRestrictions(DRIVING_STATE_MOVING, 0f)
+                .isRequiresDistractionOptimization()).isTrue();
+        assertThat(config.getUxRestrictions(DRIVING_STATE_MOVING, 0f).getActiveRestrictions())
+                .isEqualTo(UX_RESTRICTIONS_NO_VIDEO | UX_RESTRICTIONS_NO_DIALPAD);
+    }
+
+    /**
+     * Verifies that when TaskPanel.getUxRestrictions() is null, the dispatcher falls back to
+     * PanelState.getUxRestrictions() to dispatch configurations.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_flagEnabled_fallbackToPanelState() {
+        mTaskPanel.setUxRestrictions(null);
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_FULLY_RESTRICTED,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        when(mPanelState.getUxRestrictions()).thenReturn(state);
+
+        mTaskPanel.tryDispatchRootTaskUxRestrictions();
+
+        ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
+                ArgumentCaptor.forClass(List.class);
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
+                captor.capture());
+
+        List<CarUxRestrictionsConfiguration> configs = captor.getValue();
+        assertThat(configs).hasSize(1);
+        CarUxRestrictionsConfiguration config = configs.get(0);
+        assertThat(config.getRootTaskName()).isEqualTo(TASK_PANEL_ID);
+        assertThat(config.getInferredDisplayId()).isEqualTo(TEST_DISPLAY_ID);
+        assertThat(config.getUxRestrictions(DRIVING_STATE_MOVING, 0f)
+                .isRequiresDistractionOptimization()).isTrue();
+        assertThat(config.getUxRestrictions(DRIVING_STATE_MOVING, 0f).getActiveRestrictions())
+                .isEqualTo(UX_RESTRICTIONS_FULLY_RESTRICTED);
+    }
+
+    /**
+     * Verifies that any exceptions thrown by CarUxRestrictionsManager during dispatch are
+     * logged and caught without crashing TaskPanel.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_managerThrowsException_catchesGracefully() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        doThrow(new RuntimeException("Service down"))
+                .when(mCarUxRestrictionsManager)
+                .updateRootTaskUxRestrictionsConfigurations(anyList());
+
+        mTaskPanel.setUxRestrictions(state);
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(anyList());
+    }
+
+    /**
+     * Verifies that when CarService connects, TaskPanel obtains CarUxRestrictionsManager and
+     * triggers UX restrictions dispatch.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void onCarConnected_flagEnabled_dispatchesRestrictions() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        mTaskPanel.setUxRestrictions(state);
+
+        ArgumentCaptor<CarServiceProvider.CarServiceOnConnectedListener> carServiceConnectCaptor =
+                ArgumentCaptor.forClass(CarServiceProvider.CarServiceOnConnectedListener.class);
+        verify(mCarServiceProvider).addListener(carServiceConnectCaptor.capture());
+
+        Car car = mock(Car.class);
+        when(car.getCarManager(CarActivityManager.class)).thenReturn(mCarActivityManager);
+        when(car.getCarManager(CarUxRestrictionsManager.class))
+                .thenReturn(mCarUxRestrictionsManager);
+
+        carServiceConnectCaptor.getValue().onConnected(car);
+
+        verify(mCarUxRestrictionsManager, times(2))
+                .updateRootTaskUxRestrictionsConfigurations(anyList());
+    }
+
+    /**
+     * Verifies that when an empty UxRestrictionsState is set on TaskPanel, an empty
+     * CarUxRestrictionsConfiguration is dispatched to reset/clear restrictions.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_emptyUxRestrictionsState_dispatchesEmptyConfig() {
+        UxRestrictionsState emptyState = new UxRestrictionsState(Map.of());
+        mTaskPanel.setUxRestrictions(emptyState);
+
+        ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
+                ArgumentCaptor.forClass(List.class);
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
+                captor.capture());
+
+        List<CarUxRestrictionsConfiguration> configs = captor.getValue();
+        assertThat(configs).hasSize(1);
+        CarUxRestrictionsConfiguration config = configs.get(0);
+        assertThat(config.getRootTaskName()).isEqualTo(TASK_PANEL_ID);
+        assertThat(config.getInferredDisplayId()).isEqualTo(TEST_DISPLAY_ID);
+    }
+
+    /**
+     * Verifies that toString includes mUxRestrictions.
+     */
+    @Test
+    public void toString_includesUxRestrictions() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        mTaskPanel.setUxRestrictions(state);
+
+        String result = mTaskPanel.toString();
+
+        assertThat(result).contains("mUxRestrictions=" + state);
     }
 }
