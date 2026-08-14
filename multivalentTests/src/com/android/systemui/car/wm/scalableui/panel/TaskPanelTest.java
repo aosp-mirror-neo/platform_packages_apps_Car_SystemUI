@@ -876,7 +876,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
         mTaskPanel.tryDispatchRootTaskUxRestrictions();
 
         verify(mCarUxRestrictionsManager, never())
-                .updateRootTaskUxRestrictionsConfigurations(anyList());
+                .updateRootTaskUxRestrictionsConfigurations(any(), anyList());
     }
 
     /**
@@ -903,7 +903,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
         ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
                 ArgumentCaptor.forClass(List.class);
         verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
-                captor.capture());
+                any(), captor.capture());
 
         List<CarUxRestrictionsConfiguration> configs = captor.getValue();
         assertThat(configs).hasSize(1);
@@ -937,7 +937,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
         ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
                 ArgumentCaptor.forClass(List.class);
         verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
-                captor.capture());
+                any(), captor.capture());
 
         List<CarUxRestrictionsConfiguration> configs = captor.getValue();
         assertThat(configs).hasSize(1);
@@ -965,10 +965,11 @@ public class TaskPanelTest extends CarSysuiTestCase {
         ));
         doThrow(new RuntimeException("Service down"))
                 .when(mCarUxRestrictionsManager)
-                .updateRootTaskUxRestrictionsConfigurations(anyList());
+                .updateRootTaskUxRestrictionsConfigurations(any(), anyList());
 
         mTaskPanel.setUxRestrictions(state);
-        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(anyList());
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
+                any(), anyList());
     }
 
     /**
@@ -998,7 +999,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
         carServiceConnectCaptor.getValue().onConnected(car);
 
         verify(mCarUxRestrictionsManager, times(2))
-                .updateRootTaskUxRestrictionsConfigurations(anyList());
+                .updateRootTaskUxRestrictionsConfigurations(any(), anyList());
     }
 
     /**
@@ -1014,13 +1015,65 @@ public class TaskPanelTest extends CarSysuiTestCase {
         ArgumentCaptor<List<CarUxRestrictionsConfiguration>> captor =
                 ArgumentCaptor.forClass(List.class);
         verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
-                captor.capture());
+                any(), captor.capture());
 
         List<CarUxRestrictionsConfiguration> configs = captor.getValue();
         assertThat(configs).hasSize(1);
         CarUxRestrictionsConfiguration config = configs.get(0);
         assertThat(config.getRootTaskName()).isEqualTo(TASK_PANEL_ID);
         assertThat(config.getInferredDisplayId()).isEqualTo(TEST_DISPLAY_ID);
+    }
+
+    /**
+     * Verifies that TaskPanel passes a non-null IBinder token when dispatching restrictions.
+     * Needed to ensure CarService can link a death recipient to monitor panel lifecycle.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_passesNonNullToken() {
+        UxRestrictionsState state = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+
+        mTaskPanel.setUxRestrictions(state);
+
+        ArgumentCaptor<IBinder> tokenCaptor = ArgumentCaptor.forClass(IBinder.class);
+        verify(mCarUxRestrictionsManager).updateRootTaskUxRestrictionsConfigurations(
+                tokenCaptor.capture(), anyList());
+        assertThat(tokenCaptor.getValue()).isNotNull();
+    }
+
+    /**
+     * Verifies that repeated restriction updates from the same TaskPanel pass the same token.
+     * Needed to ensure the caller lifecycle registration is reused without redundant death links.
+     */
+    @Test
+    @EnableFlags(FLAG_ENABLE_CAR_UXRE_PER_ROOT_TASK)
+    public void tryDispatchRootTaskUxRestrictions_reusesConsistentTokenAcrossUpdates() {
+        UxRestrictionsState state1 = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_NO_VIDEO,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        UxRestrictionsState state2 = new UxRestrictionsState(Map.of(
+                DRIVING_STATE_MOVING,
+                new UxRestrictionsState.DrivingStateRestrictions(
+                        UX_RESTRICTIONS_FULLY_RESTRICTED,
+                        /* requiresDistractionOptimization= */ true)
+        ));
+        mTaskPanel.setUxRestrictions(state1);
+
+        mTaskPanel.setUxRestrictions(state2);
+
+        ArgumentCaptor<IBinder> tokenCaptor = ArgumentCaptor.forClass(IBinder.class);
+        verify(mCarUxRestrictionsManager, times(2))
+                .updateRootTaskUxRestrictionsConfigurations(tokenCaptor.capture(), anyList());
+        assertThat(tokenCaptor.getAllValues().get(0))
+                .isSameInstanceAs(tokenCaptor.getAllValues().get(1));
     }
 
     /**
