@@ -18,6 +18,7 @@ package com.android.systemui.car.wm.scalableui.panel.controller;
 
 import static android.car.CarOccupantZoneManager.INVALID_USER_ID;
 
+import android.app.ActivityOptions;
 import android.car.settings.CarSettings;
 import android.content.Context;
 import android.content.Intent;
@@ -167,7 +168,10 @@ public class SetupPanelController extends BaseTaskPanelController {
             Intent suwHomeIntent = new Intent(Intent.ACTION_MAIN);
             suwHomeIntent.addCategory(Intent.CATEGORY_HOME);
             suwHomeIntent.setPackage(info.activityInfo.packageName);
-            mContext.startActivityAsUser(suwHomeIntent, UserHandle.of(userId));
+            ActivityOptions options = ActivityOptions.makeBasic()
+                    .setLaunchDisplayId(mSetupPanelDisplayId);
+            mContext.startActivityAsUser(suwHomeIntent, options.toBundle(),
+                    UserHandle.of(userId));
         }
     }
 
