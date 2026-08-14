@@ -24,6 +24,7 @@
     <dimen name="grip_bar_top_offset">-56dp</dimen>
 
     <dimen name="minimized_controls_width">376dp</dimen>
+    <dimen name="minimized_controls_height">120dp</dimen>
     <!-- (negative) minimized_controls_width / 2 -->
     <dimen name="minimized_controls_left_offset">-188dp</dimen>
 
@@ -43,4 +44,5 @@
 
     <dimen name="top_system_bar_height">116dp</dimen>
     <dimen name="bottom_system_bar_height">144dp</dimen>
+
 </resources>

@@ -27,7 +27,7 @@
             <Offset top="@dimen/app_safe_top_offset"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/minimized_controls_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
     </Variant>
@@ -40,7 +40,7 @@
             <Offset top="@dimen/app_safe_top_offset"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
             <Offset bottom="@dimen/panel_margin"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/minimized_controls_height"/>
             <Offset bottom="@dimen/panel_margin"/>
         </Bounds>
     </Variant>

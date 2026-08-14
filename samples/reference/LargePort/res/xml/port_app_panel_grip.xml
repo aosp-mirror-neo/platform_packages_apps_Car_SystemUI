@@ -23,7 +23,7 @@
             <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
             <Offset left="@dimen/panel_border_offset" top="@dimen/panel_border_offset" right="@dimen/panel_border_offset" bottom="@dimen/panel_border_offset" />
             <Offset bottom="@dimen/panel_margin"/>
-            <Offset bottom="@dimen/minimized_control_bar_height"/>
+            <Offset bottom="@dimen/minimized_controls_height"/>
             <Offset bottom="@dimen/panel_margin"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
         </Bounds>
