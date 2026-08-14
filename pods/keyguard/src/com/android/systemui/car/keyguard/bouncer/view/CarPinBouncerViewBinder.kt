@@ -44,6 +44,9 @@ object CarPinBouncerViewBinder {
         overlayContentViewModel: BouncerOverlayContentViewModel,
         onCancelClicked: () -> Unit,
     ) {
+        // disable small landscape mode, as the motionlayout is not currently
+        // implemented in automotive.
+        view.setIsLockScreenLandscapeEnabled(false)
         val pinEntry = view.findViewById<PasswordTextView>(R.id.pinEntry)
         pinEntry?.setOnFocusChangeListener { _, hasFocus ->
             viewModel.onPinInputFocusChanged(hasFocus)
