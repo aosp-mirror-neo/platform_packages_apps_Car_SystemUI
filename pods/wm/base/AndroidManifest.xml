@@ -23,7 +23,8 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="false"
             android:showForAllUsers="true"
-            android:theme="@style/Theme.ActivityBlockingActivity">
+            android:theme="@style/Theme.ActivityBlockingActivity"
+            android:windowSoftInputMode="stateAlwaysHidden">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
             </intent-filter>
