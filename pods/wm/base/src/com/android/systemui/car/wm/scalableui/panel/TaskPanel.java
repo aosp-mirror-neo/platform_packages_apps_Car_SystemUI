@@ -43,8 +43,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
+import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.UserHandle;
 import android.util.ArraySet;
 import android.util.Log;
@@ -157,6 +159,11 @@ public final class TaskPanel extends SysUIPanel {
     private final PanelUtils mPanelUtils;
     @NonNull
     private final AutoDecorManager mAutoDecorManager;
+    /**
+     * Unique binder token identifying this TaskPanel instance across the binder boundary.
+     * Needed by CarService to link a death recipient and evict configurations if this process dies.
+     */
+    private final IBinder mUxRestrictionToken = new Binder();
     @NonNull
     private final Context mContext;
     @Nullable
@@ -1169,7 +1176,8 @@ public final class TaskPanel extends SysUIPanel {
         try {
             logIfDebuggable(() -> "Dispatching root task UX restrictions for panel ["
                     + getPanelId() + "] on display " + getDisplayId());
-            mCarUxRestrictionsManager.updateRootTaskUxRestrictionsConfigurations(List.of(config));
+            mCarUxRestrictionsManager.updateRootTaskUxRestrictionsConfigurations(
+                    mUxRestrictionToken, List.of(config));
         } catch (Exception e) {
             Log.e(TAG, "Failed to update root task UX restrictions for panel " + getPanelId(), e);
         }
