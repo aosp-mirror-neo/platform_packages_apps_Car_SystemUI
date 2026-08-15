@@ -25,8 +25,9 @@
             left="75.3%"
             width="@dimen/minimized_controls_width"
             bottom="100%"
-            height="@dimen/bottom_system_bar_height">
+            height="@dimen/minimized_controls_height">
             <Offset left="@dimen/minimized_controls_left_offset" />
+            <Offset bottom="@dimen/screen_margin" />
         </Bounds>
     </Variant>
 
@@ -36,7 +37,7 @@
             left="75.3%"
             top="100%"
             width="@dimen/minimized_controls_width"
-            height="@dimen/bottom_system_bar_height">
+            height="@dimen/minimized_controls_height">
             <Offset left="@dimen/minimized_controls_left_offset" />
         </Bounds>
     </Variant>
