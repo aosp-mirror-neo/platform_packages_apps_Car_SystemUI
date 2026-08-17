@@ -40,7 +40,6 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.settings.UserTracker;
 
-import junit.framework.Assert;
 
 import org.junit.After;
 import org.junit.Before;
@@ -131,7 +130,7 @@ public class DataSubscriptonToolkitViewTest extends CarSysuiTestCase {
         mDataSubscriptionToolkitView.onDataSubscriptionStatusChanged(
                 false, "Valid Message", mUxrPrompt);
 
-        Assert.assertNotNull(mDataSubscriptionToolkitView.getPopUpPrompt().getText());
+        assertThat(mDataSubscriptionToolkitView.getPopUpPrompt().getText()).isNotNull();
     }
 
     @RequiresFlagsEnabled(FLAG_DATA_SUBSCRIPTION_POP_UP)
@@ -154,7 +153,7 @@ public class DataSubscriptonToolkitViewTest extends CarSysuiTestCase {
         mDataSubscriptionToolkitView.onAppForegrounded(false, "Valid Message",
                 mUxrPrompt);
 
-        Assert.assertNotNull(mDataSubscriptionToolkitView.getPopUpPrompt().getText());
+        assertThat(mDataSubscriptionToolkitView.getPopUpPrompt().getText()).isNotNull();
     }
 
     @RequiresFlagsEnabled(FLAG_DATA_SUBSCRIPTION_POP_UP)
