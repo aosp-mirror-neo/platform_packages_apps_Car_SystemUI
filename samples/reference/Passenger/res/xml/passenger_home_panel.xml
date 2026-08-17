@@ -17,6 +17,7 @@
     <Restart policy="DEFAULT" maxRetry="3"/>
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
+        <Focus onTransition="false" />
         <Layer layer="@integer/home_panel_layer"/>
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
