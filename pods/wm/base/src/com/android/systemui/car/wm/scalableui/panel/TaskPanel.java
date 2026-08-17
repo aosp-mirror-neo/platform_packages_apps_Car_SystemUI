@@ -1405,7 +1405,9 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     private UserHandle getDisplayUser() {
-        int userId = mCarWMUserHelper.getUserIdForDisplay(getDisplayId());
+        int userId = isSecondaryMUMDScalableUIEnabled()
+                ? mCarWMUserHelper.getUserIdForDisplay(getDisplayId())
+                : ActivityManager.getCurrentUser();
         if (userId == INVALID_USER_ID) {
             Log.w(TAG, "User is not valid for display " + getDisplayId() + ", "
                     + "so uses current. ");

@@ -232,8 +232,10 @@ public class TaskPanelTest extends CarSysuiTestCase {
                 listenerArgumentCaptor.capture());
         mRootTaskStackListener = listenerArgumentCaptor.getValue();
         doReturn(mPanelState).when(mTaskPanel).getPanelState();
+        doReturn(false).when(mTaskPanel).isSecondaryMUMDScalableUIEnabled();
         mTaskPanel.setRootTaskStack(mRootTaskStack);
         when(mRootTaskStack.getRootTaskInfo()).thenReturn(mRunningTaskInfo);
+        mRunningTaskInfo.userId = ActivityManager.getCurrentUser();
     }
 
     @Test
@@ -327,7 +329,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
         mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
 
-        verify(mUserContext).startActivityAsUser(intent, UserHandle.of(TEST_USER));
+        verify(mUserContext).startActivityAsUser(intent,
+                UserHandle.of(ActivityManager.getCurrentUser()));
     }
 
     @Test
@@ -342,7 +345,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
         mTaskPanel.scheduleRestartAttempt(mRunningTaskInfo);
 
-        verify(mUserContext).startActivityAsUser(intent, UserHandle.of(TEST_USER));
+        verify(mUserContext).startActivityAsUser(intent,
+                UserHandle.of(ActivityManager.getCurrentUser()));
     }
 
     @Test
@@ -357,7 +361,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void scheduleRestartAttempt_invalidUser_restartsLastTask() {
+    public void scheduleRestartAttempt_invalidUser_restartsLastTask_onSecondarySystemUI() {
+        doReturn(true).when(mTaskPanel).isSecondaryMUMDScalableUIEnabled();
         mTaskPanel.setVisibility(true);
         Intent intent = new Intent("TEST_ACTION");
         mRunningTaskInfo.baseIntent = intent;
@@ -469,7 +474,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
         mTaskPanel.setBaseIntent(new AutoTaskStackTransaction());
 
-        verify(mUserContext).createContextAsUser(eq(UserHandle.of(TEST_USER)), anyInt());
+        verify(mUserContext).createContextAsUser(
+                eq(UserHandle.of(ActivityManager.getCurrentUser())), anyInt());
     }
 
     @Test
@@ -494,7 +500,8 @@ public class TaskPanelTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void setBaseIntent_nonDefaultDisplay_usesVisibleBackgroundUser() {
+    public void setBaseIntent_nonDefaultDisplay_onSecondarySystemUI() {
+        doReturn(true).when(mTaskPanel).isSecondaryMUMDScalableUIEnabled();
         int nonDefaultDisplayId = 2;
         int vbUserId = 11;
         mTaskPanel.setDisplayId(nonDefaultDisplayId);
@@ -698,6 +705,7 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
     @Test
     public void isRootTaskEmptyForTargetUser_resolvesUserAndChecksEmptiness() {
+        doReturn(true).when(mTaskPanel).isSecondaryMUMDScalableUIEnabled();
         doReturn(false).when(mTaskPanel).isRootTaskEmpty();
         int targetUser = 10;
         mTaskPanel.setDisplayId(TEST_DISPLAY_ID);
