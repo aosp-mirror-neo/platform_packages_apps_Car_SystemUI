@@ -19,7 +19,7 @@
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">
-        <Bounds left="0" top="0" right="50%" bottom="100%">
+        <Bounds left="0" top="0" right="66%" bottom="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
             <Offset bottom="@dimen/panel_margin" />
@@ -30,7 +30,7 @@
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="-50%" right="0%" top="0" bottom="100%">
+        <Bounds left="-66%" right="0%" top="0" bottom="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />
             <Offset bottom="@dimen/panel_margin" />

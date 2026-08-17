@@ -20,16 +20,10 @@
         <Layer layer="@integer/map_panel_layer"/>
         <Focus onTransition="false" />
         <Bounds left="0" top="0" bottom="100%" right="100%"/>
-        <Insets left="25%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" >
-            <Offset left="@dimen/panel_margin" />
-            <Offset right="@dimen/screen_margin" />
-        </Insets>
+        <Insets left="25%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" />
     </Variant>
     <Variant id="@+id/opened_overlap_app" parent="@id/opened">
-        <Insets left="50%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" >
-            <Offset left="@dimen/panel_margin" />
-            <Offset right="@dimen/screen_margin" />
-        </Insets>
+        <Insets left="66%" top="@dimen/top_system_bar_height" right="0" bottom="@dimen/bottom_system_bar_height" />
     </Variant>
     <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
