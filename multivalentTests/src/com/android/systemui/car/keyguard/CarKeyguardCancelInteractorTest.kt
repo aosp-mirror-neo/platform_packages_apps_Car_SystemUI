@@ -25,7 +25,6 @@ import com.android.systemui.bouncer.domain.interactor.PrimaryBouncerInteractor
 import com.android.systemui.car.CarServiceProvider
 import com.android.systemui.car.CarSystemUiTest
 import com.android.systemui.car.users.CarMUMDUserUtil
-import com.android.systemui.scene.shared.flag.SceneContainerFlag
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -83,32 +82,7 @@ class CarKeyguardCancelInteractorTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun onCancelClicked_sceneContainerDisabled_mumdUser_hidesPrimaryBouncerAndStartsUserPicker() {
-        SceneContainerFlag.isEnabledOnVariant = false
-        `when`(carMUMDUserUtil.isMUMDSystemUI).thenReturn(true)
-
-        interactor.onCancelClicked()
-
-        verify(primaryBouncerInteractor).hide()
-        verify(carActivityManager).startUserPickerOnDisplay(context.displayId)
-        verify(keyguardCanceledListener, never()).onKeyguardCanceled()
-    }
-
-    @Test
-    fun onCancelClicked_sceneContainerDisabled_singleUser_hidesPrimaryBouncerAndNotifiesListener() {
-        SceneContainerFlag.isEnabledOnVariant = false
-        `when`(carMUMDUserUtil.isMUMDSystemUI).thenReturn(false)
-
-        interactor.onCancelClicked()
-
-        verify(primaryBouncerInteractor).hide()
-        verify(carActivityManager, never()).startUserPickerOnDisplay(anyInt())
-        verify(keyguardCanceledListener).onKeyguardCanceled()
-    }
-
-    @Test
-    fun onCancelClicked_sceneContainerEnabled_mumdUser_startsUserPicker() {
-        SceneContainerFlag.isEnabledOnVariant = true
+    fun onCancelClicked_mumdUser_startsUserPicker() {
         `when`(carMUMDUserUtil.isMUMDSystemUI).thenReturn(true)
 
         interactor.onCancelClicked()
@@ -119,8 +93,7 @@ class CarKeyguardCancelInteractorTest : CarSysuiTestCase() {
     }
 
     @Test
-    fun onCancelClicked_sceneContainerEnabled_singleUser_hidesSceneOverlayAndNotifiesListener() {
-        SceneContainerFlag.isEnabledOnVariant = true
+    fun onCancelClicked_singleUser_hidesSceneOverlayAndNotifiesListener() {
         `when`(carMUMDUserUtil.isMUMDSystemUI).thenReturn(false)
 
         interactor.onCancelClicked()
