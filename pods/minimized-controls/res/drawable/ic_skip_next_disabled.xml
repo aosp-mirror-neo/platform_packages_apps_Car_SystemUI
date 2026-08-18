@@ -18,14 +18,10 @@
     android:width="@dimen/minimized_controls_icon_size"
     android:height="@dimen/minimized_controls_icon_size"
     android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportHeight="24"
+    android:alpha="0.2">
 
     <path
         android:fillColor="?oemColorOnSurfaceVariant"
         android:pathData="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
-    <path
-        android:strokeColor="?oemColorOnSurfaceVariant"
-        android:strokeWidth="1.5"
-        android:strokeLineCap="round"
-        android:pathData="M4 4l16 16" />
 </vector>
