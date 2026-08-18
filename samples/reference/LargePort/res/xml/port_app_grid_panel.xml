@@ -21,7 +21,7 @@
 
     <Variant id="@+id/opened" parent="@id/base">
         <Visibility isVisible="true"/>
-        <Bounds left="0" top="40%" bottom="100%" right="100%">
+        <Bounds left="0" top="34%" bottom="100%" right="100%">
             <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
@@ -33,7 +33,7 @@
 
     <Variant id="@+id/closed" parent="@id/base">
         <Visibility isVisible="false"/>
-        <Bounds left="0" top="100%" bottom="160%" right="100%">
+        <Bounds left="0" top="100%" bottom="166%" right="100%">
             <Offset left="@dimen/screen_margin" right="@dimen/screen_margin" />
             <Offset top="@dimen/grip_bar_height"/>
             <Offset bottom="@dimen/bottom_system_bar_height"/>
