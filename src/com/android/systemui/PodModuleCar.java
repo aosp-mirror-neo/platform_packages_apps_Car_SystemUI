@@ -16,13 +16,13 @@
 
 package com.android.systemui;
 
-import com.android.systemui.auth.biometrics.fingerprint.udfps.dagger.interactor.UdfpsInteractorModuleStub;
+import com.android.systemui.auth.biometrics.fingerprint.udfps.dagger.stub.UdfpsModuleStub;
 import dagger.Module;
 
 @Module(
         includes = {
             // go/keep-sorted start
-            UdfpsInteractorModuleStub.class,
+            UdfpsModuleStub.class,
             // go/keep-sorted end
         })
 public interface PodModuleCar {
