@@ -621,6 +621,12 @@ public final class TaskPanel extends SysUIPanel {
     public void refreshTheme() {
         Map<String, View> decorViewMap = getDecorViewMap(/* variant= */ null);
         super.refreshTheme();
+
+        AutoSurfaceTransaction autoSurfaceTransaction = mAutoSurfaceTransactionFactory
+                .createTransaction(REFRESH_TRANSACTION + getPanelId());
+        update(autoSurfaceTransaction, /* variant= */ null, /* updateChildren= */ false);
+        autoSurfaceTransaction.apply();
+
         getShellMainExecutor().execute(() -> {
             logThreadIfDebuggable(
                     () -> getPanelId() + ", refreshTheme", Thread.currentThread());
@@ -629,10 +635,10 @@ public final class TaskPanel extends SysUIPanel {
             });
             mExistingAutoDecors.clear();
 
-            AutoSurfaceTransaction autoSurfaceTransaction = mAutoSurfaceTransactionFactory
-                    .createTransaction(REFRESH_TRANSACTION + getPanelId());
-            updateDecors(autoSurfaceTransaction, null, decorViewMap);
-            autoSurfaceTransaction.apply();
+            AutoSurfaceTransaction decorSurfaceTransaction = mAutoSurfaceTransactionFactory
+                    .createTransaction(REFRESH_TRANSACTION + getPanelId() + "_decors");
+            updateDecors(decorSurfaceTransaction, null, decorViewMap);
+            decorSurfaceTransaction.apply();
         });
     }
 

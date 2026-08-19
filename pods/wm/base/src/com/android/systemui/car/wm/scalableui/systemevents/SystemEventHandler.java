@@ -20,6 +20,7 @@ import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_SWITCHIN
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKED;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_VISIBLE;
 import static android.car.user.CarUserManager.USER_LIFECYCLE_EVENT_TYPE_UNLOCKING;
+import static android.content.pm.ActivityInfo.CONFIG_ASSETS_PATHS;
 import static android.content.pm.ActivityInfo.CONFIG_UI_MODE;
 
 import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_BEFORE_USER_SWITCH_EVENT_ID;
@@ -409,7 +410,7 @@ public class SystemEventHandler implements CoreStartable,
     @Override
     public void onConfigChanged(Configuration newConfig) {
         int diff = mConfiguration.updateFrom(newConfig);
-        if ((diff & CONFIG_UI_MODE) != 0) {
+        if ((diff & (CONFIG_UI_MODE | CONFIG_ASSETS_PATHS)) != 0) {
             PanelPool.getInstance().forEach(Panel::refreshTheme);
         }
     }
