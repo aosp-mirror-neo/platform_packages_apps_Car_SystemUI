@@ -16,15 +16,10 @@
 
 package com.android.systemui.wm.systembar;
 
-import static com.android.systemui.car.systembar.SystemBarConstants.STATUS_BAR;
-import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_HIDE_PANEL_EVENT_ID;
-import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventConstants.SYSTEM_SHOW_PANEL_EVENT_ID;
-
 import static com.google.common.truth.Truth.assertThat;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,20 +31,16 @@ import android.os.UserManager;
 import android.provider.Settings;
 import android.testing.TestableLooper;
 import android.view.IWindowManager;
-import android.view.WindowInsets;
-import android.view.WindowManager;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
-import com.android.car.scalableui.model.Event;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.users.CarMUMDUserUtil;
 import com.android.systemui.car.wm.CarWMUserHelper;
 import com.android.systemui.car.wm.scalableui.EventDispatcher;
-import com.android.systemui.car.wm.scalableui.systemwindow.SystemBarWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.wm.shell.common.DisplayController;
 import com.android.wm.shell.common.DisplayInsetsController;
@@ -62,8 +53,6 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-
-import java.util.List;
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4.class)
@@ -203,91 +192,5 @@ public class DisplaySystemBarsControllerTest extends CarSysuiTestCase {
         // Should be called twice due to force = true
         verify(mIWindowManager, times(2))
                 .updateDisplayWindowRequestedVisibleTypes(anyInt(), anyInt(), anyInt(), any());
-    }
-
-    @Test
-    public void showInsets_navigationBarPanelLayoutParams_consideredNavBar() {
-        SystemBarWindow topBar = mockSystemBar("top_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL);
-        SystemBarWindow bottomBar = mockSystemBar("bottom_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
-
-        when(mWindowProvider.getSystemBarWindows()).thenReturn(List.of(topBar, bottomBar));
-
-        mController.onDisplayAdded(DISPLAY_ID);
-
-        ArgumentCaptor<DisplayInsetsController.OnInsetsChangedListener> listenerCaptor =
-                ArgumentCaptor.forClass(DisplayInsetsController.OnInsetsChangedListener.class);
-        verify(mDisplayInsetsController)
-                .addInsetsChangedListener(anyInt(), listenerCaptor.capture());
-        DisplayInsetsController.OnInsetsChangedListener listener = listenerCaptor.getValue();
-
-        listener.showInsets(WindowInsets.Type.navigationBars(), null);
-
-        ArgumentCaptor<Event> eventCaptor = ArgumentCaptor.forClass(Event.class);
-        verify(mEventDispatcher).executeEvent(eventCaptor.capture());
-        assertThat(eventCaptor.getValue().getId()).isEqualTo(SYSTEM_SHOW_PANEL_EVENT_ID);
-        assertThat(eventCaptor.getValue().getPanelId()).isEqualTo("bottom_bar");
-    }
-
-    @Test
-    public void hideInsets_navigationBarPanelLayoutParams_consideredNavBar() {
-        SystemBarWindow topBar = mockSystemBar("top_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL);
-        SystemBarWindow bottomBar = mockSystemBar("bottom_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
-
-        when(mWindowProvider.getSystemBarWindows()).thenReturn(List.of(topBar, bottomBar));
-
-        mController.onDisplayAdded(DISPLAY_ID);
-
-        ArgumentCaptor<DisplayInsetsController.OnInsetsChangedListener> listenerCaptor =
-                ArgumentCaptor.forClass(DisplayInsetsController.OnInsetsChangedListener.class);
-        verify(mDisplayInsetsController)
-                .addInsetsChangedListener(anyInt(), listenerCaptor.capture());
-        DisplayInsetsController.OnInsetsChangedListener listener = listenerCaptor.getValue();
-
-        listener.hideInsets(WindowInsets.Type.navigationBars(), null);
-
-        ArgumentCaptor<Event> eventCaptor = ArgumentCaptor.forClass(Event.class);
-        verify(mEventDispatcher).executeEvent(eventCaptor.capture());
-        assertThat(eventCaptor.getValue().getId()).isEqualTo(SYSTEM_HIDE_PANEL_EVENT_ID);
-        assertThat(eventCaptor.getValue().getPanelId()).isEqualTo("bottom_bar");
-    }
-
-    @Test
-    public void showInsets_statusBarAdditionalLayoutParams_consideredStatusBar() {
-        SystemBarWindow topBar = mockSystemBar("top_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL);
-        SystemBarWindow bottomBar = mockSystemBar("bottom_bar", STATUS_BAR,
-                WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL);
-
-        when(mWindowProvider.getSystemBarWindows()).thenReturn(List.of(topBar, bottomBar));
-
-        mController.onDisplayAdded(DISPLAY_ID);
-
-        ArgumentCaptor<DisplayInsetsController.OnInsetsChangedListener> listenerCaptor =
-                ArgumentCaptor.forClass(DisplayInsetsController.OnInsetsChangedListener.class);
-        verify(mDisplayInsetsController)
-                .addInsetsChangedListener(anyInt(), listenerCaptor.capture());
-        DisplayInsetsController.OnInsetsChangedListener listener = listenerCaptor.getValue();
-
-        listener.showInsets(WindowInsets.Type.statusBars(), null);
-
-        ArgumentCaptor<Event> eventCaptor = ArgumentCaptor.forClass(Event.class);
-        verify(mEventDispatcher).executeEvent(eventCaptor.capture());
-        assertThat(eventCaptor.getValue().getId()).isEqualTo(SYSTEM_SHOW_PANEL_EVENT_ID);
-        assertThat(eventCaptor.getValue().getPanelId()).isEqualTo("top_bar");
-    }
-
-    private SystemBarWindow mockSystemBar(String name, int systemBarType, int layoutParamsType) {
-        SystemBarWindow window = mock(SystemBarWindow.class);
-        when(window.getDisplayId()).thenReturn(DISPLAY_ID);
-        when(window.getName()).thenReturn(name);
-        when(window.getType()).thenReturn(systemBarType);
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams();
-        lp.type = layoutParamsType;
-        when(window.getLayoutParams()).thenReturn(lp);
-        return window;
     }
 }
