@@ -875,11 +875,21 @@ public class PanelTransitionCoordinator {
         synchronized (mPendingPanelTransactions) {
             panelTransaction = mPendingPanelTransactions.get(transition);
         }
-        if (panelTransaction == null || panelTransaction.getAnimators().isEmpty()) {
-            logIfDebuggable(() -> "No animations for transition " + transition);
+
+        if (panelTransaction == null) {
+            logIfDebuggable(() -> "No transaction for transition " + transition);
             calculateFinishTransaction(finishTransaction, changes, panelTransaction, null);
             return false;
         }
+
+        if (panelTransaction.getAnimators().isEmpty()) {
+            logIfDebuggable(() -> "No animations for transition " + transition
+                    + " transaction " + panelTransaction);
+            updatePanelSurface(panelTransaction);
+            calculateFinishTransaction(finishTransaction, changes, panelTransaction, null);
+            return false;
+        }
+
         logIfDebuggable(() -> "playPendingAnimations: " + panelTransaction.getAnimators().size());
         Trace.beginSection(TAG + "#playPendingAnimations");
 

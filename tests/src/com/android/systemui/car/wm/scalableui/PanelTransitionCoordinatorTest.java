@@ -284,6 +284,26 @@ public class PanelTransitionCoordinatorTest extends CarSysuiTestCase {
     }
 
     @Test
+    public void testPlayPendingAnimations_transactionWithNoAnimators_updateSurfaceAndReturnFalse()
+            {
+        IBinder binder = new Binder();
+        PanelTransaction panelTransaction = new PanelTransaction.Builder()
+                .setHasWindowChanges(false)
+                .build();
+        mPanelTransitionCoordinator.createAutoTaskStackTransaction(binder, panelTransaction);
+
+        AtomicBoolean animationStarted = new AtomicBoolean(true);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            animationStarted.set(mPanelTransitionCoordinator.playPendingAnimations(binder,
+                    mFinishCallback, mFinishTransaction, Collections.emptyList()));
+        });
+
+        assertThat(animationStarted.get()).isFalse();
+        verify(mAutoSurfaceTransactionFactory).createTransaction(DECOR_TRANSACTION);
+        verify(mAutoSurfaceTransaction).apply();
+    }
+
+    @Test
     public void testPlayPendingAnimations() throws InterruptedException {
         CountDownLatch latch = new CountDownLatch(1); // Latch for waiting
         IBinder binder = new Binder();
