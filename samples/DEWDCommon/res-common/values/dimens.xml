@@ -18,7 +18,6 @@
     <dimen name="screen_height">2194dp</dimen>
     <dimen name="status_bar_height">91dp</dimen>
     <dimen name="navigation_bar_height">160dp</dimen>
-    <dimen name="panel_rounded_corner">48dp</dimen>
     <dimen name="contextual_bar_height">411dp</dimen>
 
     <dimen name="nav_plus_contextual_height">571dp</dimen>
@@ -38,7 +37,6 @@
     <dimen name="app_safe_fullscreen_top_offset">178dp</dimen>
 
     <dimen name="map_top_inset">@dimen/status_bar_height</dimen>
-    <dimen name="map_bottom_inset">@dimen/panel_rounded_corner</dimen>
     <dimen name="map_bottom_inset_large">@dimen/grip_plus_app_plus_corner_radius_height</dimen>
     <dimen name="map_bottom_offset">@dimen/nav_plus_contextual_height_minus_corner_radius</dimen>
 
@@ -46,7 +44,6 @@
     <dimen name="grip_bar_height">@dimen/grip_plus_app_plus_corner_radius_height</dimen>
     <dimen name="grip_bar_top_offset">-40dp</dimen>
 
-    <dimen name="map_corner_radius">48dp</dimen>
     <dimen name="widget_panel_width">416dp</dimen>
     <dimen name="toolbar_height">69dp</dimen>
 </resources>

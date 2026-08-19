@@ -31,6 +31,7 @@ import android.car.Car;
 import android.car.drivingstate.CarUxRestrictions;
 import android.car.user.CarUserManager;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.testing.TestableLooper;
@@ -40,6 +41,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
 
 import com.android.car.scalableui.model.Event;
+import com.android.car.scalableui.model.PanelType;
+import com.android.car.scalableui.panel.Panel;
+import com.android.car.scalableui.panel.PanelPool;
 import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarDeviceProvisionedListener;
@@ -58,6 +62,7 @@ import com.android.systemui.statusbar.policy.KeyguardStateController;
 
 import dagger.Lazy;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -380,6 +385,54 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
 
         // Assert
         verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+    }
+
+    @After
+    public void tearDown() {
+        PanelPool.getInstance().clearPanels();
+        PanelPool.getInstance().setDelegate(null);
+    }
+
+    @Test
+    public void onConfigChanged_uiModeChanged_refreshesTheme() {
+        Panel mockPanel = Mockito.mock(Panel.class);
+        PanelPool.getInstance().setDelegate((id, type) -> mockPanel);
+        PanelPool.getInstance().getOrCreatePanel("test_panel", PanelType.TASK);
+
+        Configuration config = new Configuration();
+        config.uiMode = Configuration.UI_MODE_NIGHT_YES;
+
+        mSystemEventHandler.onConfigChanged(config);
+
+        verify(mockPanel).refreshTheme();
+    }
+
+    @Test
+    public void onConfigChanged_assetPathChanged_refreshesTheme() {
+        Panel mockPanel = Mockito.mock(Panel.class);
+        PanelPool.getInstance().setDelegate((id, type) -> mockPanel);
+        PanelPool.getInstance().getOrCreatePanel("test_panel", PanelType.TASK);
+
+        Configuration config = new Configuration();
+        config.assetsSeq = 10;
+
+        mSystemEventHandler.onConfigChanged(config);
+
+        verify(mockPanel).refreshTheme();
+    }
+
+    @Test
+    public void onConfigChanged_otherConfigChanged_doesNotRefreshTheme() {
+        Panel mockPanel = Mockito.mock(Panel.class);
+        PanelPool.getInstance().setDelegate((id, type) -> mockPanel);
+        PanelPool.getInstance().getOrCreatePanel("test_panel", PanelType.TASK);
+
+        Configuration config = new Configuration();
+        config.orientation = Configuration.ORIENTATION_LANDSCAPE;
+
+        mSystemEventHandler.onConfigChanged(config);
+
+        verify(mockPanel, never()).refreshTheme();
     }
 
     private void simulateCarServiceConnection() {
