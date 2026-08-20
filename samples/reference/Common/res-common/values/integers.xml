@@ -32,7 +32,6 @@
     <integer name="assistant_panel_layer">200</integer>
     <integer name="projected_panel_layer">249</integer>
     <integer name="suw_panel_layer">250</integer>
-    <integer name="app_styled_view_background_layer">251</integer>
     <integer name="app_styled_view_scrim_layer">252</integer>
     <integer name="app_styled_view_panel_layer">253</integer>
     <integer name="app_panel_suw_layer">255</integer>
