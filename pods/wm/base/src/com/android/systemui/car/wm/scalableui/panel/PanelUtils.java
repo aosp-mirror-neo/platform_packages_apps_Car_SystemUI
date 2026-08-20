@@ -185,15 +185,18 @@ public class PanelUtils {
         boolean isReady = isUserReady(userId);
         boolean isSetup = isUserSetupComplete(userId);
 
-        // mUserManager.isUserUnlocked caches false for a while. isReady implies unlocked.
         return isReady && (isSetup || isSuwPanel);
     }
 
     /**
      * Checks if a user is ready for app launches.
+     *
+     * Note: This relies on both the CarUserManager lifecycle broadcast state
+     * (via mUserRepository) and the native framework unlock state (via UserManager).
+     * The native check is a fast-path to prevent intent swallows when lifecycle broadcasts lag.
      */
     public boolean isUserReady(int userId) {
-        return mUserRepository.isUserReady(userId);
+        return mUserRepository.isUserReady(userId) || isUserUnlocked(userId);
     }
 
     /**
