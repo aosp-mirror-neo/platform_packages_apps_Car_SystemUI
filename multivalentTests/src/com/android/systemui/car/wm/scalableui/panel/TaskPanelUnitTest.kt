@@ -204,11 +204,12 @@ class TaskPanelUnitTest : CarSysuiTestCase() {
         verify(autoDecorManager).removeAutoDecor(decor)
         assertThat(taskPanel.mExistingAutoDecors).isEmpty()
 
-        // Verify updateDecors is called with the correct arguments
+        // Verify update and updateDecors are called with the correct arguments
+        verify(taskPanel).update(eq(autoSurfaceTransaction), eq(null), eq(false))
         verify(taskPanel).updateDecors(eq(autoSurfaceTransaction), eq(null), eq(decorViewMap))
 
         // Verify the transaction is applied
-        verify(autoSurfaceTransaction).apply()
+        verify(autoSurfaceTransaction, times(2)).apply()
     }
 
     @Test

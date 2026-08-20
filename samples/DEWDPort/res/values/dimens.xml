@@ -18,7 +18,6 @@
     <dimen name="screen_height">2194dp</dimen>
     <dimen name="status_bar_height">91dp</dimen>
     <dimen name="navigation_bar_height">100dp</dimen>
-    <dimen name="panel_rounded_corner">48dp</dimen>
     <dimen name="contextual_bar_gap">23dp</dimen>
     <dimen name="contextual_bar_height">411dp</dimen>
     <dimen name="contextual_bar_height_plus_gaps">457dp</dimen>
