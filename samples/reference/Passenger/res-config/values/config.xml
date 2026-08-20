@@ -22,6 +22,8 @@
         <item>@xml/suw_panel</item>
         <item>@xml/unreactive_panel</item>
         <item>@xml/passenger_hun_panel</item>
+        <item>@xml/app_styled_view_panel</item>
+        <item>@xml/app_styled_view_scrim</item>
     </array>
 
     <string name="config_homePanelVisibilities" translatable="false">-passenger_app_panel;-assistant_panel;-suw_panel;passenger_home_panel</string>
