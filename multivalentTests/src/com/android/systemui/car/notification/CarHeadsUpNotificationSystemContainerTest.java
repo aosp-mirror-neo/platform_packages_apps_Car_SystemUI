@@ -30,6 +30,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.SmallTest;
@@ -43,11 +44,13 @@ import com.android.systemui.car.CarDeviceProvisionedController;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.wm.scalableui.systemwindow.HunWindow;
+import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 
@@ -338,5 +341,46 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         mCarHeadsUpNotificationSystemContainer.dismissContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.isVisible()).isFalse();
+    }
+
+    @Test
+    public void shouldShowHunOnBottom_dynamicallyChecksHunWindowGravity() {
+        mLayoutParams.gravity = Gravity.TOP;
+        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
+                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
+                mSystemUiWindowProvider);
+
+        assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isFalse();
+
+        mLayoutParams.gravity = Gravity.BOTTOM;
+        assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isTrue();
+
+        mLayoutParams.gravity = Gravity.TOP;
+        assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isFalse();
+    }
+
+    @Test
+    public void onGravityChange_oldRootViewHasParent_removesOldRootViewImmediate() {
+        WindowManager mockWm = mock(WindowManager.class);
+        mContext.addMockSystemService(WindowManager.class, mockWm);
+
+        mLayoutParams.gravity = Gravity.TOP;
+        ArgumentCaptor<SystemUiWindow.WindowUpdateCallback> callbackCaptor =
+                ArgumentCaptor.forClass(SystemUiWindow.WindowUpdateCallback.class);
+
+        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
+                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
+                mSystemUiWindowProvider);
+
+        verify(mHunWindow).addCallback(callbackCaptor.capture());
+
+        View hunRootView = mCarHeadsUpNotificationSystemContainer.getHunRootView();
+        ViewGroup parentView = new FrameLayout(mContext);
+        parentView.addView(hunRootView);
+
+        mLayoutParams.gravity = Gravity.BOTTOM;
+        callbackCaptor.getValue().onGravityChange("panelId", Gravity.BOTTOM);
+
+        verify(mockWm).removeViewImmediate(hunRootView);
     }
 }
