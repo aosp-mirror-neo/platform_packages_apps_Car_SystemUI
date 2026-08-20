@@ -37,7 +37,6 @@ import com.android.systemui.scene.domain.interactor.LegacySceneInteractor
 import com.android.systemui.scene.domain.interactor.SceneBackInteractor
 import com.android.systemui.scene.domain.interactor.SceneInteractor
 import com.android.systemui.scene.domain.interactor.SharedSceneContainerStartableInteractor
-import com.android.systemui.scene.shared.flag.SceneContainerFlag
 import com.android.systemui.scene.shared.logger.sceneLogger
 import com.android.systemui.scene.shared.model.Overlays
 import com.android.systemui.scene.shared.model.Scenes
@@ -127,28 +126,12 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
 
     @After
     fun tearDown() {
-        SceneContainerFlag.isEnabledOnVariant = true
         openMocks.close()
     }
 
     @Test
-    fun start_sceneContainerDisabled_doesNothing() =
-        testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = false
-
-            underTest.start()
-            runCurrent()
-
-            verify(sceneLogger).logFrameworkEnabled(isEnabled = false)
-            verify(carKeyguardDisplayManagerLazy, never()).get()
-            verifyNoInteractions(carKeyguardDisplayManager)
-            verifyNoInteractions(sharedSceneContainerInteractor)
-        }
-
-    @Test
     fun start_secondaryMUMDUser_doesNothing() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(true)
 
             underTest.start()
@@ -163,7 +146,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_driverMUMD_sceneVisible_showsKeyguardDisplays() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             keyguardViewVisibilityFlow.value = Pair(true, "visible")
 
@@ -177,7 +159,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_driverMUMD_sceneInvisible_hidesKeyguardDisplays() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             keyguardViewVisibilityFlow.value = Pair(false, "not visible")
 
@@ -191,7 +172,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_driverMUMD_visibilityTransitions_reactivelyTogglesShowAndHide() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             keyguardViewVisibilityFlow.value = Pair(true, "visible")
 
@@ -215,7 +195,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_delegatesToSharedSceneContainerStartableInteractor() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
 
             underTest.start()
@@ -240,7 +219,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_deviceUnlockStatusChanges_reportsEventToSceneInteractor() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
 
             underTest.start()
@@ -260,7 +238,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_sceneChanges_notifiesSceneBackInteractor() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
 
             underTest.start()
@@ -277,7 +254,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_bouncerShowingAndPassword_needsInputTrue() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             currentOverlaysFlow.value = setOf(Overlays.Bouncer)
             authenticationMethodFlow.value = AuthenticationMethodModel.Password
@@ -291,7 +267,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_bouncerShowingAndPin_needsInputFalse() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             currentOverlaysFlow.value = setOf(Overlays.Bouncer)
             authenticationMethodFlow.value = AuthenticationMethodModel.Pin
@@ -306,7 +281,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_bouncerNotShowingAndPassword_needsInputFalse() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             currentOverlaysFlow.value = emptySet()
             authenticationMethodFlow.value = AuthenticationMethodModel.Password
@@ -321,7 +295,6 @@ class CarBouncerSceneContainerStartableTest : CarSysuiTestCase() {
     @Test
     fun start_needsInputTransitions_updatesViewMediatorCallback() =
         testScope.runTest {
-            SceneContainerFlag.isEnabledOnVariant = true
             whenever(carMUMDUserUtil.isSecondaryMUMDSystemUI).thenReturn(false)
             currentOverlaysFlow.value = emptySet()
             authenticationMethodFlow.value = AuthenticationMethodModel.Password
