@@ -26,11 +26,13 @@
 
     <LinearLayout
         android:layout_width="wrap_content"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:background="@drawable/split_system_bar_background_bottom"
         android:layout_centerInParent="true"
         android:gravity="center"
         android:orientation="horizontal"
+        android:paddingTop="@dimen/split_bottom_system_bar_vertical_padding"
+        android:paddingBottom="@dimen/split_bottom_system_bar_vertical_padding"
         android:paddingStart="@dimen/split_bottom_system_bar_horizontal_padding"
         android:paddingEnd="@dimen/split_bottom_system_bar_horizontal_padding">
 
@@ -68,11 +70,12 @@
                 android:id="@+id/dock"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                systemui:numApps="3" />
+                systemui:numApps="4" />
         </com.android.systemui.car.flexibleui.layout.CarSystemBarFrameLayout>
 
         <com.android.systemui.car.systembar.base.CarSystemBarButton
             android:id="@+id/control_center_nav"
+            android:layout_marginEnd="@dimen/split_bottom_system_bar_element_margin"
             android:contentDescription="@string/system_bar_control_center_label"
             style="@style/SystemBarButton"
             systemui:highlightWhenSelected="true"

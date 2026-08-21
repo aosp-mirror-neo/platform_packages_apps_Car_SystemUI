@@ -21,8 +21,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingEnd="@dimen/hvac_container_padding"
-    android:paddingStart="@dimen/hvac_container_padding">
+    android:background="@drawable/hvac_temperature_control_background">
     <ImageView
         android:id="@+id/hvac_decrease_button"
         android:layout_width="@dimen/hvac_temperature_button_size"
@@ -37,6 +36,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingStart="@dimen/hvac_temperature_text_padding"
+        android:paddingEnd="@dimen/hvac_temperature_text_padding"
+        android:drawablePadding="@dimen/hvac_temperature_text_padding"
         android:textColor="@color/hvac_button_foreground_color"
         android:textSize="@dimen/hvac_temperature_text_size"
         android:drawableEnd="@drawable/ic_fan_mode"/>
@@ -46,6 +47,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:paddingStart="@dimen/hvac_temperature_text_padding"
+        android:paddingEnd="@dimen/hvac_temperature_text_padding"
         android:textColor="@color/hvac_button_foreground_color"
         android:textSize="@dimen/hvac_temperature_text_size"
         android:text="@string/hvac_off"
