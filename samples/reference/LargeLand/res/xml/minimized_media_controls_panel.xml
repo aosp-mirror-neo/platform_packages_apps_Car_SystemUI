@@ -77,15 +77,15 @@
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_OnHomeEvent" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
 
-        <!-- Unblocker Opens: App, Map, Grid -->
+        <!-- Unblocker Opens: App, Grid -->
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
-        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=map_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_blocking_panel" toVariant="@id/media_opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_blocking_panel_and_call" toVariant="@id/media_hidden_by_call"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_opened"/>
@@ -144,10 +144,31 @@
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
 
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=app_panel" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
+        <Transition onEvent="close_app_grid" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="close_app_grid" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
+        <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app_and_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
+
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_opened" toVariant="@id/media_hidden_by_blocking_panel"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_call" toVariant="@id/media_hidden_by_blocking_panel_and_call"/>
         <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/media_hidden_by_same_app" toVariant="@id/media_hidden_by_blocking_panel"/>
@@ -164,7 +185,7 @@
             <Event id="_Drag_PanelDragEvent" panelId="land_app_grid_panel_grip" />
             <Event id="_Drag_PanelDragEvent" panelId="land_widget_picker_panel_grip" />
         </Transition>
-        <Transition fromVariant="@id/drag" toVariant="@id/closed">
+        <Transition fromVariant="@id/drag" toVariant="@id/media_hidden_by_blocking_panel">
             <Event id="_Drag_PanelCloseEvent" panelId="decor_grip" />
             <Event id="_Drag_PanelCloseEvent" panelId="land_app_grid_panel_grip" />
             <Event id="_Drag_PanelCloseEvent" panelId="land_widget_picker_panel_grip" />
