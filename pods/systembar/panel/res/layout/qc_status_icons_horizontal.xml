@@ -85,16 +85,14 @@
         systemui:panelLayoutRes="@layout/qc_display_panel"
         systemui:disabledWhileUnprovisioned="true"
         systemui:systemBarDisable2Flags="quickSettings">
-        <!-- Simplify by using ImageView instead of StatusIconView since this icon is not dynamic. -->
-        <ImageView
+        <com.android.systemui.car.statusicon.base.StatusIconView
             android:id="@+id/display_status_icon"
             android:layout_width="@dimen/car_quick_controls_icon_drawable_width"
             android:layout_height="@dimen/car_quick_controls_icon_drawable_height"
             android:layout_gravity="center"
             android:tint="@color/car_status_icon_color"
             android:duplicateParentState="true"
-            android:src="@drawable/car_ic_brightness"
-            android:contentDescription="@string/status_icon_display_status"/>
+            systemui:controller="com.android.systemui.car.statusicon.display.DisplayBrightnessStatusIconController"/>
     </com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView>
     <com.android.systemui.car.systembar.panel.CarSystemBarPanelButtonView
         android:id="@+id/volume_panel"
@@ -127,7 +125,7 @@
         systemui:controller="com.android.systemui.car.systembar.debugpanel.DebugPanelViewController"
         systemui:disabledWhileUnprovisioned="true"
         systemui:systemBarDisable2Flags="quickSettings">
-        <ImageView
+        <com.android.systemui.car.statusicon.base.StatusIconView
             android:id="@+id/debug_status_icon"
             android:layout_width="@dimen/car_quick_controls_icon_drawable_width"
             android:layout_height="@dimen/car_quick_controls_icon_drawable_height"
@@ -150,7 +148,7 @@
         systemui:intent="intent:#Intent;action=android.intent.action.MAIN;package=com.android.aaos.studio;component=com.android.aaos.studio/.TokenActivity;end"
         systemui:systemBarDisableFlags="home"
         systemui:controller="com.android.systemui.car.systembar.aaosstudio.AaosStudioButtonController">
-        <ImageView
+        <com.android.systemui.car.statusicon.base.StatusIconView
             android:id="@+id/aaos_studio_icon"
             android:layout_width="@dimen/car_quick_controls_icon_drawable_width"
             android:layout_height="@dimen/car_quick_controls_icon_drawable_height"

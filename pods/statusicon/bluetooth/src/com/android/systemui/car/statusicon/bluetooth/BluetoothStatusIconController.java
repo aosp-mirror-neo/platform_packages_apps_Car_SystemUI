@@ -59,15 +59,15 @@ public class BluetoothStatusIconController extends StatusIconViewController
 
         mBluetoothOffDrawable =
                 resources.getDrawable(
-                        R.drawable.ic_bluetooth_status_off,
+                        R.drawable.car_ic_bluetooth_status_off,
                         /* theme= */ view.getContext().getTheme());
         mBluetoothOnDisconnectedDrawable =
                 resources.getDrawable(
-                        R.drawable.ic_bluetooth_status_on_disconnected,
+                        R.drawable.car_ic_bluetooth_status_on,
                         /* theme= */ view.getContext().getTheme());
         mBluetoothOnConnectedDrawable =
                 resources.getDrawable(
-                        R.drawable.ic_bluetooth_status_on_connected,
+                        R.drawable.car_ic_bluetooth_status_connected,
                         /* theme= */ view.getContext().getTheme());
 
         mBluetoothOffContentDescription = resources.getString(R.string.status_icon_bluetooth_off);
