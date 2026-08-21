@@ -18,7 +18,7 @@
 <resources>
 
   <!-- Left Panels -->
-  <dimen name="car_bottom_left_system_bar_width">286dp</dimen>
+  <dimen name="car_bottom_left_system_bar_width">380dp</dimen>
   <dimen name="car_top_left_system_bar_width">571dp</dimen>
 
   <!-- Center Panel -->
@@ -26,7 +26,7 @@
   <dimen name="car_bottom_center_system_bar_width">686dp</dimen>
 
   <!-- Right Panels -->
-  <dimen name="car_bottom_right_system_bar_width">286dp</dimen>
+  <dimen name="car_bottom_right_system_bar_width">380dp</dimen>
   <dimen name="car_top_right_system_bar_width">514dp</dimen>
 
   <dimen name="status_bar_height">119dp</dimen>

@@ -24,6 +24,7 @@ import android.car.hardware.CarPropertyValue;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ImageView;
@@ -76,6 +77,7 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
     private float mTemperatureIncrementFahrenheit;
     private float mCurrentTempC = -1.0f;
     private boolean mDisplayInFahrenheit = true;
+    private float mDisabledAlpha;
 
     public TemperatureControlView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
@@ -94,6 +96,10 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         mMinTempC = getResources().getFloat(R.dimen.hvac_min_value_celsius);
         mMinTempF = getResources().getFloat(R.dimen.hvac_min_value_fahrenheit);
         mMaxTempC = getResources().getFloat(R.dimen.hvac_max_value_celsius);
+
+        TypedValue typedValue = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.disabledAlpha, typedValue, true);
+        mDisabledAlpha = typedValue.type == TypedValue.TYPE_FLOAT ? typedValue.getFloat() : 0.38f;
 
         mElementControllerClassAttr =
                 CarSystemBarElementResolver.getElementControllerClassFromAttributes(context, attrs);
@@ -218,10 +224,19 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
         mTempTextView.setText(mTempInDisplay);
 
         boolean canChangeTemperature = isTemperatureAvailableForChange();
-        mTempTextView.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
-        mIncreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
-        mDecreaseButton.setVisibility(canChangeTemperature ? View.VISIBLE : View.GONE);
+        float alpha = canChangeTemperature ? 1.0f : mDisabledAlpha;
+
+        mTempTextView.setVisibility(canChangeTemperature ? View.VISIBLE : View.INVISIBLE);
         mOffTextView.setVisibility(canChangeTemperature ? View.GONE : View.VISIBLE);
+        mOffTextView.setAlpha(alpha);
+
+        mIncreaseButton.setVisibility(View.VISIBLE);
+        mIncreaseButton.setEnabled(canChangeTemperature);
+        mIncreaseButton.setAlpha(alpha);
+
+        mDecreaseButton.setVisibility(View.VISIBLE);
+        mDecreaseButton.setEnabled(canChangeTemperature);
+        mDecreaseButton.setAlpha(alpha);
     }
 
     protected String getTempInDisplay() {
@@ -282,8 +297,8 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
             mTempInDisplay =
                     String.format(
                             mDisplayInFahrenheit
-                                    ? mTemperatureFormatFahrenheit
-                                    : mTemperatureFormatCelsius,
+                                     ? mTemperatureFormatFahrenheit
+                                     : mTemperatureFormatCelsius,
                             tempToDisplayUnformatted);
         }
         mContext.getMainExecutor().execute(this::updateTemperatureViewUiThread);
@@ -298,6 +313,10 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
                 new Runnable() {
                     @Override
                     public void run() {
+                        if (!button.isEnabled()) {
+                            mContext.getMainThreadHandler().removeCallbacks(this);
+                            return;
+                        }
                         button.performClick();
                         mContext.getMainThreadHandler()
                                 .postDelayed(this, BUTTON_REPEAT_INTERVAL_MS);
@@ -309,7 +328,11 @@ public class TemperatureControlView extends LinearLayout implements HvacView, Ca
                     int action = event.getAction();
                     // Handle click action here since click listener is suppressed.
                     switch (action) {
-                        case MotionEvent.ACTION_DOWN -> repeatClickRunnable.run();
+                        case MotionEvent.ACTION_DOWN -> {
+                            if (button.isEnabled()) {
+                                repeatClickRunnable.run();
+                            }
+                        }
                         case MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                             mContext.getMainThreadHandler().removeCallbacks(repeatClickRunnable);
                         }

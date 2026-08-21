@@ -191,7 +191,7 @@
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
         systemui:hvacAreaId="4"
         systemui:seatTemperatureType="heating"
-        systemui:seatTemperatureIconDrawableList="@array/hvac_heated_seat_default_icons"/>
+        systemui:seatTemperatureIconDrawableList="@array/hvac_heated_seat_right_icons"/>
 
     <FrameLayout
         android:id="@+id/handle_bar"

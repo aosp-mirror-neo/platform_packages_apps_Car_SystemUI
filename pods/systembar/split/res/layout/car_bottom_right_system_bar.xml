@@ -41,7 +41,7 @@
             style="@style/TemperatureControlView"
             systemui:hvacAreaId="68"
             systemui:controller="com.android.systemui.car.hvac.TemperatureControlViewController">
-            <include layout="@layout/adjustable_temperature_view"/>
+            <include layout="@layout/passenger_adjustable_temperature_view"/>
         </com.android.systemui.car.hvac.TemperatureControlView>
 
     </LinearLayout>
