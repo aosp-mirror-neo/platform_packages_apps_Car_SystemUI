@@ -132,7 +132,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
         }).when(mCarServiceProvider).addListener(any(CarServiceOnConnectedListener.class));
         doReturn(mCarPowerManager).when(mCar).getCarManager(CarPowerManager.class);
         doReturn(mCarOccupantZoneManager).when(mCar).getCarManager(CarOccupantZoneManager.class);
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         // Initialize two displays as passenger displays.
         setUpDisplay(mPassengerDisplay1, mPassengerDisplayId1, mPassengerDisplayUniqueId1);
         setUpDisplay(mPassengerDisplay2, mPassengerDisplayId2, mPassengerDisplayUniqueId2);
@@ -142,7 +142,7 @@ public class DisplayInputSinkControllerTest extends CarSysuiTestCase {
     public void start_nonMUMDSystem_controllerNotStarted() {
         when(mProcessWrapper.isSystemUser()).thenReturn(true);
         when(mHeadlessSystemUserMode.isHeadlessSystemUserMode()).thenReturn(true);
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(false);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(false);
 
         mDisplayInputSinkController.start();
 

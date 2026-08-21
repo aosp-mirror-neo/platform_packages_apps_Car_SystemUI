@@ -46,7 +46,7 @@ public class CarMUMDUserUtil {
      * Helper function that returns {@code true} if the current system supports MUMD.
      */
     public boolean isMUMDSystemUI() {
-        return mUserManager.isVisibleBackgroundUsersSupported();
+        return mUserManager.isVisibleBackgroundFullUsersSupported();
     }
 
     /**
@@ -54,7 +54,8 @@ public class CarMUMDUserUtil {
      * (primary) SystemUI on an MUMD system.
      */
     public boolean isDriverMUMDSystemUI() {
-        return isMUMDSystemUI() && !mUserManager.isVisibleBackgroundUsersOnDefaultDisplaySupported()
+        return isMUMDSystemUI()
+                && !mUserManager.isVisibleBackgroundFullUsersOnDefaultDisplaySupported()
                 && mProcessWrapper.isSystemUser();
     }
 
@@ -74,7 +75,7 @@ public class CarMUMDUserUtil {
      * the system user on a MUPAND system.
      */
     public boolean isMUPANDSystemUI() {
-        return mUserManager.isVisibleBackgroundUsersOnDefaultDisplaySupported()
+        return mUserManager.isVisibleBackgroundFullUsersOnDefaultDisplaySupported()
                 && mProcessWrapper.isSystemUser();
     }
 
