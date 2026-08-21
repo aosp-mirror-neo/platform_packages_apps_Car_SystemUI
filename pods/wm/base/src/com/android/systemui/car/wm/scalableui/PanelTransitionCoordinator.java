@@ -599,7 +599,8 @@ public class PanelTransitionCoordinator {
                 continue;
             }
             boolean isChildTaskVisible = conflictingPanelStates.get(panelId);
-            if (isChildTaskVisible && change.getState().isAboveBarrier()) {
+            if (isChildTaskVisible && change.getState().isAboveBarrier()
+                    && !taskPanel.isRootTaskEmpty()) {
                 orderedOpenConflictPanelIds.addLast(panelId);
             } else if (!isChildTaskVisible && !change.getState().isAboveBarrier()) {
                 orderedCloseConflictPanelIds.addLast(panelId);
@@ -616,9 +617,15 @@ public class PanelTransitionCoordinator {
         LinkedHashSet<String> unhandledCloseConflictPanelIds = new LinkedHashSet<>();
         LinkedHashSet<String> unhandledOpenConflictPanelIds = new LinkedHashSet<>();
         for (String unhandledConflictPanel : unhandledConflictingPanelStates.keySet()) {
-            if (unhandledConflictingPanelStates.get(unhandledConflictPanel)) {
+            TaskPanel taskPanel = mPanelUtils.getTaskPanel(
+                    tp -> tp.getPanelId().equals(unhandledConflictPanel));
+            if (taskPanel == null) {
+                continue;
+            }
+            if (unhandledConflictingPanelStates.get(unhandledConflictPanel)
+                    && !taskPanel.isRootTaskEmpty()) {
                 unhandledOpenConflictPanelIds.addLast(unhandledConflictPanel);
-            } else {
+            } else if (!unhandledConflictingPanelStates.get(unhandledConflictPanel)) {
                 unhandledCloseConflictPanelIds.addLast(unhandledConflictPanel);
             }
         }
