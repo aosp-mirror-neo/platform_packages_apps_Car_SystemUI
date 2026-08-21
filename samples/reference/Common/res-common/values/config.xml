@@ -28,5 +28,6 @@
         <item>@xml/projected_panel</item>
         <item>@xml/app_styled_view_panel</item>
         <item>@xml/app_styled_view_scrim</item>
+        <item>@xml/calm_mode_panel</item>
     </array>
 </resources>
