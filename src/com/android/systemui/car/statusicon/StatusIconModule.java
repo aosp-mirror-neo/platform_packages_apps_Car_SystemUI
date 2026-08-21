@@ -19,6 +19,7 @@ package com.android.systemui.car.statusicon.ui;
 import com.android.systemui.car.statusicon.base.StatusIconViewController;
 import com.android.systemui.car.statusicon.bluetooth.BluetoothStatusIconModule;
 import com.android.systemui.car.statusicon.connectivity.ConnectivityStatusIconModule;
+import com.android.systemui.car.statusicon.display.DisplayBrightnessStatusIconModule;
 import com.android.systemui.car.statusicon.location.LocationStatusIconModule;
 import com.android.systemui.car.statusicon.mediavolume.MediaVolumeStatusIconModule;
 import com.android.systemui.car.statusicon.mobile.MobileStatusIconModule;
@@ -34,6 +35,7 @@ import dagger.Module;
 @Module(includes = {
         BluetoothStatusIconModule.class,
         ConnectivityStatusIconModule.class,
+        DisplayBrightnessStatusIconModule.class,
         LocationStatusIconModule.class,
         MediaVolumeStatusIconModule.class,
         MobileStatusIconModule.class,

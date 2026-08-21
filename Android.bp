@@ -77,6 +77,7 @@ carsysui_pods = [
     "CarSystemUI-ScalableUI-Controller-PanelOverlay",
     "CarSystemUI-StatusIcon-Base",
     "CarSystemUI-StatusIcon-Bluetooth",
+    "CarSystemUI-StatusIcon-Display",
     "CarSystemUI-StatusIcon-Location",
     "CarSystemUI-StatusIcon-MediaVolume",
     "CarSystemUI-StatusIcon-Mobile",
