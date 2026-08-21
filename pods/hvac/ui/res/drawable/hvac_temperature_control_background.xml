@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ Copyright (C) 2026 The Android Open Source Project
   ~
@@ -13,11 +14,9 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<Controller id="app_styled_view_background_controller">
-    <ControllerName>com.android.systemui.car.wm.scalableui.view.overlay.PanelOverlayController</ControllerName>
-    <View>com.android.systemui.car.wm.scalableui.view.overlay.DefaultPanelOverlay</View>
-    <OverlayPanelId>app_styled_view_background</OverlayPanelId>
-    <!-- TODO(b/452968167): supports non number string -->
-    <BackgroundColor>#46000000</BackgroundColor>
-</Controller>
 
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?oemColorSurfaceContainer" />
+    <corners android:radius="?oemShapeCornerLarge" />
+</shape>

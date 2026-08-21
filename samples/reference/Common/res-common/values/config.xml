@@ -26,5 +26,7 @@
         <item>@xml/suw_panel</item>
         <item>@xml/unreactive_panel</item>
         <item>@xml/projected_panel</item>
+        <item>@xml/app_styled_view_panel</item>
+        <item>@xml/app_styled_view_scrim</item>
     </array>
 </resources>

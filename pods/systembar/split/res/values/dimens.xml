@@ -27,5 +27,7 @@
     <!-- Bottom System Bar Panel Offsets -->
     <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
     <dimen name="split_bottom_system_bar_bottom_margin">24dp</dimen>
-    <dimen name="split_bottom_system_bar_horizontal_padding">24dp</dimen>
+    <dimen name="split_bottom_system_bar_horizontal_padding">16dp</dimen>
+    <dimen name="split_bottom_system_bar_vertical_padding">16dp</dimen>
+    <dimen name="split_bottom_system_bar_element_margin">24dp</dimen>
 </resources>

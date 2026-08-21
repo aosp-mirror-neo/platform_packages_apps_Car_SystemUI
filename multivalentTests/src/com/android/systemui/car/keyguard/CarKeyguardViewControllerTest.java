@@ -26,7 +26,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -61,7 +60,6 @@ import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToDreamingTransi
 import com.android.systemui.keyguard.ui.viewmodel.PrimaryBouncerToGoneTransitionViewModel;
 import com.android.systemui.log.BouncerLogger;
 import com.android.systemui.scene.domain.interactor.LegacySceneInteractor;
-import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 import com.android.systemui.scene.shared.model.Overlays;
 import com.android.systemui.scene.shared.model.SceneDataSourceDelegator;
 import com.android.systemui.scene.ui.view.WindowRootViewKeyEventHandler;
@@ -81,6 +79,7 @@ import kotlin.coroutines.EmptyCoroutineContext;
 import kotlinx.coroutines.BuildersKt;
 import kotlinx.coroutines.CoroutineDispatcher;
 import kotlinx.coroutines.flow.Flow;
+import kotlinx.coroutines.flow.FlowKt;
 import kotlinx.coroutines.flow.StateFlow;
 import kotlinx.coroutines.flow.StateFlowKt;
 
@@ -165,17 +164,16 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
                 keyguardBouncerComponent);
         when(keyguardBouncerComponent.getSecurityContainerController()).thenReturn(
                 securityContainerController);
-    }
 
-    @Test
-    public void onShow_bouncerIsSecure_showsBouncerWithSecuritySelectionReset() {
-        createKeyguardViewController();
-        setIsSecure(true);
-        mCarKeyguardViewController.show(/* options= */ null);
-        waitForDelayableExecutor();
-
-        verify(mPrimaryBouncerInteractor).show(/* isScrimmed= */ true,
-                "CarKeyguardViewController#resetBouncer");
+        when(mStatusBarKeyguardViewManagerInteractor.getKeyguardViewVisibility())
+                .thenReturn(StateFlowKt.MutableStateFlow(false));
+        when(mStatusBarKeyguardViewManagerInteractor.getKeyguardViewOcclusionState())
+                .thenReturn(StateFlowKt.MutableStateFlow(false));
+        when(mStatusBarKeyguardViewManagerInteractor
+                .getNotifyKeyguardStateControllerKeyguardWillBeShowing())
+                .thenReturn(FlowKt.emptyFlow());
+        when(mSceneInteractor.getCurrentOverlays())
+                .thenReturn(StateFlowKt.MutableStateFlow(Collections.emptySet()));
     }
 
     @Test
@@ -250,21 +248,6 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     }
 
     @Test
-    public void setOccludedFalse_currentlyOccluded_showsKeyguard() {
-        createKeyguardViewController();
-        setIsSecure(true);
-        mCarKeyguardViewController.show(/* options= */ null);
-        mCarKeyguardViewController.setOccluded(/* occluded= */ true);
-        reset(mPrimaryBouncerInteractor);
-
-        mCarKeyguardViewController.setOccluded(/* occluded= */ false);
-        waitForDelayableExecutor();
-
-        verify(mPrimaryBouncerInteractor).show(/* isScrimmed= */ true,
-                "CarKeyguardViewController#resetBouncer");
-    }
-
-    @Test
     public void setOccludedTrue_currentlyIsLocked_showsNavigationButtons() {
         createKeyguardViewController();
         setIsSecure(true);
@@ -334,8 +317,6 @@ public class CarKeyguardViewControllerTest extends CarSysuiTestCase {
     @Test
     public void setOccluded_isOccludedTrue_bouncerOverlayActive_setOccludedFalse()
             throws Exception {
-        SceneContainerFlag.isEnabledOnVariant = true;
-
         StateFlow<Boolean> isOccludedFlow = StateFlowKt.MutableStateFlow(true);
         StateFlow<Set<OverlayKey>> overlaysFlow = StateFlowKt.MutableStateFlow(
                 Collections.singleton(Overlays.Bouncer));

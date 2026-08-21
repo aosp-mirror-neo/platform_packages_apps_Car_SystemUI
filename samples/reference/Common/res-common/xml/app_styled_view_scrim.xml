@@ -13,14 +13,12 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<DecorPanel id="decor_app_styled_view_background" defaultVariant="@id/closed" controller="@xml/app_styled_view_background_controller">
-      <Variant id="@+id/base">
-        <Layer layer="@integer/app_styled_view_background_layer"/>
-        <Bounds left="0dp" top="0dp" width="100%" height="100%" />
+<DecorPanel id="decor_app_styled_view_scrim" defaultVariant="@id/closed" controller="@xml/app_styled_view_scrim_controller">
+    <Variant id="@+id/opened">
+        <Layer layer="@integer/app_styled_view_scrim_layer"/>
+        <Bounds left="0" top="0" width="100%" height="100%" />
     </Variant>
-    <Variant id="@+id/opened" parent="@id/base">
-    </Variant>
-    <Variant id="@+id/closed" parent="@id/base">
+    <Variant id="@+id/closed" parent="@id/opened">
         <Visibility isVisible="false"/>
     </Variant>
 

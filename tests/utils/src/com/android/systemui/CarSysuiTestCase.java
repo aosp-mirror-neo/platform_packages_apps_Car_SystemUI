@@ -30,9 +30,7 @@ import androidx.test.InstrumentationRegistry;
 
 import com.android.car.oem.tokens.Token;
 import com.android.systemui.car.shared.R;
-import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 
-import org.junit.Before;
 import org.junit.Rule;
 import org.mockito.Mockito;
 
@@ -44,11 +42,6 @@ public class CarSysuiTestCase extends SysuiTestCase {
 
     @Rule
     public SysuiTestableContext mContext = createTestableContext();
-
-    @Before
-    public void carSysuiSetup() {
-        SceneContainerFlag.isEnabledOnVariant = false;
-    }
 
     private SysuiTestableContext createTestableContext() {
         SysuiTestableContext context = new SysuiTestableContext(

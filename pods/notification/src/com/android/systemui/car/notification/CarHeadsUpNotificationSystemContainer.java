@@ -262,6 +262,14 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
                 Log.e(TAG, "HUN window layout params are null, can't attach to window");
                 return;
             }
+            if (mHunRootView != null && mHunRootView.getParent() != null) {
+                WindowManager wm = getContext().getSystemService(WindowManager.class);
+                try {
+                    wm.removeViewImmediate(mHunRootView);
+                } catch (IllegalArgumentException e) {
+                    Log.w(TAG, "Error removing old HUN root view from WindowManager", e);
+                }
+            }
             boolean showOnBottom = isGravityBottom(lp.gravity);
             if (mShowHunOnBottom != showOnBottom || mHunRootView == null) {
                 inflateLayout(getContext());
@@ -272,6 +280,17 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
         }
         WindowManager wm = getContext().getSystemService(WindowManager.class);
         wm.addView(getHunRootView(), getWindowManagerLayoutParams());
+    }
+
+    @Override
+    public boolean shouldShowHunOnBottom() {
+        if (getHunWindow().isPresent()) {
+            WindowManager.LayoutParams lp = getHunWindow().get().getLayoutParams();
+            if (lp != null) {
+                return isGravityBottom(lp.gravity);
+            }
+        }
+        return super.shouldShowHunOnBottom();
     }
 
     /**
