@@ -26,7 +26,6 @@
         <item>@xml/port_widget_picker_panel_grip</item>
         <item>@xml/port_map_panel</item>
         <item>@xml/port_widget_panel</item>
-        <item>@xml/calm_mode_panel</item>
         <item>@xml/top_left_system_bar_panel</item>
         <item>@xml/top_right_system_bar_panel</item>
         <item>@xml/bottom_left_system_bar_panel</item>
