@@ -26,6 +26,7 @@ import static com.android.car.scalableui.model.Restart.RESTART_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.Restart.RESTART_POLICY_LAST;
 import static com.android.car.scalableui.model.TaskBehavior.CLEAR_BACK_STACK_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.TaskBehavior.CLEAR_BACK_STACK_POLICY_ON_HOME;
+import static com.android.car.scalableui.model.TaskBehavior.CLEAR_BACK_STACK_POLICY_WHENEVER_INVISIBLE;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_DEFAULT;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_REMAIN_IN_SOURCE;
 import static com.android.car.scalableui.model.TaskBehavior.NEW_TASK_LAUNCH_POLICY_REPARENT_TO_SOURCE;
@@ -1234,7 +1235,8 @@ public final class TaskPanel extends SysUIPanel {
     }
 
     private void createVisibilityBarrierIfNeeded() {
-        if (!isClearBackStackOnHomeEnabled() || mVisibilityBarrierToken != null
+        if ((!isClearBackStackOnHomeEnabled() && !isClearBackStackWheneverInvisibleEnabled())
+                || mVisibilityBarrierToken != null
                 || mRootTaskStack == null || mAutoTaskStackController == null) {
             return;
         }
@@ -1297,6 +1299,22 @@ public final class TaskPanel extends SysUIPanel {
             return CLEAR_BACK_STACK_POLICY_ON_HOME.equals(CLEAR_BACK_STACK_POLICY_DEFAULT);
         }
         return getPanelState().getTaskBehavior().getClearBackStackOnHome();
+    }
+
+    /**
+     * Returns whether clearBackStackWheneverInvisible behavior is enabled in the panel
+     * configuration.
+     */
+    public boolean isClearBackStackWheneverInvisibleEnabled() {
+        if (!scalableUiClearBackStackOnHome()) {
+            return false;
+        }
+        if (getPanelState() == null || getPanelState().getTaskBehavior() == null) {
+            // Fall back to default policy if TaskBehavior is not explicitly configured in XML.
+            return CLEAR_BACK_STACK_POLICY_WHENEVER_INVISIBLE.equals(
+                    CLEAR_BACK_STACK_POLICY_DEFAULT);
+        }
+        return getPanelState().getTaskBehavior().getClearBackStackWheneverInvisible();
     }
 
     @VisibleForTesting

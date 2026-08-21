@@ -1093,4 +1093,22 @@ public class TaskPanelTest extends CarSysuiTestCase {
 
         assertThat(result).contains("mUxRestrictions=" + state);
     }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_CLEAR_BACK_STACK_ON_HOME)
+    public void isClearBackStackWheneverInvisibleEnabled_flagEnabled_returnsConfiguredValue() {
+        TaskBehavior behavior = mock(TaskBehavior.class);
+        when(behavior.getClearBackStackWheneverInvisible()).thenReturn(true);
+        when(mPanelState.getTaskBehavior()).thenReturn(behavior);
+
+        assertThat(mTaskPanel.isClearBackStackWheneverInvisibleEnabled()).isTrue();
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_SCALABLE_UI_CLEAR_BACK_STACK_ON_HOME)
+    public void isClearBackStackWheneverInvisibleEnabled_nullBehavior_returnsFalse() {
+        when(mPanelState.getTaskBehavior()).thenReturn(null);
+
+        assertThat(mTaskPanel.isClearBackStackWheneverInvisibleEnabled()).isFalse();
+    }
 }
