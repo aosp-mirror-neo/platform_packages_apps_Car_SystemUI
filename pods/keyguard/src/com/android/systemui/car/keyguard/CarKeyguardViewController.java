@@ -368,11 +368,6 @@ public class CarKeyguardViewController extends OverlayViewController implements
     }
 
     @Override
-    protected boolean shouldShowNavigationBarInsets() {
-        return true;
-    }
-
-    @Override
     @MainThread
     public void notifyKeyguardAuthenticated(boolean strongAuth) {
         mPrimaryBouncerInteractor.notifyKeyguardAuthenticatedBiometrics(strongAuth);

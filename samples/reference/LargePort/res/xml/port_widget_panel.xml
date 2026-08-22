@@ -56,7 +56,6 @@
         <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_app" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskOpenEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
-        <Transition onEvent="_System_TaskCloseEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_System_TaskPanelEmptyEvent" onEventTokens="panelId=panel_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>
         <Transition onEvent="_Drag_PanelOpenEvent" onEventTokens="panelId=decor_grip_widget_picker" fromVariant="@id/opened" toVariant="@id/closed"/>
         <Transition onEvent="_Drag_PanelCloseEvent" onEventTokens="panelId=decor_grip_widget_picker" fromVariant="@id/closed" toVariant="@id/opened"/>

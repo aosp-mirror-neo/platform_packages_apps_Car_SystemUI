@@ -74,6 +74,13 @@ abstract class SplitSystemBarModule {
         factory: CarSystemBarViewControllerImpl.Factory
     ): CarSystemBarViewControllerFactory<*>
 
+    @Binds
+    @IntoMap
+    @StringKey("bottom_full_system_bar_panel")
+    abstract fun bindBottomBarFullViewControllerFactory(
+        factory: CarSystemBarViewControllerImpl.Factory
+    ): CarSystemBarViewControllerFactory<*>
+
     companion object {
         @Provides
         @IntoMap
@@ -192,6 +199,26 @@ abstract class SplitSystemBarModule {
             return CarSystemBarWindowSupplierUsingLayout(
                 com.android.systemui.res.R.layout.navigation_bar_window,
                 R.id.car_bottom_bar_right_window
+            )
+        }
+
+        @Provides
+        @IntoMap
+        @StringKey("bottom_full_system_bar_panel")
+        fun provideBottomBarFullViewSupplier(): CarSystemBarViewSupplier {
+            return CarSystemBarViewSupplierUsingLayout(
+                R.layout.car_bottom_full_system_bar,
+                R.layout.car_bottom_full_system_bar_unprovisioned
+            )
+        }
+
+        @Provides
+        @IntoMap
+        @StringKey("bottom_full_system_bar_panel")
+        fun provideBottomBarFullWindowSupplier(): CarSystemBarWindowSupplier {
+            return CarSystemBarWindowSupplierUsingLayout(
+                com.android.systemui.res.R.layout.navigation_bar_window,
+                R.id.car_bottom_bar_center_window
             )
         }
     }

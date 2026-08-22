@@ -309,26 +309,34 @@ class MinimizedDialerControlsPanelController @AssistedInject constructor(
             val appPanelState = StateManager.getPanelState("app_panel")
             val isAppPanelOpen = appPanelState?.currentVariant?.isVisible ?: false
 
+            val isCallActive = call.details?.state != Call.STATE_DISCONNECTED &&
+                    call.details?.state != Call.STATE_DISCONNECTING
+            if (!isCallActive) {
+                return@execute
+            }
+
+            var isSame = false
             if (isAppPanelOpen) {
                 val activityManager = appContext.getSystemService(ActivityManager::class.java)
                 val topActivity = activityManager?.getRunningTasks(1)?.firstOrNull()?.topActivity
                 val topPackageName = topActivity?.packageName
                 val callPackageName = getAppPackageName(call, appContext)
 
-                val isCallActive = call.details?.state != Call.STATE_DISCONNECTED &&
-                        call.details?.state != Call.STATE_DISCONNECTING
-                if (!isCallActive) {
-                    return@execute
+                if (topPackageName != null && topPackageName == callPackageName) {
+                    isSame = true
+                    if (callPackageName == CAR_DIALER_PACKAGE_NAME) {
+                        isSame = topActivity?.className == CAR_DIALER_INCALL_ACTIVITY
+                    }
                 }
-                val isSame = topPackageName != null && topPackageName == callPackageName
-                val eventId = if (isSame) {
-                    MinimizedDialerControlsEventConstants.SAME_DIALER_SOURCE_EVENT_ID
-                } else {
-                    MinimizedDialerControlsEventConstants.NOT_SAME_DIALER_SOURCE_EVENT_ID
-                }
-                val event = Event.Builder(eventId).build()
-                eventDispatcher.executeEvent(event)
             }
+
+            val eventId = if (isSame) {
+                MinimizedDialerControlsEventConstants.SAME_DIALER_SOURCE_EVENT_ID
+            } else {
+                MinimizedDialerControlsEventConstants.NOT_SAME_DIALER_SOURCE_EVENT_ID
+            }
+            val event = Event.Builder(eventId).build()
+            eventDispatcher.executeEvent(event)
         }
     }
 
