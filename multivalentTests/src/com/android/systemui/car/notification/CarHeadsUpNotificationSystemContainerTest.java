@@ -18,9 +18,11 @@ package com.android.systemui.car.notification;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -360,7 +362,33 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     }
 
     @Test
-    public void onGravityChange_oldRootViewHasParent_removesOldRootViewImmediate() {
+    public void onReadinessChange_transitionFromFallback_removesOldRootViewImmediate() {
+        WindowManager mockWm = mock(WindowManager.class);
+        mContext.addMockSystemService(WindowManager.class, mockWm);
+
+        when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
+        ArgumentCaptor<SystemUiWindowProvider.WindowReadyListener> readinessCaptor =
+                ArgumentCaptor.forClass(SystemUiWindowProvider.WindowReadyListener.class);
+
+        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
+                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
+                mSystemUiWindowProvider);
+
+        verify(mSystemUiWindowProvider).addReadinessListener(readinessCaptor.capture());
+
+        View fallbackRootView = mCarHeadsUpNotificationSystemContainer.getHunRootView();
+        ViewGroup parentView = new FrameLayout(mContext);
+        parentView.addView(fallbackRootView);
+
+        when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.of(mHunWindow));
+        readinessCaptor.getValue().onReady();
+
+        verify(mockWm).removeViewImmediate(fallbackRootView);
+        verify(mHunWindow).setRootView(any(), any());
+    }
+
+    @Test
+    public void onGravityChange_hunWindowPresent_doesNotCallWindowManagerRemoveViewImmediate() {
         WindowManager mockWm = mock(WindowManager.class);
         mContext.addMockSystemService(WindowManager.class, mockWm);
 
@@ -374,13 +402,10 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
         verify(mHunWindow).addCallback(callbackCaptor.capture());
 
-        View hunRootView = mCarHeadsUpNotificationSystemContainer.getHunRootView();
-        ViewGroup parentView = new FrameLayout(mContext);
-        parentView.addView(hunRootView);
-
         mLayoutParams.gravity = Gravity.BOTTOM;
         callbackCaptor.getValue().onGravityChange("panelId", Gravity.BOTTOM);
 
-        verify(mockWm).removeViewImmediate(hunRootView);
+        verify(mockWm, never()).removeViewImmediate(any());
+        verify(mHunWindow, times(2)).setRootView(any(), any());
     }
 }

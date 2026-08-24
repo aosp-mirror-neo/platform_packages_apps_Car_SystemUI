@@ -142,7 +142,11 @@ abstract class SystemUiWindowBase(
 
     override fun removeRootView() {
         _rootView?.let {
-            windowManager?.removeView(it)
+            try {
+                windowManager?.removeView(it)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Root view was not attached to window manager", e)
+            }
             _rootView = null
         }
         panelUpdateConsumer.unregisterCallback(id, panelUpdateCallback)
@@ -150,7 +154,11 @@ abstract class SystemUiWindowBase(
 
     override fun removeRootViewImmediate() {
         _rootView?.let {
-            windowManager?.removeViewImmediate(it)
+            try {
+                windowManager?.removeViewImmediate(it)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Root view was not attached to window manager on removeViewImmediate", e)
+            }
             _rootView = null
         }
         panelUpdateConsumer.unregisterCallback(id, panelUpdateCallback)
