@@ -47,6 +47,7 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.times
+import org.mockito.kotlin.whenever
 
 @CarSystemUiTest
 @RunWith(AndroidJUnit4::class)
@@ -151,6 +152,32 @@ class SystemUiWindowBaseTest : CarSysuiTestCase() {
         systemUiWindowBase.removeRootViewImmediate()
 
         verify(windowManager).removeViewImmediate(view)
+        verify(panelUpdateConsumer).unregisterCallback(
+            eq(TEST_ID),
+            any<PanelUpdateConsumer.PanelUpdateCallback>()
+        )
+    }
+
+    @Test
+    fun removeRootView_whenWindowManagerThrowsIllegalArgumentException_catchesSafely() {
+        whenever(windowManager.removeView(view)).thenThrow(IllegalArgumentException("not attached"))
+
+        systemUiWindowBase.removeRootView()
+
+        verify(panelUpdateConsumer).unregisterCallback(
+            eq(TEST_ID),
+            any<PanelUpdateConsumer.PanelUpdateCallback>()
+        )
+    }
+
+    @Test
+    fun removeRootViewImmediate_whenWindowManagerThrowsIllegalArgumentException_catchesSafely() {
+        whenever(
+            windowManager.removeViewImmediate(view)
+        ).thenThrow(IllegalArgumentException("not attached"))
+
+        systemUiWindowBase.removeRootViewImmediate()
+
         verify(panelUpdateConsumer).unregisterCallback(
             eq(TEST_ID),
             any<PanelUpdateConsumer.PanelUpdateCallback>()
