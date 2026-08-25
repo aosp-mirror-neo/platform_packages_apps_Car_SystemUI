@@ -166,11 +166,20 @@ public final class DecorPanel extends SysUIPanel {
                 }
 
                 Variant currentVariant = mPanelUtils.getCurrentVariant(getPanelId());
+                int layer = currentVariant != null ? currentVariant.getLayer() : getLayer();
+                Rect bounds = currentVariant != null ? currentVariant.getBounds() : getBounds();
+
+                logIfDebuggable(() -> "createAutoDecor panel: " + getPanelId()
+                        + ", layer: " + layer + ", bounds: " + bounds);
 
                 mAutoDecor = mAutoDecorManager.createAutoDecor(mDecorView,
-                        currentVariant != null ? currentVariant.getLayer() : getLayer(),
-                        currentVariant != null ? currentVariant.getBounds() : getBounds(),
+                        layer,
+                        bounds,
                         getPanelId());
+                if (mAutoDecor == null) {
+                    Log.e(TAG, "Failed to create AutoDecor for panel: " + getPanelId());
+                    return;
+                }
 
                 mAutoDecorManager.attachAutoDecorToDisplay(mAutoDecor, getDisplayId());
 
