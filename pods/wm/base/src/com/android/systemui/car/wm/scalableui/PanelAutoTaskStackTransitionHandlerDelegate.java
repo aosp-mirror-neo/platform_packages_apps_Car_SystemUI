@@ -191,7 +191,7 @@ public class PanelAutoTaskStackTransitionHandlerDelegate implements
         mPanelTransitionCoordinator.calculateStartTransaction(startTransaction, changedTaskStacks);
         // Its expected for the auto transition handler delegate to apply startTransaction for now.
         // TODO(b/421966313) Think about applying this in car-wm-shell instead.
-        if (ScalableUIUtils.isDriverMUMDScalableUIEnabled()
+        if (!ScalableUIUtils.isSecondaryMUMDScalableUIEnabled()
                 || canStartAnimation(transition, preferNotToUse)) {
             startTransaction.apply();
         }
