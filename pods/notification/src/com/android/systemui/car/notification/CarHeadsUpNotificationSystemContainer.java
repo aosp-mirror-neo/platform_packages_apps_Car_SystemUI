@@ -60,6 +60,11 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
     private final OverlayViewGlobalStateController mOverlayViewGlobalStateController;
     private final SystemUiWindowProvider mSystemUiWindowProvider;
     private Optional<HunWindow> mHunWindow;
+    /**
+     * Whether the HUN root view is currently attached to and managed by {@link HunWindow}
+     * (as opposed to being attached directly to {@link WindowManager} via the fallback path).
+     */
+    private boolean mAttachedToHunWindow = false;
 
     /**
      * Constructs a new {@link CarHeadsUpNotificationSystemContainer}.
@@ -245,7 +250,7 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
             return;
         }
         boolean showOnBottom = isGravityBottom(lp.gravity);
-        if (mShowHunOnBottom != showOnBottom
+        if (!mAttachedToHunWindow || mShowHunOnBottom != showOnBottom
                 || mHunRootView == null || mHunRootView.getParent() == null) {
             attachToWindow();
         }
@@ -262,12 +267,12 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
                 Log.e(TAG, "HUN window layout params are null, can't attach to window");
                 return;
             }
-            if (mHunRootView != null && mHunRootView.getParent() != null) {
+            if (!mAttachedToHunWindow && mHunRootView != null && mHunRootView.getParent() != null) {
                 WindowManager wm = getContext().getSystemService(WindowManager.class);
                 try {
                     wm.removeViewImmediate(mHunRootView);
                 } catch (IllegalArgumentException e) {
-                    Log.w(TAG, "Error removing old HUN root view from WindowManager", e);
+                    Log.w(TAG, "Error removing fallback HUN root view from WindowManager", e);
                 }
             }
             boolean showOnBottom = isGravityBottom(lp.gravity);
@@ -276,10 +281,12 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
             }
             mShowHunOnBottom = showOnBottom;
             getHunWindow().get().setRootView(getHunRootView(), lp);
+            mAttachedToHunWindow = true;
             return;
         }
         WindowManager wm = getContext().getSystemService(WindowManager.class);
         wm.addView(getHunRootView(), getWindowManagerLayoutParams());
+        mAttachedToHunWindow = false;
     }
 
     @Override
