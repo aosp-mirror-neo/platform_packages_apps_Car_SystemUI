@@ -43,6 +43,8 @@ import com.android.systemui.car.wm.scalableui.systemwindow.HunWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow.WindowUpdateCallback;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
 import com.android.systemui.dagger.SysUISingleton;
+import com.android.systemui.dagger.qualifiers.Main;
+import com.android.systemui.util.concurrency.DelayableExecutor;
 
 import java.util.Optional;
 
@@ -59,6 +61,7 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
     private final CarDeviceProvisionedController mCarDeviceProvisionedController;
     private final OverlayViewGlobalStateController mOverlayViewGlobalStateController;
     private final SystemUiWindowProvider mSystemUiWindowProvider;
+    private final DelayableExecutor mMainExecutor;
     private Optional<HunWindow> mHunWindow;
     /**
      * Whether the HUN root view is currently attached to and managed by {@link HunWindow}
@@ -73,18 +76,22 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
     CarHeadsUpNotificationSystemContainer(Context context,
             CarDeviceProvisionedController deviceProvisionedController,
             OverlayViewGlobalStateController overlayViewGlobalStateController,
-            SystemUiWindowProvider systemUiWindowProvider) {
+            SystemUiWindowProvider systemUiWindowProvider,
+            @Main DelayableExecutor mainExecutor) {
         super(context);
         mCarDeviceProvisionedController = deviceProvisionedController;
         mOverlayViewGlobalStateController = overlayViewGlobalStateController;
         mSystemUiWindowProvider = systemUiWindowProvider;
+        mMainExecutor = mainExecutor;
         mHunWindow = mSystemUiWindowProvider.getHunWindow();
         mHunWindow.ifPresent(this::setupHunWindowCallbacks);
         mSystemUiWindowProvider.addReadinessListener(() -> {
-            boolean wasEmpty = !mHunWindow.isPresent();
-            if (wasEmpty && getHunWindow().isPresent()) {
-                updateLayoutAndAttach();
-            }
+            mMainExecutor.execute(() -> {
+                boolean wasEmpty = !mHunWindow.isPresent();
+                if (wasEmpty && getHunWindow().isPresent()) {
+                    updateLayoutAndAttach();
+                }
+            });
         });
         inflateLayout(context);
         initializeVisibility();
@@ -100,18 +107,20 @@ public class CarHeadsUpNotificationSystemContainer extends CarHeadsUpNotificatio
                 new WindowUpdateCallback() {
                     @Override
                     public void onBoundsChange(@NonNull String panelId, @NonNull Rect bounds) {
-                        updateLayoutAndAttach();
+                        mMainExecutor.execute(
+                                CarHeadsUpNotificationSystemContainer.this::updateLayoutAndAttach);
                     }
 
                     @Override
                     public void onGravityChange(@NonNull String panelId, int gravity) {
-                        updateLayoutAndAttach();
+                        mMainExecutor.execute(
+                                CarHeadsUpNotificationSystemContainer.this::updateLayoutAndAttach);
                     }
 
                     @Override
                     public void onInsetsChange(@NonNull String panelId,
                             @NonNull android.graphics.Insets insets) {
-                        applyInsets(insets);
+                        mMainExecutor.execute(() -> applyInsets(insets));
                     }
                 });
     }
