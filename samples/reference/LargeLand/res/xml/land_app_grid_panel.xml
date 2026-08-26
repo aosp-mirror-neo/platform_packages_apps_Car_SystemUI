@@ -17,7 +17,7 @@
 <TaskPanel id="panel_app_grid" defaultVariant="@id/closed" controller="@xml/app_grid_panel_controller" displayId="0">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_grid_panel_layer"/>
-        <Corner bottomRightRadius="@dimen/app_panel_corners" bottomLeftRadius="@dimen/app_panel_corners" />
+        <Corner bottomRightRadius="?attr/oemShapeCornerExtraLarge" bottomLeftRadius="?attr/oemShapeCornerExtraLarge" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">

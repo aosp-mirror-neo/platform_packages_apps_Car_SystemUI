@@ -16,7 +16,7 @@
   <TaskPanel id="panel_widget_picker" defaultVariant="@id/closed" controller="@xml/widget_picker_panel_controller" displayId="0">
     <Variant id="@+id/base">
         <Layer layer="@integer/widget_picker_panel_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
+        <Corner bottomRightRadius="?attr/oemShapeCornerExtraLarge" bottomLeftRadius="?attr/oemShapeCornerExtraLarge" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">

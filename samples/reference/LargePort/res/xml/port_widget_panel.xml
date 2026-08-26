@@ -18,6 +18,7 @@
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
         <Layer layer="@integer/widget_panel_layer"/>
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
         <Focus onTransition="false" />
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
