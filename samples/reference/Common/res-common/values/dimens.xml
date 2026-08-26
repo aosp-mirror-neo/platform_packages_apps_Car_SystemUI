@@ -22,11 +22,11 @@
 
     <!-- Bottom System bar dimens -->
     <dimen name="bottom_system_bar_height">120dp</dimen>
-    <dimen name="bottom_left_system_bar_width">297dp</dimen>
+    <dimen name="bottom_left_system_bar_width">380dp</dimen>
     <dimen name="bottom_center_system_bar_width">668dp</dimen>
     <!-- Left offset should be half of the width (negative) -->
     <dimen name="bottom_center_system_bar_left_offset">-334dp</dimen>
-    <dimen name="bottom_right_system_bar_width">297dp</dimen>
+    <dimen name="bottom_right_system_bar_width">380dp</dimen>
 
     <!-- Top System bar dimens -->
     <dimen name="top_system_bar_height">92dp</dimen>

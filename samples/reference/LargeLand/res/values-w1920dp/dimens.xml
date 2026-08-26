@@ -45,7 +45,7 @@
     <dimen name="top_system_bar_height">92dp</dimen>
     <!-- 108dp pill height + @dimen/screen_margin (16dp) -->
     <dimen name="bottom_system_bar_height">124dp</dimen>
-    <dimen name="bottom_left_system_bar_width">330dp</dimen>
-    <dimen name="bottom_right_system_bar_width">330dp</dimen>
+    <dimen name="bottom_left_system_bar_width">380dp</dimen>
+    <dimen name="bottom_right_system_bar_width">380dp</dimen>
 
 </resources>

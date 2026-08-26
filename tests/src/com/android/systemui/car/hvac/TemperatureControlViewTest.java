@@ -246,10 +246,15 @@ public class TemperatureControlViewTest extends CarSysuiTestCase {
         mTemperatureControlView.onPropertyChanged(mCarPropertyValue);
         waitForIdleSync();
 
-        assertThat(mTemperatureControlView.mTempTextView.getVisibility()).isEqualTo(View.GONE);
+        assertThat(mTemperatureControlView.mTempTextView.getVisibility())
+                .isEqualTo(View.INVISIBLE);
         assertThat(mTemperatureControlView.mOffTextView.getVisibility()).isEqualTo(View.VISIBLE);
-        assertThat(mTemperatureControlView.mIncreaseButton.getVisibility()).isEqualTo(View.GONE);
-        assertThat(mTemperatureControlView.mDecreaseButton.getVisibility()).isEqualTo(View.GONE);
+        assertThat(mTemperatureControlView.mIncreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mDecreaseButton.getVisibility())
+                .isEqualTo(View.VISIBLE);
+        assertThat(mTemperatureControlView.mIncreaseButton.isEnabled()).isFalse();
+        assertThat(mTemperatureControlView.mDecreaseButton.isEnabled()).isFalse();
     }
 
     @Test
