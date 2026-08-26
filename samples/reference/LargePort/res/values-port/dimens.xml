@@ -45,6 +45,6 @@
     <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
     <dimen name="split_bottom_system_bar_bottom_margin">0dp</dimen>
 
-    <dimen name="top_system_bar_height">116dp</dimen>
+    <dimen name="top_system_bar_height">92dp</dimen>
     <dimen name="bottom_system_bar_height">108dp</dimen>
 </resources>

@@ -29,7 +29,7 @@
     <dimen name="bottom_right_system_bar_width">297dp</dimen>
 
     <!-- Top System bar dimens -->
-    <dimen name="top_system_bar_height">96dp</dimen>
+    <dimen name="top_system_bar_height">92dp</dimen>
     <dimen name="top_left_system_bar_width">600dp</dimen>
     <dimen name="top_right_system_bar_width">844dp</dimen>
 
