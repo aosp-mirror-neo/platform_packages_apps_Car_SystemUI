@@ -16,7 +16,7 @@
 <DecorPanel id="app_panel_overlay" defaultVariant="@id/closed" controller="@xml/app_panel_overlay_controller">
     <Variant id="@+id/base">
         <Layer layer="@integer/app_panel_overlay_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
     </Variant>
 
     <Variant id="@+id/opened" parent="@id/base">

@@ -18,6 +18,7 @@
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/base">
         <Layer layer="@integer/widget_panel_layer"/>
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
         <Bounds left="0" right="25%" top="0" bottom="100%">
             <Offset left="@dimen/screen_margin" />
             <Offset top="@dimen/top_system_bar_height" bottom="@dimen/bottom_system_bar_height" />

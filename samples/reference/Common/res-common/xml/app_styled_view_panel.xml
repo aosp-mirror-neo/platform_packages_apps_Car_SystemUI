@@ -16,7 +16,7 @@
   <TaskPanel id="panel_app_styled_view" defaultVariant="@id/closed" displayId="0" controller="@xml/app_styled_view_panel_controller">
     <Variant id="@+id/opened">
         <Layer layer="@integer/app_styled_view_panel_layer"/>
-        <Corner radius="@dimen/app_panel_corners" />
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
         <Bounds left="30%" top="30%" right="70%" bottom="70%"/>
         <Background color="@color/app_panel_background_color" />
     </Variant>
