@@ -241,6 +241,23 @@ public class DecorPanelTest extends CarSysuiTestCase {
         assertThat(mDecorPanel.getAutoDecor()).isEqualTo(mAutoDecor);
     }
 
+    @Test
+    public void reset_whenCreateAutoDecorReturnsNull_doesNotAttachAutoDecorToDisplay() {
+        mDecorPanel.mAutoDecor = null;
+        when(mAutoDecorManager.createAutoDecor(any(), anyInt(), any(), anyString())).thenReturn(
+                null);
+
+        mDecorPanel.reset();
+
+        verify(mAutoDecorManager).createAutoDecor(
+                eq(mMockDecorView),
+                eq(TEST_LAYER),
+                eq(mMockBounds),
+                eq(TEST_PANEL_ID_NAME));
+        verify(mAutoDecorManager, never()).attachAutoDecorToDisplay(any(), anyInt());
+        assertThat(mDecorPanel.getAutoDecor()).isNull();
+    }
+
     // --- Tests for refreshTheme() ---
 
     @Test

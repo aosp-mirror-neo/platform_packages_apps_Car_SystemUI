@@ -54,6 +54,11 @@ public class NoOpBatteryController implements BatteryController {
     }
 
     @Override
+    public boolean isForceNightModePowerSave() {
+        return false;
+    }
+
+    @Override
     public void dispatchDemoCommand(String command, Bundle args) {
         // no-op
     }

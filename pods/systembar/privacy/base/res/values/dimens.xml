@@ -23,5 +23,5 @@
     <!-- Diameter of indicator circle in privacy chip animation -->
     <dimen name="privacy_chip_indicator_circle_diameter">16dp</dimen>
     <dimen name="privacy_chip_icon_size">30dp</dimen>
-    <dimen name="privacy_chip_width">56dp</dimen>
+    <dimen name="privacy_chip_width">76dp</dimen>
 </resources>

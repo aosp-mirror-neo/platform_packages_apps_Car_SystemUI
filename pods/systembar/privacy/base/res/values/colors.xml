@@ -16,5 +16,4 @@
 -->
 <resources>
     <color name="privacy_chip_light_icon_color">@color/car_nav_icon_fill_color_selected</color>
-    <color name="privacy_chip_dark_icon_color">#000000</color>
 </resources>
