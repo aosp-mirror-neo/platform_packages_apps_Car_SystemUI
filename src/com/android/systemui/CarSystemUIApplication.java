@@ -35,8 +35,6 @@ import android.view.WindowManager;
 
 import com.android.car.oem.tokens.Token;
 import com.android.systemui.application.impl.SystemUIApplicationImpl;
-import com.android.systemui.car.Flags;
-import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 
 /**
  * Application class for CarSystemUI.
@@ -44,13 +42,6 @@ import com.android.systemui.scene.shared.flag.SceneContainerFlag;
 public class CarSystemUIApplication extends SystemUIApplicationImpl {
 
     private boolean mIsVisibleBackgroundUserSysUI;
-
-    public CarSystemUIApplication() {
-        super();
-        if (!Flags.automotiveSceneContainerBouncer()) {
-            SceneContainerFlag.isEnabledOnVariant = false;
-        }
-    }
 
     @Override
     public void onCreate() {
