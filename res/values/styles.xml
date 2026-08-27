@@ -67,7 +67,7 @@
     <style name="CarSystemUIThemeOverlay">
         <item name="android:disabledAlpha">0.2</item>
         <item name="systemBarPillRadius">?oemShapeCornerFull</item>
-        <item name="systemBarPillSelectedRadius">?oemShapeCornerSmall</item>
+        <item name="systemBarPillSelectedRadius">?oemShapeCornerFull</item>
         <item name="appPanelBackgroundRadius">?oemShapeCornerExtraLarge</item>
         <item name="hvacPanelBackgroundRadius">?oemShapeCornerLarge</item>
         <item name="notificationShadeHandleBarRadius">?oemShapeCornerMedium</item>

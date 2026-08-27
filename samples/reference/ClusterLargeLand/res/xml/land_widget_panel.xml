@@ -18,6 +18,7 @@
     <TaskBehavior taskProperties="UNTRIMMABLE"/>
     <Variant id="@+id/opened">
         <Layer layer="@integer/widget_panel_layer"/>
+        <Corner radius="?attr/oemShapeCornerExtraLarge" />
         <Bounds
             left="75%"
             right="100%"

@@ -17,7 +17,7 @@
     <Variant id="@+id/base">
         <Layer layer="@integer/app_panel_layer"/>
         <!-- TODO(b/366278671): enable rounded corners -->
-        <!-- <Corner radius="@dimen/app_panel_corners" /> -->
+        <!-- <Corner radius="?attr/oemShapeCornerExtraLarge" /> -->
     </Variant>
     <Variant id="@+id/opened" parent="@id/base">
         <Bounds left="0" top="0" right="66%" bottom="100%">

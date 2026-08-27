@@ -94,7 +94,8 @@ public class PanelViewControllerTest extends CarSysuiTestCase {
 
         mAnchorView = new ImageView(mContext);
         mAnchorView.setImageDrawable(mContext.getResources().getDrawable(
-                com.android.systemui.car.statusicon.bluetooth.R.drawable.ic_bluetooth_status_off,
+                com.android.systemui.car.statusicon.bluetooth.R.drawable
+                        .car_ic_bluetooth_status_off,
                 mContext.getTheme()));
         mAnchorView.setColorFilter(mContext.getResources().getColor(
                 R.color.car_status_icon_color, mContext.getTheme()));

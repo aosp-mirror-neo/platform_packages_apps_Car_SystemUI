@@ -17,9 +17,15 @@
 
 <resources>
     <array name="hvac_heated_seat_default_icons">
-        <item>@drawable/ic_seat_heat_off</item>
-        <item>@drawable/ic_seat_heat_level_1</item>
-        <item>@drawable/ic_seat_heat_level_2</item>
-        <item>@drawable/ic_seat_heat_level_3</item>
+        <item>@drawable/ic_driver_seat_heat_off</item>
+        <item>@drawable/ic_driver_seat_heat_level_1</item>
+        <item>@drawable/ic_driver_seat_heat_level_2</item>
+        <item>@drawable/ic_driver_seat_heat_level_3</item>
+    </array>
+    <array name="hvac_heated_seat_right_icons">
+        <item>@drawable/ic_passenger_seat_heat_off</item>
+        <item>@drawable/ic_passenger_seat_heat_level_1</item>
+        <item>@drawable/ic_passenger_seat_heat_level_2</item>
+        <item>@drawable/ic_passenger_seat_heat_level_3</item>
     </array>
 </resources>

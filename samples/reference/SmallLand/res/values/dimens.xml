@@ -29,14 +29,11 @@
     <dimen name="hvac_panel_margin_start">8dp</dimen>
     <dimen name="hvac_panel_margin_end">8dp</dimen>
 
-    <dimen name="split_top_system_bar_top_margin">8dp</dimen>
-    <dimen name="split_top_system_bar_bottom_margin">0dp</dimen>
     <dimen name="split_bottom_system_bar_top_margin">0dp</dimen>
     <dimen name="split_bottom_system_bar_bottom_margin">0dp</dimen>
 
     <dimen name="hun_panel_horizontal_offset">-600dp</dimen>
 
-    <dimen name="top_system_bar_height">100dp</dimen>
     <dimen name="bottom_system_bar_height">108dp</dimen>
 
 </resources>
