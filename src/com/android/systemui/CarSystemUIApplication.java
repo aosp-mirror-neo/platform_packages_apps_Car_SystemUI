@@ -116,7 +116,7 @@ public class CarSystemUIApplication extends SystemUIApplicationImpl {
     }
 
     private boolean isSecondaryMUMDSystemUI() {
-        if (!UserManager.isVisibleBackgroundUsersEnabled()) {
+        if (!UserManager.isVisibleBackgroundFullUsersEnabled()) {
             return false;
         }
         UserHandle myUserHandle = Process.myUserHandle();

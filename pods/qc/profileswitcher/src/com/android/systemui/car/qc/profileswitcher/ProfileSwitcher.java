@@ -326,7 +326,7 @@ public class ProfileSwitcher extends BaseLocalQCProvider {
         if (mUserTracker.getUserId() == userId) {
             return;
         }
-        if (mUserManager.isVisibleBackgroundUsersSupported()) {
+        if (mUserManager.isVisibleBackgroundFullUsersSupported()) {
             if (mUserManager.getVisibleUsers().stream()
                     .anyMatch(userHandle -> userHandle.getIdentifier() == userId)) {
                 // TODO_MD - finalize behavior for non-switchable users

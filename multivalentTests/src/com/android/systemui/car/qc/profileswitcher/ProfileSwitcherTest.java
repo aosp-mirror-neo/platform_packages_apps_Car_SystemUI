@@ -108,7 +108,7 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(TEST_USER_ID_1));
         when(mUserManager.getAliveUsers()).thenReturn(mAliveUsers);
         when(mUserManager.getUserSwitchability(any())).thenReturn(SWITCHABILITY_STATUS_OK);
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(false);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(false);
         mockUmGetVisibleUsers(mUserManager, TEST_USER_ID_1);
         when(mDevicePolicyManager.isDeviceManaged()).thenReturn(false);
         when(mDevicePolicyManager.isOrganizationOwnedDeviceWithManagedProfile()).thenReturn(false);
@@ -385,7 +385,7 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
 
     @Test
     public void onUserPressed_alreadyStartedUser_doesNothing() {
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         int currentUserId = TEST_USER_ID_1;
         int secondaryUserId = TEST_USER_ID_2;
         UserInfo user1 = generateUser(currentUserId, "User1");
@@ -412,7 +412,7 @@ public class ProfileSwitcherTest extends CarSysuiTestCase {
         int secondaryUserId = TEST_USER_ID_2;
         int newUserId = 1002;
         when(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).thenReturn(true);
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         when(mUserTracker.getUserId()).thenReturn(secondaryUserId);
         when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(secondaryUserId));
         UserInfo user1 = generateUser(currentUserId, "User1");
