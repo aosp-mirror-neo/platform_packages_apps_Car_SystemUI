@@ -15,6 +15,10 @@
   ~ limitations under the License.
   -->
 <resources>
+    <!--
+      ~ TODO(b/553617725): Clean up the value with qualifier.
+      ~ Some panels might not inflate properly after rotation due to lack of values.
+      -->
     <array name="large_port_window_states">
         <item>@array/common_window_states</item>
         <item>@xml/port_app_panel</item>

@@ -67,14 +67,14 @@ public class CarMUMDUserUtilTest extends CarSysuiTestCase {
 
     @Test
     public void isSecondaryMUMDSystemUI_usersOnSecondaryDisplaysNotSupported_returnsFalse() {
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(false);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(false);
 
         assertThat(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).isFalse();
     }
 
     @Test
     public void isSecondaryMUMDSystemUI_systemUser_returnsFalse() {
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         when(mProcessWrapper.myUserHandle()).thenReturn(UserHandle.SYSTEM);
 
         assertThat(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).isFalse();
@@ -82,7 +82,7 @@ public class CarMUMDUserUtilTest extends CarSysuiTestCase {
 
     @Test
     public void isSecondaryMUMDSystemUI_currentUser_returnsFalse() {
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         when(mProcessWrapper.myUserHandle()).thenReturn(UserHandle.of(mActivityManagerTestUser));
 
         assertThat(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).isFalse();
@@ -90,7 +90,7 @@ public class CarMUMDUserUtilTest extends CarSysuiTestCase {
 
     @Test
     public void isSecondaryMUMDSystemUI_isSecondaryUser_returnsTrue() {
-        when(mUserManager.isVisibleBackgroundUsersSupported()).thenReturn(true);
+        when(mUserManager.isVisibleBackgroundFullUsersSupported()).thenReturn(true);
         when(mProcessWrapper.myUserHandle()).thenReturn(mUserHandle);
 
         assertThat(mCarMUMDUserUtil.isSecondaryMUMDSystemUI()).isTrue();

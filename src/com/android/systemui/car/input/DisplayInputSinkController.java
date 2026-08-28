@@ -194,7 +194,7 @@ public class DisplayInputSinkController implements CoreStartable {
 
     @Override
     public void start() {
-        if (!mUserManager.isVisibleBackgroundUsersSupported()) {
+        if (!mUserManager.isVisibleBackgroundFullUsersSupported()) {
             Slog.i(TAG, "Disable DisplayInputSinkController for non MUMD system");
             return;
         }

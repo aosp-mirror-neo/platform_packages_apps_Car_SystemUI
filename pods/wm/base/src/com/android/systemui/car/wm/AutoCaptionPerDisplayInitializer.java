@@ -64,7 +64,7 @@ public class AutoCaptionPerDisplayInitializer implements
         // TODO(b/443340830): enable safe region for mumd
         mEnableSafeAreaAndToolbarPerDisplay = context.getResources().getBoolean(
                 R.bool.config_enableSafeAreaAndToolbarPerDisplay)
-                && !UserManager.isVisibleBackgroundUsersEnabled();
+                && !UserManager.isVisibleBackgroundFullUsersEnabled();
         mSafeRegion = new Rect(
                 context.getResources().getDimensionPixelSize(R.dimen.safe_region_left),
                 context.getResources().getDimensionPixelSize(R.dimen.safe_region_top),
