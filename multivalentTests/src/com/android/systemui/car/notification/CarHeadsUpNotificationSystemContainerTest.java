@@ -47,7 +47,11 @@ import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.window.OverlayViewGlobalStateController;
 import com.android.systemui.car.wm.scalableui.systemwindow.HunWindow;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow;
+import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindow.WindowUpdateCallback;
 import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider;
+import com.android.systemui.car.wm.scalableui.systemwindow.SystemUiWindowProvider.WindowReadyListener;
+import com.android.systemui.util.concurrency.FakeExecutor;
+import com.android.systemui.util.time.FakeSystemClock;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -77,12 +81,14 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Mock
     private View mNotificationView2;
 
+    private FakeExecutor mExecutor;
     private WindowManager.LayoutParams mLayoutParams;
 
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(/* testClass= */this);
 
+        mExecutor = new FakeExecutor(new FakeSystemClock());
         mLayoutParams = new WindowManager.LayoutParams();
         when(mOverlayViewGlobalStateController.shouldShowHUN()).thenReturn(true);
         when(mCarDeviceProvisionedController.isCurrentUserFullySetup()).thenReturn(true);
@@ -100,11 +106,23 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         mContext.ensureTestableResources();
     }
 
+    private CarHeadsUpNotificationSystemContainer createContainer(
+            SystemUiWindowProvider windowProvider) {
+        return new CarHeadsUpNotificationSystemContainer(
+                mContext,
+                mCarDeviceProvisionedController,
+                mOverlayViewGlobalStateController,
+                windowProvider,
+                mExecutor);
+    }
+
+    private CarHeadsUpNotificationSystemContainer createContainer() {
+        return createContainer(mSystemUiWindowProvider);
+    }
+
     @Test
     public void initializeVisibility_hunWindowPresent_doesNothing() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         // Set initial visibility to something other than INVISIBLE
         mCarHeadsUpNotificationSystemContainer.getHunRootView().setVisibility(View.VISIBLE);
 
@@ -118,9 +136,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void initializeVisibility_hunWindowNotPresent_setsInvisible() {
         when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         // Set initial visibility to something other than INVISIBLE
         mCarHeadsUpNotificationSystemContainer.getHunRootView().setVisibility(View.VISIBLE);
 
@@ -133,9 +149,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void inflateLayout_hunWindowPresent_gravityBottom_showOnBottomIsTrue() {
         mLayoutParams.gravity = Gravity.BOTTOM;
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isTrue();
     }
@@ -143,9 +157,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void inflateLayout_hunWindowPresent_gravityTop_showOnBottomIsFalse() {
         mLayoutParams.gravity = Gravity.TOP;
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isFalse();
     }
@@ -158,10 +170,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         testableResources.addOverride(R.bool.config_showHeadsUpNotificationOnBottom, true);
 
         // Act: The constructor calls inflateLayout.
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(
-                mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         // Assert: Verify that the container fell back to the superclass implementation,
         // which uses the config resource to determine its position.
@@ -173,10 +182,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
         TestableResources testableResources = mContext.getOrCreateTestableResources();
         testableResources.addOverride(R.bool.config_showHeadsUpNotificationOnBottom, true);
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(
-                mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isTrue();
     }
@@ -184,9 +190,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void getAnimationHelper_hunWindowPresent_gravityBottom_returnsBottomHelper() {
         mLayoutParams.gravity = Gravity.BOTTOM;
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.getAnimationHelper())
                 .isInstanceOf(CarHeadsUpNotificationBottomAnimationHelper.class);
@@ -195,9 +199,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void getAnimationHelper_hunWindowPresent_gravityTop_returnsTopHelper() {
         mLayoutParams.gravity = Gravity.TOP;
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.getAnimationHelper())
                 .isInstanceOf(CarHeadsUpNotificationTopAnimationHelper.class);
@@ -212,10 +214,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         testableResources.addOverride(R.string.config_headsUpNotificationAnimationHelper,
                 bottomHelperClass);
 
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(
-                mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mockProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer(mockProvider);
 
         assertThat(mCarHeadsUpNotificationSystemContainer.getAnimationHelper())
                 .isInstanceOf(CarHeadsUpNotificationBottomAnimationHelper.class);
@@ -223,9 +222,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void displayNotification_firstNotification_presentsContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
         verify(mHunWindow).show();
@@ -233,9 +230,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void removeNotification_lastNotification_dismissesContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
         mCarHeadsUpNotificationSystemContainer.removeNotification(mNotificationView);
@@ -244,9 +239,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void removeNotification_nonLastNotification_doesNotDismissContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView2,
@@ -260,9 +253,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void displayNotification_userFullySetupTrue_presentsContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
         verify(mHunWindow).show();
@@ -270,9 +261,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void displayNotification_userFullySetupFalse_doesNotPresentContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         when(mCarDeviceProvisionedController.isCurrentUserFullySetup()).thenReturn(false);
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
@@ -281,9 +270,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void displayNotification_overlayWindowStateShouldShowHUNFalse_doesNotPresentContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         when(mOverlayViewGlobalStateController.shouldShowHUN()).thenReturn(false);
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
@@ -292,9 +279,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void displayNotification_overlayWindowStateShouldShowHUNTrue_presentsContainer() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.displayNotification(mNotificationView,
                 CarNotificationTypeItem.INBOX, false);
         verify(mHunWindow).show();
@@ -302,9 +287,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void presentContainer_hunWindowPresent_showIsCalled() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.presentContainer();
 
         verify(mHunWindow).show();
@@ -312,9 +295,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
     @Test
     public void dismissContainer_hunWindowPresent_hideIsCalled() {
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.dismissContainer();
 
         verify(mHunWindow).hide();
@@ -323,9 +304,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void presentContainer_hunWindowNotPresent_containerIsVisible() {
         when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         mCarHeadsUpNotificationSystemContainer.presentContainer();
 
@@ -335,9 +314,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     @Test
     public void dismissContainer_hunWindowNotPresent_containerIsInvisible() {
         when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-            mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-            mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
         mCarHeadsUpNotificationSystemContainer.presentContainer();
 
         mCarHeadsUpNotificationSystemContainer.dismissContainer();
@@ -346,11 +323,51 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
     }
 
     @Test
+    public void readinessListener_hunWindowBecomesAvailable_attachesOnMainExecutor() {
+        when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.empty());
+        ArgumentCaptor<WindowReadyListener> captor =
+                ArgumentCaptor.forClass(WindowReadyListener.class);
+
+        mCarHeadsUpNotificationSystemContainer = createContainer();
+        verify(mSystemUiWindowProvider).addReadinessListener(captor.capture());
+
+        when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.of(mHunWindow));
+
+        // Trigger readiness listener from background thread
+        captor.getValue().onReady();
+
+        // Should not attach until main executor runs
+        verify(mHunWindow, never()).setRootView(any(), any());
+
+        // Run main executor tasks
+        mExecutor.runAllReady();
+
+        verify(mHunWindow).setRootView(any(), any());
+    }
+
+    @Test
+    public void windowUpdateCallback_onBoundsChange_dispatchedOnMainExecutor() {
+        ArgumentCaptor<WindowUpdateCallback> captor =
+                ArgumentCaptor.forClass(WindowUpdateCallback.class);
+
+        mCarHeadsUpNotificationSystemContainer = createContainer();
+        verify(mHunWindow).addCallback(captor.capture());
+        reset(mHunWindow);
+        when(mHunWindow.getLayoutParams()).thenReturn(mLayoutParams);
+
+        captor.getValue().onBoundsChange("hun_panel", new android.graphics.Rect(0, 0, 100, 100));
+
+        verify(mHunWindow, never()).setRootView(any(), any());
+
+        mExecutor.runAllReady();
+
+        verify(mHunWindow).setRootView(any(), any());
+    }
+
+    @Test
     public void shouldShowHunOnBottom_dynamicallyChecksHunWindowGravity() {
         mLayoutParams.gravity = Gravity.TOP;
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         assertThat(mCarHeadsUpNotificationSystemContainer.shouldShowHunOnBottom()).isFalse();
 
@@ -370,9 +387,7 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         ArgumentCaptor<SystemUiWindowProvider.WindowReadyListener> readinessCaptor =
                 ArgumentCaptor.forClass(SystemUiWindowProvider.WindowReadyListener.class);
 
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         verify(mSystemUiWindowProvider).addReadinessListener(readinessCaptor.capture());
 
@@ -382,6 +397,8 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
 
         when(mSystemUiWindowProvider.getHunWindow()).thenReturn(Optional.of(mHunWindow));
         readinessCaptor.getValue().onReady();
+
+        mExecutor.runAllReady();
 
         verify(mockWm).removeViewImmediate(fallbackRootView);
         verify(mHunWindow).setRootView(any(), any());
@@ -396,14 +413,14 @@ public class CarHeadsUpNotificationSystemContainerTest extends CarSysuiTestCase 
         ArgumentCaptor<SystemUiWindow.WindowUpdateCallback> callbackCaptor =
                 ArgumentCaptor.forClass(SystemUiWindow.WindowUpdateCallback.class);
 
-        mCarHeadsUpNotificationSystemContainer = new CarHeadsUpNotificationSystemContainer(mContext,
-                mCarDeviceProvisionedController, mOverlayViewGlobalStateController,
-                mSystemUiWindowProvider);
+        mCarHeadsUpNotificationSystemContainer = createContainer();
 
         verify(mHunWindow).addCallback(callbackCaptor.capture());
 
         mLayoutParams.gravity = Gravity.BOTTOM;
         callbackCaptor.getValue().onGravityChange("panelId", Gravity.BOTTOM);
+
+        mExecutor.runAllReady();
 
         verify(mockWm, never()).removeViewImmediate(any());
         verify(mHunWindow, times(2)).setRootView(any(), any());
