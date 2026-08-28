@@ -68,7 +68,6 @@ import android.view.InsetsSourceControl;
 import android.view.InsetsState;
 import android.view.WindowInsets;
 import android.view.WindowInsets.Type.InsetsType;
-import android.view.WindowManager;
 import android.view.inputmethod.ImeTracker;
 import android.view.inputmethod.InputMethodManager;
 
@@ -400,11 +399,10 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
         public void hideInsets(@InsetsType int types, @Nullable ImeTracker.Token statsToken) {
             if ((types & WindowInsets.Type.ime()) == 0) {
                 mSystemBars.forEach(window -> {
-                    int effectiveType = getEffectiveSystemBarType(window);
                     if (((types & WindowInsets.Type.statusBars()) != 0
-                            && effectiveType == STATUS_BAR)
-                            || ((types & WindowInsets.Type.navigationBars()) != 0
-                            && effectiveType == NAVIGATION_BAR)) {
+                            && window.getType() == STATUS_BAR) || (
+                            (types & WindowInsets.Type.navigationBars()) != 0
+                                    && window.getType() == NAVIGATION_BAR)) {
                         Event event = new Event.Builder(SYSTEM_HIDE_PANEL_EVENT_ID)
                                 .setPanelId(window.getName())
                                 .build();
@@ -419,11 +417,10 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
         public void showInsets(@InsetsType int types, @Nullable ImeTracker.Token statsToken) {
             if ((types & WindowInsets.Type.ime()) == 0) {
                 mSystemBars.forEach(window -> {
-                    int effectiveType = getEffectiveSystemBarType(window);
                     if (((types & WindowInsets.Type.statusBars()) != 0
-                            && effectiveType == STATUS_BAR)
-                            || ((types & WindowInsets.Type.navigationBars()) != 0
-                            && effectiveType == NAVIGATION_BAR)) {
+                            && window.getType() == STATUS_BAR) || (
+                            (types & WindowInsets.Type.navigationBars()) != 0
+                                    && window.getType() == NAVIGATION_BAR)) {
                         Event event = new Event.Builder(SYSTEM_SHOW_PANEL_EVENT_ID)
                                 .setPanelId(window.getName())
                                 .build();
@@ -432,21 +429,6 @@ public class DisplaySystemBarsController implements DisplayController.OnDisplays
                 });
                 mInsetsController.show(types, statsToken);
             }
-        }
-
-        private int getEffectiveSystemBarType(SystemBarWindow window) {
-            WindowManager.LayoutParams lp = window.getLayoutParams();
-            if (lp != null) {
-                if (lp.type == WindowManager.LayoutParams.TYPE_NAVIGATION_BAR_PANEL
-                        || lp.type == WindowManager.LayoutParams.TYPE_NAVIGATION_BAR) {
-                    return NAVIGATION_BAR;
-                }
-                if (lp.type == WindowManager.LayoutParams.TYPE_STATUS_BAR_ADDITIONAL
-                        || lp.type == WindowManager.LayoutParams.TYPE_STATUS_BAR) {
-                    return STATUS_BAR;
-                }
-            }
-            return window.getType();
         }
 
         @Override
