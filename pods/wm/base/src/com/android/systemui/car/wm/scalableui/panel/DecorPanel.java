@@ -28,6 +28,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.car.scalableui.model.Corner;
 import com.android.car.scalableui.model.PanelControllerMetadata;
+import com.android.car.scalableui.model.Scale;
 import com.android.car.scalableui.model.Variant;
 import com.android.car.scalableui.panel.DecorPanelController;
 import com.android.car.scalableui.panel.Panel;
@@ -235,11 +236,17 @@ public final class DecorPanel extends SysUIPanel {
         super.updateInternal(autoSurfaceTransaction, tx, variant, updateChildren);
         logIfDebuggable(() -> "updateDecorPanelSurface:" + this);
         Rect bounds = variant == null ? getBounds() : variant.getBounds();
-        autoSurfaceTransaction.setBounds(getAutoDecor(), bounds);
+        Scale scale = variant == null ? getScale() : variant.getScale();
+        int xOffset = (int) (bounds.width() * (1.0f - scale.getX()) / 2);
+        int yOffset = (int) (bounds.height() * (1.0f - scale.getY()) / 2);
+        Rect scaledBounds = new Rect(bounds.left + xOffset, bounds.top + yOffset,
+                bounds.left + xOffset + bounds.width(), bounds.top + yOffset + bounds.height());
+        autoSurfaceTransaction.setBounds(getAutoDecor(), scaledBounds);
         autoSurfaceTransaction.setVisibility(getAutoDecor(),
                 variant == null ? isVisible() : variant.isVisible());
         autoSurfaceTransaction.setZOrder(getAutoDecor(),
                 variant == null ? getLayer() : variant.getLayer());
+        autoSurfaceTransaction.setScale(getAutoDecor(), scale.getX(), scale.getY());
         Corner radius = variant == null ? getCornerRadius() : variant.getCornerRadius();
         if (com.android.graphics.surfaceflinger.flags.Flags.setClientDrawnCornerRadii()) {
             autoSurfaceTransaction.setCornerRadius(getAutoDecor(),
@@ -254,8 +261,6 @@ public final class DecorPanel extends SysUIPanel {
                 new Rect(0, 0, bounds.width(), bounds.height()));
         autoSurfaceTransaction.setAlpha(getAutoDecor(),
                 variant == null ? getAlpha() : variant.getAlpha());
-        autoSurfaceTransaction.setVisibility(getAutoDecor(),
-                variant == null ? isVisible() : variant.isVisible());
         Trace.endSection();
     }
 
@@ -276,6 +281,7 @@ public final class DecorPanel extends SysUIPanel {
         return "DecorPanel{"
                 + "mId='" + getPanelId() + '\''
                 + ", mBounds=" + getBounds()
+                + ", mScale=" + getScale()
                 + ", mLayer=" + getLayer()
                 + ", mIsVisible=" + isVisible()
                 + ", mAlpha=" + getAlpha()
