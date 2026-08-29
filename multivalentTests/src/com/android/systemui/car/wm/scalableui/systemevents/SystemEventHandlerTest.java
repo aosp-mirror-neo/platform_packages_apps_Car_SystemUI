@@ -608,6 +608,34 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         verify(mockPanel, never()).refreshTheme();
     }
 
+
+    @Test
+    public void onReady_whenUserLocked_doesNotDispatchUserAuthEvent() {
+        // Arrange
+        when(mUserManager.isUserUnlocked(any(UserHandle.class))).thenReturn(false);
+        when(mUserManager.isUserUnlocked(anyInt())).thenReturn(false);
+        mScalableUiUserRepository.setUserReady(TEST_USER_ID, false);
+        doReturn(false).when(mPanelConfigReadStateMonitor).isReady();
+
+        mSystemEventHandler.start();
+        ArgumentCaptor<PanelConfigReadStateMonitor.Listener> listenerCaptor =
+                ArgumentCaptor.forClass(PanelConfigReadStateMonitor.Listener.class);
+        verify(mPanelConfigReadStateMonitor).addListener(listenerCaptor.capture());
+        doReturn(true).when(mPanelConfigReadStateMonitor).isReady();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        listenerCaptor.getValue().onReady();
+
+        // Assert
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+        assertThat(mScalableUiUserRepository.hasUserSwitched(TEST_USER_ID)).isFalse();
+    }
+
+    // =========================================================================
+    // 2. SUW Launch Idempotency
+    // =========================================================================
+
     @Test
     public void handleSuwLaunch_whenSuwAlreadyLaunched_doesNotRedispatchSuwOrStartActivity() {
         // Arrange
@@ -753,6 +781,228 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
     // =========================================================================
 
     @Test
+    public void onDisplayPowerStateChanged_screenOn_iteratesVisibleUsers_dispatchesEvents() {
+        // Arrange
+        int driverDisplayId = TEST_DISPLAY_ID;
+        int passengerDisplayId = 2;
+        int lockedDisplayId = 3;
+        int systemDisplayId = 4;
+        int unassignedDisplayId = 5;
+
+        UserHandle driverUser = UserHandle.of(DRIVER_USER_ID);
+        UserHandle passengerUser = UserHandle.of(PASSENGER_USER_ID);
+        UserHandle lockedUser = UserHandle.of(LOCKED_USER_ID);
+
+        when(mCarOccupantZoneManager.getUserForDisplayId(driverDisplayId))
+                .thenReturn(DRIVER_USER_ID);
+        when(mCarOccupantZoneManager.getUserForDisplayId(passengerDisplayId))
+                .thenReturn(PASSENGER_USER_ID);
+        when(mCarOccupantZoneManager.getUserForDisplayId(lockedDisplayId))
+                .thenReturn(LOCKED_USER_ID);
+        when(mCarOccupantZoneManager.getUserForDisplayId(systemDisplayId))
+                .thenReturn(UserHandle.USER_SYSTEM);
+        when(mCarOccupantZoneManager.getUserForDisplayId(unassignedDisplayId))
+                .thenReturn(CarOccupantZoneManager.INVALID_USER_ID);
+
+        when(mUserManager.isUserUnlocked(driverUser)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(DRIVER_USER_ID)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(passengerUser)).thenReturn(false);
+        when(mUserManager.isUserUnlocked(PASSENGER_USER_ID)).thenReturn(false);
+        // Passenger user is fast-unlocked via repository
+        mScalableUiUserRepository.setUserReady(PASSENGER_USER_ID, true);
+        when(mUserManager.isUserUnlocked(lockedUser)).thenReturn(false);
+        when(mUserManager.isUserUnlocked(LOCKED_USER_ID)).thenReturn(false);
+
+        when(mCarDeviceProvisionedController.isUserSetup(DRIVER_USER_ID)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(PASSENGER_USER_ID)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(LOCKED_USER_ID)).thenReturn(true);
+        mScalableUiUserRepository.setUserSetupComplete(DRIVER_USER_ID, true);
+        mScalableUiUserRepository.setUserSetupComplete(PASSENGER_USER_ID, true);
+        mScalableUiUserRepository.setUserSetupComplete(LOCKED_USER_ID, true);
+
+        mSystemEventHandler.start();
+        simulateCarServiceConnection();
+        verify(mDisplayStateHelper).addListener(mDisplayListenerCaptor.capture());
+        DisplayStateHelper.Listener displayListener = mDisplayListenerCaptor.getValue();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act 1: Driver display turns on -> should dispatch scoped event to driver display
+        displayListener.onDisplayPowerStateChanged(driverDisplayId, true);
+
+        // Assert 1
+        verify(mEventDispatcher).executeEvent(mEventCaptor.capture());
+        Event event = mEventCaptor.getValue();
+        assertThat(event.getId()).isEqualTo(
+                SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(event.getApplicableDisplays()).containsExactly(driverDisplayId);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(DRIVER_USER_ID)).isTrue();
+
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act 2: Passenger display (fast unlocked) turns on -> dispatch scoped event
+        displayListener.onDisplayPowerStateChanged(passengerDisplayId, true);
+
+        // Assert 2
+        verify(mEventDispatcher).executeEvent(mEventCaptor.capture());
+        Event passengerEvent = mEventCaptor.getValue();
+        assertThat(passengerEvent.getId()).isEqualTo(
+                SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(passengerEvent.getApplicableDisplays()).containsExactly(passengerDisplayId);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(PASSENGER_USER_ID)).isTrue();
+
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act 3: Locked display turns on -> should NOT dispatch
+        displayListener.onDisplayPowerStateChanged(lockedDisplayId, true);
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+        assertThat(mScalableUiUserRepository.hasUserSwitched(LOCKED_USER_ID)).isFalse();
+
+        // Act 4: System user display turns on -> should NOT dispatch
+        displayListener.onDisplayPowerStateChanged(systemDisplayId, true);
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+
+        // Act 5: Unassigned non-default display turns on -> should NOT dispatch
+        displayListener.onDisplayPowerStateChanged(unassignedDisplayId, true);
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void onDisplayPowerStateChanged_screenOff_doesNotDispatchEvents() {
+        // Arrange
+        mSystemEventHandler.start();
+        simulateCarServiceConnection();
+        verify(mDisplayStateHelper).addListener(mDisplayListenerCaptor.capture());
+        DisplayStateHelper.Listener displayListener = mDisplayListenerCaptor.getValue();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        displayListener.onDisplayPowerStateChanged(TEST_DISPLAY_ID, false);
+
+        // Assert
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void onDisplayPowerStateChanged_screenOn_whenKeyguardShowing_doesNotDispatchEvents() {
+        // Arrange
+        when(mKeyguardStateController.isShowing()).thenReturn(true);
+        mSystemEventHandler.start();
+        simulateCarServiceConnection();
+        verify(mDisplayStateHelper).addListener(mDisplayListenerCaptor.capture());
+        DisplayStateHelper.Listener displayListener = mDisplayListenerCaptor.getValue();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        displayListener.onDisplayPowerStateChanged(TEST_DISPLAY_ID, true);
+
+        // Assert
+        verify(mEventDispatcher, never()).executeEvent(any(Event.class));
+    }
+
+    @Test
+    public void onKeyguardHidden_iteratesVisibleUsers_dispatchesAuthEvents() {
+        // Arrange
+        UserHandle systemUser = UserHandle.SYSTEM;
+        UserHandle driverUser = UserHandle.of(DRIVER_USER_ID);
+        UserHandle passengerUser = UserHandle.of(PASSENGER_USER_ID);
+        UserHandle lockedUser = UserHandle.of(LOCKED_USER_ID);
+
+        when(mUserManager.getVisibleUsers()).thenReturn(
+                Set.of(systemUser, driverUser, passengerUser, lockedUser));
+        when(mUserManager.isUserUnlocked(driverUser)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(passengerUser)).thenReturn(true);
+        when(mUserManager.isUserUnlocked(lockedUser)).thenReturn(false);
+        when(mUserManager.isUserUnlocked(LOCKED_USER_ID)).thenReturn(false);
+
+        when(mCarDeviceProvisionedController.isUserSetup(DRIVER_USER_ID)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(PASSENGER_USER_ID)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(LOCKED_USER_ID)).thenReturn(true);
+        mScalableUiUserRepository.setUserSetupComplete(DRIVER_USER_ID, true);
+        mScalableUiUserRepository.setUserSetupComplete(PASSENGER_USER_ID, true);
+        mScalableUiUserRepository.setUserSetupComplete(LOCKED_USER_ID, true);
+
+        when(mKeyguardStateController.isShowing()).thenReturn(true);
+        mSystemEventHandler.start();
+        verify(mKeyguardStateController).addCallback(mKeyguardCallbackCaptor.capture());
+        KeyguardStateController.Callback callback = mKeyguardCallbackCaptor.getValue();
+
+        when(mKeyguardStateController.isShowing()).thenReturn(false);
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        callback.onKeyguardShowingChanged();
+
+        // Assert
+        verify(mEventDispatcher).executeEvents(mEventsCaptor.capture());
+        List<Event> events = mEventsCaptor.getValue();
+        assertThat(events.stream().anyMatch(event -> event.getId().equals(
+                SystemEventConstants.SYSTEM_KEYGUARD_HIDDEN_EVENT_ID))).isTrue();
+        long authEventCount = events.stream().filter(event -> event.getId().equals(
+                SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID)).count();
+        assertThat(authEventCount).isEqualTo(2);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(DRIVER_USER_ID)).isTrue();
+        assertThat(mScalableUiUserRepository.hasUserSwitched(PASSENGER_USER_ID)).isTrue();
+        assertThat(mScalableUiUserRepository.hasUserSwitched(LOCKED_USER_ID)).isFalse();
+    }
+
+    // =========================================================================
+    // 6. Flag-Disabled Fallback Verification
+    // =========================================================================
+
+    @Test
+    @DisableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void onDisplayPowerStateChanged_whenFlagDisabled_handlesSingleUser() {
+        // Arrange
+        when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
+        when(mUserManager.isUserUnlocked(UserHandle.of(TEST_USER_ID))).thenReturn(true);
+        when(mUserManager.isUserUnlocked(TEST_USER_ID)).thenReturn(true);
+        mSystemEventHandler.start();
+        verify(mDisplayStateHelper).addListener(mDisplayListenerCaptor.capture());
+        DisplayStateHelper.Listener displayListener = mDisplayListenerCaptor.getValue();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        displayListener.onDisplayPowerStateChanged(TEST_DISPLAY_ID, true);
+
+        // Assert
+        verify(mEventDispatcher).executeEvent(mEventCaptor.capture());
+        Event event = mEventCaptor.getValue();
+        assertThat(event.getId())
+                .isEqualTo(SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(TEST_USER_ID)).isTrue();
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void onKeyguardHidden_whenFlagDisabled_handlesSingleUser() {
+        // Arrange
+        when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
+        when(mUserManager.isUserUnlocked(UserHandle.of(TEST_USER_ID))).thenReturn(false);
+        when(mUserManager.isUserUnlocked(TEST_USER_ID)).thenReturn(false);
+        when(mKeyguardStateController.isShowing()).thenReturn(true);
+        mSystemEventHandler.start();
+        verify(mKeyguardStateController).addCallback(mKeyguardCallbackCaptor.capture());
+        KeyguardStateController.Callback callback = mKeyguardCallbackCaptor.getValue();
+
+        when(mUserManager.isUserUnlocked(UserHandle.of(TEST_USER_ID))).thenReturn(true);
+        when(mUserManager.isUserUnlocked(TEST_USER_ID)).thenReturn(true);
+        when(mKeyguardStateController.isShowing()).thenReturn(false);
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        callback.onKeyguardShowingChanged();
+
+        // Assert
+        verify(mEventDispatcher).executeEvents(mEventsCaptor.capture());
+        List<Event> events = mEventsCaptor.getValue();
+        assertThat(events.stream().anyMatch(event -> event.getId().equals(
+                SystemEventConstants.SYSTEM_KEYGUARD_HIDDEN_EVENT_ID))).isTrue();
+        assertThat(events.stream().anyMatch(event -> event.getId().equals(
+                SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID))).isTrue();
+        assertThat(mScalableUiUserRepository.hasUserSwitched(TEST_USER_ID)).isTrue();
+    }
+
+    @Test
     @DisableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
     public void onBeforeUserSwitching_whenFlagDisabled_dispatchesBeforeUserSwitchEvent() {
         // Arrange
@@ -791,6 +1041,33 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         assertThat(event.getId())
                 .isEqualTo(SystemEventConstants.SYSTEM_USER_SWITCH_COMPLETE_EVENT_ID);
     }
+
+    @Test
+    @DisableFlags(Flags.FLAG_SCALABLE_UI_USER_SWITCH_PANEL_RESET)
+    public void onReady_whenFlagDisabled_onSecondaryUI_handlesSingleUser() {
+        // Arrange
+        mSystemEventHandler = spy(mSystemEventHandler);
+        doReturn(true).when(mSystemEventHandler).isSecondaryMUMDScalableUIEnabled();
+        when(mUserTracker.getUserId()).thenReturn(TEST_USER_ID);
+        mSystemEventHandler.start();
+        ArgumentCaptor<PanelConfigReadStateMonitor.Listener> listenerCaptor =
+                ArgumentCaptor.forClass(PanelConfigReadStateMonitor.Listener.class);
+        verify(mPanelConfigReadStateMonitor).addListener(listenerCaptor.capture());
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        listenerCaptor.getValue().onReady();
+
+        // Assert
+        verify(mEventDispatcher).executeEvent(mEventCaptor.capture());
+        Event event = mEventCaptor.getValue();
+        assertThat(event.getId())
+                .isEqualTo(SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+    }
+
+    // =========================================================================
+    // 7. Additional Lifecycle & SUW Edge Cases
+    // =========================================================================
 
     @Test
     public void onUserLifecycleEvent_userSwitching_resetsUserStateAndSuwLaunched() {
@@ -1015,5 +1292,99 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         assertThat(mEventCaptor.getValue().getId()).isEqualTo(
                 SystemEventConstants.SYSTEM_ENTER_SUW_EVENT_ID);
         verify(mContext).startActivityAsUser(any(Intent.class), eq(UserHandle.of(TEST_USER_ID)));
+    }
+    @Test
+    public void onReady_whenSecondaryMUMD_onlyHandlesCurrentProcessUser() {
+        // Arrange
+        int secondaryUserId = 11;
+        when(mUserTracker.getUserId()).thenReturn(secondaryUserId);
+        when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(secondaryUserId));
+        when(mUserManager.getVisibleUsers()).thenReturn(Set.of(
+                UserHandle.of(0), UserHandle.of(10), UserHandle.of(11)));
+        when(mUserManager.isUserUnlocked(secondaryUserId)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(secondaryUserId)).thenReturn(true);
+        doReturn(false).when(mPanelConfigReadStateMonitor).isReady();
+
+        mSystemEventHandler = new SystemEventHandler(
+                mContext,
+                mUserManager,
+                mBackgroundExecutor,
+                mCarServiceProvider,
+                mUserTracker,
+                mDisplayTracker,
+                mDisplayStateHelperLazy,
+                mKeyguardStateController,
+                mCarDeviceProvisionedController,
+                mEventDispatcher,
+                mFlagManager,
+                mCarUxRestrictionsUtil,
+                mPanelConfigReadStateMonitor,
+                mScalableUiUserRepository
+        ) {
+            @Override
+            boolean isSecondaryMUMDScalableUIEnabled() {
+                return true;
+            }
+        };
+
+        mSystemEventHandler.start();
+        ArgumentCaptor<PanelConfigReadStateMonitor.Listener> listenerCaptor =
+                ArgumentCaptor.forClass(PanelConfigReadStateMonitor.Listener.class);
+        verify(mPanelConfigReadStateMonitor).addListener(listenerCaptor.capture());
+        doReturn(true).when(mPanelConfigReadStateMonitor).isReady();
+        Mockito.clearInvocations(mEventDispatcher);
+
+        // Act
+        listenerCaptor.getValue().onReady();
+
+        // Assert: only secondaryUserId is authenticated, User 10 is not touched
+        verify(mEventDispatcher, times(1)).executeEvent(mEventCaptor.capture());
+        Event event = mEventCaptor.getValue();
+        assertThat(event.getId())
+                .isEqualTo(SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(secondaryUserId)).isTrue();
+        assertThat(mScalableUiUserRepository.hasUserSwitched(10)).isFalse();
+    }
+
+    @Test
+    public void handleUserUnlocked_whenSecondaryMUMD_dispatchesEventForCurrentProcessUser() {
+        // Arrange
+        int secondaryUserId = 11;
+        when(mUserTracker.getUserId()).thenReturn(secondaryUserId);
+        when(mUserTracker.getUserHandle()).thenReturn(UserHandle.of(secondaryUserId));
+        when(mUserManager.isUserUnlocked(secondaryUserId)).thenReturn(true);
+        when(mCarDeviceProvisionedController.isUserSetup(secondaryUserId)).thenReturn(true);
+
+        mSystemEventHandler = new SystemEventHandler(
+                mContext,
+                mUserManager,
+                mBackgroundExecutor,
+                mCarServiceProvider,
+                mUserTracker,
+                mDisplayTracker,
+                mDisplayStateHelperLazy,
+                mKeyguardStateController,
+                mCarDeviceProvisionedController,
+                mEventDispatcher,
+                mFlagManager,
+                mCarUxRestrictionsUtil,
+                mPanelConfigReadStateMonitor,
+                mScalableUiUserRepository
+        ) {
+            @Override
+            boolean isSecondaryMUMDScalableUIEnabled() {
+                return true;
+            }
+        };
+
+        // Act
+        mSystemEventHandler.handleUserUnlocked(UserHandle.of(secondaryUserId));
+
+        // Assert: authentication event is dispatched for secondaryUserId
+        verify(mEventDispatcher, times(1)).executeEvent(mEventCaptor.capture());
+        Event event = mEventCaptor.getValue();
+        assertThat(event.getId())
+                .isEqualTo(SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(secondaryUserId)).isTrue();
     }
 }
