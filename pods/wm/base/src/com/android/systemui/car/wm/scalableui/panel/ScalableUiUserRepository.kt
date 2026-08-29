@@ -41,7 +41,7 @@ sealed interface UserState {
 /** Internal representation of a user's flags and readiness properties. */
 private data class InternalUserState(
     val isReady: Boolean = false,
-    val isSetupComplete: Boolean = false,
+    val isSetupComplete: Boolean? = null,
     val hasResetPanels: Boolean = false,
     val isSuwLaunched: Boolean = false,
     val hasSwitched: Boolean = false
@@ -49,7 +49,7 @@ private data class InternalUserState(
     fun toUserState(): UserState {
         return when {
             !isReady -> UserState.Switching
-            isSetupComplete -> UserState.Unlocked
+            isSetupComplete == true -> UserState.Unlocked
             else -> UserState.UnlockedSuw
         }
     }
@@ -94,6 +94,11 @@ class ScalableUiUserRepository @Inject constructor() {
         updateState(userId) { it.copy(isSetupComplete = complete) }
     }
 
+    /** Returns true if user setup completion state has been explicitly set in the repository. */
+    fun hasUserSetupState(userId: Int): Boolean {
+        return _internalStates.value[userId]?.isSetupComplete != null
+    }
+
     /** Returns true if the user setup has completed. */
     fun isUserSetupComplete(userId: Int): Boolean {
         return _internalStates.value[userId]?.isSetupComplete ?: false
@@ -112,6 +117,31 @@ class ScalableUiUserRepository @Inject constructor() {
     /** Sets whether SUW has been launched for the given user. */
     fun setSuwLaunched(userId: Int, launched: Boolean) {
         updateState(userId) { it.copy(isSuwLaunched = launched) }
+    }
+
+    /** Returns true if a state entry exists for the given user in the repository. */
+    fun hasUserState(userId: Int): Boolean {
+        return _internalStates.value.containsKey(userId)
+    }
+
+    /**
+     * Atomically checks if SUW has already been marked as launched for [userId].
+     * If false, marks it as launched and returns true (granting launch ownership).
+     * If already launched, returns false.
+     */
+    fun tryMarkSuwLaunched(userId: Int): Boolean {
+        var acquired = false
+        _internalStates.update { currentMap ->
+            val currentState = currentMap[userId] ?: InternalUserState()
+            if (!currentState.isSuwLaunched) {
+                acquired = true
+                currentMap + (userId to currentState.copy(isSuwLaunched = true))
+            } else {
+                acquired = false
+                currentMap
+            }
+        }
+        return acquired
     }
 
     /** Returns true if SUW has been launched for the given user. */
