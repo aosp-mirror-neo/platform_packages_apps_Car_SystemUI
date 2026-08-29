@@ -229,11 +229,32 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
 
     @Test
     public void start_addPanelConfigReadStateMonitor() {
+        // Arrange
+        when(mPanelConfigReadStateMonitor.isReady()).thenReturn(true);
+
         // Act
         mSystemEventHandler.start();
 
         // Assert
         verify(mPanelConfigReadStateMonitor).addListener(any());
+        verify(mEventDispatcher).executeEvent(mEventCaptor.capture());
+        assertThat(mEventCaptor.getValue().getId()).isEqualTo(
+                SystemEventConstants.SYSTEM_USER_AUTHENTICATED_EVENT_ID);
+        assertThat(mScalableUiUserRepository.hasUserSwitched(TEST_USER_ID)).isTrue();
+    }
+
+    @Test
+    public void registerUserEventListener_registersCarUserManagerListenerOnMainExecutor() {
+        // Arrange
+        mSystemEventHandler.start();
+
+        // Act
+        simulateCarServiceConnection();
+
+        // Assert
+        verify(mCarUserManager).addListener(
+                eq(mMainExecutor), mUserLifecycleListenerCaptor.capture());
+        verify(mCarUserManager, never()).addListener(eq(mBackgroundExecutor), any());
     }
 
     @Test

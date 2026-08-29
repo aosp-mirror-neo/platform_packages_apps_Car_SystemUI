@@ -122,10 +122,10 @@ public class SystemEventHandler implements CoreStartable,
 
     private CarUserManager mCarUserManager;
     private CarOccupantZoneManager mCarOccupantZoneManager;
-    private boolean mIsUserSetupInProgress;
-    private boolean mIsUserSetup;
-    private boolean mIsKeyguardShowing;
-    private boolean mIsUxrRestricted;
+    private volatile boolean mIsUserSetupInProgress;
+    private volatile boolean mIsUserSetup;
+    private volatile boolean mIsKeyguardShowing;
+    private volatile boolean mIsUxrRestricted;
     private Configuration mConfiguration;
 
     private final CarUserManager.UserLifecycleListener mUserLifecycleListener =
@@ -412,14 +412,23 @@ public class SystemEventHandler implements CoreStartable,
         if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
             registerUserEventListener();
             registerProvisionedStateListener();
-            mUserTracker.addCallback(mUserTrackerCallback, mBackgroundExecutor);
+            mUserTracker.addCallback(
+                    mUserTrackerCallback,
+                    Flags.scalableUiUserSwitchPanelReset()
+                            ? mContext.getMainExecutor()
+                            : mBackgroundExecutor);
             mDisplayStateHelper.get().addListener(mDisplayStateListener);
             registerKeyguardStateListener();
             registerUxrListener();
-            if (Flags.scalableUiUserSwitchPanelReset()) {
-                PanelPool.getInstance().addOnPanelReadyListener(mOnPanelReadyListener);
-            }
             mPanelConfigReadStateMonitor.addListener(mPanelConfigReadStateListener);
+            if (Flags.scalableUiUserSwitchPanelReset()) {
+                // Setup panel surface creation and config reading occur asynchronously;
+                // register listeners and immediately catch up if already ready.
+                PanelPool.getInstance().addOnPanelReadyListener(mOnPanelReadyListener);
+                if (mPanelConfigReadStateMonitor.isReady()) {
+                    mPanelConfigReadStateListener.onReady();
+                }
+            }
         }
     }
 
@@ -669,7 +678,11 @@ public class SystemEventHandler implements CoreStartable,
                 if (mUserManager.isUserUnlocked(userHandle)) {
                     handleUserUnlocked(userHandle);
                 }
-                mCarUserManager.addListener(mBackgroundExecutor, mUserLifecycleListener);
+                mCarUserManager.addListener(
+                        Flags.scalableUiUserSwitchPanelReset()
+                                ? mContext.getMainExecutor()
+                                : mBackgroundExecutor,
+                        mUserLifecycleListener);
             }
         });
     }
