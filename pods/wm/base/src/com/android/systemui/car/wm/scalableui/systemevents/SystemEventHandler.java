@@ -36,6 +36,7 @@ import static com.android.systemui.car.wm.scalableui.systemevents.SystemEventCon
 
 import android.annotation.SuppressLint;
 import android.app.role.RoleManager;
+import android.car.CarOccupantZoneManager;
 import android.car.drivingstate.CarUxRestrictions;
 import android.car.user.CarUserManager;
 import android.content.Context;
@@ -120,10 +121,11 @@ public class SystemEventHandler implements CoreStartable,
     private final ScalableUiUserRepository mUserRepository;
 
     private CarUserManager mCarUserManager;
-    private boolean mIsUserSetupInProgress;
-    private boolean mIsUserSetup;
-    private boolean mIsKeyguardShowing;
-    private boolean mIsUxrRestricted;
+    private CarOccupantZoneManager mCarOccupantZoneManager;
+    private volatile boolean mIsUserSetupInProgress;
+    private volatile boolean mIsUserSetup;
+    private volatile boolean mIsKeyguardShowing;
+    private volatile boolean mIsUxrRestricted;
     private Configuration mConfiguration;
 
     private final CarUserManager.UserLifecycleListener mUserLifecycleListener =
@@ -137,17 +139,16 @@ public class SystemEventHandler implements CoreStartable,
                         return;
                     }
 
-                    boolean isSwitching = Flags.scalableUiUserSwitchPanelReset()
-                            && event.getEventType() == USER_LIFECYCLE_EVENT_TYPE_SWITCHING;
-                    if (!isSwitching && event.getUserId() != mUserTracker.getUserId()) {
+                    if (!Flags.scalableUiUserSwitchPanelReset()
+                            && event.getUserId() != mUserTracker.getUserId()) {
                         Log.i(TAG, "onUserLifecycleEvent: Not current user "
                                 + event.getUserId());
                         return;
                     }
 
+                    int userId = event.getUserId();
                     if (Flags.scalableUiUserSwitchPanelReset()) {
-                        int userId = event.getUserId();
-                        boolean isSetup = mCarDeviceProvisionedController.isUserSetup(userId);
+                        boolean isSetup = fetchAuthoritativeUserSetupComplete(userId);
                         mUserRepository.setUserSetupComplete(userId, isSetup);
                     }
 
@@ -160,16 +161,18 @@ public class SystemEventHandler implements CoreStartable,
                         // Attempt to launch SUW as soon as the user is visible to launch sooner
                         // should the SUW app be direct boot aware. If it is not available, it will
                         // be launched after user unlock instead.
-                        // TODO(b/497823844)Remove the home role check once task routing does
-                        // not depend on home role.
-                        // On user visible, it's possible that home role is not set, cause task
-                        // routing fail to route suw to suw panel. So adding role check here.
-                        if (isHomeRoleExist(event.getUserId())) {
-                            handleSuwLaunchIfNecessary(event.getUserId());
+                        if (Flags.scalableUiUserSwitchPanelReset()) {
+                            if (!checkAndHandleUserUnlocked(userId)) {
+                                handleSuwLaunchIfNecessary(userId);
+                            }
+                        } else {
+                            if (isHomeRoleExist(userId)) {
+                                handleSuwLaunchIfNecessary(userId);
+                            }
                         }
                     } else if (Flags.scalableUiUserSwitchPanelReset()
                             && event.getEventType() == USER_LIFECYCLE_EVENT_TYPE_SWITCHING) {
-                        handleUserSwitching(event.getUserId());
+                        handleUserSwitching(userId);
                     } else if (Flags.scalableUiUserSwitchPanelReset()
                             && event.getEventType() == USER_LIFECYCLE_EVENT_TYPE_UNLOCKING) {
                         handleUserUnlocking(event.getUserHandle());
@@ -185,7 +188,8 @@ public class SystemEventHandler implements CoreStartable,
         mUserRepository.setUserReady(userId, false); // Mark as not ready yet.
 
         if (Flags.scalableUiUserSwitchPanelReset()) {
-            mIsUserSetup = mCarDeviceProvisionedController.isUserSetup(userId);
+            mUserRepository.setSuwLaunched(userId, false);
+            mIsUserSetup = fetchAuthoritativeUserSetupComplete(userId);
             mIsUserSetupInProgress = mCarDeviceProvisionedController.isUserSetupInProgress(userId);
             logIfDebuggable(() -> "handleUserSwitching: Reset cached setup state for user " + userId
                     + " | mIsUserSetup=" + mIsUserSetup
@@ -226,8 +230,11 @@ public class SystemEventHandler implements CoreStartable,
         @Override
         public void onBeforeUserSwitching(int newUser) {
             int oldUser = mUserTracker.getUserId();
+            logIfDebuggable(() -> "onBeforeUserSwitching: oldUser=" + oldUser
+                    + ", newUser=" + newUser);
             if (Flags.scalableUiUserSwitchPanelReset()) {
                 mUserRepository.clearUserState(oldUser);
+                mUserRepository.setSuwLaunched(newUser, false);
             }
             mEventDispatcher.executeEvent(
                     getEventWithDisplays(new Event.Builder(SYSTEM_BEFORE_USER_SWITCH_EVENT_ID)));
@@ -235,8 +242,16 @@ public class SystemEventHandler implements CoreStartable,
 
         @Override
         public void onUserChanged(int newUser, @NonNull Context userContext) {
+            logIfDebuggable(() -> "onUserChanged: newUser=" + newUser);
+            if (Flags.scalableUiUserSwitchPanelReset()) {
+                boolean isSetup = fetchAuthoritativeUserSetupComplete(newUser);
+                mUserRepository.setUserSetupComplete(newUser, isSetup);
+            }
             mEventDispatcher.executeEvent(
                     getEventWithDisplays(new Event.Builder(SYSTEM_USER_SWITCH_COMPLETE_EVENT_ID)));
+            if (Flags.scalableUiUserSwitchPanelReset()) {
+                checkAndHandleUserUnlocked(newUser);
+            }
         }
     };
 
@@ -244,10 +259,40 @@ public class SystemEventHandler implements CoreStartable,
             new DisplayStateHelper.Listener() {
                 @Override
                 public void onDisplayPowerStateChanged(int displayId, boolean isOn) {
-                    if (isOn && mUserManager.isUserUnlocked(mUserTracker.getUserId())
-                            && !mIsKeyguardShowing) {
-                        mEventDispatcher.executeEvent(getUserAuthEvent());
-                        mUserRepository.setUserSwitched(mUserTracker.getUserId(), true);
+                    if (!Flags.scalableUiUserSwitchPanelReset()) {
+                        if (isOn && mUserManager.isUserUnlocked(mUserTracker.getUserId())
+                                && !mIsKeyguardShowing) {
+                            mEventDispatcher.executeEvent(getUserAuthEvent());
+                            mUserRepository.setUserSwitched(mUserTracker.getUserId(), true);
+                        }
+                        return;
+                    }
+
+                    if (isOn && !mIsKeyguardShowing) {
+                        int userId = (mCarOccupantZoneManager != null)
+                                ? mCarOccupantZoneManager.getUserForDisplayId(displayId)
+                                : CarOccupantZoneManager.INVALID_USER_ID;
+                        if (userId == CarOccupantZoneManager.INVALID_USER_ID) {
+                            if (displayId == Display.DEFAULT_DISPLAY
+                                    || displayId == mDisplayTracker.getDefaultDisplayId()) {
+                                userId = mUserTracker.getUserId();
+                            } else {
+                                return;
+                            }
+                        }
+                        if (userId == UserHandle.USER_SYSTEM) {
+                            return;
+                        }
+                        if (isUserUnlockedFast(userId) && isUserSetupComplete(userId)) {
+                            Event authEvent = new Event.Builder(SYSTEM_USER_AUTHENTICATED_EVENT_ID)
+                                    .addToken(SYSTEM_USER_SWITCH_ON_AUTHENTICATED_TOKEN_ID,
+                                            Boolean.toString(
+                                                    !mUserRepository.hasUserSwitched(userId)))
+                                    .addApplicableDisplays(List.of(displayId))
+                                    .build();
+                            mEventDispatcher.executeEvent(authEvent);
+                            mUserRepository.setUserSwitched(userId, true);
+                        }
                     }
                 }
             };
@@ -277,19 +322,36 @@ public class SystemEventHandler implements CoreStartable,
             new PanelConfigReadStateMonitor.Listener() {
                 @Override
                 public void onReady() {
-                    int userId = mUserTracker.getUserId();
-                    if (DEBUG) {
-                        Log.d(TAG, "PanelConfigReadStateMonitor onReady : userId=" + userId
-                                + " displayId=" + mDisplayTracker.getDefaultDisplayId());
-                    }
-                    resetPanelsIfNecessary(userId, "panel config read state change");
-                    handleSuwLaunchIfNecessary(userId);
+                    if (!Flags.scalableUiUserSwitchPanelReset()) {
+                        int userId = mUserTracker.getUserId();
+                        if (DEBUG) {
+                            Log.d(TAG, "PanelConfigReadStateMonitor onReady : userId=" + userId
+                                    + " displayId=" + mDisplayTracker.getDefaultDisplayId());
+                        }
+                        resetPanelsIfNecessary(userId, "panel config read state change");
+                        handleSuwLaunchIfNecessary(userId);
 
-                    if (mIsKeyguardShowing) {
+                        if (mIsKeyguardShowing) {
+                            return;
+                        }
+                        mEventDispatcher.executeEvent(getUserAuthEvent());
+                        mUserRepository.setUserSwitched(userId, true);
                         return;
                     }
-                    mEventDispatcher.executeEvent(getUserAuthEvent());
-                    mUserRepository.setUserSwitched(userId, true);
+
+                    for (UserHandle userHandle : getTargetUsers()) {
+                        int userId = userHandle.getIdentifier();
+                        resetPanelsIfNecessary(userId, "panel config read state change");
+                        handleSuwLaunchIfNecessary(userId);
+
+                        if (mIsKeyguardShowing) {
+                            continue;
+                        }
+                        if (isUserUnlockedFast(userId) && isUserSetupComplete(userId)) {
+                            mEventDispatcher.executeEvent(getUserAuthEvent(userId));
+                            mUserRepository.setUserSwitched(userId, true);
+                        }
+                    }
                 }
             };
 
@@ -322,9 +384,9 @@ public class SystemEventHandler implements CoreStartable,
         mEventDispatcher = dispatcher;
         mFlagManager = flagManager;
         mCarUxRestrictionsUtil = carUxRestrictionsUtil;
+        mRoleManager = context.getSystemService(RoleManager.class);
         // Make a copy of current Configuration
         mConfiguration = new Configuration(mContext.getResources().getConfiguration());
-        mRoleManager = context.getSystemService(RoleManager.class);
         mPanelConfigReadStateMonitor = panelConfigReadStateMonitor;
         mUserRepository = userRepository;
     }
@@ -343,7 +405,7 @@ public class SystemEventHandler implements CoreStartable,
         boolean isUserSetupInProgress =
                 mCarDeviceProvisionedController.isCurrentUserSetupInProgress();
         if (Flags.scalableUiUserSwitchPanelReset()) {
-            boolean isSetup = mCarDeviceProvisionedController.isUserSetup(userId);
+            boolean isSetup = fetchAuthoritativeUserSetupComplete(userId);
             mUserRepository.setUserSetupComplete(userId, isSetup);
             boolean setupChangedToComplete = isSetup && !mIsUserSetup;
 
@@ -385,8 +447,9 @@ public class SystemEventHandler implements CoreStartable,
     }
 
     private void notifySuwStateEvent() {
-        String eventId =
-                mIsUserSetupInProgress ? SYSTEM_ENTER_SUW_EVENT_ID : SYSTEM_EXIT_SUW_EVENT_ID;
+        boolean inSuw = mIsUserSetupInProgress
+                || (Flags.scalableUiUserSwitchPanelReset() && !mIsUserSetup);
+        String eventId = inSuw ? SYSTEM_ENTER_SUW_EVENT_ID : SYSTEM_EXIT_SUW_EVENT_ID;
         mEventDispatcher.executeEvent(
                 getEventWithDisplays(new Event.Builder(eventId)));
     }
@@ -396,14 +459,23 @@ public class SystemEventHandler implements CoreStartable,
         if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
             registerUserEventListener();
             registerProvisionedStateListener();
-            mUserTracker.addCallback(mUserTrackerCallback, mBackgroundExecutor);
+            mUserTracker.addCallback(
+                    mUserTrackerCallback,
+                    Flags.scalableUiUserSwitchPanelReset()
+                            ? mContext.getMainExecutor()
+                            : mBackgroundExecutor);
             mDisplayStateHelper.get().addListener(mDisplayStateListener);
             registerKeyguardStateListener();
             registerUxrListener();
-            if (Flags.scalableUiUserSwitchPanelReset()) {
-                PanelPool.getInstance().addOnPanelReadyListener(mOnPanelReadyListener);
-            }
             mPanelConfigReadStateMonitor.addListener(mPanelConfigReadStateListener);
+            if (Flags.scalableUiUserSwitchPanelReset()) {
+                // Setup panel surface creation and config reading occur asynchronously;
+                // register listeners and immediately catch up if already ready.
+                PanelPool.getInstance().addOnPanelReadyListener(mOnPanelReadyListener);
+                if (mPanelConfigReadStateMonitor.isReady()) {
+                    mPanelConfigReadStateListener.onReady();
+                }
+            }
         }
     }
 
@@ -417,11 +489,14 @@ public class SystemEventHandler implements CoreStartable,
 
     private void registerProvisionedStateListener() {
         if (Flags.scalableUiUserSwitchPanelReset()) {
-            mIsUserSetup = mCarDeviceProvisionedController.isUserSetup(mUserTracker.getUserId());
-            mUserRepository.setUserSetupComplete(mUserTracker.getUserId(), mIsUserSetup);
+            int currentUserId = mUserTracker.getUserId();
+            if (currentUserId != UserHandle.USER_SYSTEM) {
+                mIsUserSetup = fetchAuthoritativeUserSetupComplete(currentUserId);
+                mUserRepository.setUserSetupComplete(currentUserId, mIsUserSetup);
+            }
         }
         mIsUserSetupInProgress = mCarDeviceProvisionedController.isCurrentUserSetupInProgress();
-        if (mIsUserSetupInProgress) {
+        if (mIsUserSetupInProgress || (Flags.scalableUiUserSwitchPanelReset() && !mIsUserSetup)) {
             notifySuwStateEvent();
         }
         mCarDeviceProvisionedController.addCallback(mCarDeviceProvisionedListener);
@@ -435,12 +510,13 @@ public class SystemEventHandler implements CoreStartable,
         mUserRepository.setUserReady(userId, true);
         // Mark as ready immediately during unlocking.
 
-        // Direct database read on unlocking to bypass startup races early.
-        boolean isSetup = Secure.getIntForUser(
-                mContext.getContentResolver(),
-                Secure.USER_SETUP_COMPLETE,
-                0,
-                userId) == 1;
+        boolean isSetup = Flags.scalableUiUserSwitchPanelReset()
+                ? fetchAuthoritativeUserSetupComplete(userId)
+                : Secure.getIntForUser(
+                        mContext.getContentResolver(),
+                        Secure.USER_SETUP_COMPLETE,
+                        0,
+                        userId) == 1;
         mUserRepository.setUserSetupComplete(userId, isSetup);
     }
 
@@ -453,75 +529,152 @@ public class SystemEventHandler implements CoreStartable,
         if (Flags.scalableUiUserSwitchPanelReset()) {
             mUserRepository.setUserReady(userId, true); // Mark as ready.
             mUserRepository.setUserSetupComplete(userId,
-                    mCarDeviceProvisionedController.isUserSetup(userId));
+                    fetchAuthoritativeUserSetupComplete(userId));
         }
 
         resetPanelsIfNecessary(userId, "user unlocked");
 
-        if (Flags.scalableUiUserSwitchPanelReset() && isSecondaryMUMDScalableUIEnabled()) {
-            return;
-        }
         handleSuwLaunchIfNecessary(userId);
 
         if (mIsKeyguardShowing) {
             return;
         }
-        mEventDispatcher.executeEvent(getUserAuthEvent());
-        mUserRepository.setUserSwitched(userId, true);
+        if (!Flags.scalableUiUserSwitchPanelReset() || isUserSetupComplete(userId)) {
+            mEventDispatcher.executeEvent(getUserAuthEvent(userId));
+            mUserRepository.setUserSwitched(userId, true);
+        }
+    }
+
+    @VisibleForTesting
+    boolean checkAndHandleUserUnlocked(int userId) {
+        if (userId == UserHandle.USER_SYSTEM) {
+            return false;
+        }
+        UserHandle userHandle = UserHandle.of(userId);
+        if (mUserManager.isUserUnlocked(userHandle)) {
+            handleUserUnlocked(userHandle);
+            return true;
+        }
+        return false;
     }
 
     private void handleSuwLaunchIfNecessary(int userId) {
         if (!mFlagManager.isEnabled(Flag.ScalableUiNoSuwHome)) {
             return;
         }
-        if (!mUserManager.getVisibleUsers().contains(UserHandle.of(userId))) {
-            // user is not visible yet - don't launch SUW
+        if (!Flags.scalableUiUserSwitchPanelReset()) {
+            if (!mUserManager.getVisibleUsers().contains(UserHandle.of(userId))) {
+                // user is not visible yet - don't launch SUW
+                return;
+            }
+            if (!mPanelConfigReadStateMonitor.isReady()) {
+                // panel configuration is not ready yet - don't launch SUW
+                return;
+            }
+            if (mUserRepository.isSuwLaunched(userId)) {
+                return;
+            }
+            if (!mCarDeviceProvisionedController.isUserSetup(userId)) {
+                Intent suwIntent = new Intent(Intent.ACTION_MAIN);
+                suwIntent.addCategory(Intent.CATEGORY_SETUP_WIZARD);
+                suwIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                if (!isIntentAvailableForUser(suwIntent, mUserTracker.getUserHandle())) {
+                    Log.w(TAG, "SUW not currently available for user " + userId);
+                    return;
+                }
+                logIfDebuggable(() -> "Launch SUW intent for non-setup user");
+                mContext.startActivityAsUser(suwIntent,
+                        mUserTracker.getUserHandle());
+                mUserRepository.setSuwLaunched(mUserTracker.getUserId(), true);
+            } else if (mIsUserSetupInProgress) {
+                // This is an unintended state - send the home event to the SUW
+                // to get it to reset itself.
+                Log.e(TAG, "Unlocked while SUW is already in progress");
+                Intent suwIntent = new Intent(Intent.ACTION_MAIN);
+                suwIntent.addCategory(Intent.CATEGORY_SETUP_WIZARD);
+                ResolveInfo info = mContext.getPackageManager()
+                        .resolveActivityAsUser(suwIntent, 0,
+                                mUserTracker.getUserId());
+                if (info != null && info.activityInfo != null) {
+                    Intent suwHomeIntent = new Intent(Intent.ACTION_MAIN);
+                    suwHomeIntent.addCategory(Intent.CATEGORY_HOME);
+                    suwHomeIntent.setPackage(info.activityInfo.packageName);
+                    logIfDebuggable(() -> "Sending SUW home reset intent");
+                    mContext.startActivityAsUser(suwHomeIntent,
+                            mUserTracker.getUserHandle());
+                }
+            }
+            return;
+        }
+
+        if (userId == UserHandle.USER_SYSTEM) {
+            return;
+        }
+        if (!getTargetUsers().contains(UserHandle.of(userId))) {
+            // user is not relevant / visible for this SystemUI instance
             return;
         }
         if (!mPanelConfigReadStateMonitor.isReady()) {
             // panel configuration is not ready yet - don't launch SUW
             return;
         }
-        if (mUserRepository.isSuwLaunched(userId)) {
+
+        // Delay launch only if setup panel is configured in layout but not ready.
+        TaskPanel suwPanel = (TaskPanel) PanelPool.getInstance().getPanel(
+                p -> (p instanceof TaskPanel tp) && tp.isSetupPanel());
+        if (suwPanel != null && !suwPanel.isReady()) {
+            Log.i(TAG, "Delaying SUW launch because suw_panel surface is not ready yet");
             return;
         }
 
-        if (Flags.scalableUiUserSwitchPanelReset()) {
-            TaskPanel suwPanel = (TaskPanel) PanelPool.getInstance().getPanel(
-                    p -> (p instanceof TaskPanel tp) && tp.isSetupPanel());
-            if (suwPanel != null && suwPanel.getRootStack() == null) {
-                Log.i(TAG, "Delaying SUW launch because suw_panel is not ready yet");
+        boolean isSetup = isUserSetupComplete(userId);
+        if (!isSetup) {
+            if (mUserRepository.isSuwLaunched(userId)) {
                 return;
             }
-        }
-
-        if (!mCarDeviceProvisionedController.isUserSetup(userId)) {
             Intent suwIntent = new Intent(Intent.ACTION_MAIN);
             suwIntent.addCategory(Intent.CATEGORY_SETUP_WIZARD);
             suwIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (!isIntentAvailableForUser(suwIntent, mUserTracker.getUserHandle())) {
+            UserHandle userHandle = UserHandle.of(userId);
+            // Validate Direct Boot / intent availability before dispatching the enter event.
+            if (!isIntentAvailableForUser(suwIntent, userHandle)) {
                 Log.w(TAG, "SUW not currently available for user " + userId);
                 return;
             }
-            logIfDebuggable(() -> "Launch SUW intent for non-setup user");
-            mContext.startActivityAsUser(suwIntent,
-                    mUserTracker.getUserHandle());
-            mUserRepository.setSuwLaunched(mUserTracker.getUserId(), true);
-        } else if (mIsUserSetupInProgress) {
-            // This is an unintended state - send the home event to the SUW
-            // to get it to reset itself.
-            Log.e(TAG, "Unlocked while SUW is already in progress");
-            Intent suwIntent = new Intent(Intent.ACTION_MAIN);
-            suwIntent.addCategory(Intent.CATEGORY_SETUP_WIZARD);
-            ResolveInfo info = mContext.getPackageManager()
-                    .resolveActivityAsUser(suwIntent, 0,
-                            mUserTracker.getUserId());
-            if (info != null && info.activityInfo != null) {
-                Intent suwHomeIntent = new Intent(Intent.ACTION_MAIN);
-                suwHomeIntent.addCategory(Intent.CATEGORY_HOME);
-                suwHomeIntent.setPackage(info.activityInfo.packageName);
-                mContext.startActivityAsUser(suwHomeIntent,
-                        mUserTracker.getUserHandle());
+            // Atomic test-and-set prevents duplicate activity starts across concurrent threads.
+            if (!mUserRepository.tryMarkSuwLaunched(userId)) {
+                logIfDebuggable(() -> "SUW launch already acquired for user " + userId);
+                return;
+            }
+            mEventDispatcher.executeEvent(
+                    getEventWithDisplays(new Event.Builder(SYSTEM_ENTER_SUW_EVENT_ID)));
+            try {
+                logIfDebuggable(() -> "Launch SUW intent for non-setup user " + userId);
+                mContext.startActivityAsUser(suwIntent, userHandle);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to start SUW activity for user " + userId, e);
+                mUserRepository.setSuwLaunched(userId, false);
+                return;
+            }
+        } else {
+            boolean isSetupInProgress =
+                    mCarDeviceProvisionedController.isUserSetupInProgress(userId);
+            if (isSetupInProgress) {
+                // This is an unintended state - send the home event to the SUW
+                // to get it to reset itself.
+                Log.e(TAG, "Unlocked while SUW is already in progress");
+                Intent suwIntent = new Intent(Intent.ACTION_MAIN);
+                suwIntent.addCategory(Intent.CATEGORY_SETUP_WIZARD);
+                ResolveInfo info = mContext.getPackageManager()
+                        .resolveActivityAsUser(suwIntent, 0, userId);
+                if (info != null && info.activityInfo != null) {
+                    Intent suwHomeIntent = new Intent(Intent.ACTION_MAIN);
+                    suwHomeIntent.addCategory(Intent.CATEGORY_HOME);
+                    suwHomeIntent.setPackage(info.activityInfo.packageName);
+                    suwHomeIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    logIfDebuggable(() -> "Sending SUW home reset intent for user " + userId);
+                    mContext.startActivityAsUser(suwHomeIntent, UserHandle.of(userId));
+                }
             }
         }
     }
@@ -566,12 +719,26 @@ public class SystemEventHandler implements CoreStartable,
     private void registerUserEventListener() {
         mCarServiceProvider.addListener(car -> {
             mCarUserManager = car.getCarManager(CarUserManager.class);
+            mCarOccupantZoneManager = car.getCarManager(CarOccupantZoneManager.class);
             if (mCarUserManager != null) {
-                UserHandle userHandle = mUserTracker.getUserHandle();
-                if (mUserManager.isUserUnlocked(userHandle)) {
-                    handleUserUnlocked(userHandle);
+                if (!Flags.scalableUiUserSwitchPanelReset()) {
+                    UserHandle userHandle = mUserTracker.getUserHandle();
+                    if (mUserManager.isUserUnlocked(userHandle)) {
+                        handleUserUnlocked(userHandle);
+                    }
+                    mCarUserManager.addListener(mBackgroundExecutor, mUserLifecycleListener);
+                    return;
                 }
-                mCarUserManager.addListener(mBackgroundExecutor, mUserLifecycleListener);
+
+                for (UserHandle userHandle : getTargetUsers()) {
+                    int visibleUserId = userHandle.getIdentifier();
+                    if (mUserManager.isUserUnlocked(userHandle)) {
+                        handleUserUnlocked(userHandle);
+                    } else {
+                        handleSuwLaunchIfNecessary(visibleUserId);
+                    }
+                }
+                mCarUserManager.addListener(mContext.getMainExecutor(), mUserLifecycleListener);
             }
         });
     }
@@ -601,9 +768,19 @@ public class SystemEventHandler implements CoreStartable,
             eventsToSend.add(
                     getEventWithDisplays(new Event.Builder(SYSTEM_KEYGUARD_HIDDEN_EVENT_ID)));
 
-            if (isUserUnlockedFast(mUserTracker.getUserId())) {
-                eventsToSend.add(getUserAuthEvent());
-                mUserRepository.setUserSwitched(mUserTracker.getUserId(), true);
+            if (Flags.scalableUiUserSwitchPanelReset()) {
+                for (UserHandle userHandle : getTargetUsers()) {
+                    int userId = userHandle.getIdentifier();
+                    if (isUserUnlockedFast(userId) && isUserSetupComplete(userId)) {
+                        eventsToSend.add(getUserAuthEvent(userId));
+                        mUserRepository.setUserSwitched(userId, true);
+                    }
+                }
+            } else {
+                if (isUserUnlockedFast(mUserTracker.getUserId())) {
+                    eventsToSend.add(getUserAuthEvent(mUserTracker.getUserId()));
+                    mUserRepository.setUserSwitched(mUserTracker.getUserId(), true);
+                }
             }
             mEventDispatcher.executeEvents(eventsToSend);
         }
@@ -625,10 +802,50 @@ public class SystemEventHandler implements CoreStartable,
         }
     }
 
+    /**
+     * Reads the cached user setup completion state from {@link ScalableUiUserRepository}.
+     *
+     * <p>During early boot before repository initialization, this automatically falls back to
+     * {@link #fetchAuthoritativeUserSetupComplete(int)} to warm up cache and avoid false negatives.
+     *
+     * @param userId The user ID to check.
+     * @return True if user setup is complete or the user is a guest; false otherwise.
+     */
+    private boolean isUserSetupComplete(int userId) {
+        if (mUserManager.isGuestUser(userId)) {
+            return true;
+        }
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            if (mUserRepository.hasUserSetupState(userId)) {
+                return mUserRepository.isUserSetupComplete(userId);
+            }
+            boolean isSetup = fetchAuthoritativeUserSetupComplete(userId);
+            mUserRepository.setUserSetupComplete(userId, isSetup);
+            return isSetup;
+        }
+        return mCarDeviceProvisionedController.isUserSetup(userId);
+    }
+
+    /**
+     * Performs an authoritative query against {@link CarDeviceProvisionedController}
+     * to determine whether user setup is complete.
+     *
+     * @param userId The user ID to query.
+     * @return True if user setup is complete or the user is a guest; false otherwise.
+     */
+    private boolean fetchAuthoritativeUserSetupComplete(int userId) {
+        if (mUserManager.isGuestUser(userId)) {
+            return true;
+        }
+        return mCarDeviceProvisionedController.isUserSetup(userId);
+    }
+
     private boolean shouldResetPanels(int userId) {
         boolean hasResetFlag = mUserRepository.hasResetPanels(userId);
         if (Flags.scalableUiUserSwitchPanelReset()) {
-            return !hasResetFlag && mPanelConfigReadStateMonitor.isReady();
+            return isUserSetupComplete(userId)
+                    && !hasResetFlag
+                    && mPanelConfigReadStateMonitor.isReady();
         } else {
             return mCarDeviceProvisionedController.isUserSetup(userId)
                     && !hasResetFlag
@@ -648,11 +865,71 @@ public class SystemEventHandler implements CoreStartable,
     }
 
     private Event getUserAuthEvent() {
-        boolean isUserSwitching = !mUserRepository.hasUserSwitched(mUserTracker.getUserId());
+        return getUserAuthEvent(mUserTracker.getUserId());
+    }
+
+    private Event getUserAuthEvent(int userId) {
+        boolean isUserSwitching = !mUserRepository.hasUserSwitched(userId);
+        if (Flags.scalableUiUserSwitchPanelReset()) {
+            List<Integer> displayIds = getDisplayIdsForUser(userId);
+            if (!displayIds.isEmpty()) {
+                return new Event.Builder(SYSTEM_USER_AUTHENTICATED_EVENT_ID)
+                        .addToken(SYSTEM_USER_SWITCH_ON_AUTHENTICATED_TOKEN_ID,
+                                Boolean.toString(isUserSwitching))
+                        .addApplicableDisplays(displayIds)
+                        .build();
+            }
+        }
         return getEventWithDisplays(new Event.Builder(
                 SYSTEM_USER_AUTHENTICATED_EVENT_ID)
                 .addToken(SYSTEM_USER_SWITCH_ON_AUTHENTICATED_TOKEN_ID,
                         Boolean.toString(isUserSwitching)));
+    }
+
+    /**
+     * Returns the list of users that this {@link SystemEventHandler} instance is responsible for.
+     *
+     * <p>In multi-process Multi-User Multi-Display (MUMD) mode (where
+     * {@link #isSecondaryMUMDScalableUIEnabled()} is {@code true}), each secondary occupant display
+     * runs a dedicated, isolated {@link SystemUI} process under that occupant's user handle. To
+     * preserve strict MUMD process isolation and avoid cross-user state mutations, a secondary
+     * instance must only operate on its process-owned user ({@code mUserTracker.getUserHandle()}).
+     *
+     * <p>In single-process mode (including Headless System User Mode (HSUM) on the
+     * primary display), a single {@link SystemUI} process manages the entire device. During early
+     * boot, {@code mUserTracker.getUserId()} may temporarily return the headless system user
+     * (User 0), so this queries {@link UserManager#getVisibleUsers()} (filtering out system users)
+     * to ensure active driver and passenger displays are properly bootstrapped and authenticated.
+     *
+     * @return A list of non-system {@link UserHandle} instances targeted by this SystemUI process.
+     */
+    private List<UserHandle> getTargetUsers() {
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            UserHandle userHandle = mUserTracker.getUserHandle();
+            return userHandle.isSystem() ? List.of() : List.of(userHandle);
+        }
+        return mUserManager.getVisibleUsers().stream()
+                .filter(u -> !u.isSystem())
+                .collect(Collectors.toList());
+    }
+
+    private List<Integer> getDisplayIdsForUser(int userId) {
+        if (mCarOccupantZoneManager != null) {
+            CarOccupantZoneManager.OccupantZoneInfo zone =
+                    mCarOccupantZoneManager.getOccupantZoneForUser(UserHandle.of(userId));
+            if (zone != null) {
+                List<Display> displays = mCarOccupantZoneManager.getAllDisplaysForOccupant(zone);
+                if (displays != null && !displays.isEmpty()) {
+                    return displays.stream()
+                            .map(Display::getDisplayId)
+                            .collect(Collectors.toList());
+                }
+            }
+        }
+        if (userId == mUserTracker.getUserId()) {
+            return List.of(mDisplayTracker.getDefaultDisplayId());
+        }
+        return List.of();
     }
 
     private static void logIfDebuggable(Supplier<String> msg) {
@@ -675,15 +952,35 @@ public class SystemEventHandler implements CoreStartable,
                 public void onPanelReady(String panelId) {
                     logIfDebuggable(() -> "OnPanelReadyListener: panel is ready: " + panelId);
                     Panel panel = PanelPool.getInstance().getPanel(panelId);
-                    int userId = mUserTracker.getUserId();
                     mContext.getMainExecutor().execute(() -> {
-                        if (mUserManager.isUserUnlocked(userId)) {
-                            resetPanelsIfNecessary(userId, "panel ready: " + panelId);
+                        if (!Flags.scalableUiUserSwitchPanelReset()) {
+                            int userId = mUserTracker.getUserId();
+                            if (mUserManager.isUserUnlocked(userId)) {
+                                resetPanelsIfNecessary(userId, "panel ready: " + panelId);
+                            }
+                            if (panel instanceof TaskPanel && ((TaskPanel) panel).isSetupPanel()) {
+                                logIfDebuggable(() -> "OnPanelReadyListener: setup panel is ready! "
+                                        + "Triggering SUW launch check.");
+                                handleSuwLaunchIfNecessary(userId);
+                            }
+                            return;
                         }
-                        if (panel instanceof TaskPanel && ((TaskPanel) panel).isSetupPanel()) {
-                            logIfDebuggable(() -> "OnPanelReadyListener: setup panel is ready! "
-                                    + "Triggering SUW launch check.");
-                            handleSuwLaunchIfNecessary(userId);
+
+                        // In Headless System User Mode (HSUM) and Multi-User Multi-Display (MUMD),
+                        // mUserTracker may still return User 0 during early boot, while the actual
+                        // driver (e.g. User 10) and passengers run on separate visible users.
+                        // Iterate all visible non-system users to ensure panels and SUW are
+                        // properly initialized for the active driver and passenger displays.
+                        for (UserHandle userHandle : getTargetUsers()) {
+                            int userId = userHandle.getIdentifier();
+                            if (mUserManager.isUserUnlocked(userId)) {
+                                resetPanelsIfNecessary(userId, "panel ready: " + panelId);
+                            }
+                            if (panel instanceof TaskPanel && ((TaskPanel) panel).isSetupPanel()) {
+                                logIfDebuggable(() -> "OnPanelReadyListener: setup panel is ready! "
+                                        + "Triggering SUW launch check.");
+                                handleSuwLaunchIfNecessary(userId);
+                            }
                         }
                     });
                 }
