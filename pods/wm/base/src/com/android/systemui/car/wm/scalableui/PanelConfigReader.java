@@ -45,6 +45,7 @@ import com.android.systemui.car.wm.scalableui.panel.DecorPanel;
 import com.android.systemui.car.wm.scalableui.panel.SysUIPanel;
 import com.android.systemui.car.wm.scalableui.panel.TaskPanel;
 import com.android.systemui.car.wm.scalableui.panel.panelupdates.PanelConfigReadStateMonitor;
+import com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils;
 import com.android.wm.shell.dagger.WMSingleton;
 
 import java.io.InputStream;
@@ -77,6 +78,7 @@ public class PanelConfigReader {
     private final FlagManager mFlagManager;
     private final PanelConfigReadStateMonitor mMonitor;
     private final CarWMUserHelper mCarWMUserHelper;
+    private final CarMUMDUserUtil mCarMUMDUserUtil;
     private final boolean mIsMUMDSystemUI;
 
     public PanelConfigReader(Context context, TaskPanel.Factory taskPanelFactory,
@@ -90,6 +92,7 @@ public class PanelConfigReader {
         mSysUiPanelFactory = sysUiPanelFactory;
         mMonitor = monitor;
         mCarWMUserHelper = carWMUserHelper;
+        mCarMUMDUserUtil = carMUMDUserUtil;
         mIsMUMDSystemUI = carMUMDUserUtil.isMUMDSystemUI();
     }
 
@@ -181,28 +184,15 @@ public class PanelConfigReader {
         List<PanelState> panelStates = new ArrayList<>();
 
         int mainDisplayId = DEFAULT_DISPLAY;
-        int userId = mContext.getUserId();
+        int userId = mCarMUMDUserUtil.isSecondaryMUMDSystemUI()
+                ? mContext.getUserId()
+                : ActivityManager.getCurrentUser();
         if (mFlagManager.isEnabled(Flag.ScalableUIMainDisplayConfig) && mIsMUMDSystemUI) {
-            int userIdForDisplay = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
-            if (userIdForDisplay != INVALID_USER_ID) {
-                // If a user is assigned to the display, use that user.
-                userId = userIdForDisplay;
-            }
-
-            // For the driver user, mContext.getUserId() might return user 0.
-            // We should use the foreground user instead in this case.
-            if (userId == UserHandle.USER_SYSTEM) {
-                userId = ActivityManager.getCurrentUser();
-            }
-
             mainDisplayId = mCarWMUserHelper.getMainDisplayIdForUser(userId);
             if (mainDisplayId == INVALID_DISPLAY) {
-                // If no user is assigned to the current display, fallback to the main display
-                // assigned to the current user.
-                UserManager userManager = mContext.getSystemService(UserManager.class);
-                if (userManager != null) {
-                    mainDisplayId = userManager.getMainDisplayIdAssignedToUser();
-                }
+                // If no display is assigned to the current user via occupant zone, fallback to
+                // the main display assigned to the user in UserManager.
+                mainDisplayId = AutoWmShellUtils.getMainDisplayIdAssignedToUser(mContext, userId);
             }
 
             if (mainDisplayId == INVALID_DISPLAY) {
