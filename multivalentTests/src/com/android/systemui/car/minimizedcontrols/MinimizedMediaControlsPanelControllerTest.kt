@@ -16,10 +16,12 @@
 
 package com.android.systemui.car.minimizedcontrols
 
+import android.app.Application
 import android.app.IActivityTaskManager
 import android.testing.TestableLooper
 import android.view.Display
 import android.view.View
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SmallTest
@@ -46,9 +48,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.anyBoolean
 import org.mockito.ArgumentMatchers.anyInt
 import org.mockito.Mock
 import org.mockito.Mockito.any
+import org.mockito.Mockito.eq
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.times
 import org.mockito.Mockito.verify
 import org.mockito.Mockito.`when`
 import org.mockito.MockitoAnnotations
@@ -74,7 +81,7 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
     @Mock private lateinit var playbackViewModel: PlaybackViewModel
     @Mock private lateinit var mediaModels: MediaModels
     @Mock private lateinit var mediaItemsRepository: MediaItemsRepository
-    @Mock private lateinit var application: android.app.Application
+    @Mock private lateinit var application: Application
     @Mock private lateinit var eventDispatcher: EventDispatcher
     @Mock private lateinit var activityTaskManager: IActivityTaskManager
 
@@ -160,7 +167,7 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
                 safeAny(),
                 safeAny(),
                 safeAny(),
-                org.mockito.Mockito.anyBoolean()
+                anyBoolean()
             )
         ).thenReturn(mediaModels)
 
@@ -170,7 +177,13 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> safeAny(): T {
-        org.mockito.Mockito.any<T>()
+        any<T>()
+        return null as T
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> safeEq(value: T): T {
+        eq(value)
         return null as T
     }
 
@@ -200,7 +213,7 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         TestableLooper.get(this).processAllMessages()
 
         // Verify cleanUp was NOT called (meaning no re-initialization)
-        verify(viewModel, org.mockito.Mockito.never()).cleanUp()
+        verify(viewModel, never()).cleanUp()
     }
 
     @Test
@@ -229,6 +242,7 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
 
         verify(viewModel).cleanUp()
         verify(shellController).removeUserChangeListener(any())
+        verify(activityTaskManager).unregisterTaskStackListener(any())
     }
 
     @Test
@@ -239,7 +253,7 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
         // We can check the controller's lifecycle directly as it implements LifecycleOwner
         assertWithMessage("Lifecycle should be RESUMED")
             .that(controller.lifecycle.currentState)
-            .isEqualTo(androidx.lifecycle.Lifecycle.State.RESUMED)
+            .isEqualTo(Lifecycle.State.RESUMED)
     }
 
     @Test
@@ -252,6 +266,96 @@ class MinimizedMediaControlsPanelControllerTest : CarSysuiTestCase() {
 
         assertWithMessage("Lifecycle should be DESTROYED")
             .that(controller.lifecycle.currentState)
-            .isEqualTo(androidx.lifecycle.Lifecycle.State.DESTROYED)
+            .isEqualTo(Lifecycle.State.DESTROYED)
+    }
+
+    @Test
+    fun testInit_createsPlaybackCardController() {
+        `when`(shellController.currentUserId).thenReturn(TEST_USER_ID)
+
+        controller.view
+        TestableLooper.get(this).processAllMessages()
+
+        verify(minimizedMediaControlsPlaybackCardControllerFactory).create(
+            safeEq(view),
+            safeEq(playbackViewModel),
+            safeEq(playbackCardViewModel),
+            safeEq(mediaItemsRepository),
+            safeAny()
+        )
+        verify(playbackCardController).setupController()
+    }
+
+    @Test
+    fun testRebindView_forSameUser_reinitializesPlaybackCardController() {
+        `when`(shellController.currentUserId).thenReturn(TEST_USER_ID)
+
+        controller.view
+        TestableLooper.get(this).processAllMessages()
+
+        verify(playbackCardController).setupController()
+
+        // If onViewCreated is triggered again (e.g. view recreated or rebound)
+        val newView: MinimizedMediaControlsView =
+            mock(MinimizedMediaControlsView::class.java)
+        `when`(newView.context).thenReturn(application)
+        `when`(newView.display).thenReturn(display)
+
+        val newPlaybackCardController: MinimizedMediaControlsPlaybackCardController =
+            mock(MinimizedMediaControlsPlaybackCardController::class.java)
+        `when`(
+            minimizedMediaControlsPlaybackCardControllerFactory.create(
+                safeEq(newView),
+                safeAny(),
+                safeAny(),
+                safeAny(),
+                safeAny()
+            )
+        ).thenReturn(newPlaybackCardController)
+
+        controller.onViewCreated(newView)
+        TestableLooper.get(this).processAllMessages()
+
+        verify(newPlaybackCardController).setupController()
+    }
+
+    @Test
+    fun testListeners_registeredOnlyOnceAcrossMultipleOnViewCreated() {
+        `when`(shellController.currentUserId).thenReturn(TEST_USER_ID)
+
+        controller.view
+        TestableLooper.get(this).processAllMessages()
+
+        // Calling onViewCreated again should not register listeners again
+        controller.onViewCreated(view)
+        TestableLooper.get(this).processAllMessages()
+
+        verify(shellController, times(1)).addUserChangeListener(any())
+        verify(activityTaskManager, times(1)).registerTaskStackListener(any())
+    }
+
+    @Test
+    fun testUserChange_afterDestroy_doesNotResurrectLifecycle() {
+        `when`(shellController.currentUserId).thenReturn(TEST_USER_ID)
+        controller.view
+        TestableLooper.get(this).processAllMessages()
+
+        val captor = ArgumentCaptor.forClass(UserChangeListener::class.java)
+        verify(shellController).addUserChangeListener(captor.capture())
+
+        controller.destroy()
+        TestableLooper.get(this).processAllMessages()
+
+        assertWithMessage("Lifecycle should be DESTROYED after destroy()")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(Lifecycle.State.DESTROYED)
+
+        // Simulate user change callback executing after destroy
+        captor.value.onUserChanged(SECONDARY_USER_ID, mContext)
+        TestableLooper.get(this).processAllMessages()
+
+        assertWithMessage("Lifecycle should remain DESTROYED and not resurrected")
+            .that(controller.lifecycle.currentState)
+            .isEqualTo(Lifecycle.State.DESTROYED)
     }
 }
