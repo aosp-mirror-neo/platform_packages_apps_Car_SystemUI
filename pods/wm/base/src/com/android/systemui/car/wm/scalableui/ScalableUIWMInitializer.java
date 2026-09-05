@@ -22,6 +22,7 @@ import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isDri
 import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isMUMDScalableUIEnabled;
 import static com.android.wm.shell.automotive.mumd.common.AutoWmShellUtils.isSecondaryMUMDScalableUIEnabled;
 
+import android.app.ActivityManager;
 import android.content.Context;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
@@ -127,10 +128,16 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
     }
 
     private void updateDisplayIdsForUser() {
-        int userId = mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
+        int userId = isSecondaryMUMDScalableUIEnabled()
+                ? mContext.getUserId()
+                : mCarWMUserHelper.getUserIdForDisplay(mContext.getDisplayId());
         if (userId == INVALID_USER_ID) {
-            debugLog("onOccupantZonesChanged: INVALID_USER_ID");
-            return;
+            if (isDriverMUMDScalableUIEnabled()) {
+                userId = ActivityManager.getCurrentUser();
+            } else {
+                debugLog("onOccupantZonesChanged: INVALID_USER_ID");
+                return;
+            }
         }
         List<Integer> displayIds = mCarWMUserHelper.getDisplayIdsForUser(userId);
         if (displayIds.isEmpty()) {
@@ -150,6 +157,9 @@ public class ScalableUIWMInitializer implements ConfigurationChangeListener {
         reloadDecorPanels();
         mActionConfigReader.init();
         mScalableUIDumpsys.init();
+        if (isSecondaryMUMDScalableUIEnabled()) {
+            updateDisplayIdsForUser();
+        }
     }
 
     private void reloadDecorPanels() {

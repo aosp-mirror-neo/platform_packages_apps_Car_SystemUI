@@ -21,6 +21,7 @@ import static android.app.WindowConfiguration.WINDOWING_MODE_MULTI_WINDOW;
 import android.app.ActivityManager;
 import android.app.ActivityTaskManager;
 import android.car.Car;
+import android.car.CarOccupantZoneManager;
 import android.car.app.CarActivityManager;
 import android.car.app.CarSystemUIProxy;
 import android.car.app.CarTaskViewClient;
@@ -46,6 +47,7 @@ import com.android.systemui.car.wm.taskview.RemoteCarTaskViewServerImpl;
 import com.android.systemui.dump.DumpManager;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
+import com.android.wm.shell.automotive.AutoTaskStackController;
 import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.common.SyncTransactionQueue;
 import com.android.wm.shell.dagger.WMSingleton;
@@ -79,11 +81,13 @@ public final class CarSystemUIProxyImpl
     private final DisplayManager mDisplayManager;
     private final ShellExecutor mMainExecutor;
     private final Optional<WindowDecorViewModel> mWindowDecorViewModelOptional;
+    private final AutoTaskStackController mAutoTaskStackController;
+    private final CarWMUserHelper mUserHelper;
 
     private boolean mConnected;
     private CarActivityManager mCarActivityManager;
 
-    private static final int MOVE_TASK_TO_DISPLAY_MILLIS = 5000;
+    private static final int MOVE_TASK_TO_DISPLAY_MILLIS = 2000;
 
     /**
      * Returns true if {@link CarSystemUIProxyImpl} should be registered, false
@@ -108,7 +112,9 @@ public final class CarSystemUIProxyImpl
             TaskViewTransitions taskViewTransitions,
             DumpManager dumpManager,
             @ShellMainThread ShellExecutor mainExecutor,
-            Optional<WindowDecorViewModel> windowDecorViewModelOptional) {
+            Optional<WindowDecorViewModel> windowDecorViewModelOptional,
+            AutoTaskStackController autoTaskStackController,
+            CarWMUserHelper userHelper) {
         mContext = context;
         mFlagManager = flagManager;
         mTaskOrganizer = taskOrganizer;
@@ -117,6 +123,8 @@ public final class CarSystemUIProxyImpl
         mTaskViewTransitions = taskViewTransitions;
         mMainExecutor = mainExecutor;
         mWindowDecorViewModelOptional = windowDecorViewModelOptional;
+        mAutoTaskStackController = autoTaskStackController;
+        mUserHelper = userHelper;
         mDisplayManager = mContext.getSystemService(DisplayManager.class);
         dumpManager.registerDumpable(this);
 
@@ -179,51 +187,112 @@ public final class CarSystemUIProxyImpl
             Slog.d(TAG, "moveTaskToDisplay: Feature flag disabled.");
             return;
         }
+
+        ActivityManager.RunningTaskInfo taskInfo = mTaskOrganizer.getRunningTaskInfo(taskId);
+        if (taskInfo == null) {
+            Slog.e(TAG, "moveTaskToDisplay: Task not found: " + taskId);
+            return;
+        }
+
+        // TODO(b/555299448): Move display check to AutoTaskStackControllerImpl and remove
+        // moveTaskToDisplayLegacy to avoid duplicating code
+        int targetDisplayUser = mUserHelper.getUserIdForDisplay(displayId);
+        if (targetDisplayUser != CarOccupantZoneManager.INVALID_USER_ID
+                && targetDisplayUser != taskInfo.userId) {
+            Slog.w(TAG, "moveTaskToDisplay: User " + taskInfo.userId
+                    + " does not own display: " + displayId);
+            return;
+        }
+
+        if (ScalableUIUtils.isScalableUIEnabled(mContext, mFlagManager)) {
+            if (mAutoTaskStackController != null) {
+                mAutoTaskStackController.moveTaskToDisplay(taskId, displayId);
+                return;
+            }
+        }
+
+        moveTaskToDisplayLegacy(taskInfo, displayId);
+    }
+
+    private void moveTaskToDisplayLegacy(
+            ActivityManager.RunningTaskInfo taskInfo, int displayId) {
         mMainExecutor.execute(() -> {
-            // TODO (b/535254411): Move this logic to AutoTaskStackControllerImpl
-            ActivityManager.RunningTaskInfo taskInfo = mTaskOrganizer.getRunningTaskInfo(taskId);
-            if (taskInfo == null) {
-                Slog.e(TAG, "moveTaskToDisplay: Task not found: " + taskId);
+            int taskId = taskInfo.taskId;
+            DisplayAreaInfo displayAreaInfo =
+                    mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(displayId);
+            if (displayAreaInfo != null) {
+                Slog.i(TAG, "moveTaskToDisplayLegacy: TDA already exists for display: " + displayId
+                        + ", reparenting task: " + taskId);
+                reparentTaskToDisplayArea(taskInfo, displayAreaInfo);
                 return;
             }
 
-            class TimeoutListener
-                    implements RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener {
-                Runnable mTimeoutRunnable;
-
-                @Override
-                public void onDisplayAreaAppeared(DisplayAreaInfo displayAreaInfo) {
-                    Slog.i(TAG, "TDA appeared (or already exists) for display: " + displayId
-                            + ", reparenting task: " + taskId);
-                    mMainExecutor.execute(() -> {
-                        WindowContainerTransaction wct = new WindowContainerTransaction();
-                        wct.reparent(taskInfo.token, displayAreaInfo.token, true /* onTop */);
-                        mSyncQueue.queue(wct);
-                    });
-                    cleanUp();
-                }
-
-                void cleanUp() {
-                    mRootTaskDisplayAreaOrganizer.unregisterListener(displayId, this);
-                    if (mTimeoutRunnable != null) {
-                        mMainExecutor.removeCallbacks(mTimeoutRunnable);
-                    }
-                }
-            }
-
-            TimeoutListener listener = new TimeoutListener();
+            MoveTaskToDisplayTdaListener listener =
+                    new MoveTaskToDisplayTdaListener(taskId, displayId);
             Runnable timeoutRunnable = () -> {
                 listener.cleanUp();
-                Slog.w(TAG, "moveTaskToDisplay: Timeout waiting for TDA for display: " + displayId
-                        + ", task: " + taskId + ". Canceling move.");
+                Slog.w(TAG, "moveTaskToDisplayLegacy: Timeout waiting for TDA for display: "
+                        + displayId + ", task: " + taskId + ". Canceling move.");
             };
-            listener.mTimeoutRunnable = timeoutRunnable;
+            listener.setTimeoutRunnable(timeoutRunnable);
 
             mMainExecutor.executeDelayed(timeoutRunnable, /* delayMillis */
                     MOVE_TASK_TO_DISPLAY_MILLIS);
 
             mRootTaskDisplayAreaOrganizer.registerListener(displayId, listener);
         });
+    }
+
+    private void reparentTaskToDisplayArea(
+            ActivityManager.RunningTaskInfo taskInfo,
+            DisplayAreaInfo displayAreaInfo) {
+        WindowContainerTransaction wct = new WindowContainerTransaction();
+        wct.reparent(taskInfo.token, displayAreaInfo.token, true /* onTop */);
+        mSyncQueue.queue(wct);
+    }
+
+    /**
+     * When moving a task to a virtual display, the target TDA on the display may not be
+     * instantiated immediately if the virtual display is newly created. This listener lets the task
+     * move wait for the TDA to appear in this case.
+     */
+    // TODO(b/554172043): Remove this listener and let the app wait for the TDA to appear
+    private class MoveTaskToDisplayTdaListener
+            implements RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener {
+        private final int mTaskId;
+        private final int mDisplayId;
+        private Runnable mTimeoutRunnable;
+
+        MoveTaskToDisplayTdaListener(int taskId, int displayId) {
+            mTaskId = taskId;
+            mDisplayId = displayId;
+        }
+
+        void setTimeoutRunnable(Runnable timeoutRunnable) {
+            mTimeoutRunnable = timeoutRunnable;
+        }
+
+        @Override
+        public void onDisplayAreaAppeared(DisplayAreaInfo displayAreaInfo) {
+            ActivityManager.RunningTaskInfo taskInfo = mTaskOrganizer.getRunningTaskInfo(mTaskId);
+            if (taskInfo == null) {
+                Slog.w(TAG, "moveTaskToDisplay: Task " + mTaskId
+                        + " vanished before TDA appeared on display " + mDisplayId);
+                cleanUp();
+                return;
+            }
+            Slog.i(TAG, "moveTaskToDisplay: TDA appeared for display: " + mDisplayId
+                    + ", reparenting task: " + mTaskId);
+            reparentTaskToDisplayArea(taskInfo, displayAreaInfo);
+            cleanUp();
+        }
+
+        void cleanUp() {
+            mRootTaskDisplayAreaOrganizer.unregisterListener(mDisplayId, this);
+            if (mTimeoutRunnable != null) {
+                mMainExecutor.removeCallbacks(mTimeoutRunnable);
+            }
+        }
     }
 
     /** Clears the taskview from the internal state. */

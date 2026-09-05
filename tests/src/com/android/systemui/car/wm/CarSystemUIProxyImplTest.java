@@ -27,9 +27,11 @@ import static org.mockito.Mockito.when;
 
 import android.app.ActivityManager;
 import android.car.Car;
+import android.car.CarOccupantZoneManager;
 import android.car.feature.Flags;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.platform.test.annotations.DisableFlags;
 import android.platform.test.annotations.EnableFlags;
 import android.platform.test.flag.junit.SetFlagsRule;
@@ -44,9 +46,11 @@ import com.android.systemui.CarSysuiTestCase;
 import com.android.systemui.car.CarServiceProvider;
 import com.android.systemui.car.CarSystemUiTest;
 import com.android.systemui.car.flags.FlagManager;
+import com.android.systemui.car.shared.R;
 import com.android.systemui.dump.DumpManager;
 import com.android.wm.shell.RootTaskDisplayAreaOrganizer;
 import com.android.wm.shell.ShellTaskOrganizer;
+import com.android.wm.shell.automotive.AutoTaskStackController;
 import com.android.wm.shell.common.ShellExecutor;
 import com.android.wm.shell.common.SyncTransactionQueue;
 import com.android.wm.shell.taskview.TaskViewTransitions;
@@ -69,10 +73,14 @@ public class CarSystemUIProxyImplTest extends CarSysuiTestCase {
 
     private static final int TASK_ID = 123;
     private static final int DISPLAY_ID = 456;
+    private static final int DRIVER_USER_ID = 789;
+    private static final int PASSENGER_USER_ID = 222;
 
     private CarSystemUIProxyImpl mCarSystemUIProxyImpl;
 
     @Mock private Context mContext;
+    @Mock private Resources mResources;
+    @Mock private PackageManager mPackageManager;
     @Mock private FlagManager mFlagManager;
     @Mock private CarServiceProvider mCarServiceProvider;
     @Mock private SyncTransactionQueue mSyncQueue;
@@ -81,6 +89,8 @@ public class CarSystemUIProxyImplTest extends CarSysuiTestCase {
     @Mock private TaskViewTransitions mTaskViewTransitions;
     @Mock private DumpManager mDumpManager;
     @Mock private ShellExecutor mMainExecutor;
+    @Mock private AutoTaskStackController mAutoTaskStackController;
+    @Mock private CarWMUserHelper mUserHelper;
 
     @Rule
     public final SetFlagsRule mSetFlagsRule = new SetFlagsRule();
@@ -91,8 +101,13 @@ public class CarSystemUIProxyImplTest extends CarSysuiTestCase {
 
         when(mContext.checkCallingPermission(Car.PERMISSION_MANAGE_CAR_SYSTEM_UI))
                 .thenReturn(PackageManager.PERMISSION_GRANTED);
+        when(mContext.getResources()).thenReturn(mResources);
+        when(mContext.getPackageManager()).thenReturn(mPackageManager);
 
-        // Make mMainExecutor execute runnables immediately
+        when(mResources.getBoolean(R.bool.config_enableScalableUI)).thenReturn(true);
+        when(mPackageManager.hasSystemFeature(
+                PackageManager.FEATURE_CAR_SPLITSCREEN_MULTITASKING)).thenReturn(true);
+
         doAnswer((Answer<Void>) invocation -> {
             Runnable runnable = invocation.getArgument(0);
             runnable.run();
@@ -109,8 +124,20 @@ public class CarSystemUIProxyImplTest extends CarSysuiTestCase {
                 mTaskViewTransitions,
                 mDumpManager,
                 mMainExecutor,
-                Optional.empty()
+                Optional.empty(),
+                mAutoTaskStackController,
+                mUserHelper
         );
+    }
+
+    @Test
+    @DisableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_flagDisabled_doesNothing() {
+        mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+
+        verify(mTaskOrganizer, never()).getRunningTaskInfo(anyInt());
+        verify(mAutoTaskStackController, never()).moveTaskToDisplay(anyInt(), anyInt());
+        verify(mSyncQueue, never()).queue(any());
     }
 
     @Test
@@ -120,113 +147,228 @@ public class CarSystemUIProxyImplTest extends CarSysuiTestCase {
 
         mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
 
+        verify(mUserHelper, never()).getUserIdForDisplay(anyInt());
+        verify(mAutoTaskStackController, never()).moveTaskToDisplay(anyInt(), anyInt());
         verify(mRootTaskDisplayAreaOrganizer, never()).registerListener(anyInt(), any());
         verify(mSyncQueue, never()).queue(any(WindowContainerTransaction.class));
     }
 
     @Test
     @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
-    public void moveTaskToDisplay_tdaReady_reparentsImmediatelyAndCancelsTimeout() {
+    public void moveTaskToDisplay_differentUser_blocked() {
         ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
-        WindowContainerToken taskToken = mock(WindowContainerToken.class);
-        taskInfo.token = taskToken;
-        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
 
-        // Stub registerListener to call onDisplayAreaAppeared synchronously
-        WindowContainerToken daToken = mock(WindowContainerToken.class);
-        DisplayAreaInfo daInfo = new DisplayAreaInfo(daToken, DISPLAY_ID, 0);
-        doAnswer((Answer<Void>) invocation -> {
-            RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener listener =
-                    invocation.getArgument(1);
-            listener.onDisplayAreaAppeared(daInfo);
-            return null;
-        }).when(mRootTaskDisplayAreaOrganizer).registerListener(eq(DISPLAY_ID), any());
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(PASSENGER_USER_ID);
 
         mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
 
-        // Verify reparented
-        verify(mSyncQueue).queue(any(WindowContainerTransaction.class));
+        verify(mAutoTaskStackController, never()).moveTaskToDisplay(anyInt(), anyInt());
+        verify(mRootTaskDisplayAreaOrganizer, never()).registerListener(anyInt(), any());
+        verify(mSyncQueue, never()).queue(any());
+    }
 
-        // Verify timeout scheduled and then removed
-        ArgumentCaptor<Runnable> timeoutCaptor = ArgumentCaptor.forClass(Runnable.class);
-        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(5000L));
-        verify(mMainExecutor).removeCallbacks(eq(timeoutCaptor.getValue()));
-        verify(mRootTaskDisplayAreaOrganizer).unregisterListener(eq(DISPLAY_ID), any());
+
+    @Test
+    @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_unassignedDisplayUser_allowed() {
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID))
+                .thenReturn(CarOccupantZoneManager.INVALID_USER_ID);
+
+        mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+
+        verify(mAutoTaskStackController).moveTaskToDisplay(TASK_ID, DISPLAY_ID);
     }
 
     @Test
     @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
-    public void moveTaskToDisplay_tdaNotReady_reparentsLaterAndCancelsTimeout() {
+    public void moveTaskToDisplay_scalableUIEnabled_delegatesToAutoTaskStackController() {
         ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
-        WindowContainerToken taskToken = mock(WindowContainerToken.class);
-        taskInfo.token = taskToken;
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+
         when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
 
         mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
 
-        // Verify listener registered
-        ArgumentCaptor<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener> listenerCaptor =
-                ArgumentCaptor.forClass(
+        verify(mAutoTaskStackController).moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+        verify(mRootTaskDisplayAreaOrganizer, never()).registerListener(anyInt(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_scalableUIDisabled_tdaAlreadyExists_reparentsImmediately() {
+        when(mResources.getBoolean(R.bool.config_enableScalableUI)).thenReturn(false);
+
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+        WindowContainerToken taskToken = mock(WindowContainerToken.class);
+        taskInfo.token = taskToken;
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
+
+        WindowContainerToken daToken = mock(WindowContainerToken.class);
+        DisplayAreaInfo daInfo = new DisplayAreaInfo(daToken, DISPLAY_ID, 0);
+        when(mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(DISPLAY_ID)).thenReturn(daInfo);
+
+        mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+
+        verify(mSyncQueue).queue(any(WindowContainerTransaction.class));
+        verify(mRootTaskDisplayAreaOrganizer, never()).registerListener(anyInt(), any());
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_scalableUIDisabled_tdaNotReady_reparentsOnAppeared() {
+        when(mResources.getBoolean(R.bool.config_enableScalableUI)).thenReturn(false);
+
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+        WindowContainerToken taskToken = mock(WindowContainerToken.class);
+        taskInfo.token = taskToken;
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
+        when(mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(DISPLAY_ID)).thenReturn(null);
+
+        mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+
+        ArgumentCaptor<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener>
+                listenerCaptor = ArgumentCaptor.forClass(
                         RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener.class);
         verify(mRootTaskDisplayAreaOrganizer)
                 .registerListener(eq(DISPLAY_ID), listenerCaptor.capture());
-        verify(mSyncQueue, never()).queue(any());
 
-        // Verify timeout scheduled
         ArgumentCaptor<Runnable> timeoutCaptor = ArgumentCaptor.forClass(Runnable.class);
-        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(5000L));
+        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(2000L));
 
-        // Simulate TDA appearing
         RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener listener =
                 listenerCaptor.getValue();
         WindowContainerToken daToken = mock(WindowContainerToken.class);
         DisplayAreaInfo daInfo = new DisplayAreaInfo(daToken, DISPLAY_ID, 0);
         listener.onDisplayAreaAppeared(daInfo);
 
-        // Verify reparented
         verify(mSyncQueue).queue(any(WindowContainerTransaction.class));
-        // Verify listener unregistered and timeout canceled
         verify(mRootTaskDisplayAreaOrganizer).unregisterListener(eq(DISPLAY_ID), eq(listener));
         verify(mMainExecutor).removeCallbacks(eq(timeoutCaptor.getValue()));
     }
 
     @Test
     @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
-    public void moveTaskToDisplay_tdaNotReady_timesOut() {
+    public void moveTaskToDisplay_scalableUIDisabled_tdaNotReady_timesOut() {
+        when(mResources.getBoolean(R.bool.config_enableScalableUI)).thenReturn(false);
+
         ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
         WindowContainerToken taskToken = mock(WindowContainerToken.class);
         taskInfo.token = taskToken;
+
         when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
+        when(mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(DISPLAY_ID)).thenReturn(null);
 
         mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
 
-        // Verify listener registered
-        ArgumentCaptor<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener> listenerCaptor =
-                ArgumentCaptor.forClass(
+        ArgumentCaptor<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener>
+                listenerCaptor = ArgumentCaptor.forClass(
                         RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener.class);
         verify(mRootTaskDisplayAreaOrganizer)
                 .registerListener(eq(DISPLAY_ID), listenerCaptor.capture());
 
-        // Verify timeout scheduled
         ArgumentCaptor<Runnable> timeoutCaptor = ArgumentCaptor.forClass(Runnable.class);
-        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(5000L));
+        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(2000L));
 
-        // Trigger timeout
         timeoutCaptor.getValue().run();
 
-        // Verify listener unregistered
         verify(mRootTaskDisplayAreaOrganizer)
                 .unregisterListener(eq(DISPLAY_ID), eq(listenerCaptor.getValue()));
-        // Verify NO reparenting happened
         verify(mSyncQueue, never()).queue(any());
     }
 
     @Test
-    @DisableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
-    public void moveTaskToDisplay_flagDisabled_doesNothing() {
+    @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_scalableUIDisabled_tdaNotReady_taskVanished_cancelsMove() {
+        when(mResources.getBoolean(R.bool.config_enableScalableUI)).thenReturn(false);
+
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+        WindowContainerToken taskToken = mock(WindowContainerToken.class);
+        taskInfo.token = taskToken;
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
+        when(mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(DISPLAY_ID)).thenReturn(null);
+
         mCarSystemUIProxyImpl.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
 
-        verify(mTaskOrganizer, never()).getRunningTaskInfo(anyInt());
+        ArgumentCaptor<RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener>
+                listenerCaptor = ArgumentCaptor.forClass(
+                        RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener.class);
+        verify(mRootTaskDisplayAreaOrganizer)
+                .registerListener(eq(DISPLAY_ID), listenerCaptor.capture());
+
+        ArgumentCaptor<Runnable> timeoutCaptor = ArgumentCaptor.forClass(Runnable.class);
+        verify(mMainExecutor).executeDelayed(timeoutCaptor.capture(), eq(2000L));
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(null);
+
+        RootTaskDisplayAreaOrganizer.RootTaskDisplayAreaListener listener =
+                listenerCaptor.getValue();
+        WindowContainerToken daToken = mock(WindowContainerToken.class);
+        DisplayAreaInfo daInfo = new DisplayAreaInfo(daToken, DISPLAY_ID, 0);
+        listener.onDisplayAreaAppeared(daInfo);
+
         verify(mSyncQueue, never()).queue(any());
+        verify(mRootTaskDisplayAreaOrganizer).unregisterListener(eq(DISPLAY_ID), eq(listener));
+        verify(mMainExecutor).removeCallbacks(eq(timeoutCaptor.getValue()));
+    }
+
+    @Test
+    @EnableFlags(Flags.FLAG_MOVE_TASK_TO_DISPLAY)
+    public void moveTaskToDisplay_controllerNull_fallsBackToLegacy() {
+        CarSystemUIProxyImpl proxyWithNullController = new CarSystemUIProxyImpl(
+                mContext,
+                mFlagManager,
+                mCarServiceProvider,
+                mSyncQueue,
+                mTaskOrganizer,
+                mRootTaskDisplayAreaOrganizer,
+                mTaskViewTransitions,
+                mDumpManager,
+                mMainExecutor,
+                Optional.empty(),
+                null,
+                mUserHelper
+        );
+
+        ActivityManager.RunningTaskInfo taskInfo = new ActivityManager.RunningTaskInfo();
+        taskInfo.taskId = TASK_ID;
+        taskInfo.userId = DRIVER_USER_ID;
+        WindowContainerToken taskToken = mock(WindowContainerToken.class);
+        taskInfo.token = taskToken;
+
+        when(mTaskOrganizer.getRunningTaskInfo(TASK_ID)).thenReturn(taskInfo);
+        when(mUserHelper.getUserIdForDisplay(DISPLAY_ID)).thenReturn(DRIVER_USER_ID);
+
+        WindowContainerToken daToken = mock(WindowContainerToken.class);
+        DisplayAreaInfo daInfo = new DisplayAreaInfo(daToken, DISPLAY_ID, 0);
+        when(mRootTaskDisplayAreaOrganizer.getDisplayAreaInfo(DISPLAY_ID)).thenReturn(daInfo);
+
+        proxyWithNullController.moveTaskToDisplay(TASK_ID, DISPLAY_ID);
+
+        verify(mSyncQueue).queue(any(WindowContainerTransaction.class));
     }
 }
