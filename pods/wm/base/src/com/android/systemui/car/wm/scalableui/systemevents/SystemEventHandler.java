@@ -809,12 +809,9 @@ public class SystemEventHandler implements CoreStartable,
      * {@link #fetchAuthoritativeUserSetupComplete(int)} to warm up cache and avoid false negatives.
      *
      * @param userId The user ID to check.
-     * @return True if user setup is complete or the user is a guest; false otherwise.
+     * @return True if user setup is complete; false otherwise.
      */
     private boolean isUserSetupComplete(int userId) {
-        if (mUserManager.isGuestUser(userId)) {
-            return true;
-        }
         if (Flags.scalableUiUserSwitchPanelReset()) {
             if (mUserRepository.hasUserSetupState(userId)) {
                 return mUserRepository.isUserSetupComplete(userId);
@@ -831,12 +828,9 @@ public class SystemEventHandler implements CoreStartable,
      * to determine whether user setup is complete.
      *
      * @param userId The user ID to query.
-     * @return True if user setup is complete or the user is a guest; false otherwise.
+     * @return True if user setup is complete; false otherwise.
      */
     private boolean fetchAuthoritativeUserSetupComplete(int userId) {
-        if (mUserManager.isGuestUser(userId)) {
-            return true;
-        }
         return mCarDeviceProvisionedController.isUserSetup(userId);
     }
 
