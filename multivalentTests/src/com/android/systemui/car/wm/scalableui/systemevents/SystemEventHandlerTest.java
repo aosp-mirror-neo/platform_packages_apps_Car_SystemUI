@@ -1197,7 +1197,7 @@ public class SystemEventHandlerTest extends CarSysuiTestCase {
         // Arrange
         int guestUserId = 15;
         when(mUserManager.isGuestUser(guestUserId)).thenReturn(true);
-        when(mCarDeviceProvisionedController.isUserSetup(guestUserId)).thenReturn(false);
+        when(mCarDeviceProvisionedController.isUserSetup(guestUserId)).thenReturn(true);
         mSystemEventHandler.start();
         simulateCarServiceConnection();
         verify(mCarUserManager).addListener(any(), mUserLifecycleListenerCaptor.capture());
